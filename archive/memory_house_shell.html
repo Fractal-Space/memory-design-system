@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171310">
+<title>记忆小屋</title>
+<style>
+/* 手机壳 375×812。画面是 188×406 的整数格，放大 2 倍。
+   房间画在不透明缓冲里；状态栏、操作条、底栏是带透明度的玻璃层。
+   图标和拉丁文标签画在同一网格上。中文提示是玻璃层上的一行字。 */
+:root{
+  --ink:#171310;
+  --cream:#E8D9BC;
+  --amber:#F2B84B;
+  --mute:#6E6255;
+  --status:44px;
+  --bar:44px;
+  --tab:83px;
+  --tap:44px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  height:100%;background:#0A0807;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.stage{
+  position:relative;width:375px;height:812px;flex:none;overflow:hidden;
+  background:var(--ink);
+  box-shadow:0 0 0 1px rgba(242,184,75,.08),0 0 0 8px #0A0807,0 0 0 9px #221B15,0 30px 80px rgba(0,0,0,.85);
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+canvas{position:absolute;left:0;top:0;width:376px;height:812px;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#chrome{z-index:2;pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:default}
+button:focus{outline:none}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+
+.tools{
+  position:absolute;z-index:4;top:var(--status);right:8px;height:var(--bar);
+  display:flex;
+}
+.tools button{width:var(--tap);height:var(--tap)}
+
+.tabbar{
+  position:absolute;z-index:4;left:8px;right:7px;bottom:34px;height:var(--tap);
+  display:grid;grid-template-columns:repeat(4,88px);gap:4px;
+}
+.tabbar button{min-width:0;height:var(--tap)}
+
+.hintwrap{
+  position:absolute;z-index:3;left:0;right:0;top:312px;
+  display:flex;justify-content:center;pointer-events:none;
+}
+.hint{
+  padding:8px 12px;
+  background:rgba(23,19,16,.86);
+  color:var(--cream);
+  border:2px solid var(--amber);
+  font:12px/1 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  letter-spacing:.04em;
+  -webkit-font-smoothing:none;font-synthesis:none;
+}
+</style>
+</head>
+<body>
+<main class="stage">
+  <canvas id="scene" width="188" height="406" role="img" aria-label="夜晚的房间，桌上放着一只红色音乐盒"></canvas>
+  <canvas id="chrome" width="188" height="406" aria-hidden="true"></canvas>
+
+  <div class="tools">
+    <button type="button" aria-label="导览"></button>
+    <button type="button" aria-label="梦境"></button>
+    <button type="button" aria-label="编辑"></button>
+  </div>
+
+  <div class="hintwrap"><div class="hint">点一下音乐盒</div></div>
+
+  <nav class="tabbar" aria-label="主导航">
+    <button type="button" aria-current="page" aria-label="CABINET"></button>
+    <button type="button" aria-label="COLLECT"></button>
+    <button type="button" aria-label="MEMORY"></button>
+    <button type="button" aria-label="ME"></button>
+  </nav>
+</main>
+<script>
+(function(){
+'use strict';
+const W=188,H=406;
+const scene=document.getElementById('scene');
+const sctx=scene.getContext('2d');
+const chrome=document.getElementById('chrome');
+const cctx=chrome.getContext('2d');
+
+/* ---------- 房间色板 ---------- */
+const PAL={K:'#2B2025',O:'#E8D9BC',W:'#FAF3E1',D:'#5A3A2E',F:'#7B4B37',T:'#C48A5A',A:'#F2B84B',R:'#C8454F',P:'#EFA3A8',M:'#9ED9B0',G:'#4E9A78',B:'#8FC8E6',N:'#1D2A5C',S:'#A8A39B',L:'#F3E6C4'};
+const KEYS=Object.keys(PAL),CH={};
+KEYS.forEach((k,i)=>CH[k]=i);
+const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const pal32=new Uint32Array(KEYS.length);
+KEYS.forEach((k,i)=>{const c=rgb(PAL[k]);pal32[i]=(255<<24)|(c[2]<<16)|(c[1]<<8)|c[0]});
+
+const base=new Uint8Array(W*H),fr=new Uint8Array(W*H);
+let OY=0;
+const ci=k=>typeof k==='number'?k:CH[k];
+function px(b,x,y,k){y+=OY;if(x>=0&&y>=0&&x<W&&y<H)b[y*W+x]=ci(k)}
+function rect(b,x,y,w,h,k){for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(b,x+i,y+j,k)}
+function spr(b,x,y,rows,map){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=r[i];if(c!=='.')px(b,x+i,y+j,map&&map[c]?map[c]:c)}})}
+function line(b,x0,y0,x1,y1,k){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let t=0;t<=n;t++)px(b,Math.round(x0+(x1-x0)*t/n),Math.round(y0+(y1-y0)*t/n),k)}
+let seed=11;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+
+function drawRoom(){
+  const b=base;
+  rect(b,0,0,W,40,'D');
+  [47,96,145].forEach(x=>rect(b,x,0,6,40,'K'));
+  rect(b,0,40,W,2,'F');
+  rect(b,0,42,W,165,'O');
+  rect(b,0,207,W,3,'F');
+  rect(b,0,210,W,18,'D');
+  rect(b,0,228,W,2,'K');
+  rect(b,0,230,W,H-230,'F');
+  OY=10;
+  rect(b,10,48,48,66,'S');rect(b,13,51,42,60,'N');rect(b,33,51,2,60,'S');rect(b,13,79,42,2,'S');
+  spr(b,43,56,['.WWW','WW..','WW..','WW..','.WWW']);
+  [[14,103,8,8],[24,100,6,11],[39,104,9,7],[46,98,7,13]].forEach(([x,y,w,h])=>{rect(b,x,y,w,h,'K');px(b,x+2,y+2,'A');px(b,x+w-3,y+h-3,'A')});
+  rect(b,5,47,10,66,'G');rect(b,54,47,10,66,'G');rect(b,5,86,10,3,'A');rect(b,54,86,10,3,'A');rect(b,4,43,62,3,'A');rect(b,7,113,56,4,'S');
+  rect(b,20,98,4,11,'M');rect(b,17,102,3,2,'M');rect(b,17,99,2,4,'M');rect(b,24,104,3,2,'M');rect(b,26,101,2,5,'M');rect(b,18,108,8,5,'T');
+  line(b,80,31,72,42,'S');line(b,80,31,89,42,'S');rect(b,72,42,18,22,'A');rect(b,74,44,14,18,'W');rect(b,78,47,6,2,'K');rect(b,78,49,6,5,'P');rect(b,76,55,10,7,'B');
+  rect(b,101,46,29,21,'D');rect(b,103,48,25,17,'B');rect(b,103,57,25,8,'M');rect(b,119,50,4,4,'A');rect(b,108,58,5,4,'R');
+  OY=0;
+  line(b,162,70,162,76,'S');rect(b,158,76,9,3,'K');rect(b,159,79,7,12,'A');rect(b,158,91,9,3,'K');
+  rect(b,144,98,40,118,'D');rect(b,148,102,32,111,'K');rect(b,142,96,44,4,'F');rect(b,144,213,40,4,'D');
+  const cols='RABMW';
+  [[103,132],[136,167],[171,202]].forEach(([top,bot])=>{
+    rect(b,147,bot,34,3,'F');
+    for(let x=150;x<177;){
+      const w=3+(rnd()*3|0),h=18+(rnd()*(bot-top-20)|0);
+      rect(b,x,bot-h,w,h,cols[(rnd()*cols.length)|0]);
+      x+=w;if(rnd()<.18)x+=2;
+    }
+  });
+  rect(b,148,205,32,8,'F');rect(b,161,208,6,2,'A');rect(b,152,91,6,5,'T');rect(b,153,85,4,6,'G');
+  rect(b,30,252,112,32,'T');rect(b,30,284,112,6,'D');rect(b,34,290,6,12,'D');rect(b,132,290,6,12,'D');
+  rect(b,40,243,16,15,'A');rect(b,42,245,12,11,'W');rect(b,44,248,8,5,'B');rect(b,44,252,8,1,'M');
+  rect(b,113,257,16,3,'R');rect(b,114,254,14,3,'G');rect(b,113,251,15,3,'A');
+  rect(b,17,301,148,61,'R');rect(b,21,305,140,53,'W');rect(b,23,307,136,49,'R');
+  [47,94,141].forEach(cx=>{for(let dy=-8;dy<=8;dy++){const w=8-Math.abs(dy);rect(b,cx-w,331+dy,w*2+1,1,'A');if(Math.abs(dy)<4)rect(b,cx-(4-Math.abs(dy)),331+dy,(4-Math.abs(dy))*2+1,1,'W')}});
+  for(let y=303;y<361;y+=2){px(b,15,y,'W');px(b,16,y,'W');px(b,165,y,'W');px(b,166,y,'W')}
+  rect(b,79,330,25,13,'D');rect(b,81,332,21,9,'W');rect(b,84,336,15,2,'A');
+}
+
+const HAND=['.AAAAAAA..','.AAAAAAA..','.AAAAAAA..','PPPPPPPPP.','PPPPPPPPPP','PPPPPPPPPP','PPPPPPPPPP','.PPPPPPPP.','.PPPPPPP..','PPP.......','PPP.......','PPP.......','PPP.......','.RR.......'];
+const RAB=['..WW....WW..','..WP....PW..','..WP....PW..'];
+const RABB=['..WWWWWWWW..','.WWWWWWWWWW.','.WWKWWWWKWW.','.WWWWPPWWWW.','..WWWWWWWW..','.WWWWWWWWWW.','WWWWWWWWWWWW','WWWWWWWWWWWW','WWWWWWWWWWWW','.WWWWWWWWWW.','..WW....WW..'];
+const PLANT=['...M..M...','..MGM.GM..','.MGGMMGGM.','..GMGGMG..','...GMMG...','....GG....','....GG....'];
+const RIM=['...SSSSS...','..S.....S..','.S.......S.','S.........S','S.........S','S.........S','S.........S','S.........S','.S.......S.','..S.....S..','...SSSSS...'];
+const LAMP=['.....AAAAAA.....','...AAAAAAAAAA...','..AAAAAAAAAAAA..','.AAAAAAAAAAAAAA.','.AAAAAAAAAAAAAA.','KKKKKKKKKKKKKKKK','......KKKK......','......KKKK......','......KKKK......','......KKKK......','......KKKK......','.....KKKKKK.....','...KKKKKKKKKK...'];
+const LID=(()=>{const a=0,p=[];for(let t=0;t<=33;t++)for(let k=0;k<3;k++)p.push([Math.round(t*Math.cos(a)-k*Math.sin(a)),-Math.round(t*Math.sin(a)+k*Math.cos(a)),k]);return p})();
+
+function drawChar(x,y){
+  rect(fr,x+3,y+36,16,2,'D');
+  rect(fr,x+9,y,4,3,'W');rect(fr,x+5,y+3,12,5,'A');rect(fr,x+6,y+4,3,1,'W');rect(fr,x+4,y+7,14,2,'R');
+  rect(fr,x+6,y+9,10,9,'P');rect(fr,x+4,y+9,3,6,'K');rect(fr,x+15,y+9,3,6,'K');rect(fr,x+6,y+9,10,2,'K');
+  rect(fr,x+8,y+13,2,2,'K');rect(fr,x+13,y+13,2,2,'K');rect(fr,x+10,y+16,2,1,'R');
+  rect(fr,x+8,y+18,6,2,'W');rect(fr,x+3,y+19,16,10,'B');rect(fr,x+3,y+23,16,2,'W');
+  rect(fr,x,y+20,3,9,'B');rect(fr,x+19,y+20,3,9,'B');rect(fr,x,y+29,3,3,'P');rect(fr,x+19,y+29,3,3,'P');
+  rect(fr,x+5,y+29,5,4,'D');rect(fr,x+12,y+29,5,4,'D');rect(fr,x+4,y+33,6,3,'W');rect(fr,x+12,y+33,6,3,'W');
+}
+
+function paintScene(){
+  fr.set(base);
+  const up={O:CH.L,D:CH.F,F:CH.T};
+  for(let y=200;y<=266;y++)for(let x=94;x<=170;x++){
+    const a=(x-132)/36,b=(y-236)/30;
+    if(a*a+b*b<1){const m=up[KEYS[fr[y*W+x]]];if(m!==undefined)fr[y*W+x]=m}
+  }
+  OY=10;
+  [[16,55],[24,64],[38,60],[48,72],[20,86],[30,70],[44,84]].forEach(([x,y])=>px(fr,x,y,'W'));
+  OY=0;
+  spr(fr,124,245,LAMP,{});
+  const bx=78,by=256;
+  rect(fr,bx,by,33,11,'R');rect(fr,bx,by,33,1,'P');rect(fr,bx,by+5,33,2,'A');
+  rect(fr,bx+14,by+3,5,6,'A');rect(fr,bx+16,by+5,1,2,'K');
+  rect(fr,bx+2,by+11,4,2,'K');rect(fr,bx+27,by+11,4,2,'K');
+  LID.forEach(([dx,dy,k])=>px(fr,bx+dx,by-1+dy,k===2?'A':'R'));
+  spr(fr,150,334,RIM,{});
+  [[2,2],[8,3],[3,8],[7,7]].forEach(([x,y])=>px(fr,150+x,334+y,'W'));
+  px(fr,155,339,'A');
+  spr(fr,5,338,PLANT,{});rect(fr,4,345,12,2,'A');rect(fr,5,347,10,6,'T');
+  spr(fr,134,347,RAB.concat(RABB),{});
+  drawChar(29,324);
+  spr(fr,bx+8,by-34,HAND,{P:'K',R:'K'});
+  const img=sctx.createImageData(W,H),u32=new Uint32Array(img.data.buffer);
+  for(let i=0;i<W*H;i++)u32[i]=pal32[fr[i]];
+  sctx.putImageData(img,0,0);
+}
+
+/* ---------- 玻璃层：同一网格，允许透明度 ---------- */
+const INK=rgb('#171310'),CREAM=rgb('#E8D9BC'),AMBER=rgb('#F2B84B'),MUTE=rgb('#A89880'),EDGE=rgb('#6E6255');
+const buf=cctx.createImageData(W,H),px8=buf.data;
+function set(x,y,c,a){
+  if(x<0||y<0||x>=W||y>=H)return;
+  const i=(y*W+x)*4,aa=a/255,ia=1-aa;
+  px8[i]=c[0]*aa+px8[i]*ia;px8[i+1]=c[1]*aa+px8[i+1]*ia;px8[i+2]=c[2]*aa+px8[i+2]*ia;
+  px8[i+3]=a+px8[i+3]*ia;
+}
+function fill(x,y,w,h,c,a){for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c,a)}
+function glyph(x,y,rows,c){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')set(x+i,y+j,c,255)})}
+const FONT={
+  A:[2,5,7,5,5],B:[6,5,6,5,6],C:[3,4,4,4,3],E:[7,4,6,4,7],I:[7,2,2,2,7],L:[4,4,4,4,7],M:[5,7,7,5,5],N:[7,5,5,5,5],O:[2,5,5,5,2],R:[6,5,6,5,5],T:[7,2,2,2,2],Y:[5,5,2,2,2],
+  '0':[7,5,5,5,7],'1':[2,6,2,2,7],'4':[5,5,7,1,1],'9':[7,5,7,1,6],':':[0,2,0,2,0]
+};
+function text(x,y,s,c){[...s].forEach((ch,n)=>{const g=FONT[ch];if(!g)return;g.forEach((row,j)=>{for(let i=0;i<3;i++)if(row>>(2-i)&1)set(x+n*4+i,y+j,c,255)})})}
+function tw(s){return s.length*4-1}
+
+const ICONS={
+  guide:['......#.....','......#.....','......####..','......#####.','......####..','......#.....','......#.....','......#.....','......#.....','.....###....','............','............'],
+  moon:['...####.....','..#####.....','..####......','.####.......','.####.......','.####.......','.####.......','..####......','..#####.....','...####.....','............','............'],
+  pencil:['..........##','.........##.','........##..','.......##...','......##....','.....##.....','....##......','...##.......','..##........','.##.........','##..........','#...........'],
+  cabinet:['............','..########..','..#......#..','..#..##..#..','..#..##..#..','..#......#..','..#..##..#..','..#..##..#..','..#......#..','..########..','............','............'],
+  collect:['............','..###..###..','..###..###..','..###..###..','............','..###..###..','..###..###..','..###..###..','............','............','............','............'],
+  memory:['............','.##########.','#..........#','#..######..#','#..######..#','#..........#','#....##....#','#..##......#','#..........#','.##########.','............','............'],
+  me:['............','....####....','...######...','...######...','....####....','............','..########..','.##########.','.##########.','.##########.','............','............']
+};
+
+function paintChrome(){
+  for(let i=0;i<px8.length;i++)px8[i]=0;
+  for(let y=44;y<364;y++){
+    for(let x=0;x<W;x++){
+      const e=Math.min(x,W-1-x);
+      if(e<5)set(x,y,INK,(5-e)*16);
+    }
+  }
+  fill(0,0,W,22,INK,150);
+  fill(0,22,W,22,INK,88);
+  fill(0,365,W,8,INK,110);
+  fill(0,373,W,16,INK,190);
+  fill(0,389,W,17,INK,230);
+  fill(0,365,W,1,EDGE,255);
+
+  text(12,8,'9:41',CREAM);
+  [0,1,2,3].forEach(i=>fill(150+i*3,14-i,2,2+i,CREAM,255));
+  fill(164,10,10,6,CREAM,255);fill(165,11,6,4,INK,255);fill(166,12,4,2,CREAM,255);fill(174,12,1,2,CREAM,255);
+
+  const tools=[['guide',118],['moon',140],['pencil',162]];
+  tools.forEach(([name,x])=>{
+    fill(x+3,25,16,16,CREAM,230);
+    fill(x+3,40,16,1,EDGE,255);
+    glyph(x+5,27,ICONS[name],INK);
+  });
+
+  const tabs=[['cabinet','CABINET'],['collect','COLLECT'],['memory','MEMORY'],['me','ME']];
+  tabs.forEach(([name,label],i)=>{
+    const x=4+i*46,on=i===0,c=on?AMBER:MUTE;
+    if(on)fill(x+14,365,16,1,AMBER,255);
+    glyph(x+16,368,ICONS[name],c);
+    text(x+Math.floor((44-tw(label))/2),381,label,c);
+  });
+  fill(69,396,50,2,CREAM,90);
+  cctx.putImageData(buf,0,0);
+}
+
+drawRoom();
+paintScene();
+paintChrome();
+})();
+</script>
+</body>
+</html>

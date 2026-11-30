@@ -1,0 +1,1018 @@
+/* Components sit on the room. They are not drawn into the pixel buffer.
+   Icons: pixelarticons, 24px. Type: Silkscreen at 16 / 24 / 32.
+   Status bar and Home Indicator are system chrome.
+   Popup and the item card use the same scrim and close button. */
+
+.glyph{display:grid}
+.glyph svg{width:var(--size-icon);height:var(--size-icon);display:block;shape-rendering:crispEdges}
+
+.status{
+  position:absolute;z-index:6;top:0;left:0;right:0;height:var(--size-status);
+  display:grid;grid-template-columns:var(--size-status-col) var(--size-island) var(--size-status-col);
+  align-items:center;color:var(--color-chrome-status);pointer-events:none;
+  font-family:var(--font-system);
+}
+.status .time{
+  width:var(--size-status-group);margin-left:var(--space-8);text-align:center;
+  font-size:var(--type-status-size);font-weight:var(--type-status-weight);line-height:var(--type-status-leading);
+}
+.status .island{
+  width:var(--size-island);height:var(--size-island-height);justify-self:center;
+  border-radius:var(--radius-island);background:var(--color-chrome-island);
+}
+.status .levels{
+  width:var(--size-status-group);height:15px;justify-self:start;
+  display:flex;align-items:center;justify-content:center;gap:var(--space-8);
+}
+.status .levels svg{display:block;flex:none}
+.status .cell{display:flex;align-items:flex-end;gap:2.333px;height:15px;padding-top:1.333px;box-sizing:border-box}
+.status .cell i{display:block;width:3.333px;border-radius:4px;background:var(--color-chrome-status)}
+.status .cell i:nth-child(1){height:6.333px}
+.status .cell i:nth-child(2){height:8.67px}
+.status .cell i:nth-child(3){height:11px}
+.status .cell i:nth-child(4){height:13.667px}
+
+.homebar{
+  position:absolute;z-index:6;left:0;right:0;bottom:0;height:var(--size-home-area);pointer-events:none;
+}
+.home{
+  position:absolute;left:50%;top:var(--space-home-top);width:var(--size-home-width);height:var(--size-home-height);
+  transform:translateX(-50%);border-radius:var(--radius-home);background:var(--color-chrome-status);
+}
+
+.tools{position:absolute;z-index:4;top:var(--space-tool-top);right:var(--space-tool-inset);display:flex;gap:var(--tool-gap)}
+.tools button:not(.btn),
+.demo-tool{
+  position:relative;
+  width:var(--tool-size);height:var(--tool-size);
+  display:grid;place-items:center;color:var(--color-text-primary);
+  background:none;border:0;padding:0;
+}
+/* The plate is a clipped layer, never the button box: the hit area below
+   has to survive the notch. */
+.tools button:not(.btn)::before,
+.demo-tool::before{
+  content:"";position:absolute;inset:0;
+  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
+  box-shadow:
+    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 92%, var(--color-border-subtle)),
+    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle));
+  clip-path:var(--cut-corner);filter:drop-shadow(2px 2px 0 var(--color-action-primary-pressed));
+}
+.tools button:not(.btn)[aria-pressed="true"],
+.demo-tool[aria-pressed="true"]{
+  color:var(--color-action-primary);
+}
+.tools button:not(.btn)[aria-pressed="true"]::before,
+.demo-tool[aria-pressed="true"]::before{
+  box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary);
+}
+/* Pressed: the plate moves down and loses 2px at the bottom; the glyph and
+   label move with it. The button box does not move. */
+.tools button:not(.btn):active::before,
+.demo-tool:active::before,
+.demo-tool.is-pressed::before{
+  inset:0;
+  background:color-mix(in srgb, var(--color-chrome-island) 30%, var(--color-surface-default));
+  box-shadow:
+    inset 0 var(--space-edge) 0 color-mix(in srgb, var(--color-chrome-island) 72%, var(--color-border-subtle)),
+    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 92%, var(--color-border-subtle)),
+    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle));
+}
+.tools button:not(.btn):active > *,
+.demo-tool:active > *,
+.demo-tool.is-pressed > *,
+.btn:active > *,
+.btn.is-pressed > *{transform:translateY(var(--space-edge))}
+/* Hover lifts the face by 8% toward the current text tone: cream warms Night,
+   ink deepens Day. The sheen and contour stay, so only one attribute moves. */
+.btn:not(:disabled):not(.is-pressed):not(:active):hover::before{
+  background:
+    linear-gradient(180deg, var(--sheen) 0%, var(--sheen) 6px, transparent 6px),
+    var(--btn-hover);
+}
+/* The selected face keeps its hue when pressed: it sinks, it does not turn grey. */
+.btn:active::before,
+.btn.is-pressed::before{
+  inset:0;
+  /* The face keeps its hue and only sinks: a semantic dark wash over the plate,
+     a 2px shade at the top and less at the bottom, so it reads as pushed in. */
+  box-shadow:
+    inset 0 var(--space-edge) 0 var(--rim-shade),
+    inset 0 calc(var(--space-edge) * -1) 0 var(--bevel-shade),
+    inset 0 0 0 200px color-mix(in srgb, var(--color-chrome-island) 30%, transparent);
+}
+.demo-tool.is-focus,
+.btn.is-focus{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+
+.btn{
+  position:relative;border:0;background:none;
+  height:var(--tool-size);display:inline-flex;align-items:center;gap:var(--space-label-gap);
+  padding:0 calc(var(--space-8) * 2) var(--space-edge);color:var(--color-text-primary);
+  font-family:var(--font-mono);font-size:var(--type-ui);font-weight:400;
+  font-synthesis:none;line-height:1;letter-spacing:0;
+  -webkit-font-smoothing:none;font-smooth:never;
+}
+/* Button：不画外轮廓线。形状只由 bevel 受光/暗边和 2px 硬投影给出。 */
+.btn::after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(100%,var(--size-target));height:max(100%,var(--size-target));
+}
+.btn::before{
+  content:"";position:absolute;inset:0;
+  /* Face is the only thing a variant changes. Light and edge derive from it,
+     so a violet face gets a violet highlight and a violet shadow instead of
+     a grey one borrowed from the island. */
+  --btn-face:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
+  /* Edge tier: thickness is a variant decision, colour stays mode-aware. */
+  --b-top:var(--line-w1);
+  --b-left:var(--line-w1);
+  --b-bottom:var(--line-w2);
+  --b-right:var(--line-w2);
+  --btn-hover:color-mix(in srgb, var(--btn-face) 92%, var(--color-text-primary) 8%);
+  background:
+    linear-gradient(180deg, var(--sheen) 0%, var(--sheen) 6px, transparent 6px),
+    var(--btn-face);
+  /* Shape with alpha, not with palette mixes: white on top, black below and
+     right. Any face colour gets the same light without a nested colour mix. */
+  box-shadow:
+    inset 0 var(--b-top) 0 var(--rim-light),
+    inset var(--b-left) 0 0 var(--bevel-light),
+    inset 0 calc(var(--b-bottom) * -1) 0 var(--rim-shade),
+    inset calc(var(--b-right) * -1) 0 0 var(--bevel-shade);
+  clip-path:var(--cut-corner);
+}
+/* Default mode: no line on a button (the user's call). When the OS asks for
+   more contrast, add one 1px --line-3 ring as a layer so it still follows the
+   stepped notch instead of breaking at the four corners. Accessible fallback,
+   not decoration. */
+@media (prefers-contrast: more){
+  .btn{background:var(--line-3)}
+  .btn::before{clip-path:var(--cut-corner-inset);--cut-inset:var(--line-w1)}
+}
+/* The wrapper is the size; the svg must follow it, or the 24px default
+   overflows a 16px box and reads as "icon bigger than the label". */
+/* Glyphs sit on the 16 / 20 / 24 integer ladder: 1.125× gave 18px and softened
+   the pixel edges on a 2× screen. */
+.btn>.glyph{width:20px;height:20px}
+.btn .glyph svg{width:100%;height:100%}
+
+/* Hit area. Never below --size-target, and it stays outside the clipped face. */
+.btn::after,
+.demo-tool::after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(100%,var(--size-target));height:max(100%,var(--size-target));
+}
+/* The face is positioned, so its children must be too, or the 78% plate
+   would paint over the glyph and the label. */
+.btn>*,
+.demo-tool>*,
+.tools button:not(.btn)>*{position:relative}
+.btn[aria-pressed="true"]{color:var(--color-text-on-action)}
+/* Feedback: one slot for face and label, so press never snaps ahead of the face. */
+.btn::before{transition:background-color var(--motion-feedback),box-shadow var(--motion-feedback)}
+.btn>*{transition:transform var(--motion-feedback)}
+@media (prefers-reduced-motion:reduce){.btn::before,.btn>*{transition:none}}
+:root[data-mode='day'] .btn.is-pressed::before{
+  background:var(--color-surface-sunken);
+  box-shadow:
+    inset 0 var(--space-edge) 0 color-mix(in srgb, var(--color-border-subtle) 55%, var(--color-surface-sunken)),
+    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-surface-default) 55%, var(--color-surface-sunken));
+}
+/* Day: violet-400 reads washed on white, so the selected face drops to brand-deep. */
+/* Day: violet-400 reads washed on white, so the primary-level selected face drops to brand-deep.
+   secondary 必须排除：它自己那条 [aria-pressed] 面只有 0,2,1 特异性，会被这里的 0,3,1 吃掉，
+   变成深底 + text-primary 深字（昼 1.4:1 不可读）。 */
+:root[data-mode='day'] .btn:not(.btn--secondary)[aria-pressed='true']::before{--btn-face:var(--color-brand-deep)}
+
+/* Hard 2px drop, no blur: the block sits on the page instead of underlining. */
+.btn{--b-drop:var(--space-edge)}
+.btn:not(:disabled):not(.is-pressed){filter:drop-shadow(var(--b-drop) var(--b-drop) 0 color-mix(in srgb, var(--color-chrome-surround) 88%, transparent))}
+/* Selected swaps the face only: lit and edge recompute from it. */
+.btn[aria-pressed="true"]::before{
+  --btn-face:var(--color-action-primary);
+}
+
+/* Button levels. Primary commits; secondary is the common neutral key.
+   Both keep the same light/shade formula: the variant changes the face only. */
+.btn--primary{color:var(--color-text-on-action)}
+.btn--primary::before{
+  --btn-face:var(--color-action-primary);
+  --b-top:var(--line-w2);--b-left:var(--line-w2);
+  --b-bottom:var(--line-w4);--b-right:calc(var(--line-w2) * 1.5);
+}
+.btn--primary{--b-drop:calc(var(--line-w2) * 1.5)}
+.btn--secondary{color:var(--color-text-primary)}
+.btn--secondary::before{
+  /* 凹面：昼版 overlay(0)+default(50) 混出 ≈#FCFBFE，与页面底 neutral-50 只差 1–2 阶，
+     面等于消失、只剩一条底描边，读成「小方块」。改用 sunken（昼 200 / 夜 975），凹进去才可见。 */
+  --btn-face:var(--color-surface-sunken);
+  --b-top:var(--line-w1);--b-left:var(--line-w1);
+  --b-bottom:var(--line-w2);--b-right:var(--line-w2);
+}
+.btn--secondary{--b-drop:var(--line-w2)}
+/* A selected secondary toggle darkens inside its own level, never jumps to primary. */
+.btn--secondary[aria-pressed="true"]{color:var(--color-text-primary)}
+.btn--secondary[aria-pressed="true"]::before{
+  --btn-face:var(--color-action-secondary);
+  --b-top:var(--line-w2);--b-left:var(--line-w2);
+  --b-bottom:var(--line-w4);--b-right:calc(var(--line-w2) * 1.5);
+}
+.btn--secondary[aria-pressed="true"]{--b-drop:calc(var(--line-w2) * 1.5)}
+
+/* Icon-only button: same faces as its level, square, glyph on the 16/20/24
+   ladder. It is a .btn with no label, not a second component. */
+.btn--icon{width:var(--tool-size);height:var(--tool-size);padding:0;justify-content:center;gap:0}
+.btn--icon.btn--sm{width:var(--size-button-sm);height:var(--size-button-sm)}
+.btn--icon.btn--lg{width:var(--size-button-lg);height:var(--size-button-lg)}
+.btn--icon .glyph{width:20px;height:20px}
+.btn--icon.btn--sm .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+.btn--icon.btn--lg .glyph{width:24px;height:24px}
+.btn--icon .glyph svg{width:100%;height:100%}
+/* Selected keeps its own level: primary stays violet, secondary darkens to
+   action-secondary. The face is the signal, so no second ring on top. */
+.btn--icon.btn--secondary[aria-pressed="true"]{color:var(--color-text-primary)}
+.btn--icon.btn--secondary[aria-pressed="true"]::before{--btn-face:var(--color-action-secondary)}
+
+/* Button sizes. A smaller visual height keeps a 48 hit area. */
+.btn--sm,
+.demo-tool.btn--sm{
+  height:var(--size-button-sm);
+  padding:0 var(--space-button-pad-sm) var(--space-edge);
+  font-size:var(--type-micro);
+  gap:calc(var(--space-label-gap) / 2);
+}
+.demo-tool.btn--sm{width:var(--size-button-sm)}
+/* A 32px face still needs 48px of hit area; +2 clears the half-open edge
+   so the 8px-outside probe lands inside on both sides. */
+.demo-tool.btn--sm::after{width:calc(var(--size-target) + 2px);height:calc(var(--size-target) + 2px)}
+.btn--sm::after{height:calc(var(--size-target) + 2px)}
+.btn--sm .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+.btn .label{font-size:var(--type-ui)}
+.btn--sm .label{font-size:var(--type-micro)}
+.btn--lg .label{font-size:var(--type-body-size)}
+.btn--lg,
+.demo-tool.btn--lg{
+  height:var(--size-button-lg);
+  padding:0 calc(var(--space-icon-pad) + var(--space-8)) var(--space-edge);
+  gap:calc(var(--space-icon-pad) - var(--space-edge));
+}
+.demo-tool.btn--lg{width:var(--size-button-lg)}
+.btn--lg .glyph{width:24px;height:24px}
+
+.hint{
+  position:absolute;z-index:4;left:50%;top:var(--hint-top);transform:translateX(-50%);
+  box-sizing:border-box;max-width:min(320px,calc(100% - var(--space-32)));
+  padding:var(--space-8) var(--space-16);color:var(--color-text-primary);text-align:center;white-space:normal;
+  background:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-hint) * 100% / 255), transparent);
+  border:var(--space-edge) solid var(--color-action-primary);
+  filter:drop-shadow(2px 2px 0 var(--color-action-primary-pressed));
+  font-family:var(--font-pixel);font-size:var(--type-hint-size);font-weight:var(--type-hint-weight);
+  font-synthesis:none;line-height:1.5;letter-spacing:0;
+  -webkit-font-smoothing:none;font-smooth:never;
+  pointer-events:none;
+}
+.hint::after{
+  content:"";position:absolute;left:50%;top:100%;width:12px;height:6px;transform:translateX(-50%);
+  background:var(--color-action-primary);
+  clip-path:polygon(0 0,100% 0,100% 2px,75% 2px,75% 4px,50% 4px,50% 6px,25% 4px,25% 2px,0 2px);
+}
+.hint[hidden]{display:none}
+
+.tabscrim{
+  position:absolute;z-index:3;left:0;right:0;bottom:0;height:var(--size-scrim);pointer-events:none;
+  background:linear-gradient(to top,
+    color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-tab-3) * 100% / 255), transparent) 0,
+    color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-tab-2) * 100% / 255), transparent) var(--size-home-area),
+    color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-tab-1) * 100% / 255), transparent) calc(var(--size-home-area) + var(--size-tab)),
+    transparent 100%);
+}
+.tabbar{
+  position:absolute;z-index:4;left:0;right:0;bottom:var(--size-home-area);height:var(--size-tab);
+  display:flex;align-items:center;gap:var(--space-8);padding:var(--space-8) var(--space-page);
+  background:none;box-shadow:none;
+}
+/* 底栏结构权威：tab-group 只做布局包裹，底板与描边全部撤掉 */
+.tab-group{flex:1 1 auto;min-width:0;display:flex;background:none;box-shadow:none}
+.tabbar .pillbar{flex:1 1 auto;min-width:0;height:48px}
+.tabbar .pillbar__thumb{background:var(--color-action-secondary)}
+.tabbar .pillbar[data-size="md"] .pillbar__item{min-width:0;flex:1 1 0}
+.tabbar .pillbar__item{
+  flex:1 1 0;min-width:0;height:40px;padding:0 var(--space-icon-pad);
+  flex-direction:column;justify-content:center;gap:calc(var(--space-1) * 2);
+  font-size:var(--type-ui);color:var(--color-text-secondary);letter-spacing:.02em;
+}
+.tabbar .pillbar__item[aria-selected="true"]{color:var(--color-text-primary)}
+.tabbar .pillbar__item .glyph{display:block;line-height:0}
+.tabbar .pillbar__item .glyph svg{width:var(--size-icon-sm);height:var(--size-icon-sm);display:block}
+.tabbar .pillbar__item .pillbar__label{line-height:1}
+/* 加号是动作不是状态：48 方块、4px 切角、无 2px 底沿；用硬投影而不是 inset */
+.tabbar .tab-add{
+  flex:0 0 var(--size-tab-add);width:var(--size-tab-add);height:var(--size-tab-add);
+  display:grid;place-items:center;
+  background:linear-gradient(180deg,var(--sheen-strong) 0%,var(--sheen-strong) 6px,transparent 6px),var(--color-action-primary);
+  color:var(--color-text-on-action);
+  clip-path:var(--cut-corner);
+  box-shadow:
+    inset 0 var(--line-w2) 0 var(--rim-light),
+    inset var(--line-w2) 0 0 var(--bevel-light),
+    inset 0 calc(var(--line-w4) * -1) 0 var(--rim-shade),
+    inset calc(var(--line-w2) * -1.5) 0 0 var(--bevel-shade);
+  filter:drop-shadow(calc(var(--line-w2) * 1.5) calc(var(--line-w2) * 1.5) 0 var(--color-action-primary-pressed));
+  transition:filter var(--motion-feedback),transform var(--motion-feedback);
+}
+.tabbar .tab-add .glyph svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+.tabbar .tab-add:hover{background:color-mix(in srgb, var(--color-action-primary) 82%, var(--color-surface-inverse))}
+.tabbar .tab-add:active{background:var(--color-action-primary-pressed);filter:none;transform:translate(2px,2px)}
+.tabbar .tab-add.is-pressed{background:var(--color-action-primary-pressed);filter:none;transform:translate(2px,2px)}
+
+/* Empty state. One icon, one title, one line; no button stack. */
+.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-8);padding:var(--space-16) var(--space-page);background:var(--color-surface-sunken)}
+.empty-state .glyph{color:var(--color-action-primary)}
+.empty-state .glyph svg{width:24px;height:24px}
+.empty-state h4{font-family:var(--font-display);font-size:var(--type-display-m);font-weight:700;line-height:1.1;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
+.empty-state p{max-width:34em;margin:0;color:var(--color-text-secondary);font-size:var(--type-body-size);line-height:var(--type-body-leading)}
+
+.item-card{
+  width:var(--size-card);box-sizing:border-box;
+  display:flex;flex-direction:column;gap:var(--space-16);
+  padding:var(--space-page);background:var(--color-surface-default);
+  color:var(--color-text-primary);
+}
+.item-card .card-head,
+.item-card .card-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);
+  font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;line-height:1;
+  font-synthesis:none;-webkit-font-smoothing:none;
+}
+.item-card .card-head{margin:0;padding:0;background:none}
+.item-card .card-head h3{
+  margin:0;font-family:var(--font-display);font-size:var(--type-heading);font-weight:700;line-height:1;
+  color:var(--color-text-primary);text-transform:lowercase;
+}
+.item-card .card-head span{color:var(--color-text-secondary);text-transform:lowercase}
+.item-card .card-art{
+  position:static;width:100%;height:auto;display:block;border:0;
+  image-rendering:pixelated;image-rendering:crisp-edges;
+}
+.item-card .card-memory{
+  background:var(--color-surface-inverse);color:var(--color-text-on-inverse);
+  padding:var(--space-8) var(--space-icon-pad);
+  font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;line-height:1.5;
+  font-synthesis:none;-webkit-font-smoothing:none;
+}
+.item-card .card-memory b{
+  display:block;margin-bottom:var(--space-8);
+  color:var(--color-action-primary-pressed);font-weight:400;
+}
+.item-card .card-memory p{margin:0}
+.item-card .card-foot{color:var(--color-text-secondary)}
+.item-card .card-foot span:last-child{color:var(--color-action-primary)}
+
+/* Row variant（R98 R3）：图左 / 文右的行卡。页面只写 `data-layout="row"`，
+   不再反向重写 art / body / tags / badge / foot 这些内部件。
+   角标 24（--size-mark）压在图左上，标签 20 高纯文字，图标不进 tag。 */
+.item-card[data-layout="row"]{
+  width:100%;flex-direction:row;align-items:stretch;gap:var(--space-16);
+  padding:var(--space-page);position:relative;
+}
+.item-card[data-layout="row"] .card-art{
+  width:var(--size-card-art);height:var(--size-card-art);flex:0 0 auto;align-self:center;margin:0;display:block;
+}
+.item-card[data-layout="row"] .card-body{
+  display:flex;flex-direction:column;justify-content:center;gap:var(--space-8);flex:1 1 auto;min-width:0;
+}
+.item-card[data-layout="row"] .card-tags{display:flex;flex-wrap:wrap;gap:calc(var(--space-1) * 2)}
+.item-card[data-layout="row"] .tag{
+  display:inline-flex;align-items:center;height:var(--size-tag);padding:0 calc(var(--space-1) * 2);
+  background:var(--color-surface-sunken);color:var(--color-text-secondary);
+  font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;
+  text-transform:lowercase;white-space:nowrap;
+}
+.item-card[data-layout="row"] .card-badge{
+  position:absolute;left:var(--space-8);top:var(--space-8);z-index:1;
+  display:grid;place-items:center;width:var(--size-mark);height:var(--size-mark);
+  background:var(--color-surface-sunken);box-shadow:inset 0 0 0 var(--line-w1) var(--line-3);
+  color:var(--color-text-secondary);
+}
+.item-card[data-layout="row"] .card-badge .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+.item-card[data-layout="row"] .card-badge .glyph svg{width:100%;height:100%}
+.item-card[data-layout="row"] .card-head h3{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item-card[data-layout="row"] .card-foot{
+  flex-direction:row;align-items:center;justify-content:space-between;gap:var(--space-8);margin:0;
+}
+.item-card[data-layout="row"] .card-foot span:first-child{color:var(--color-action-primary)}
+.item-card[data-layout="row"] .card-foot span:last-child{color:var(--color-text-secondary)}
+
+
+
+/* ---------- Atoms ----------
+   The smallest parts: icon, label, button, input, selection, slider, container.
+   They sit on the room like every other component. */
+
+/* Label. One typeface. Scale carries rank, color carries emphasis. */
+.type-display,
+.type-title,
+.type-label,
+.type-secondary{
+  font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;
+  font-synthesis:none;line-height:1;letter-spacing:0;
+  -webkit-font-smoothing:none;font-smooth:never;
+}
+.type-display{font-size:var(--type-pixel-lg);color:var(--color-text-primary)}
+.type-title{font-size:var(--type-pixel-md);color:var(--color-text-primary)}
+.type-label{font-size:var(--type-pixel-sm);color:var(--color-text-primary)}
+.type-secondary{font-size:var(--type-pixel-sm);color:var(--color-text-secondary)}
+
+/* Button, disabled and loading. Selected stays for toggles. */
+.tools button:disabled,
+.demo-tool:disabled,
+.btn:disabled{color:var(--color-text-disabled);cursor:default}
+.btn:disabled::before{
+  background:color-mix(in srgb, var(--color-surface-overlay) 18%, var(--color-surface-default));
+  box-shadow:inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 70%, var(--color-border-subtle));
+}
+/* Loading: a seven-block pixel ring on the 24 grid, one slot left open.
+   It is drawn as a component, not pushed into the icon registry: pixelarticons
+   ships no loader, and the registry only accepts that one source. Blocks are
+   3x3 on the 24 grid and the ring turns in 90 deg steps, so every frame lands
+   back on the grid and stays crisp. */
+.loader{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:0 0 auto}
+.loader svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+/* The notch is cut into the ring geometry itself (8 pre-cut frames, 45deg
+   each, swapped by the loader ticker). Nothing is transformed, so blocks stay
+   on the pixel grid; the ring reads as a spinner even frozen. */
+.btn--sm .loader{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+.btn--lg .loader{width:24px;height:24px}
+
+
+/* Input. 48 tall, Ink glass, a 2px Edge stroke, Silkscreen 16. */
+.field{
+  width:var(--size-card);height:var(--size-field);box-sizing:border-box;
+  padding:0 var(--space-field-pad);border-radius:0;
+  color:var(--color-text-primary);caret-color:var(--color-action-primary);
+  background:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-tool) * 100% / 255), transparent);
+  border:var(--line-w2) solid var(--line-2);
+  font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;
+  font-synthesis:none;line-height:1;letter-spacing:0;
+  -webkit-font-smoothing:none;font-smooth:never;
+}
+.field::placeholder{color:var(--color-text-secondary)}
+.field:focus,
+.field.is-focus{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+.field.is-error{border-color:var(--color-feedback-danger)}
+.field:disabled{color:var(--color-text-secondary);cursor:not-allowed}
+.field-note{
+  width:var(--size-card);margin-top:var(--space-8);color:var(--color-feedback-danger);
+  font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;
+  font-synthesis:none;line-height:1.3;letter-spacing:0;
+  -webkit-font-smoothing:none;font-smooth:never;
+}
+
+/* Selection. A 24px box. Check for many, an 8px dot inside the same box for one. */
+.choice{
+  position:relative;display:inline-flex;align-items:center;gap:var(--space-8);
+  min-height:var(--size-target);cursor:pointer;
+  color:var(--color-text-primary);font-family:var(--font-pixel);font-size:var(--type-pixel-sm);
+  font-weight:400;font-synthesis:none;line-height:1;letter-spacing:0;
+  -webkit-font-smoothing:none;font-smooth:never;
+}
+.choice input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.mark{
+  width:var(--size-mark);height:var(--size-mark);flex:none;
+  display:grid;place-items:center;box-sizing:border-box;
+  background:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-tool) * 100% / 255), transparent);
+  box-shadow:inset 0 0 0 var(--space-edge) var(--color-border-subtle);
+  color:var(--color-action-primary);
+}
+.mark svg{display:none;width:var(--size-mark);height:var(--size-mark);shape-rendering:crispEdges}
+.mark .dot{display:none;width:var(--size-mark-dot);height:var(--size-mark-dot);background:var(--color-action-primary)}
+.choice .mark .checkmark{display:none;width:var(--size-mark-dot);height:var(--size-mark-dot);background:var(--color-action-primary)}
+.choice input:checked + .mark{box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary)}
+.choice input:checked + .mark svg{display:block}
+.choice input:checked + .mark .dot{display:block}
+.choice input:checked + .mark .checkmark{display:block}
+.choice input:indeterminate + .mark{box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary)}
+.choice input:indeterminate + .mark svg{display:none}
+.choice .mark .dash{display:none;width:var(--size-mark-dot);height:calc(var(--unit) * 1px);background:var(--color-action-primary)}
+.choice input:indeterminate + .mark .dash{display:block}
+.choice input:focus-visible + .mark,
+.choice.is-focus .mark{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+.choice input:disabled + .mark{box-shadow:inset 0 0 0 var(--space-edge) var(--color-text-secondary);color:var(--color-text-secondary)}
+.choice input:disabled + .mark .dot{background:var(--color-text-secondary)}
+.choice input:disabled + .mark .checkmark{background:var(--color-text-secondary)}
+.choice input:disabled ~ .choice-text{color:var(--color-text-secondary)}
+
+/**
+ * Toggle（§4.2，2026-11-29 定）。
+ * 轨道 48×24 = --size-mark ×2 宽、24 高；拇指 16（--size-icon-sm），距外沿 4、垂直居中，
+ * 位移 48−4−4−16 = 24，走 --motion-slide(200ms) 的 transform，不用 left/width（避免重排）。
+ * On: 座圈走 --line-5，面转 action-primary（60% + violet-700），拇指奶油停在右。
+ * Off: 座圈走 --line-3（对面板底 3.06:1 的闭合边），面保持暗井 chrome-island + sheen-soft 上沿 45%，
+ *      拇指沙白停在左（对暗井 16.4:1）。填充不再换 surface-sunken：夜 #0F0B16 比面板 #212730 还暗，
+ *      换过去只有 1.17:1，昼又会让奶油拇指掉到 1.46:1，等于拿两个新坑换一个没解决的老坑。
+ * 拇指两态同色（sand-200），状态只由槽色 + 位移读；昼版不再出现"紫槽黑点"。 */
+.toggle{
+  position:relative;display:inline-flex;align-items:center;gap:var(--space-8);
+  min-height:var(--size-target);cursor:pointer;
+  color:var(--color-text-primary);font-family:var(--font-pixel);font-size:var(--type-pixel-sm);
+  font-weight:400;font-synthesis:none;line-height:1;letter-spacing:0;
+  -webkit-font-smoothing:none;font-smooth:never;
+}
+.toggle input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.toggle__track{
+  position:relative;flex:none;display:block;
+  width:calc(var(--size-mark) * 2);height:var(--size-mark);
+  --cut-inset:1px;
+  background:var(--line-3);
+  clip-path:var(--cut-corner);
+  transition:background var(--motion-state);
+}
+.toggle__track::before{
+  content:'';position:absolute;inset:0;
+  clip-path:var(--cut-corner-inset);
+  background:linear-gradient(180deg,var(--sheen-soft) 0 45%,transparent 45% 100%),var(--color-chrome-island);
+  box-shadow:inset 0 var(--line-w1) 0 var(--bevel-light),inset 0 calc(var(--line-w2) * -1) 0 var(--bevel-shade);
+  transition:background var(--motion-state),box-shadow var(--motion-state);
+}
+.toggle__thumb{
+  position:absolute;display:block;
+  left:calc(var(--space-1) * 2);
+  top:50%;
+  width:var(--size-icon-sm);height:var(--size-icon-sm);
+  transform:translateY(-50%);
+  background:linear-gradient(180deg,var(--sheen-strong) 0 55%,transparent 55% 100%),var(--color-sand-200);
+  clip-path:var(--cut-corner);
+  box-shadow:inset 0 var(--line-w1) 0 var(--rim-light),inset 0 calc(var(--line-w2) * -1) 0 var(--rim-shade);
+  transition:transform var(--motion-slide),background var(--motion-state),box-shadow var(--motion-state);
+}
+.toggle input:checked + .toggle__track{
+  background:var(--line-5);
+}
+.toggle input:checked + .toggle__track::before{
+  background:linear-gradient(180deg,var(--sheen-strong) 0 45%,transparent 45% 100%),color-mix(in srgb,var(--color-action-primary) 60%,var(--color-violet-700));
+  box-shadow:inset 0 var(--line-w1) 0 var(--rim-light),inset 0 calc(var(--line-w2) * -1) 0 var(--rim-shade);
+}
+.toggle input:checked + .toggle__track .toggle__thumb{
+  transform:translate(var(--size-mark),-50%);
+  background:linear-gradient(180deg,var(--sheen-strong) 0 55%,transparent 55% 100%),var(--color-sand-200);
+  box-shadow:inset 0 var(--line-w1) 0 var(--rim-light),inset 0 calc(var(--line-w2) * -1) 0 var(--rim-shade);
+}
+.toggle input:focus-visible + .toggle__track,
+.toggle.is-focus .toggle__track{background:var(--focus-color);--cut-inset:var(--focus-width)}
+.toggle input:disabled + .toggle__track{background:var(--line-2)}
+.toggle input:disabled + .toggle__track::before{background:var(--color-surface-sunken);box-shadow:none}
+.toggle input:disabled + .toggle__track .toggle__thumb{background:var(--color-text-disabled);box-shadow:none}
+.toggle input:disabled ~ .toggle__text{color:var(--color-text-disabled)}
+
+/* Slider. A 4px track and a 16px square thumb in a 48px target. */
+.slider{position:relative;width:var(--size-card);height:var(--size-target);display:flex;align-items:center}
+.slider input[type="range"]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:var(--size-target);margin:0;background:transparent;cursor:pointer;
+}
+.slider input[type="range"]::-webkit-slider-runnable-track{
+  height:var(--size-track);
+  background:linear-gradient(to right,
+    var(--color-action-primary) 0 var(--pct, 40%),
+    var(--color-border-subtle) var(--pct, 40%) 100%);
+}
+.slider input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:var(--size-thumb);height:var(--size-thumb);box-sizing:border-box;
+  margin-top:calc((var(--size-track) - var(--size-thumb)) / 2);
+  background:var(--color-surface-overlay);border:var(--space-edge) solid var(--color-action-primary);border-radius:0;
+}
+.slider input[type="range"]::-moz-range-track{height:var(--size-track);background:var(--color-border-subtle)}
+.slider input[type="range"]::-moz-range-progress{height:var(--size-track);background:var(--color-action-primary)}
+.slider input[type="range"]::-moz-range-thumb{
+  width:var(--size-thumb);height:var(--size-thumb);box-sizing:border-box;border-radius:0;
+  background:var(--color-surface-overlay);border:var(--space-edge) solid var(--color-action-primary);
+}
+.slider.is-focus{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+.slider.is-dragging input[type="range"]::-webkit-slider-thumb{
+  background:var(--color-action-primary);box-shadow:inset 0 0 0 var(--space-edge) var(--color-surface-overlay);
+}
+.slider.is-dragging input[type="range"]::-moz-range-thumb{
+  background:var(--color-action-primary);box-shadow:inset 0 0 0 var(--space-edge) var(--color-surface-overlay);
+}
+.slider input[type="range"]:disabled{pointer-events:none;cursor:default}
+.slider input[type="range"]:disabled::-webkit-slider-runnable-track{background:var(--color-text-secondary)}
+.slider input[type="range"]:disabled::-webkit-slider-thumb{border-color:var(--color-text-secondary)}
+.slider input[type="range"]:disabled::-moz-range-track{background:var(--color-text-secondary)}
+.slider input[type="range"]:disabled::-moz-range-progress{background:var(--color-text-secondary)}
+.slider input[type="range"]:disabled::-moz-range-thumb{border-color:var(--color-text-secondary)}
+.slider input[type="range"]:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+
+/* Container. Static. A plate holds, a rule separates. */
+.plate{
+  position:relative;width:var(--size-card);box-sizing:border-box;
+  padding:calc(var(--space-icon-pad) + var(--size-hairline));
+  /* The edge is a filled layer, not a border: a border gets clipped square at
+     the notch, so the four corners lose their edge. One hairline, cut 4. */
+  background:var(--color-border-subtle);
+  clip-path:var(--cut-corner);
+}
+.plate::before{
+  content:"";position:absolute;inset:var(--size-hairline);
+  background:var(--color-surface-overlay);
+  clip-path:var(--cut-corner);
+}
+.plate > *{position:relative;z-index:1}
+.rule{width:100%;height:var(--size-hairline);background:var(--line-3);margin:var(--space-8) 0}
+
+/* List. Rows that live on the page, not a layer that flies over it: no mask,
+   no cut, no drop — the plate already carries the edge. Row 48, glyph 24,
+   value 12, group 32. The group line is the same strong rule as §Line. */
+.list{display:flex;flex-direction:column;width:100%;box-sizing:border-box}
+/* Boxed: give a list its own hairline when two lists share one page.
+   Same layer trick as the plate — the edge is a filled backing, cut 4. */
+.list--boxed{
+  position:relative;
+  background:var(--line-3);
+  clip-path:var(--cut-corner);
+  padding:var(--size-hairline);
+}
+.list--boxed[data-outline="1"]{background:var(--line-2)}
+.list--boxed[data-outline="3"]{background:var(--line-4)}
+.list--boxed:has(.list__row[aria-selected="true"]){background:var(--line-4)}
+.list--boxed::before{
+  content:"";position:absolute;inset:var(--size-hairline);
+  background:var(--color-surface-overlay);
+  clip-path:var(--cut-corner);
+}
+.list--boxed > *{position:relative;z-index:1}
+.list__group{
+  display:flex;align-items:center;height:calc(var(--space-8) * 4);
+  padding:0 var(--space-icon-pad);
+  font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;
+  letter-spacing:.08em;text-transform:lowercase;color:var(--color-text-secondary);
+  font-synthesis:none;
+}
+.list__row{
+  position:relative;display:flex;align-items:center;gap:var(--space-icon-pad);
+  height:var(--size-target);width:100%;box-sizing:border-box;
+  padding:0 var(--space-icon-pad);border:0;background:none;cursor:pointer;text-align:left;
+  font-family:var(--font-mono);font-size:var(--type-ui);font-weight:400;
+  font-synthesis:none;color:var(--color-text-primary);
+}
+.list__row:disabled{color:var(--color-text-disabled);cursor:default}
+.list__row .glyph{flex:0 0 var(--size-mark);width:var(--size-mark);height:var(--size-mark)}
+.list__row .glyph svg{width:100%;height:100%}
+.list__value{margin-left:auto;font-size:var(--type-micro);color:var(--color-text-secondary)}
+/* The chevron is the only thing that says "this row goes somewhere".
+   No chevron = not pressable. 16px, sits after the value. */
+.list__chevron{
+  flex:0 0 16px;width:16px;height:16px;margin-left:auto;
+  color:var(--color-text-secondary);
+}
+.list__value ~ .list__chevron{margin-left:var(--space-8)}
+.list__chevron svg{width:100%;height:100%}
+.list__row:not(:disabled):hover{background:color-mix(in srgb, var(--color-text-primary) 12%, transparent)}
+.list__row:not(:disabled):active{background:color-mix(in srgb, var(--color-text-primary) 20%, transparent)}
+.list__row:disabled .list__chevron{color:var(--color-text-disabled)}
+.list__row[aria-selected="true"]{background:color-mix(in srgb, var(--color-action-primary) 14%, transparent)}
+.list__row[aria-selected="true"]::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;
+  width:var(--space-edge);background:var(--color-action-primary);
+}
+.list__row--danger{color:var(--color-feedback-danger)}
+/* The rule keeps the content width: 12 of padding on both sides, no bleed. */
+.list .rule{margin:var(--space-8) var(--space-icon-pad)}
+
+/* Menu. A list that flies out of a button: same plate, same 4px cut,
+   same 2px hard drop, so it reads as the button's own drawer. */
+.menu{
+  width:calc(var(--space-8) * 28);
+  padding:var(--space-8) 0;
+  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
+  clip-path:var(--cut-corner);
+  filter:drop-shadow(var(--space-edge) var(--space-edge) 0 color-mix(in srgb, var(--color-chrome-surround) 88%, transparent));
+  box-shadow:
+    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle)),
+    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 55%, var(--color-border-subtle));
+}
+.menu__group{
+  display:block;height:calc(var(--space-8) * 4);line-height:calc(var(--space-8) * 4);
+  padding:0 var(--space-icon-pad);
+  color:var(--color-text-secondary);font-family:var(--font-mono);font-size:var(--type-micro);
+}
+.menu__item{
+  position:relative;display:flex;align-items:center;gap:var(--space-8);
+  width:100%;height:var(--size-row);padding:0 var(--space-icon-pad);
+  border:0;background:none;text-align:left;cursor:default;
+  color:var(--color-text-primary);font-family:var(--font-mono);font-size:var(--type-ui);line-height:1;
+  font-synthesis:none;-webkit-font-smoothing:none;
+}
+/* 40 face, 48 hit: the probe is invisible, same as the buttons. */
+.menu__item::after{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:max(100%,var(--size-target))}
+.menu__item .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm);flex:none}
+.menu__item .glyph svg{width:100%;height:100%}
+.menu__item .menu__label{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.menu__item:active{background:var(--color-surface-sunken)}
+.menu__item:focus-visible{outline:var(--space-edge) solid var(--color-action-primary);outline-offset:calc(var(--space-edge) * -1)}
+.menu__item .menu__hint{padding-left:var(--space-label-gap);color:var(--color-text-secondary);white-space:nowrap}
+@media (hover:hover){.menu__item:not(:disabled):hover{background:var(--color-surface-sunken)}}
+@media (hover:hover){.menu__item:not(:disabled):hover .menu__label{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}}
+.menu__item[aria-checked="true"] .menu__label{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.menu__item.is-focus{outline:var(--focus-width) solid var(--focus-color);outline-offset:calc(var(--focus-width) * -1)}
+.menu__item[aria-checked="true"]{background:color-mix(in srgb, var(--color-action-primary) 14%, transparent)}
+.menu__item[aria-checked="true"]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--space-edge);background:var(--color-action-primary)}
+.menu__item--danger{color:var(--color-feedback-danger)}
+.menu__item:disabled{color:var(--color-text-disabled);cursor:default}
+.menu__sep{height:var(--size-hairline);margin:var(--space-8) 0;background:var(--line-2)}
+
+/* Menu — setting row（R88，§4.2）：整行是开关的 hit area，文字在左、Toggle 在右。 */
+.menu__row{
+  position:relative;display:flex;align-items:center;gap:var(--space-8);
+  width:100%;min-height:var(--size-target);padding:0 var(--space-icon-pad);
+  cursor:pointer;user-select:none;
+  color:var(--color-text-primary);font-family:var(--font-mono);font-size:var(--type-ui);line-height:1;
+  font-synthesis:none;-webkit-font-smoothing:none;
+}
+.menu__row .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm);flex:none}
+.menu__row .glyph svg{width:100%;height:100%}
+.menu__row .menu__label{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.menu__row:active{background:var(--color-surface-sunken)}
+@media (hover:hover){.menu__row:hover{background:var(--color-surface-sunken)}}
+.menu__row:has(input:focus-visible){outline:var(--focus-width) solid var(--focus-color);outline-offset:calc(var(--focus-width) * -1)}
+
+/* Menu — sheet. Phone form: full width, rises from the bottom, tap not hover.
+   Rows are 56 so the whole row is the target; there is no 48 probe here. */
+.menu--sheet{
+  width:100%;
+  padding:var(--space-8) 0 0;
+}
+.menu--sheet .menu__item{
+  height:calc(var(--space-8) * 7);
+  padding:0 calc(var(--space-8) * 2);
+  gap:calc(var(--space-8) * 2);
+  font-size:calc(var(--type-ui) + var(--space-edge));
+}
+.menu--sheet .menu__item::after{display:none}
+.menu--sheet .menu__item .glyph{width:var(--size-icon);height:var(--size-icon)}
+.menu--sheet .menu__item .menu__label{font-size:calc(var(--type-ui) + var(--space-edge))}
+.menu--sheet .menu__row{
+  height:calc(var(--space-8) * 7);
+  padding:0 calc(var(--space-8) * 2);
+  gap:calc(var(--space-8) * 2);
+}
+.menu--sheet .menu__row .glyph{width:var(--size-icon);height:var(--size-icon)}
+.menu--sheet .menu__row .menu__label{font-size:calc(var(--type-ui) + var(--space-edge))}
+/* R89：夜主题下关态槽与 sheet 面板同色（1.04:1），升描边到 outline-3 让形状可辨；
+   昼主题开态拇指随 text-primary 变深墨，改奶油以便「紫槽 + 亮拇指」两侧同款。 */
+.menu__row .toggle__track{
+  /* sheet 底与空槽同色（1.04:1），轮廓用 L3 并加厚到 2px：本色加厚 + 面内缩，台阶处一样闭合。 */
+  background:var(--line-4);
+  --cut-inset:calc(var(--line-w1) * 2);
+}
+html[data-mode="day"] .menu__row .toggle input:checked + .toggle__track .toggle__thumb{
+  background:linear-gradient(180deg,var(--sheen-strong) 0 55%,transparent 55% 100%),var(--color-sand-200);
+}
+.menu--sheet .menu__group{
+  display:flex;align-items:center;justify-content:flex-start;
+  height:calc(var(--space-8) * 4);
+  color:var(--color-text-secondary);
+  font-size:var(--type-ui);
+}
+.menu--sheet .menu__item:not(:disabled):active{background:color-mix(in srgb, var(--color-surface-overlay) 58%, var(--color-surface-default))}
+.menu__cancel{
+  width:100%;height:calc(var(--space-8) * 7);
+  border:0;cursor:default;
+  color:var(--color-text-primary);
+  font-family:var(--font-mono);font-size:calc(var(--type-ui) + var(--space-edge));
+  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
+  clip-path:var(--cut-corner);
+  filter:drop-shadow(var(--space-edge) var(--space-edge) 0 color-mix(in srgb, var(--color-chrome-surround) 88%, transparent));
+  box-shadow:
+    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle)),
+    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 55%, var(--color-border-subtle));
+}
+/* Day: the sunken edge drops to a soft ink line — pure chrome-island reads as a black bar on cream. */
+:root[data-mode='day'] .menu__cancel{
+  box-shadow:
+    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-border-subtle) 62%, transparent),
+    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-border-subtle) 40%, transparent);
+}
+
+/* Menu — long-press. Sits next to the finger, points at what was held,
+   not stuck to the bottom. Width is fixed so the tip can be centred on any row. */
+.menu--context{
+  width:calc(var(--space-8) * 30);
+  padding:var(--space-8) 0;
+}
+.menu--context .menu__item{
+  height:calc(var(--space-8) * 6);
+  padding:0 calc(var(--space-8) * 1.75);
+  gap:calc(var(--space-8) + var(--space-edge));
+  font-size:calc(var(--type-ui) + var(--space-edge));
+}
+.menu--context .menu__item::after{display:none}
+.menu--context .menu__item .glyph{width:calc(var(--size-icon-sm) * 1.25);height:calc(var(--size-icon-sm) * 1.25)}
+.menu--context .menu__item:not(:disabled):active{background:color-mix(in srgb, var(--color-surface-overlay) 58%, var(--color-surface-default))}
+/* Pixel tip: three 2px steps, same plate colour, outside the card's clip. */
+.ctx-tip{
+  position:absolute;left:50%;bottom:calc(var(--space-1) * -4.5);
+  width:calc(var(--space-8) * 1.5);height:calc(var(--space-1) * 4.5);
+  transform:translateX(-50%);
+  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
+  clip-path:polygon(0 0,100% 0,100% 33%,67% 33%,67% 67%,33% 67%,33% 100%,0 100%);
+}
+.ctx{position:relative;display:inline-block}
+.ctx--up .ctx-tip{top:calc(var(--space-1) * -4.5);bottom:auto;transform:translateX(-50%) rotate(180deg)}
+
+
+/* ---------------------------------------------------------------
+   Alert · plate + left accent + media slot
+   64 inline media · 96 banner media · 32 compact media
+   Accent is a 4px left bar, never a full-bleed tint.
+   --------------------------------------------------------------- */
+.notice{
+  position:relative;display:flex;gap:var(--space-icon-pad);align-items:flex-start;
+  width:100%;max-width:calc(var(--space-8) * 60);
+  box-sizing:border-box;padding:var(--space-icon-pad);
+  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
+  clip-path:var(--cut-corner);
+  filter:drop-shadow(var(--space-edge) var(--space-edge) 0 color-mix(in srgb, var(--color-chrome-surround) 88%, transparent));
+  box-shadow:
+    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle)),
+    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 55%, var(--color-border-subtle));
+}
+.notice::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;
+  width:calc(var(--space-edge) * 2);
+  background:var(--notice-accent, var(--color-feedback-info));
+}
+.notice--info{--notice-accent:var(--color-feedback-info)}
+.notice--success{--notice-accent:var(--color-feedback-success)}
+.notice--warning{--notice-accent:var(--color-feedback-warning)}
+.notice--danger{--notice-accent:var(--color-feedback-danger)}
+
+.notice__media{
+  flex:0 0 auto;display:grid;place-items:center;overflow:hidden;
+  width:calc(var(--space-8) * 8);height:calc(var(--space-8) * 8);
+  background:var(--color-surface-sunken);
+  box-shadow:inset 0 0 0 var(--size-hairline) var(--color-border-subtle);
+}
+.notice__media img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.notice__media .glyph{width:var(--size-icon);height:var(--size-icon);color:var(--notice-accent, var(--color-text-secondary))}
+
+.notice__body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:var(--space-1)}
+.notice__title{
+  margin:0;font-family:var(--font-mono);text-transform:none;
+  font-size:calc(var(--type-ui) + var(--space-edge));line-height:1.3;
+  color:var(--color-text-primary);
+}
+.notice__text{margin:0;font-size:var(--type-ui);line-height:1.6;color:var(--color-text-secondary)}
+.notice__actions{display:flex;flex-wrap:wrap;gap:var(--space-label-gap);margin-top:var(--space-8)}
+.notice__actions .btn:not([aria-pressed="true"])::before{background:var(--color-surface-sunken)}
+
+.notice__close{
+  position:relative;flex:0 0 auto;display:grid;place-items:center;
+  width:calc(var(--space-8) * 3);height:calc(var(--space-8) * 3);
+  margin:calc(var(--space-8) * -0.5) calc(var(--space-8) * -0.5) 0 0;
+  border:0;cursor:default;background:none;color:var(--color-text-secondary);
+}
+.notice__close::after{content:"";position:absolute;inset:calc(var(--space-8) * -1 - var(--space-1))}
+.notice__close .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+
+/* Banner: media spans the plate, body sits under it. */
+.notice--banner{flex-direction:column;gap:0;padding:0}
+.notice--banner .notice__media{
+  width:100%;height:calc(var(--space-8) * 12);
+  box-shadow:inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 72%, var(--color-border-subtle));
+}
+.notice--banner .notice__body{
+  padding:var(--space-icon-pad);
+  gap:var(--space-1);
+}
+.notice--banner .notice__close{
+  position:absolute;top:var(--space-8);right:var(--space-8);margin:0;
+  background:color-mix(in srgb, var(--color-chrome-island) 55%, transparent);
+}
+
+/* Compact: 32 media, one-line title, no actions row by default. */
+.notice--compact{align-items:center;gap:var(--space-8);padding:var(--space-8) var(--space-icon-pad)}
+.notice--compact .notice__media{width:calc(var(--space-8) * 4);height:calc(var(--space-8) * 4)}
+.notice--compact .notice__title{font-size:var(--type-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice--compact .notice__actions{margin-top:0}
+.notice--compact .notice__close{margin:0}
+
+:root[data-mode='day'] .notice--banner .notice__media{
+  box-shadow:inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-border-subtle) 62%, var(--color-surface-sunken));
+}
+:root[data-mode='day'] .notice--banner .notice__close{
+  background:color-mix(in srgb, var(--color-border-subtle) 34%, transparent);
+}
+:root[data-mode='day'] .notice{
+  box-shadow:
+    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-border-subtle) 78%, var(--color-surface-sunken)),
+    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-border-subtle) 55%, var(--color-surface-sunken));
+}
+
+
+/* ---------------------------------------------------------
+   Alert dialog · modal confirm, optional media
+   400 plate / media 120 banner / badge 40
+   Accent maps to feedback-*, same as .notice
+   --------------------------------------------------------- */
+.alert-dialog__scrim[hidden]{display:none}
+.alert-dialog__scrim{
+  position:fixed;inset:0;display:grid;place-items:center;
+  padding:var(--space-icon-pad);
+  background:color-mix(in srgb, var(--color-chrome-island) 66%, transparent);
+}
+.alert-dialog{
+  position:relative;display:flex;flex-direction:column;
+  width:100%;max-width:calc(var(--space-8) * 50);
+  box-sizing:border-box;overflow:hidden;
+  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
+  clip-path:var(--cut-corner);
+  filter:drop-shadow(var(--space-edge) var(--space-edge) 0 color-mix(in srgb, var(--color-chrome-surround) 88%, transparent));
+  box-shadow:
+    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle)),
+    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 55%, var(--color-border-subtle));
+}
+.alert-dialog--info{--notice-accent:var(--color-feedback-info)}
+.alert-dialog--success{--notice-accent:var(--color-feedback-success)}
+.alert-dialog--warning{--notice-accent:var(--color-feedback-warning)}
+.alert-dialog--danger{--notice-accent:var(--color-feedback-danger)}
+
+.alert-dialog__media{
+  flex:0 0 auto;width:100%;height:calc(var(--space-8) * 15);
+  background:var(--color-surface-sunken);
+  box-shadow:inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 72%, var(--color-border-subtle));
+}
+.alert-dialog__media img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+
+.alert-dialog__body{
+  display:flex;flex-direction:column;gap:var(--space-label-gap);
+  padding:calc(var(--space-8) * 2.5) calc(var(--space-8) * 2.5) calc(var(--space-8) * 1.5);
+  min-width:0;
+}
+.alert-dialog__badge{
+  display:grid;place-items:center;
+  width:calc(var(--space-8) * 5);height:calc(var(--space-8) * 5);
+  background:color-mix(in srgb, var(--notice-accent, var(--color-feedback-info)) 16%, var(--color-surface-default));
+  box-shadow:inset 0 0 0 var(--space-edge) var(--notice-accent, var(--color-feedback-info));
+}
+.alert-dialog__badge .glyph{width:calc(var(--size-icon-sm) * 1.25);height:calc(var(--size-icon-sm) * 1.25);color:var(--notice-accent, var(--color-text-primary))}
+
+.alert-dialog__close{
+  position:absolute;top:var(--space-8);right:var(--space-8);display:grid;place-items:center;
+  width:calc(var(--space-8) * 3);height:calc(var(--space-8) * 3);
+  border:0;background:none;color:var(--color-text-secondary);cursor:default;z-index:2;
+}
+.alert-dialog__close::after{content:"";position:absolute;inset:calc(var(--space-8) * -1 - var(--space-1))}
+.alert-dialog__close .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+.alert-dialog__meta{
+  display:flex;justify-content:space-between;gap:var(--space-8);
+  margin:0;font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.4;
+  color:var(--color-text-secondary);text-transform:none;
+}
+.alert-dialog__title{
+  margin:0;font-family:var(--font-mono);font-weight:400;font-synthesis:none;text-transform:none;
+  font-size:var(--type-heading-s);line-height:1.25;
+  color:var(--color-text-primary);
+}
+.alert-dialog__text{margin:0;font-size:var(--type-ui);line-height:1.55;color:var(--color-text-secondary)}
+
+.alert-dialog__actions{
+  display:flex;gap:var(--space-8);
+  padding:0 calc(var(--space-8) * 2.5) calc(var(--space-8) * 2.5);
+}
+.alert-dialog__actions .btn{flex:1 1 0;min-width:0;justify-content:center;padding:0}
+/* Secondary keys sit on the plate: drop one step to sunken so the face reads. */
+.alert-dialog__actions .btn:not([aria-pressed="true"])::before{background:var(--color-surface-sunken)}
+.alert-dialog--danger .alert-dialog__actions .btn[aria-pressed="true"]::before{
+  background:var(--color-feedback-danger);
+}
+
+/* 390 phone: same plate, tighter padding, actions stack */
+@media (max-width: 480px){
+  .alert-dialog{max-width:none}
+  .alert-dialog__body{padding:var(--space-icon-pad) var(--space-icon-pad) var(--space-8)}
+  .alert-dialog__actions{padding:0 var(--space-icon-pad) var(--space-icon-pad);flex-direction:column-reverse}
+  .alert-dialog__actions .btn{flex:0 0 auto}
+}
+
+:root[data-mode='day'] .alert-dialog__scrim{
+  background:color-mix(in srgb, var(--color-chrome-island) 40%, transparent);
+}
+:root[data-mode='day'] .alert-dialog{
+  box-shadow:
+    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-border-subtle) 78%, var(--color-surface-sunken)),
+    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-border-subtle) 55%, var(--color-surface-sunken));
+}
+:root[data-mode='day'] .alert-dialog__media{
+  box-shadow:inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-border-subtle) 62%, var(--color-surface-sunken));
+}
+
+/* Icon-only, refinements that must outrank the shared button rules.
+   Selected primary sinks one step of the same violet instead of drawing a
+   second ring; disabled stays a key: sunken plate plus a 1px contour. */
+.btn--icon.btn--primary[aria-pressed="true"]::before{--btn-face:var(--color-action-primary-pressed)}
+.btn--icon:disabled::before{
+  background:var(--color-surface-sunken);
+  box-shadow:inset 0 0 0 var(--line-w1) var(--line-1);
+  filter:none;
+}

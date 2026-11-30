@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:#0A0807;overflow:hidden}
+#f{border:0;position:absolute;top:0;left:0}
+#ruler{position:absolute;top:0;height:900px;left:240px;width:1px;background:#FF7A00;opacity:.9;z-index:9;pointer-events:none}
+#r1{position:absolute;top:0;height:900px;left:212px;width:1px;background:#00E5FF;opacity:.6;z-index:9}
+#lab{position:absolute;top:6px;left:246px;z-index:9;color:#FF7A00;font:12px/1 monospace}
+</style></head>
+<body>
+<iframe id="f" src="../storybook.html" width="1440" height="900"></iframe>
+<div id="r1"></div><div id="ruler"></div><div id="lab">x=240 (nav 212 + 28)</div>
+<script>
+document.getElementById('f').addEventListener('load',function(){
+  try{this.contentWindow.scrollTo(0,690);}catch(e){document.getElementById('lab').textContent='blocked: '+e.message;}
+});
+</script>
+</body></html>

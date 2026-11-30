@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory House — Design System</title>
+<meta name="description" content="A pixel room design system: colors, atoms, components, and one assembled scene.">
+<!-- Catalog for the same tokens as memory_house_base.html. English. -->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* 字体声明统一在 tokens.css，这里不再重复 Silkscreen */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%;background:var(--color-chrome-surround);color:var(--color-text-primary)}
+body{font-family:var(--font-text);font-size:var(--type-body-size);line-height:var(--type-body-leading);font-weight:var(--type-body-weight);font-synthesis:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a.btn{text-decoration:none}
+button:focus,a.btn:focus{outline:none}
+button:focus-visible,a.btn:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--type-pixel-xs);line-height:16px;color:var(--color-action-primary)}
+.shell{display:grid;grid-template-columns:212px 1fr;min-height:100vh;padding-top:28px;border-top:1px solid var(--color-border-subtle)}
+nav{position:sticky;top:0;height:100vh;height:100dvh;padding:28px 10px 28px 22px;background:var(--color-surface-overlay);border-right:var(--space-edge) solid var(--color-border-subtle);overflow:auto;z-index:5}
+nav .brand{display:block;margin-bottom:24px;color:var(--color-action-primary);text-decoration:none;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;line-height:1.3;font-synthesis:none;-webkit-font-smoothing:none}
+nav .nav-label{margin:0 0 10px;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
+.nav-chapter{margin-bottom:0}
+.nav-chapter > a{display:flex;align-items:center;gap:7px;padding:var(--space-8) 0;color:var(--color-text-primary);text-decoration:none;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;font-synthesis:none;-webkit-font-smoothing:none;cursor:pointer}
+.nav-chapter > a:hover,.nav-chapter.is-current > a{color:var(--color-action-primary)}
+.nav-chapter > a .no{color:var(--color-text-secondary)}
+.nav-chapter > a em{flex:0 0 16px;margin-left:auto;text-align:right;font-style:normal;color:var(--color-text-secondary);font-size:var(--type-pixel-sm)}
+.nav-chapter.is-current > a .no{color:var(--color-action-primary)}
+.nav-chapter ul{display:none;list-style:none;margin:0 0 8px;padding:2px 0 4px 26px;border-left:var(--space-edge) solid var(--color-border-subtle)}
+.nav-chapter.is-open ul{display:block}
+.nav-chapter ul a{position:relative;display:block;color:var(--color-text-secondary);text-decoration:none;font-size:var(--type-body-size);line-height:24px;padding:0}
+.nav-chapter ul a::before{content:"";position:absolute;left:-12px;top:10px;width:4px;height:4px;background:var(--color-border-subtle)}
+.nav-chapter ul a:hover{color:var(--color-text-primary)}
+.nav-chapter ul a[aria-current="page"]{color:var(--color-text-primary)}
+.nav-chapter ul a[aria-current="page"]::before{background:var(--color-action-primary)}
+.nav-open{display:flex;align-items:center;justify-content:center;margin-top:24px;padding-top:0;border-top:var(--space-edge) solid var(--color-border-subtle);color:var(--color-action-primary);text-decoration:none}
+nav a:not(.brand):focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:2px}
+main{margin-left:28px;width:auto;max-width:none;padding:28px 28px 96px 0}
+/* 首屏 = 夜地上的一块亮面。底色是 surround，中间那块紫是"房间的光"，
+   四边用 2px 方点（= 1 逻辑格）的 Bayer 抖动带从实到无，不用渐变、不用透明度叠色。 */
+.hero{position:relative;overflow:hidden;background:var(--color-chrome-surround);border:0;height:100vh;height:100svh;min-height:620px}
+.hero-light{position:absolute;inset:0;z-index:1;pointer-events:none;animation:heroLightIn .28s steps(14,end) both}
+.hero-mat{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;image-rendering:pixelated;image-rendering:crisp-edges}
+.hero-room{position:absolute;left:14%;right:14%;top:10%;bottom:22%;background:var(--color-surface-default)}
+.hero-center{position:absolute;z-index:3;left:16.667%;top:26%;width:460px;display:block}
+.hero-copy{width:100%;text-align:left}
+.hero .eyebrow{font-family:var(--font-pixel);font-size:16px;color:var(--color-action-primary);font-synthesis:none;-webkit-font-smoothing:none;line-height:1}
+.hero h1{margin-top:16px;font-family:var(--font-pixel);font-size:64px;font-weight:400;line-height:1;font-synthesis:none;-webkit-font-smoothing:none;color:var(--color-text-primary)}
+.hero .deck{margin:18px 0 0;max-width:460px;color:var(--color-text-secondary);font-size:var(--type-body-size);line-height:1.45}
+.hero-actions{display:flex;justify-content:flex-start;gap:12px;margin-top:16px}
+.hero-lang{position:absolute;z-index:6;top:20px;right:20px;display:flex}
+.hero .btn,nav .nav-open{isolation:isolate}
+.hero .btn::before,nav .nav-open::before{z-index:-1}
+.hero-pieces{position:absolute;inset:0;z-index:2}
+.hero-piece{pointer-events:auto}
+.hero-row{display:contents}
+.hero-piece{position:absolute;width:max-content;line-height:0}
+.hero-piece[data-piece="cat"]::after,.hero-piece[data-piece="character"]::after,.hero-piece[data-piece="detail"]::after{content:"";position:absolute;left:4px;right:4px;bottom:-2px;height:2px;background:rgba(0,0,0,.35)}
+.hero-piece canvas{display:block;border:0;image-rendering:pixelated;image-rendering:crisp-edges}
+/* 入场：只有逐格揭示（clip 从底往上，steps 分格）与位移，禁缩放、禁淡入。
+   顺序按离视点远近：地面 4 件先亮 → 墙面 4 件 → 灯最后。总长 0.76 秒，压在工单上限之内。 */
+@keyframes heroLightIn{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes heroPieceIn{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes heroTextIn{from{translate:0 4px}to{translate:0 0}}
+.hero-piece{animation:heroPieceIn .28s steps(16,end) both}
+.hero-piece[data-piece="cat"]{animation-delay:.06s}
+.hero-piece[data-piece="palette"]{animation-delay:.12s}
+.hero-piece[data-piece="atoms"]{animation-delay:.18s}
+.hero-piece[data-piece="detail"]{animation-delay:.24s}
+.hero-piece[data-piece="frame"]{animation-delay:.30s}
+.hero-piece[data-piece="character"]{animation-delay:.36s}
+.hero-piece[data-piece="window"]{animation-delay:.42s}
+.hero-piece[data-piece="lamp"]{animation-delay:.48s}
+.hero .eyebrow{animation:heroTextIn .3s steps(2,end) both .16s}
+.hero h1{animation:heroTextIn .3s steps(2,end) both .22s}
+.hero .deck{animation:heroTextIn .3s steps(2,end) both .28s}
+.hero-actions{animation:heroTextIn .3s steps(2,end) both .34s}
+.hero-foot{animation:heroTextIn .3s steps(2,end) both .40s}
+.hero-lang{animation:heroTextIn .3s steps(2,end) both .44s}
+/* hover：抬升 2 逻辑格，亮度 +12%，影不跟随。用独立 translate 属性，
+   入场用 clip-path，hover 用独立的 translate 属性，两者不抢同一个属性 —— §ANIM hover */
+.hero-piece canvas{transition:translate .15s linear}
+.hero-piece:hover canvas{translate:0 -4px}
+@media (prefers-reduced-motion:reduce){.hero-light,.hero-piece,.hero .eyebrow,.hero h1,.hero .deck,.hero-actions,.hero-foot{animation:none}}
+/* 立面重排（R35）：挂 4 件顶沿压挂线 0.13H，地 4 件底沿压地平线 0.72H；
+   灌口不混档 —— 六件统一 3×，atoms / palette 两条是 1× 界面条，不算物件档。
+   面板 .hero-room 是 left/right 14%、top 10%、bottom 22%，改那一处必须同步改 mat 的 ROOM 常量。 */
+.hero-piece[data-piece="lamp"]{left:16%;top:16%}
+.hero-piece[data-piece="frame"]{left:30%;top:16%}
+.hero-piece[data-piece="window"]{left:58%;top:16%}
+.hero-piece[data-piece="character"]{left:78%;top:16%}
+.hero-piece[data-piece="palette"]{left:15%;bottom:28%}
+.hero-piece[data-piece="cat"]{left:32%;bottom:28%}
+.hero-piece[data-piece="atoms"]{left:42%;bottom:28%}
+.hero-piece[data-piece="detail"]{left:60%;bottom:28%}
+/* 显示尺寸 = 逻辑 × 3，由 calc 语义导出，不在 tokens 增设变量（§TIER:317） */
+.hero-piece[data-piece="lamp"] canvas{width:calc(16px * 3);height:calc(13px * 3)}
+.hero-piece[data-piece="atoms"] canvas{width:200px;height:24px}
+.hero-piece[data-piece="frame"] canvas{width:calc(24px * 3);height:calc(30px * 3)}
+.hero-piece[data-piece="palette"] canvas{width:160px;height:8px}
+.hero-piece[data-piece="window"] canvas{width:calc(74px * 3);height:calc(84px * 3)}
+.hero-piece[data-piece="character"] canvas{width:calc(24px * 3);height:calc(38px * 3)}
+.hero-piece[data-piece="cat"] canvas{width:calc(16px * 3);height:calc(12px * 3)}
+.hero-piece[data-piece="detail"] canvas{width:calc(34px * 3);height:calc(34px * 3)}
+.hero-foot{position:absolute;left:16.667%;transform:none;bottom:32px;z-index:4;display:grid;grid-template-columns:repeat(4,max-content);gap:48px;align-items:center;height:48px;padding:0}
+.hero-foot div{display:flex;align-items:baseline;gap:var(--space-icon-pad);padding:0}
+.hero-foot div:last-child{border-right:0}
+.hero-foot b{font-family:var(--font-pixel);font-size:var(--type-pixel-md);font-weight:400;line-height:1;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
+.hero-foot span{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
+.hero-chapters{display:inline-flex;align-items:center;gap:8px;height:32px;color:var(--color-text-primary);text-decoration:none;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;font-synthesis:none;-webkit-font-smoothing:none}
+.hero-chapters:hover{color:var(--color-action-primary);translate:0 -2px}
+.hero-chapters:hover b,.hero-chapters:hover span{color:var(--color-action-primary)}
+.hero-chapters .arrow-down{display:block;width:16px;height:16px;color:var(--color-action-primary);image-rendering:pixelated}
+.hero-chapters:hover .arrow-down{color:var(--color-action-primary)}
+section{padding:36px 0 8px;margin-top:8px;scroll-margin-top:24px}
+section h2,section h3,section h4{font-family:var(--font-pixel);font-weight:400;line-height:1;font-synthesis:none;-webkit-font-smoothing:none}
+section h2{font-size:var(--type-pixel-md)}
+section h3,section h4{font-size:var(--type-pixel-md);color:var(--color-text-primary)}
+.chapter{padding-top:56px;border-top:var(--space-edge) solid var(--color-border-subtle);margin-top:20px}
+.chapter h2{font-size:var(--type-pixel-lg)}
+.chapter .chapter-no{margin-bottom:10px;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;color:var(--color-action-primary);font-synthesis:none;-webkit-font-smoothing:none}
+section .lead{margin-top:10px;color:var(--color-text-secondary);font-size:var(--type-body-size);line-height:1.45;max-width:42em}
+.grid{display:flex;flex-wrap:wrap;gap:var(--space-8);margin-top:18px}
+.swatch{width:88px}
+.swatch i{display:block;height:48px;border:var(--space-edge) solid var(--color-border-subtle)}
+.swatch b,.swatch span{display:block;margin-top:6px;font-weight:500}
+.swatch b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;font-size:var(--type-pixel-sm);font-synthesis:none;-webkit-font-smoothing:none}
+.swatch span{color:var(--color-text-secondary);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--type-pixel-xs);line-height:16px}
+.rows{margin-top:18px;display:grid;gap:0;border-top:var(--space-edge) solid var(--color-border-subtle)}
+.row{display:grid;grid-template-columns:168px 1fr auto;gap:16px;align-items:center;min-height:44px;border-bottom:var(--size-hairline) solid var(--color-border-subtle)}
+#role-rows .row{grid-template-columns:288px minmax(0,1fr) 88px}
+#role-rows .row .name code{white-space:nowrap}
+.row i{width:28px;height:28px;display:block;border:var(--space-edge) solid var(--color-border-subtle)}
+.row .name{display:flex;align-items:center;gap:10px}
+.row em{font-style:normal;color:var(--color-text-secondary);font-size:var(--type-pixel-sm)}
+.states{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;align-items:flex-end}
+.states.start{align-items:flex-start}
+#alpha-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:start}
+#alpha-row figure{min-width:0}
+#alpha-row figcaption{margin-top:8px}
+#alpha-row figcaption b{display:block;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;line-height:1.2;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
+#alpha-row figcaption span{display:block;margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--type-pixel-xs);line-height:16px;color:var(--color-text-secondary)}
+.states figcaption{font-size:var(--type-pixel-sm);line-height:1.5}
+#icon-row{display:grid;grid-template-columns:repeat(7,88px);gap:20px;align-items:end}
+#icon-states{display:grid;grid-template-columns:repeat(2,88px);gap:20px;align-items:end}
+#button-states{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
+#button-states .btn::after,#button-states .demo-tool::after{width:max(calc(100% + 18px),calc(var(--size-target) + 2px));height:max(calc(100% + 18px),calc(var(--size-target) + 2px))}
+.button-tier-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:start}
+.button-tier-row figure{min-width:0}
+.rows .row strong{color:var(--color-text-primary);font-weight:700}
+.rows .row > span{text-align:right}
+.label-rows .row{min-height:60px}
+.label-rows .row p{margin:0}
+.label-rows .row .note{color:var(--color-text-secondary);font-size:var(--type-pixel-sm)}
+.field-stack{display:flex;flex-direction:column}
+.on-wall{background:var(--color-surface-default);padding:16px;border:var(--space-edge) solid var(--color-border-subtle)}
+.kicker{margin-top:22px;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;color:var(--color-action-primary);font-synthesis:none;-webkit-font-smoothing:none}
+.empty-figure{margin-top:18px}
+.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:36px 24px;background:var(--color-surface-overlay);border:var(--space-edge) solid var(--color-border-subtle)}
+.empty-state .glyph{color:var(--color-action-primary)}
+.empty-state .glyph svg{width:24px;height:24px}
+.empty-state h4{font-family:var(--font-pixel);font-size:var(--type-pixel-md);font-weight:400;line-height:1.1;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
+.empty-state p{max-width:34em;margin:0;color:var(--color-text-secondary);font-size:var(--type-body-size);line-height:1.5}
+.tools.sheet{position:static}
+figure{margin:0}
+figcaption{margin-top:8px;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1.2;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;border:var(--space-edge) solid var(--color-border-subtle)}
+canvas.card-art{border:0}
+.phone{
+  margin-top:18px;width:var(--size-stage-width);max-width:100%;background:var(--color-surface-default);position:relative;overflow:hidden;
+  border:var(--space-edge) solid var(--color-border-subtle);
+}
+.popup-frame{height:280px}
+.popup-frame.card{height:560px}
+.popup-frame .popup{top:0;bottom:0}
+#stage-phone{height:360px}
+.phone .hint{top:120px}
+.system-sample{font-family:var(--font-system);font-weight:var(--type-status-weight);font-size:var(--type-status-size);line-height:var(--type-status-leading)}
+.type-row{display:grid;gap:0;margin-top:18px;border-top:var(--space-edge) solid var(--color-border-subtle)}
+.sample{display:grid;grid-template-columns:160px minmax(0,1fr) 168px;gap:16px;align-items:baseline;padding:18px 0;border-bottom:var(--size-hairline) solid var(--color-border-subtle)}
+.sample .tag,.sample .meta{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;font-synthesis:none;-webkit-font-smoothing:none;white-space:nowrap}
+.sample .tag{color:var(--color-action-primary)}
+.sample .meta{color:var(--color-text-secondary);text-align:right}
+.sample .spec{font-family:var(--font-pixel);font-weight:400;line-height:1.1;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
+.sample .spec.mute{color:var(--color-text-secondary)}
+.sample .spec.body{font-family:var(--font-text);font-weight:400;line-height:1.5;text-transform:none;letter-spacing:0}
+#probe{position:absolute;visibility:hidden;pointer-events:none}
+.object-row{display:flex;flex-wrap:wrap;gap:var(--space-8);margin-top:14px;align-items:flex-start}
+.object-cell{margin:0;width:max-content;max-width:100%;background:var(--color-surface-default);border:var(--space-edge) solid var(--color-border-subtle);padding:var(--space-8);display:flex;flex-direction:column;align-items:flex-start}
+.object-cell canvas{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.object-cell.wide{width:max-content}
+.object-cell figcaption{margin-top:8px;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1.2;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none;text-align:left}
+.object-footnote{display:block;margin-top:2px;font-family:var(--font-text);font-size:var(--type-pixel-sm);line-height:1.25;color:var(--color-text-secondary);text-transform:none}
+#lamp-states{gap:var(--space-8);align-items:flex-start}
+.spec-ref{margin:6px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--type-pixel-sm);line-height:1.5;color:var(--color-text-secondary)}
+.page-legend{margin:40px 0 0;padding-top:12px;border-top:var(--size-hairline) solid var(--color-border-subtle);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--type-pixel-sm);line-height:1.5;color:var(--color-text-secondary)}
+.tier-label{margin:16px 0 0;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1.2;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
+.scene-gallery{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:var(--space-icon-pad);margin-top:18px;align-items:start}
+.scene-card{width:auto;padding:0;background:var(--color-surface-default);border:var(--space-edge) solid var(--color-border-subtle);scroll-margin-top:24px}
+.scene-art{height:auto;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:var(--space-8);padding:var(--space-icon-pad)}
+#window .scene-art{min-height:360px}
+.scene-card .object-row{margin:0;justify-content:center}
+.scene-card .object-cell{width:auto;background:transparent;border:0;padding:0}
+.scene-card .object-cell figcaption{display:none}
+.scene-copy{border-top:var(--space-edge) solid var(--color-border-subtle);padding:var(--space-8) var(--space-icon-pad) var(--space-icon-pad)}
+.scene-copy h4{font-size:var(--type-pixel-md)}
+.scene-copy .spec-ref{margin-top:8px}
+.object-card-row{display:flex;flex-wrap:wrap;gap:var(--space-icon-pad);margin-top:10px}
+.object-card{margin:0;width:280px;background:var(--color-surface-default);border:var(--space-edge) solid var(--color-border-subtle);padding:var(--space-8)}
+.object-card canvas{display:block;width:260px;max-width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border:0}
+.object-card figcaption{margin-top:8px;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1.2;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
+.frame-grid{display:flex;flex-wrap:wrap;gap:var(--space-icon-pad);margin-top:14px;align-items:start}
+.frame-strip{margin:0;width:200px;max-width:100%;background:var(--color-surface-default);border:var(--space-edge) solid var(--color-border-subtle);padding:var(--space-8);display:flex;flex-direction:column;gap:var(--space-8)}
+.frame-pair{display:flex;gap:var(--space-8);align-items:flex-start}
+.frame-cell{display:flex;flex-direction:column;gap:4px}
+.frame-cell canvas{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border:var(--space-edge) solid var(--color-border-subtle)}
+.frame-cell span{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
+.frame-strip figcaption{margin:0;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1.3;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
+.property-list{margin-top:14px;border-top:var(--space-edge) solid var(--color-border-subtle)}
+.property-list > div{display:grid;grid-template-columns:156px minmax(0,1fr);gap:12px;align-items:baseline;padding:8px 0;border-bottom:var(--size-hairline) solid var(--color-border-subtle)}
+.property-list b{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;line-height:1.2;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
+.property-list em{font-style:normal;font-size:var(--type-body-size);line-height:1.4;color:var(--color-text-secondary)}
+@media(max-width:1020px){.property-list > div{grid-template-columns:1fr;gap:4px}
+  .frame-strip{width:170px}
+}
+@media(max-width:1020px){
+  .shell{grid-template-columns:1fr}
+  nav{position:static;height:auto;border-right:0;border-bottom:var(--space-edge) solid var(--color-border-subtle);display:flex;gap:8px 16px;flex-wrap:wrap;padding:16px}
+  nav .brand,nav p{width:100%;margin:0}
+  .brand-row .brand{width:auto}
+  nav p{margin-top:8px}
+  main{margin-left:0;width:auto;max-width:none;padding:16px 16px 64px}
+  nav{display:block;min-width:0}
+  nav .nav-label{display:none}
+  .nav-chapter{display:inline-block;margin:0 16px 0 0}
+  .nav-chapter > a{padding:4px 0;font-size:var(--type-pixel-sm)}
+  .nav-chapter > a em{display:none}
+  .nav-chapter ul{display:none}
+  .nav-open{margin-top:12px;padding-top:10px}
+  main{min-width:0}
+  .hero{height:auto;min-height:0;overflow:hidden;background:var(--color-surface-default)}
+  .hero-light{display:none}
+  .hero-center{position:static;transform:none;width:auto;height:auto;padding:40px 16px 0}
+  .hero-copy{width:100%}
+  .hero .deck{max-width:560px}
+  .hero-pieces{position:static;display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 6px 16px;pointer-events:auto}
+  .hero-row{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;width:100%}
+  .hero-piece{position:static;width:max-content}
+  .hero-piece canvas{animation:none}
+  .hero-piece[data-piece="lamp"],.hero-piece[data-piece="atoms"],.hero-piece[data-piece="frame"],.hero-piece[data-piece="palette"],.hero-piece[data-piece="window"],.hero-piece[data-piece="character"],.hero-piece[data-piece="cat"],.hero-piece[data-piece="detail"]{left:auto;top:auto;position:static}
+  .hero-foot{position:static;left:auto;transform:none;width:100%;grid-template-columns:1fr 1fr;height:auto;gap:12px 24px;padding:16px 16px 0}
+  #icon-row{grid-template-columns:repeat(3,88px)}
+  .button-tier-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #alpha-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .object-cell{padding:4px}
+  .scene-gallery{grid-template-columns:minmax(0,1fr)}
+  .scene-art{min-height:0}
+  main{width:100%;max-width:100vw}
+  section{min-width:0;max-width:100%}
+  .lead,.spec-ref{max-width:100%;overflow-wrap:anywhere}
+  .sample{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0}
+  .sample .meta{text-align:left}
+  .row{grid-template-columns:1fr}
+  #role-rows .row{grid-template-columns:1fr}
+  #role-rows .row .name code{white-space:normal}
+
+}
+
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);margin-bottom:24px}
+.brand-row .brand{margin-bottom:0}
+.lang-toggle{display:inline-flex;align-items:stretch;border:var(--space-edge) solid var(--color-border-subtle);background:var(--color-surface-overlay);padding:0;flex:none}
+.lang-toggle span{display:block;padding:5px 6px;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
+html[data-lang="zh"] .lang-toggle .zh,html:not([data-lang="zh"]) .lang-toggle .en{background:var(--color-surface-sunken);color:var(--color-action-primary)}
+.lang-note{margin:8px 0 0;font-size:var(--type-pixel-sm);line-height:1.5;color:var(--color-text-secondary)}
+html[data-lang="zh"] .type-display,html[data-lang="zh"] .type-title,html[data-lang="zh"] .type-label,html[data-lang="zh"] .tier-label{font-family:var(--font-text);font-weight:700;letter-spacing:0}
+html[data-lang="zh"] .nav-chapter > a,html[data-lang="zh"] .nav-chapter ul a{font-family:var(--font-text);font-weight:700;letter-spacing:0}
+.lang-toggle .zh{font-size:var(--type-pixel-xs);line-height:16px}   /* R32 补：Silkscreen 无 CJK 字形，「中」实际落 Fusion Pixel 12，12 才是它的网格；EN 仍 16 */
+html[data-lang="zh"] .brand{font-family:var(--font-pixel);font-weight:400}
+@media (min-width:1020px) and (max-width:1279px){.hero h1{font-size:48px}}
+@media (max-width:1019px){.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div id="probe"></div>
+    <header class="hero" id="top">
+      <div class="hero-lang" id="hero-lang">
+        <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch to Chinese" aria-pressed="false"><span class="en">EN</span><span class="zh">中</span></button>
+      </div>
+      <div class="hero-center">
+        <div class="hero-copy">
+          <p class="eyebrow type-label">Room 01 / Night</p>
+          <h1 class="type-display hero-title">A room,<br>drawn in<br>pixels.</h1>
+          <p class="deck">A pixel room, its parts, and one assembled scene.</p>
+          <div class="hero-actions">
+            <a class="btn" href="memory_house_base.html"><span class="label">Open the room</span></a>
+            <a class="btn" href="#atoms"><span class="label">Seven atoms</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-pieces" aria-label="Eight room objects: four hung on the wall, four set on the floor">
+        <div class="hero-row">
+          <div class="hero-piece" data-piece="lamp"><canvas id="hero-lamp" width="16" height="13" aria-label="Wall lamp, lit"></canvas></div>
+          <div class="hero-piece" data-piece="atoms"><canvas id="hero-atoms" width="200" height="24" aria-label="Seven atoms"></canvas></div>
+          <div class="hero-piece" data-piece="frame"><canvas id="hero-frame" width="24" height="30" aria-label="Picture frame"></canvas></div>
+          <div class="hero-piece" data-piece="palette"><canvas id="hero-palette" width="160" height="8" aria-label="Twenty colour palette strip"></canvas></div>
+        </div>
+        <div class="hero-row">
+          <div class="hero-piece" data-piece="window"><canvas id="hero-window" width="74" height="84" aria-label="Window, three times"></canvas></div>
+          <div class="hero-piece" data-piece="character"><canvas id="hero-character" width="24" height="38" aria-label="Character hung on the wall"></canvas></div>
+          <div class="hero-piece" data-piece="cat"><canvas id="hero-cat" width="16" height="12" aria-label="Cat"></canvas></div>
+          <div class="hero-piece" data-piece="detail"><canvas id="hero-detail" width="34" height="34" aria-label="Window detail, three times"></canvas></div>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <div><b>20</b><span>Colors</span></div>
+        <div><b>10</b><span>Semantic</span></div>
+        <div><b>7</b><span>Atoms</span></div>
+        <div><a class="hero-chapters" href="#foundations"><b>5</b> <span>Chapters</span><!-- 5 Chapters --><svg class="arrow-down" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M7 2h2v7H6v2h2v2h4v-2h2v-2h-3V2z" fill="currentColor"/></svg></a></div>
+      </div>
+      <div class="hero-light" aria-hidden="true"><div class="hero-room"></div><canvas class="hero-mat" id="hero-mat"></canvas></div>
+    </header>
+
+<div class="shell">
+  <nav>
+    <div class="brand-row">
+      <a class="brand type-label" href="#top">Memory House</a>
+    </div>
+    <p class="nav-label">Contents</p>
+    <div class="nav-chapter">
+      <a class="type-label nav-toggle" role="button" tabindex="0" aria-expanded="false" data-chapter="foundations"><span class="no">01</span>Foundations<em>5</em></a>
+      <ul>
+        <a href="#palette">Palette</a>
+        <a href="#roles">Roles</a>
+        <a href="#alpha">Opacity</a>
+        <a href="#space">Space</a>
+        <a href="#type">Type</a>
+      </ul>
+    </div>
+    <div class="nav-chapter">
+      <a class="type-label nav-toggle" role="button" tabindex="0" aria-expanded="false" data-chapter="atoms"><span class="no">02</span>Atoms<em>7</em></a>
+      <ul>
+        <a href="#icons">Icon</a>
+        <a href="#label">Label</a>
+        <a href="#button">Button</a>
+        <a href="#input">Input</a>
+        <a href="#selection">Selection</a>
+        <a href="#slider">Slider</a>
+        <a href="#container">Container</a>
+      </ul>
+    </div>
+    <div class="nav-chapter">
+      <a class="type-label nav-toggle" role="button" tabindex="0" aria-expanded="false" data-chapter="objects"><span class="no">03</span>Objects<em>6</em></a>
+      <ul>
+        <a href="#card">Item card</a>
+        <a href="#cat">Cat</a>
+        <a href="#lamp">Lamp</a>
+        <a href="#window">Window</a>
+        <a href="#frame">Frame</a>
+        <a href="#character">Character</a>
+      </ul>
+    </div>
+    <div class="nav-chapter">
+      <a class="type-label nav-toggle" role="button" tabindex="0" aria-expanded="false" data-chapter="scenes"><span class="no">04</span>Scenes<em>2</em></a>
+      <ul>
+        <a href="#stage">Stacked</a>
+        <a href="#other-scenes">Other scenes</a>
+      </ul>
+    </div>
+    <div class="nav-chapter">
+      <a class="type-label nav-toggle" role="button" tabindex="0" aria-expanded="false" data-chapter="components"><span class="no">05</span>Components<em>4</em></a>
+      <ul>
+        <a href="#tab">Tab bar</a>
+        <a href="#hint">Hint</a>
+        <a href="#popup">Popup</a>
+        <a href="#empty">Empty state</a>
+      </ul>
+    </div>
+    <a class="btn nav-open" href="memory_house_base.html">Open room</a>
+  </nav>
+  <main>
+    <section id="foundations" class="chapter">
+      <p class="chapter-no">01</p>
+      <h2 class="type-display">Foundations</h2>
+      <p class="lead">20 colors. 10 roles. One grid.</p>
+      <p class="lead lead-ban">Chapter rule: no value outside tokens.css, no second grid, no second palette.</p>
+    </section>
+    <section id="palette">
+      <h3 class="type-title">Palette</h3>
+      <p class="lead">The 20 room colors. Pixels are the source.</p>
+      <div class="grid" id="palette-grid"></div>
+    </section>
+    <section id="roles">
+      <h3 class="type-title">Semantic</h3>
+      <p class="lead">Components read roles, not raw color.</p>
+      <div class="rows" id="role-rows"></div>
+    </section>
+    <section id="alpha">
+      <h3 class="type-title">Opacity</h3>
+      <p class="lead">Layers on the wall only.</p>
+      <div class="states" id="alpha-row"></div>
+    </section>
+    <section id="space">
+      <h3 class="type-title">Space</h3>
+      <p class="lead">1 logical px = 2 screen px. Room on the grid; chrome on screen px.</p>
+      <div class="rows" id="space-rows"></div>
+    </section>
+    <section id="type">
+      <h3 class="type-title">Type</h3>
+      <p class="lead">Silkscreen for display. DM Sans for body.</p>
+      <div class="type-row" id="type-row"></div>
+    </section>
+    <section id="atoms" class="chapter">
+      <p class="chapter-no">02</p>
+      <h2 class="type-display">Atoms</h2>
+      <p class="lead">Seven parts. One meaning each.</p>
+      <p class="lead lead-ban">Chapter rule: no radius, no shadow, no gradient on an atom.</p>
+      <div class="rows" id="atom-rows">
+        <div class="row"><strong>Icon</strong><em>Visual symbol</em><span>Default, disabled</span></div>
+        <div class="row"><strong>Label</strong><em>Any text level</em><span>Default, secondary</span></div>
+        <div class="row"><strong>Button</strong><em>Triggers an action</em><span>32 / 48 / 64. Default, pressed, selected, focus, disabled.</span></div>
+        <div class="row"><strong>Input</strong><em>Text entry</em><span>Default, focus, filled, error, disabled</span></div>
+        <div class="row"><strong>Selection</strong><em>Picks a discrete value</em><span>Unchecked, checked, focus, disabled</span></div>
+        <div class="row"><strong>Slider</strong><em>Sets a continuous value</em><span>Default, dragging, disabled</span></div>
+        <div class="row"><strong>Container</strong><em>Holds and separates</em><span>Static</span></div>
+      </div>
+    </section>
+    <section id="icons">
+      <h3 class="type-title">Icon</h3>
+      <p class="lead">24px. Current item reads Amber.</p>
+      <div class="states" id="icon-row"></div>
+      <div class="states" id="icon-states"></div>
+    </section>
+    <section id="label">
+      <h3 class="type-title">Label</h3>
+      <p class="lead">Silkscreen 16 / 24 / 32. Scale carries rank.</p>
+      <div class="rows label-rows" id="label-rows"></div>
+    </section>
+    <section id="button">
+      <h3 class="type-title">Button</h3>
+      <p class="lead">48 / 32 / 64. 4px cut, two steps. Press 2px (face and label). Focus 3px.</p>
+      <div class="states" id="button-states"></div>
+    </section>
+    <section id="input">
+      <h3 class="type-title">Input</h3>
+      <p class="lead">48 × 280. Ink plate, 2px Edge.</p>
+      <div class="states start" id="input-states"></div>
+    </section>
+    <section id="selection">
+      <h3 class="type-title">Selection</h3>
+      <p class="lead">24px box. 48px row. Check or dot.</p>
+      <p class="kicker">Check</p>
+      <div class="states" id="select-check"></div>
+      <p class="kicker">Radio</p>
+      <div class="states" id="select-radio"></div>
+    </section>
+    <section id="slider">
+      <h3 class="type-title">Slider</h3>
+      <p class="lead">4px track. 16px thumb. 48px target.</p>
+      <div class="states start" id="slider-states"></div>
+    </section>
+    <section id="container">
+      <h3 class="type-title">Container</h3>
+      <p class="lead">Ink plate. 2px Edge. 1px rule.</p>
+      <div class="states start" id="container-states"></div>
+    </section>
+    <section id="objects" class="chapter">
+      <p class="chapter-no">03</p>
+      <h2 class="type-display">Objects</h2>
+      <p class="lead">Two tiers: room sample and 130 × 90 card.</p>
+      <p class="lead lead-ban">Chapter rule: the card tier is drawn again, never scaled up from the scene tier.</p>
+    </section>
+    <section id="card">
+      <h3 class="type-title">Item card</h3>
+      <p class="lead">Popup + Amber frame + memory band.</p>
+      <p class="spec-ref">130 × 90 · §CARDART · 1 cell = 1px · half of 260 card inner width</p>
+      <div class="phone popup-frame card">
+        <div class="popup">
+          <div class="popup-sheet">
+            <button type="button" class="popup-close" data-icon="close" aria-label="Close"></button>
+            <article class="item-card">
+              <header class="card-head">
+                <h3 id="rabbit-title">Rabbit</h3>
+                <span>Kept</span>
+              </header>
+              <canvas class="card-art" id="rabbit-card" width="130" height="90"></canvas>
+              <div class="card-memory">
+                <b>Memory</b>
+                <p>She slept on the rug while the music box was still wound.</p>
+              </div>
+              <footer class="card-foot">
+                <span>Cabinet</span>
+                <span>No. 01</span>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="cat">
+      <h3 class="type-title">Cat</h3>
+      <p class="lead">Ginger cat. Wood family; §OBJECT has no cat family.</p>
+      <p class="lead">Default / Locked. Opens the item card; Locked drops to Mute.</p>
+      <h5 class="tier-label">Room tier</h5>
+      <p class="spec-ref">16 × 12 · §OBJECT · medium object · §TIER · scene tier · 4× / 2×</p>
+      <div class="object-row" id="cat-objects"></div>
+
+      <h5 class="tier-label">Card tier · static</h5>
+      <p class="spec-ref">130 × 90 · §CARDART · 1 cell = 1px · half of 260 card inner width</p>
+      <p class="spec-ref">Subject 106 × 67 · scene 16 × 10 · Δ1.1% · C / c / A = 3 steps</p>
+      <p class="spec-ref">Eyes 6 × 5 · nose 4 × 3 · claw slit 3px · 3 dark contacts: leg/belly, tail/hip, ear/head</p>
+      <div class="object-card-row" id="cat-card"></div>
+
+      <h5 class="tier-label">Frames</h5>
+      <p class="spec-ref">§ANIM · 帧表 · 4× sample; room 2× · static cells; actual playback is a 2-frame alternation</p>
+      <div class="frame-grid" id="cat-frames"></div>
+
+      <h5 class="tier-label">Walk</h5>
+      <p class="spec-ref">§MOTION · 行为 · position states, not a path animation</p>
+      <div class="property-list walk-list">
+        <div><b>Walk area</b><em>y 248–350 · x 18–166</em></div>
+        <div><b>Nodes</b><em>every 16 px · adjacent nodes only · no diagonals</em></div>
+        <div><b>Blocked</b><em>table legs 36–40 and 138–142</em></div>
+        <div><b>Turn</b><em>left / right only · horizontal flip</em></div>
+        <div><b>Step</b><em>0.6s per node · 2-frame 0.3s gait</em></div>
+        <div><b>Depth</b><em>sort by bottom y · re-sort on every node</em></div>
+      </div>
+    </section>
+    <section id="lamp">
+      <h3 class="type-title">Lamp</h3>
+      <p class="lead">Wall lamp. Metal family. Two scene states: lit / off. Operation; no card.</p>
+      <p class="spec-ref">16 × 13 · §OBJECT has no 16×13 row; measured from memory_house_base.html · §MOTION · 事件 · 4× / 2×</p>
+      <h5 class="tier-label">Room states</h5>
+      <div class="states" id="lamp-states"></div>
+      <h5 class="tier-label">Five linked changes</h5>
+      <div class="property-list event-list">
+        <div><b>1 Lamp body</b><em>A / Y → a / A</em></div>
+        <div><b>2 Beam</b><em>desk + lower third → removed</em></div>
+        <div><b>3 Wall &amp; desk</b><em>lit side +1 by LIT → base</em></div>
+        <div><b>4 Under-desk shadow</b><em>base → +1</em></div>
+        <div><b>5 Cat &amp; book</b><em>lit side +1 → sync down</em></div>
+      </div>
+      <p class="spec-ref">§MOTION · 事件 · switch 1 frame; no fade; absolute, no drift; repeat taps inside 0.2s count once</p>
+      <p class="spec-ref">Operation only. No card tier.</p>
+
+      <h5 class="tier-label">Frames</h5>
+      <p class="spec-ref">§ANIM · 帧表 · 4× sample; room 2× · static cells; actual playback is a 2-frame alternation</p>
+      <div class="frame-grid" id="lamp-frames"></div>
+      <p class="spec-ref">§ANIM · 相位 · Cat breath + lamp candle: start the candle 0.2–0.3s after the cat.</p>
+    </section>
+    <section id="window">
+      <h3 class="type-title">Window</h3>
+      <p class="lead">Three layers: frame, glass, sill. Scene tier only.</p>
+      <p class="spec-ref">74 × 84 · §OBJECT · base measured · 4× / 2×</p>
+      <div class="scene-art" id="window-objects"></div>
+    </section>
+    <section id="frame">
+      <h3 class="type-title">Frame</h3>
+      <p class="lead">Wood edge, ink cavity. Scene tier only.</p>
+      <p class="spec-ref">24 × 30 · §OBJECT · base measured · 4× / 2×</p>
+      <div class="scene-art" id="frame-objects"></div>
+    </section>
+    <section id="character">
+      <h3 class="type-title">Character</h3>
+      <p class="lead">Two breath frames; cut by the right edge in the hero.</p>
+      <p class="spec-ref">24 × 38 · §OBJECT · base measured · 4× / 2×</p>
+      <div class="scene-art" id="character-objects"></div>
+    </section>
+    <section id="scenes" class="chapter">
+      <p class="chapter-no">04</p>
+      <h2 class="type-display">Scenes</h2>
+      <p class="lead">One assembled room scene.</p>
+      <p class="lead lead-ban">Chapter rule: no object enters a scene without a §OBJECT entry.</p>
+    </section>
+    <section id="stage">
+      <h3 class="type-title">Stacked</h3>
+      <p class="lead">Wall controls. Dream / Edit toggle.</p>
+      <div class="phone" id="stage-phone"></div>
+    </section>
+    <section id="other-scenes">
+      <h3 class="type-title">Other scenes</h3>
+      <figure class="empty-figure">
+        <div class="empty-state">
+          <span class="glyph empty-icon" data-icon="grid"></span>
+          <h4 class="type-title">No other scenes yet</h4>
+          <p>Collect, Memory, Me, Waking, Dream / Edit: no spec.</p>
+        </div>
+        <figcaption>Empty state / used in Scenes</figcaption>
+      </figure>
+    </section>
+    <section id="components" class="chapter">
+      <p class="chapter-no">05</p>
+      <h2 class="type-display">Components</h2>
+      <p class="lead">Assembled from the atoms.</p>
+      <p class="lead lead-ban">Chapter rule: a component is assembled from atoms, never redrawn.</p>
+    </section>
+    <section id="tab">
+      <h3 class="type-title">Tab bar</h3>
+      <p class="lead">Icon 24. Current item Amber.</p>
+      <div class="states" id="tab-states"></div>
+    </section>
+    <section id="hint">
+      <h3 class="type-title">Hint</h3>
+      <p class="lead">Ink glass. Cabinet only.</p>
+      <div class="states" id="hint-slot"></div>
+    </section>
+    <section id="popup">
+      <h3 class="type-title">Popup</h3>
+      <p class="lead">Full-height sheet. Close 48. Press 2px.</p>
+      <div class="phone popup-frame">
+        <div class="popup">
+          <div class="popup-sheet">
+            <button type="button" class="popup-close" data-icon="close" aria-label="Close"></button>
+            <div class="popup-panel">
+              <p class="popup-title">Title</p>
+              <p class="popup-body">One sentence goes here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="empty">
+      <h3 class="type-title">Empty state</h3>
+      <p class="lead">Icon 24. Title 24. One line.</p>
+      <figure class="empty-figure">
+        <div class="empty-state">
+          <span class="glyph empty-icon" data-icon="grid"></span>
+          <h4 class="type-title">Nothing here yet</h4>
+          <p>No sample yet.</p>
+        </div>
+        <figcaption>Default / no action</figcaption>
+      </figure>
+    </section>
+    <p class="page-legend">R7 · § = DESIGN.md section · base = memory_house_base.html</p>
+    <p class="lang-note" id="lang-note" hidden>中文为阅读层；组件名与 § 规范引用保留英文。</p>
+  </main>
+</div>
+<script src="icons.js"></script>
+<script src="portrait.js"></script>
+<script src="objects.js"></script>
+<script>
+(function(){
+'use strict';
+const css=getComputedStyle(document.documentElement);
+const token=name=>{
+  let v=css.getPropertyValue(name).trim();
+  const m=v.match(/^var\((--[\w-]+)\)$/);
+  if(m)v=css.getPropertyValue(m[1]).trim();
+  return v;
+};
+const parseColor=v=>{
+  if(v.startsWith('#'))return [parseInt(v.slice(1,3),16),parseInt(v.slice(3,5),16),parseInt(v.slice(5,7),16)];
+  const m=v.match(/rgba?\(([^)]+)\)/);
+  if(!m)return [0,0,0];
+  return m[1].split(/[,\s/]+/).filter(Boolean).slice(0,3).map(Number);
+};
+const probe=document.getElementById('probe');
+const pxOf=name=>{probe.style.width=`var(${name})`;return getComputedStyle(probe).width;};
+const INK=parseColor(token('--color-surface-overlay'));
+const CREAM=parseColor(token('--color-text-primary'));
+const AMBER=parseColor(token('--color-action-primary'));
+const AMBER_D=parseColor(token('--color-action-primary-pressed'));
+const MUTE=parseColor(token('--color-text-secondary'));
+const EDGE=parseColor(token('--color-border-subtle'));
+const ALPHA_TOOL=Number(token('--alpha-tool'));
+const ALPHA_HINT=Number(token('--alpha-hint'));
+const ALPHA_TAB=[Number(token('--alpha-tab-1')),Number(token('--alpha-tab-2')),Number(token('--alpha-tab-3'))];
+const UNIT=Number(token('--unit'))||3;
+const TABS=[['cabinet','CABINET'],['collect','COLLECT'],['memory','MEMORY'],['me','ME']];
+const HINT='Tap the music box';
+
+function buffer(w,h,bg){
+  const canvas=document.createElement('canvas');
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  const img=ctx.createImageData(w,h),d=img.data;
+  const [r,g,b]=parseColor(token(bg));
+  for(let i=0;i<w*h;i++){d[i*4]=r;d[i*4+1]=g;d[i*4+2]=b;d[i*4+3]=255}
+  function set(x,y,c,a){
+    if(x<0||y<0||x>=w||y>=h)return;
+    const i=(y*w+x)*4,aa=a/255,ia=1-aa;
+    d[i]=c[0]*aa+d[i]*ia;d[i+1]=c[1]*aa+d[i+1]*ia;d[i+2]=c[2]*aa+d[i+2]*ia;d[i+3]=a+d[i+3]*ia;
+  }
+  function fill(x,y,ww,hh,c,a){for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)set(x+i,y+j,c,a)}
+  function blit(x,y,rows,c){rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='#')set(x+i,y+j,c,255)})}
+  function text(x,y,s,c){let cx=x;for(const ch of s){if(ch===' '){cx+=MH_SPACE;continue}const rows=MH_GLYPH[ch];if(!rows)continue;blit(cx,y,rows,c);cx+=rows[0].length}}
+  function tw(s){let w=0;for(const ch of s)w+=ch===' '?MH_SPACE:(MH_GLYPH[ch]?MH_GLYPH[ch][0].length:0);return w}
+  function box(x,y,ww,hh,c){fill(x,y,ww,1,c,255);fill(x,y+hh-1,ww,1,c,255);fill(x,y,1,hh,c,255);fill(x+ww-1,y,1,hh,c,255)}
+  function flush(){ctx.putImageData(img,0,0)}
+  return {canvas,fill,blit,text,tw,box,flush};
+}
+function fit(canvas,scale){
+  canvas.style.width=(canvas.width*scale)+'px';
+  canvas.style.height=(canvas.height*scale)+'px';
+}
+function figure(canvas,caption,scale){
+  fit(canvas,scale==null?UNIT:scale);
+  const f=document.createElement('figure');
+  f.appendChild(canvas);
+  const c=document.createElement('figcaption');
+  c.textContent=caption;
+  f.appendChild(c);
+  return f;
+}
+const PAL='knNmWrSsAaCcMgBbPpYq';
+const palette=document.getElementById('palette-grid');
+[...PAL].forEach(ch=>{
+  const name='--palette-'+ch;
+  const el=document.createElement('div');
+  el.className='swatch';
+  el.innerHTML=`<i></i><b>${ch}</b><span>${token(name)}</span>`;
+  el.querySelector('i').style.background=token(name);
+  palette.appendChild(el);
+});
+
+const ROLES=[
+  ['Ink','--color-surface-overlay','Glass plates and the hint'],
+  ['Cream','--color-text-primary','Button contents and hint text'],
+  ['Mute','--color-text-secondary','Unselected tab bar'],
+  ['Edge','--color-border-subtle','Button edge and the tab divider'],
+  ['Amber','--color-action-primary','Current item, hint stroke, focus'],
+  ['Amber dark','--color-action-primary-pressed','A darker amber. Unused on this screen'],
+  ['Error','--color-feedback-danger','Input error stroke and note'],
+  ['System','--color-chrome-status','Status bar and Home Indicator'],
+  ['Island','--color-chrome-island','Dynamic Island'],
+  ['Surround','--color-chrome-surround','Outside the phone']
+];
+const roles=document.getElementById('role-rows');
+ROLES.forEach(([label,name,use])=>{
+  const row=document.createElement('div');
+  row.className='row';
+  row.innerHTML=`<div class="name"><i></i><code>${name}</code></div><em>${use}</em><span>${token(name)}</span>`;
+  row.querySelector('i').style.background=token(name);
+  roles.appendChild(row);
+});
+
+const alphas=[
+  ['Button, input','--alpha-tool',ALPHA_TOOL],
+  ['Tab bar, top','--alpha-tab-1',ALPHA_TAB[0]],
+  ['Tab bar, middle','--alpha-tab-2',ALPHA_TAB[1]],
+  ['Tab bar, bottom','--alpha-tab-3',ALPHA_TAB[2]],
+  ['Hint','--alpha-hint',ALPHA_HINT]
+];
+const alphaRow=document.getElementById('alpha-row');
+alphas.forEach(([label,name,a])=>{
+  const b=buffer(24,16,'--palette-N');
+  b.fill(0,0,24,16,INK,a);
+  b.flush();
+  fit(b.canvas,5);
+  const f=document.createElement('figure');
+  f.appendChild(b.canvas);
+  const cap=document.createElement('figcaption');
+  cap.innerHTML=`<b>${label}</b><span>${name} · ${a}</span>`;
+  f.appendChild(cap);
+  alphaRow.appendChild(f);
+});
+
+const SPACE=[
+  ['--unit','1 room pixel'],
+  ['--space-1','Edge, press, tick, hint stroke, tab gap'],
+  ['--space-8','Label gap, hint padding, status icon gap'],
+  ['--space-icon-pad','Label button padding'],
+  ['--space-tool-top','Icon buttons from the top'],
+  ['--size-icon','Icon'],
+  ['--size-target','Minimum target, button height'],
+  ['--size-tab','Tab content height'],
+  ['--size-hairline','Tab divider'],
+  ['--size-scrim','Tab scrim'],
+  ['--hint-top','Hint from the top'],
+  ['--focus-width','Focus stroke'],
+  ['--size-field','Input height'],
+  ['--space-field-pad','Input side padding'],
+  ['--size-mark','Selection box'],
+  ['--size-mark-dot','Radio dot'],
+  ['--size-track','Slider track'],
+  ['--size-thumb','Slider thumb'],
+  ['--size-status','Status bar'],
+  ['--size-island','Dynamic Island width'],
+  ['--size-home-area','Home Indicator area'],
+  ['--size-home-width','Home Indicator bar']
+];
+const space=document.getElementById('space-rows');
+SPACE.forEach(([name,use])=>{
+  const shown=name==='--unit'?token(name):pxOf(name);
+  const row=document.createElement('div');
+  row.className='row';
+  row.innerHTML=`<code>${name}</code><em>${use}</em><span>${shown}</span>`;
+  space.appendChild(row);
+});
+
+const typeRow=document.getElementById('type-row');
+[
+  ['Display / 32','--type-pixel-lg','A room in pixels.','32 / 1.1 / Cream'],
+  ['Title / 24','--type-pixel-md','The night room.','24 / 1.1 / Cream'],
+  ['Label / 16','--type-pixel-sm','Cabinet','16 / 1 / Cream'],
+  ['Secondary / 16','--type-pixel-sm','A quiet room.','16 / 1 / Mute',true],
+  ['Body / 16',null,'The room stays quiet.','16 / 1.5 / Cream']
+].forEach(([tag,size,text,meta,mute])=>{
+  const row=document.createElement('div');
+  row.className='sample';
+  row.innerHTML=`<span class="tag">${tag}</span><span class="spec${mute?' mute':''}">${text}</span><span class="meta">${meta}</span>`;
+  if(size)row.querySelector('.spec').style.fontSize=`var(${size})`;
+  else row.querySelector('.spec').classList.add('body');
+  typeRow.appendChild(row);
+});
+
+const iconRow=document.getElementById('icon-row');
+[['flag','Guide'],['moon','Dream'],['chart-bar','Edit'],['home','Cabinet'],['grid','Collect'],['image','Memory'],['user','Me']].forEach(([name,label])=>{
+  const f=document.createElement('figure');
+  f.innerHTML=`<span class="glyph" style="color:var(--color-text-primary)">${mhIcon(name,'regular')}</span><figcaption>${label}</figcaption>`;
+  iconRow.appendChild(f);
+});
+const iconStates=document.getElementById('icon-states');
+[['Default','--color-text-primary'],['Disabled','--color-text-secondary']].forEach(([caption,color])=>{
+  const f=document.createElement('figure');
+  f.innerHTML=`<span class="glyph" style="color:var(${color})">${mhIcon('moon')}</span><figcaption>${caption}</figcaption>`;
+  iconStates.appendChild(f);
+});
+
+const labelHost=document.getElementById('label-rows');
+[
+  ['h1 · 64 / 48 / 32','type-display','64 / 48 / 32 · 只用于 .hero h1'],
+  ['Title','type-title','24 / Cream'],
+  ['Label','type-label','16 / Cream'],
+  ['Secondary','type-secondary','16 / Mute']
+].forEach(([caption,cls,note])=>{
+  const row=document.createElement('div');
+  row.className='row';
+  row.innerHTML='<strong>'+caption+'</strong><p class="'+cls+'">Cabinet</p><span class="note">'+note+'</span>';
+  labelHost.appendChild(row);
+});
+
+function toolButton(icon,opt){
+  const b=document.createElement('button');
+  const size=opt.size||'md';
+  b.type='button';
+  b.className=(opt.text?'btn':'demo-tool')+(size==='sm'?' btn--sm':size==='lg'?' btn--lg':'')+(opt.pressed?' is-pressed':'')+(opt.focus?' is-focus':'');
+  b.dataset.size=size;
+  const mark=opt.loading?'<span class="loader" aria-hidden="true"><i></i><i></i><i></i></span>':mhGlyph(icon);
+  if(opt.text){
+    b.innerHTML=mark+'<span class="label">'+opt.label+'</span>';
+  }else{
+    b.setAttribute('aria-label',opt.label);
+    b.innerHTML=mark;
+  }
+  if(opt.selected)b.setAttribute('aria-pressed','true');
+  if(opt.disabled){b.disabled=true;b.setAttribute('aria-disabled','true')}
+  if(opt.loading){b.setAttribute('aria-busy','true');b.setAttribute('aria-disabled','true')}
+  return b;
+}
+function bindToggle(b,toggle){
+  b.addEventListener('pointerdown',()=>b.classList.add('is-pressed'));
+  const up=()=>b.classList.remove('is-pressed');
+  b.addEventListener('pointerup',()=>{
+    up();
+    if(toggle)b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+  });
+  b.addEventListener('pointercancel',up);
+  b.addEventListener('pointerleave',e=>{if(e.buttons)up()});
+}
+function wallFigure(node,caption){
+  const f=document.createElement('figure');
+  const wall=document.createElement('div');
+  wall.className='on-wall';
+  wall.appendChild(node);
+  f.appendChild(wall);
+  f.insertAdjacentHTML('beforeend',`<figcaption>${caption}</figcaption>`);
+  return f;
+}
+const buttonStates=document.getElementById('button-states');
+const BUTTON_TIERS=['md','sm','lg'];
+const BUTTON_STATES=[
+  ['Default',{}],
+  ['Pressed',{pressed:true}],
+  ['Selected',{selected:true}],
+  ['Focus',{focus:true}],
+  ['Disabled',{disabled:true}]
+];
+BUTTON_TIERS.forEach(tier=>{
+  const row=document.createElement('div');
+  row.className='button-tier-row';
+  row.dataset.tier=tier;
+  BUTTON_STATES.forEach(([caption,opt])=>{
+    const b=toolButton('moon',Object.assign({label:'Dream',size:tier},opt));
+    b.tabIndex=-1;
+    row.appendChild(wallFigure(b,`${tier} · ${caption}`));
+  });
+  const label=toolButton('moon',{label:'Dream',size:tier,text:true});
+  label.tabIndex=-1;
+  row.appendChild(wallFigure(label,`${tier} · Label`));
+  buttonStates.appendChild(row);
+});
+
+/* Input */
+const inputHost=document.getElementById('input-states');
+[
+  ['Default',{placeholder:'Name this memory'}],
+  ['Focus',{value:'Music box',focus:true}],
+  ['Filled',{value:'Music box'}],
+  ['Error',{placeholder:'Name this memory',error:'A name is needed.'}],
+  ['Disabled',{value:'Music box',disabled:true}]
+].forEach(([caption,opt])=>{
+  const wrap=document.createElement('div');
+  wrap.className='field-stack';
+  const input=document.createElement('input');
+  input.type='text';input.className='field'+(opt.focus?' is-focus':'')+(opt.error?' is-error':'');
+  input.tabIndex=-1;input.readOnly=true;
+  if(opt.placeholder)input.placeholder=opt.placeholder;
+  if(opt.value)input.value=opt.value;
+  if(opt.disabled)input.disabled=true;
+  wrap.appendChild(input);
+  const note=document.createElement('p');
+  note.className='field-note';note.textContent=opt.error||'A name is needed.';
+  if(!opt.error){note.style.visibility='hidden';note.setAttribute('aria-hidden','true')}
+  wrap.appendChild(note);
+  inputHost.appendChild(wallFigure(wrap,caption));
+});
+
+/* Selection */
+function choice(shape,opt){
+  const row=document.createElement('label');
+  row.className='choice'+(opt.focus?' is-focus':'');
+  const input=document.createElement('input');
+  input.type=shape==='radio'?'radio':'checkbox';
+  input.tabIndex=-1;
+  if(opt.checked)input.checked=true;
+  if(opt.disabled)input.disabled=true;
+  const mark=document.createElement('span');
+  mark.className='mark';
+  mark.innerHTML=shape==='radio'?'<i class="dot"></i>':mhCheck();
+  const text=document.createElement('span');
+  text.className='choice-text';text.textContent='Remember this';
+  row.append(input,mark,text);
+  return row;
+}
+[['check','select-check'],['radio','select-radio']].forEach(([shape,id])=>{
+  const host=document.getElementById(id);
+  [
+    ['Unchecked',{}],
+    ['Checked',{checked:true}],
+    ['Focus',{checked:true,focus:true}],
+    ['Disabled',{checked:true,disabled:true}]
+  ].forEach(([caption,opt])=>{
+    host.appendChild(wallFigure(choice(shape,opt),caption));
+  });
+});
+
+/* Slider */
+const sliderHost=document.getElementById('slider-states');
+[
+  ['Default',{}],
+  ['Dragging',{dragging:true}],
+  ['Disabled',{disabled:true}]
+].forEach(([caption,opt])=>{
+  const wrap=document.createElement('div');
+  wrap.className='slider'+(opt.dragging?' is-dragging':'')+(opt.disabled?' is-disabled':'');
+  wrap.style.setProperty('--pct','40%');
+  const input=document.createElement('input');
+  input.type='range';input.min='0';input.max='100';input.value='40';
+  input.disabled=!!opt.disabled;
+  input.setAttribute('aria-label','Value');
+  input.addEventListener('input',()=>wrap.style.setProperty('--pct',input.value+'%'));
+  wrap.appendChild(input);
+  sliderHost.appendChild(wallFigure(wrap,caption));
+});
+
+/* Container */
+const containerHost=document.getElementById('container-states');
+const plate=document.createElement('div');
+plate.className='plate';
+plate.innerHTML='<p class="type-label">Plate</p>'+
+  '<p class="type-secondary" style="margin-top:var(--space-8)">Holds a card, a form, or a line of text.</p>'+
+  '<div class="rule"></div>'+
+  '<p class="type-secondary">The rule separates two rows inside the plate.</p>';
+containerHost.appendChild(wallFigure(plate,'Plate and rule'));
+
+function demoBar(current){
+  const frame=document.createElement('div');
+  frame.className='phone';
+  frame.style.height='88px';
+  frame.style.marginTop='0';
+  const icons=['home','grid','image','user'];
+  const labels=['Cabinet','Collect','Memory','Me'];
+  frame.innerHTML='<div class="tabscrim"></div><nav class="tabbar">'+labels.map((label,i)=>`<button type="button"${i===current?' aria-current="page"':''}><i class="tick"></i>${mhGlyph(icons[i])}<span class="label">${label}</span></button>`).join('')+'</nav>';
+  return frame;
+}
+const tabStates=document.getElementById('tab-states');
+[['Cabinet current',0],['Collect current',1]].forEach(([cap,i])=>{
+  const f=document.createElement('figure');
+  f.appendChild(demoBar(i));
+  f.insertAdjacentHTML('beforeend',`<figcaption>${cap}</figcaption>`);
+  tabStates.appendChild(f);
+});
+document.getElementById('hint-slot').innerHTML='<p class="hint" style="position:static;transform:none">Tap the music box</p>';
+
+document.querySelectorAll('.popup-close[data-icon]').forEach(btn=>btn.insertAdjacentHTML('afterbegin', mhGlyph(btn.dataset.icon)));
+document.querySelectorAll('.empty-icon[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin', mhGlyph(el.dataset.icon)));
+paintRabbitPortrait(document.getElementById('rabbit-card'), token);
+
+
+
+
+const phone=document.getElementById('stage-phone');
+const UI={tab:0,dream:false,edit:false};
+phone.innerHTML='<div class="status" aria-hidden="true">\n    <div class="time">9:41</div>\n    <div class="island"></div>\n    <div class="levels">\n      <span class="cell"><i></i><i></i><i></i><i></i></span>\n      <svg preserveAspectRatio="none" width="19.333" height="14.3333" viewBox="0 0 19.333 14.3333" fill="none" aria-hidden="true"><path d="M0.415933 5.54283C0.902185 6.04412 1.66017 5.95818 2.27513 5.41393C4.30595 3.58064 6.83731 2.63535 9.66901 2.63535C12.5007 2.63535 15.0464 3.60928 17.0629 5.41393C17.6636 5.97251 18.4215 6.0298 18.9221 5.54283C19.4226 5.02722 19.4942 4.2538 18.9793 3.70954C16.8341 1.51819 13.3302 0 9.66901 0C6.00783 0 2.48965 1.53251 0.358727 3.72387C-0.156127 4.2538 -0.0989213 5.02722 0.415933 5.55715V5.54283ZM3.94841 9.13779C4.50617 9.68205 5.22124 9.62476 5.85051 9.10915C6.88022 8.29276 8.25316 7.73418 9.66901 7.7485C11.0706 7.7485 12.4435 8.29276 13.4875 9.12347C14.1168 9.63908 14.8605 9.66773 15.4039 9.12347C15.9331 8.57921 16.0189 7.7485 15.4611 7.23289C14.0739 5.98683 11.9859 5.11315 9.68332 5.11315C7.38077 5.11315 5.27845 5.98683 3.9055 7.23289C3.41925 7.69121 3.31914 8.47896 3.96271 9.13779H3.94841ZM8.72511 13.8929C9.34008 14.4801 9.98365 14.4801 10.5986 13.8929L11.757 12.7757C12.372 12.1742 12.5007 11.4151 11.7999 10.8995C11.2136 10.4841 10.4699 10.212 9.66901 10.212C8.86813 10.212 8.11015 10.4841 7.53809 10.9138C6.83731 11.4151 6.98033 12.1885 7.59529 12.7757L8.73942 13.8929H8.72511Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>\n      <svg preserveAspectRatio="none" width="29.333" height="13.6667" viewBox="0 0 29.333 13.6667" fill="none" aria-hidden="true"><path d="M0 6.4C0 4.15979 0 3.03969 0.435974 2.18404C0.819467 1.43139 1.43139 0.819467 2.18404 0.435974C3.03969 0 4.15979 0 6.4 0H19.933C22.1732 0 23.2933 0 24.149 0.435974C24.9016 0.819467 25.5135 1.43139 25.897 2.18404C26.333 3.03969 26.333 4.15979 26.333 6.4V7.26666C26.333 9.50687 26.333 10.627 25.897 11.4826C25.5135 12.2353 24.9016 12.8472 24.149 13.2307C23.2933 13.6667 22.1732 13.6667 19.933 13.6667H6.4C4.15979 13.6667 3.03969 13.6667 2.18404 13.2307C1.43139 12.8472 0.819467 12.2353 0.435974 11.4826C0 10.627 0 9.50687 0 7.26666V6.4Z" fill="currentColor"/><path d="M27.333 4.33333V9.33333C27.9345 9.19583 29.333 8.08333 29.333 6.83333C29.333 5.58333 27.9345 4.47083 27.333 4.33333Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>\n    </div>\n  </div>\n  <div class="tools"></div>\n  <p class="hint" id="live-hint">Tap the music box</p>\n  <div class="tabscrim"></div>\n  <nav class="tabbar" aria-label="Main"></nav>\n  <div class="homebar"><div class="home"></div></div>';
+const toolHit=phone.querySelector('.tools');
+const tabNav=phone.querySelector('nav');
+const hintEl=document.getElementById('live-hint');
+function syncLive(){
+  [...tabNav.children].forEach((el,n)=>{
+    if(n===UI.tab)el.setAttribute('aria-current','page');
+    else el.removeAttribute('aria-current');
+  });
+  hintEl.hidden=UI.tab!==0;
+}
+[['flag','Guide'],['moon','Dream'],['chart-bar','Edit']].forEach(([icon,label],i)=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.setAttribute('aria-label',label);
+  b.innerHTML=mhGlyph(icon);
+  if(i>0)b.setAttribute('aria-pressed','false');
+  b.addEventListener('pointerup',()=>{
+    if(i===0)UI.tab=0;
+    if(i===1){UI.dream=!UI.dream;b.setAttribute('aria-pressed',String(UI.dream));}
+    if(i===2){UI.edit=!UI.edit;b.setAttribute('aria-pressed',String(UI.edit));}
+    syncLive();
+  });
+  toolHit.appendChild(b);
+});
+['Cabinet','Collect','Memory','Me'].forEach((label,i)=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.innerHTML=`<i class="tick"></i>${mhGlyph(['home','grid','image','user'][i])}<span class="label">${label}</span>`;
+  if(i===0)b.setAttribute('aria-current','page');
+  b.addEventListener('pointerup',()=>{UI.tab=i;syncLive()});
+  tabNav.appendChild(b);
+});
+/* Objects */
+function objectTierRow(host,kind,w,h,state,scene){
+  [4,2,1].forEach(scale=>{
+    const f=document.createElement('figure');
+    f.className='object-cell';
+    const canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    canvas.setAttribute('aria-label',kind+' '+scale+'x '+w+' by '+h);
+    if(scene)paintScenePiece(canvas,token,kind);
+    else paintObject(canvas,token,kind,state);
+    fit(canvas,scale);
+    f.appendChild(canvas);
+    const cap=document.createElement('figcaption');
+    cap.textContent=scale+'× · '+w+' × '+h;
+    if(scale===1){
+      const note=document.createElement('span');
+      note.className='object-footnote';
+      note.textContent='1 logical px = 1 screen px';
+      cap.appendChild(note);
+    }
+    f.appendChild(cap);
+    host.appendChild(f);
+  });
+}
+const SCENE_PIECES=[['window','window-objects',74,84],['frame','frame-objects',24,30],['character','character-objects',24,38]];
+SCENE_PIECES.forEach(([kind,id,w,h])=>objectTierRow(document.getElementById(id),kind,w,h,null,true));
+
+const OBJECT_STATES=[['Default','default'],['Locked','locked']];
+const OBJECT_SIZES={cat:{w:16,h:12},lamp:{w:16,h:13}};
+(function(){
+  const host=document.getElementById('cat-objects');
+  const size=OBJECT_SIZES.cat;
+  objectTierRow(host,'cat',size.w,size.h,'default',false);
+
+  const cardHost=document.getElementById('cat-card');
+  const cardF=document.createElement('figure');
+  cardF.className='plate object-card';
+  const card=document.createElement('canvas');
+  card.width=130;card.height=90;
+  card.setAttribute('aria-label','Card cat 130 by 90');
+  paintObjectCard(card,token,'cat');
+  cardF.appendChild(card);
+  const cardCap=document.createElement('figcaption');
+  cardCap.textContent='Card / 130×90 · §CARDART · static';
+  cardF.appendChild(cardCap);
+  cardHost.appendChild(cardF);
+})();
+
+const LAMP_STATES=[['Lit','lit'],['Off','off']];
+(function(){
+  const host=document.getElementById('lamp-states');
+  const size=OBJECT_SIZES.lamp;
+  objectTierRow(host,'lamp',size.w,size.h,'lit',false);
+})();
+
+function frameStrip(host,name,kind,anim,duration,state){
+  const f=document.createElement('figure');
+  f.className='frame-strip';
+  const pair=document.createElement('div');
+  pair.className='frame-pair';
+  ['A','B'].forEach((label,frame)=>{
+    const cell=document.createElement('div');
+    cell.className='frame-cell';
+    const canvas=document.createElement('canvas');
+    canvas.width=kind==='lamp'?16:16;
+    canvas.height=kind==='lamp'?13:12;
+    canvas.setAttribute('aria-label',name+' frame '+label);
+    paintObject(canvas,token,kind,state,anim,frame);
+    fit(canvas,4);
+    cell.appendChild(canvas);
+    const tick=document.createElement('span');
+    tick.textContent=label;
+    cell.appendChild(tick);
+    pair.appendChild(cell);
+  });
+  f.appendChild(pair);
+  const cap=document.createElement('figcaption');
+  cap.textContent=name+' · A / B · '+duration+' · §ANIM';
+  f.appendChild(cap);
+  host.appendChild(f);
+}
+
+(function(){
+  const host=document.getElementById('cat-frames');
+  [
+    ['Breath','breathe','0.5s'],
+    ['Sleep','sleep','1.2s'],
+    ['Walk','walk','0.3s'],
+    ['Rub','rub','0.3s · once']
+  ].forEach(([name,anim,duration])=>frameStrip(host,name,'cat',anim,duration,'default'));
+})();
+
+(function(){
+  const host=document.getElementById('lamp-frames');
+  frameStrip(host,'Candle','lamp','candle','0.5s','lit');
+})();
+})();
+const navLinks=[...document.querySelectorAll('.nav-chapter ul a[href^="#"]')].filter(a=>a.hash&&a.hash!=='#top');
+const navGroups=[...document.querySelectorAll('.nav-chapter')];
+const navTargets=[...new Set([...navLinks.map(a=>a.hash.slice(1)),...navGroups.map(g=>g.querySelector(':scope > a').dataset.chapter)])].map(id=>document.getElementById(id)).filter(Boolean).sort((a,b)=>a.offsetTop-b.offsetTop);
+const chapterToggle=g=>g.querySelector(':scope > a');
+const chapterEm=g=>g.querySelector(':scope > a em');
+let manualChapter=null;
+navGroups.forEach(g=>{g.dataset.count=chapterEm(g).textContent.trim()});
+function setChapterOpen(g,open){
+  g.classList.toggle('is-open',open);
+  const a=chapterToggle(g);
+  if(a)a.setAttribute('aria-expanded',String(open));
+  chapterEm(g).textContent=open?'–':g.dataset.count;
+}
+function navInView(){
+  const r=document.querySelector('nav').getBoundingClientRect();
+  return r.bottom>0&&r.top<innerHeight;
+}
+function openChapter(g,shouldScroll){
+  navGroups.forEach(x=>setChapterOpen(x,x===g));
+  if(shouldScroll){
+    const first=g.querySelector('ul a');
+    const target=first&&document.getElementById(first.hash.slice(1));
+    if(target)scrollTo({top:target.getBoundingClientRect().top+scrollY-24,behavior:'instant'});
+  }
+}
+function activateNav(id){
+  const group=navGroups.find(g=>g.querySelector(':scope > a').dataset.chapter===id||[...g.querySelectorAll('ul a')].some(a=>a.hash==='#'+id));
+  if(!group)return;
+  navLinks.forEach(a=>{
+    if(a.hash==='#'+id)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  navGroups.forEach(g=>g.classList.toggle('is-current',g===group));
+  const key=group.querySelector(':scope > a').dataset.chapter;
+  if(manualChapter===key){setChapterOpen(group,false);return}
+  if(manualChapter&&manualChapter!==key)manualChapter=null;
+  if(navInView())openChapter(group,false);
+}
+function spyNav(){
+  let current=navTargets.length?navTargets[0].id:null;
+  for(const t of navTargets){
+    if(t.getBoundingClientRect().top<=160)current=t.id;
+    else break;
+  }
+  if(current)activateNav(current);
+}
+navGroups.forEach(g=>{
+  const a=chapterToggle(g);
+  const toggle=()=>{
+    if(g.classList.contains('is-open')){
+      setChapterOpen(g,false);
+      manualChapter=a.dataset.chapter;
+    }else{
+      manualChapter=null;
+      openChapter(g,true);
+    }
+  };
+  a.addEventListener('click',e=>{e.preventDefault();toggle()});
+  a.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}
+  });
+});
+/* One instant scroll path for every in-page anchor. */
+addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[href^="#"]');
+  if(!a)return;
+  const hash=a.hash;
+  if(!hash||hash==='#')return;
+  const target=document.getElementById(hash.slice(1));
+  if(!target)return;
+  e.preventDefault();
+  scrollTo({top:hash==='#top'?0:target.getBoundingClientRect().top+scrollY-24,behavior:'instant'});
+});
+addEventListener('scroll',spyNav,{passive:true});
+addEventListener('resize',spyNav);
+spyNav();
+</script>
+<script>
+(function(){
+  const css=getComputedStyle(document.documentElement);
+  const token=name=>{
+    let v=css.getPropertyValue(name).trim();
+    const m=v.match(/^var\((--[\w-]+)\)$/);
+    if(m)v=css.getPropertyValue(m[1]).trim();
+    return v;
+  };
+  const PAL='knNmWrSsAaCcMgBbPpYq';
+
+  paintObject(document.getElementById('hero-lamp'),token,'lamp','lit');
+  paintObject(document.getElementById('hero-cat'),token,'cat','default');
+  paintScenePiece(document.getElementById('hero-frame'),token,'frame');
+  paintScenePiece(document.getElementById('hero-character'),token,'character');
+  paintScenePiece(document.getElementById('hero-window'),token,'window');
+
+  /* Seven atoms: one 200 × 24 strip, seven 24 px icons at 5 px pitch. */
+  (function(){
+    const c=document.getElementById('hero-atoms');
+    const ctx=c.getContext('2d');
+    const names=['flag','moon','grid','image','user','play','plus'];
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.imageSmoothingEnabled=false;
+    names.forEach((name,i)=>{
+      const x=1+i*29;
+      ctx.save();
+      ctx.translate(x,0);
+      ctx.fillStyle=token('--color-text-primary');
+      ctx.fill(new Path2D(MH_ICONS[name]));
+      ctx.restore();
+    });
+  })();
+
+  /* Twenty colour palette, 8 px each, 160 × 8. */
+  (function(){
+    const c=document.getElementById('hero-palette');
+    const ctx=c.getContext('2d');
+    ctx.clearRect(0,0,c.width,c.height);
+    [...PAL].forEach((ch,i)=>{
+      ctx.fillStyle=token('--palette-'+ch);
+      ctx.fillRect(i*8,0,8,8);
+    });
+  })();
+
+  /* Window detail is a crop of the same 74 × 84 grid, not a second drawing. */
+  (function(){
+    const c=document.getElementById('hero-detail');
+    const src=windowArt(74,84);
+    const out=objectGrid(34,34);
+    for(let y=0;y<34;y++)for(let x=0;x<34;x++)out.set(x,y,src.cells[(y+50)*74+(x+2)]);
+    objectRender(c,token,out,false);
+  })();
+})();
+</script>
+
+<script>
+(function(){
+  const KEY='roomful.lang';
+  const MAP={
+  "Contents": "目录",
+  "Open room": "打开房间",
+  "Open the room": "打开房间",
+  "Seven atoms": "七个原子",
+  "Foundations": "基础",
+  "Palette": "色板",
+  "Semantic": "语义",
+  "Opacity": "不透明度",
+  "Space": "空间",
+  "Type": "字体",
+  "Atoms": "原子",
+  "Icon": "图标",
+  "Label": "标签",
+  "Button": "按钮",
+  "Input": "输入",
+  "Selection": "选择",
+  "Slider": "滑块",
+  "Container": "容器",
+  "Empty state": "空状态",
+  "Objects": "物件",
+  "Components": "组件",
+  "Tab bar": "底部标签栏",
+  "Hint": "提示",
+  "Popup": "弹层",
+  "Item card": "物品卡",
+  "Scene pieces": "场景件",
+  "Chrome": "系统外壳",
+  "Status bar": "状态栏",
+  "Home Indicator": "主屏指示条",
+  "Scenes": "场景",
+  "Stacked": "叠加",
+  "Other scenes": "其他场景",
+  "Colors": "颜色",
+  "Chapters": "章节",
+  "Room 01 / Night": "房间 01 / 夜",
+  "A room,": "一间房，",
+  "drawn in pixels.": "用像素画成。",
+  "drawn in": "用像素",
+  "pixels.": "画成。",
+  "A pixel room, its parts, and one assembled scene.": "一间像素房、它的零件，以及一个组装完成的场景。",
+  "20 colors. 10 roles. One grid.": "20 种颜色。10 个角色。一个网格。",
+  "The 20 room colors. Pixels are the source.": "房间的 20 种颜色。像素是源头。",
+  "Components read roles, not raw color.": "组件读取角色，不读原始颜色。",
+  "Layers on the wall only.": "只叠在墙面上。",
+  "1 logical px = 2 screen px. Room on the grid; chrome on screen px.": "1 逻辑像素 = 2 屏幕像素。房间走网格；外壳走屏幕像素。",
+  "Silkscreen for display. DM Sans for body.": "展示用 Silkscreen，正文用 DM Sans。",
+  "Seven parts. One meaning each.": "七个零件，各有一个含义。",
+  "Atoms working as one.": "原子协同工作。",
+  "Assembled from the atoms.": "由原子组装而成。",
+  "24px. Current item reads Amber.": "24px。当前项显示为琥珀色。",
+  "24px box. 48px row. Check or dot.": "24px 框，48px 行。勾选或圆点。",
+  "Silkscreen 16 / 24 / 32. Scale carries rank.": "Silkscreen 16 / 24 / 32。层级由字号承担。",
+  "48 / 32 / 64. 4px cut, two steps. Press 2px (face and label). Focus 3px.": "48 / 32 / 64。切角 4px 两级。Press 2px（面与字一起）。Focus 3px。",
+  "md · Default": "md · 默认",
+  "md · Pressed": "md · 按下",
+  "md · Selected": "md · 选中",
+  "md · Focus": "md · 聚焦",
+  "md · Disabled": "md · 禁用",
+  "md · Label": "md · 文字",
+  "sm · Default": "sm · 默认",
+  "sm · Pressed": "sm · 按下",
+  "sm · Selected": "sm · 选中",
+  "sm · Focus": "sm · 聚焦",
+  "sm · Disabled": "sm · 禁用",
+  "sm · Label": "sm · 文字",
+  "lg · Default": "lg · 默认",
+  "lg · Pressed": "lg · 按下",
+  "lg · Selected": "lg · 选中",
+  "lg · Focus": "lg · 聚焦",
+  "lg · Disabled": "lg · 禁用",
+  "lg · Label": "lg · 文字",
+  "48 × 280. Ink plate, 2px Edge.": "48 × 280。墨色底板，2px 边缘。",
+  "4px track. 16px thumb. 48px target.": "4px 轨道，16px 滑块，48px 触控区。",
+  "Ink plate. 2px Edge. 1px rule.": "墨色底板。2px 边缘。1px 分隔线。",
+  "Icon 24. Title 24. One line.": "图标 24，标题 24，一行。",
+  "Ink glass. Cabinet only.": "墨色玻璃。仅在柜内。",
+  "Full-height sheet. Close 48. Press 2px.": "全高面板。关闭 48。按下 2px。",
+  "Popup + Amber frame + memory band.": "弹层 + 琥珀边框 + 记忆带。",
+  "Two tiers: room sample and 130 × 90 card.": "两档：房间样本与 130 × 90 卡片。",
+  "Ginger cat. Wood family; §OBJECT has no cat family.": "橘猫。木作族；§OBJECT 没有猫的色族。",
+  "Default / Locked. Opens the item card; Locked drops to Mute.": "默认 / 已锁。打开物品卡；已锁降到静音。",
+  "Room tier": "房间档",
+  "Card tier · static": "卡片档 · 静态",
+  "Frames": "帧带",
+  "Walk": "走位",
+  "Wall lamp. Metal family. Two scene states: lit / off. Operation; no card.": "壁灯。金属族。两个场景态：亮 / 灭。操作型；无卡片档。",
+  "Room states": "房间态",
+  "Five linked changes": "五处联动",
+  "Operation only. No card tier.": "仅操作型。无卡片档。",
+  "Window, frame, character. Scene only; no card tier. §OBJECT does not define this size; values measured from memory_house_base.html.": "窗、相框、角色。仅场景；无卡片档。§OBJECT 没有这一档尺寸；数值从 memory_house_base.html 实测。",
+  "Window": "窗",
+  "Frame": "相框",
+  "Character": "角色",
+  "Cat": "猫",
+  "Lamp": "灯",
+  "Platform chrome over the room.": "覆盖在房间之上的平台外壳。",
+  "44px. System type.": "44px。系统字体。",
+  "34px area. 144 × 5 bar.": "34px 区域。144 × 5 横条。",
+  "One assembled room scene.": "一个组装完成的房间场景。",
+  "Wall controls. Dream / Edit toggle.": "墙控。Dream / Edit 切换。",
+  "Empty state / used in Scenes": "空状态 / 用于场景",
+  "Collect, Memory, Me, Waking, Dream / Edit: no spec.": "Collect、Memory、Me、Waking、Dream / Edit：暂无规范。",
+  "Walk area": "可走区",
+  "Nodes": "节点",
+  "Blocked": "阻挡",
+  "Turn": "转向",
+  "Step": "步进",
+  "Depth": "遮挡",
+  "1 Lamp body": "1 灯体",
+  "2 Beam": "2 光锥",
+  "3 Wall & desk": "3 墙面与桌面",
+  "4 Under-desk shadow": "4 桌下阴影",
+  "5 Cat & book": "5 猫与书",
+  "Visual symbol": "视觉符号",
+  "Any text level": "任意文字层级",
+  "Triggers an action": "触发动作",
+  "Text entry": "文本输入",
+  "Picks a discrete value": "选择离散值",
+  "Sets a continuous value": "设置连续值",
+  "Holds and separates": "承托与分隔",
+  "Glass plates and the hint": "玻璃板与提示",
+  "Button contents and hint text": "按钮内容与提示文字",
+  "Unselected tab bar": "未选中的底栏",
+  "Button edge and the tab divider": "按钮边缘与底栏分隔线",
+  "Current item, hint stroke, focus": "当前项、提示描边、聚焦",
+  "A darker amber. Unused on this screen": "更深的琥珀色。本屏未使用。",
+  "Input error stroke and note": "输入错误描边与说明",
+  "Status bar and Home Indicator": "状态栏与主屏指示条",
+  "Dynamic island": "动态岛",
+  "Outside the phone": "手机之外",
+  "Check": "勾选",
+  "Radio": "单选"
+};
+  const TITLE_ZH='记忆小屋 — 设计系统';
+  const btn=document.getElementById('lang-toggle');
+  const note=document.getElementById('lang-note');
+  if(!btn)return;
+  function set(lang){
+    const zh=lang==='zh';
+    document.documentElement.lang=zh?'zh-CN':'en';
+    document.documentElement.dataset.lang=lang;
+    btn.setAttribute('aria-pressed',String(zh));
+    btn.setAttribute('aria-label',zh?'切换到英文':'Switch to Chinese');
+    document.title=zh?TITLE_ZH:'Memory House — Design System';
+    if(note)note.hidden=!zh;
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
+      acceptNode(n){
+        if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+        const p=n.parentElement;
+        if(!p||p.closest('script,style,#probe'))return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let n;
+    while((n=walker.nextNode())){
+      if(n.__en===undefined)n.__en=n.nodeValue;
+      const key=n.__en.trim();
+      const zhText=MAP[key];
+      if(zhText){n.nodeValue=n.__en.replace(key,zh?zhText:key)}
+      else{n.nodeValue=n.__en}
+    }
+  }
+  btn.addEventListener('click',()=>{
+    const next=document.documentElement.dataset.lang==='zh'?'en':'zh';
+    try{localStorage.setItem(KEY,next)}catch(e){}
+    set(next);
+  });
+  let saved='en';
+  const query=new URLSearchParams(location.search).get('lang');
+  if(query==='zh'||query==='en')saved=query;
+  else{try{saved=localStorage.getItem(KEY)||'en'}catch(e){}}
+  set(saved==='zh'?'zh':'en');
+})();
+</script>
+
+<script>
+(function(){
+  const hero=document.querySelector('.hero');
+  const canvas=document.getElementById('hero-mat');
+  const css=getComputedStyle(document.documentElement);
+  const token=name=>{
+    let v=css.getPropertyValue(name).trim();
+    const m=v.match(/^var\((--[\w-]+)\)$/);
+    if(m)v=css.getPropertyValue(m[1]).trim();
+    return v;
+  };
+  /* 亮面 + 向外淡出：紫块边界不画线 —— 边界外 48px 用 2px 方点（1 逻辑像素）
+     从 16/16 密到 1/16 疏，Bayer 4x4 取 16 级，于是紫色自然散进夜黑。
+     不用渐变、不叠半透明。百分比必须与 .hero-room 的 14/86/10/78 一致。 */
+  const ROOM={l:0.14,r:0.86,t:0.10,b:0.78};
+  const CELL=2, OUT=48;
+  const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  function drawMat(){
+    if(!canvas)return;
+    const w=Math.max(1,Math.round(canvas.clientWidth));
+    const h=Math.max(1,Math.round(canvas.clientHeight));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    const ctx=canvas.getContext('2d');
+    ctx.imageSmoothingEnabled=false;
+    ctx.clearRect(0,0,w,h);
+    const x0=w*ROOM.l, x1=w*ROOM.r, y0=h*ROOM.t, y1=h*ROOM.b;
+    ctx.fillStyle=token('--color-surface-default');
+    for(let y=0;y<h;y+=CELL){
+      for(let x=0;x<w;x+=CELL){
+        const cx=x+CELL/2, cy=y+CELL/2;
+        const dist=Math.max(cx<x0?x0-cx:0, cx>x1?cx-x1:0, cy<y0?y0-cy:0, cy>y1?cy-y1:0);
+        if(dist>=OUT)continue;
+        const lv=Math.round((1-dist/OUT)*16);
+        if(lv<=0)continue;
+        if(BAYER[((y/CELL)&3)*4+((x/CELL)&3)]>=lv)continue;
+        ctx.fillRect(x,y,CELL,CELL);
+      }
+    }
+    /* 地平线：地面四件的底边压在 0.72H，这条 2px 是房间的地板缝 */
+    ctx.fillStyle=token('--color-border-subtle');
+    ctx.fillRect(x0,Math.round(h*0.72),Math.round(x1-x0),2);
+  }
+  drawMat();
+  window.addEventListener('resize',drawMat,{passive:true});
+
+  /* Hover recolours cream pixels to amber, no CSS filter. */
+  const hex=v=>{
+    const n=v.replace('#','');
+    return [parseInt(n.slice(0,2),16),parseInt(n.slice(2,4),16),parseInt(n.slice(4,6),16)];
+  };
+  const cream=hex(token('--palette-W'));
+  const amber=hex(token('--palette-A'));
+  const cache=new WeakMap();
+  function tint(canvas,swap){
+    const ctx=canvas.getContext('2d');
+    const w=canvas.width,h=canvas.height;
+    if(!w||!h)return;
+    if(!cache.has(canvas))cache.set(canvas,ctx.getImageData(0,0,w,h));
+    const src=cache.get(canvas);
+    const out=new ImageData(new Uint8ClampedArray(src.data),w,h);
+    if(swap){
+      const d=out.data;
+      for(let i=0;i<d.length;i+=4){
+        if(d[i]===cream[0]&&d[i+1]===cream[1]&&d[i+2]===cream[2]&&d[i+3]){
+          d[i]=amber[0];d[i+1]=amber[1];d[i+2]=amber[2];
+        }
+      }
+    }
+    ctx.putImageData(out,0,0);
+  }
+  document.querySelectorAll('.hero-piece').forEach(piece=>{
+    const cv=piece.querySelector('canvas');
+    if(!cv)return;
+    piece.addEventListener('pointerenter',()=>tint(cv,true));
+    piece.addEventListener('pointerleave',()=>tint(cv,false));
+  });
+})();
+</script>
+</body>
+</html>

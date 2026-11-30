@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Doto';src:url('../fonts/doto-latin-var.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:'DM Sans';src:url('../fonts/dm-sans-latin-var.woff2') format('woff2');font-weight:100 1000}
+@font-face{font-family:'DM Mono';src:url('../fonts/dm-mono-latin-400.woff2') format('woff2');font-weight:400}
+body{background:#111;color:#eee;font:14px monospace}
+.doto{font-family:Doto;font-weight:800;font-variation-settings:"ROND" 100;line-height:1;letter-spacing:.01em;white-space:nowrap;display:inline-block}
+</style></head><body><pre id="out">pending</pre>
+<script>
+function w(el){return Math.round(el.getBoundingClientRect().width*100)/100}
+function m(el,txt,size,weight){
+  el.style.fontSize=size+'px'; if(weight) el.style.fontWeight=weight;
+  el.textContent=txt; return w(el);
+}
+window.addEventListener('load',async function(){
+  await document.fonts.ready;
+  const d=document.createElement('span'); d.className='doto'; document.body.appendChild(d);
+  const lines=[];
+  lines.push('check_800_64_Doto = '+document.fonts.check('800 64px Doto'));
+  lines.push('check_700_32_Doto = '+document.fonts.check('700 32px Doto'));
+  lines.push('check_16_DM_Sans  = '+document.fonts.check('16px "DM Sans"'));
+  lines.push('check_12_DM_Mono  = '+document.fonts.check('12px "DM Mono"'));
+  const U='THE APP, NOT THE CANVAS.';
+  const L='the app, not the canvas.';
+  for(const s of [64,48,32,24,20]){
+    const uw=m(d,U,s), lw=m(d,L,s);
+    lines.push(`size ${s} | upper ${uw} | lower ${lw} | upper/lower ${(uw/lw).toFixed(3)}`);
+  }
+  const rows=['THE APP,','NOT THE','CANVAS.'];
+  for(const s of [64,48,32]){ lines.push(`h1line size ${s} | max line width ${Math.max(...rows.map(r=>m(d,r,s)))}`); }
+  const e=document.createElement('p'); e.style.font='400 16px/1.55 "DM Sans"'; e.style.maxWidth='620px'; e.textContent='body copy runs lowercase by design: only proper nouns keep their case.';
+  document.body.appendChild(e);
+  lines.push('body16 lines = '+Math.round(e.getBoundingClientRect().height/1));
+  document.getElementById('out').textContent=lines.join('\n');
+});
+</script></body></html>

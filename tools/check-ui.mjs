@@ -1,0 +1,352 @@
+// tools/check-ui.mjs — UI-only 存档验收（storybook-ui.html + house-ui.html）
+// 与 check-doc / check-house 分开：这两份只管「画面以外的外壳」，断言也只覆盖外壳。
+// 用法：node tools/check-ui.mjs [--only doc|house]
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const errs = [], notes = [];
+const E = (id, msg) => errs.push(`[${id}] ${msg}`);
+
+const only = (process.argv.find((a) => a.startsWith('--only=')) || '').split('=')[1] || '';
+
+/* ============ storybook-ui.html ============ */
+if (!only || only === 'doc') {
+  const doc = read('storybook-ui.html');
+
+  // 锚点闭合
+  {
+    const ids = new Set([...doc.matchAll(/\bid="([\w-]+)"/g)].map((m) => m[1]));
+    const dead = [...new Set([...doc.matchAll(/href="#([\w-]+)"/g)].map((m) => m[1]))].filter((h) => !ids.has(h));
+    if (dead.length) E('UI-01', `锚点指向不存在的 id：${dead.join(', ')}`);
+  }
+
+  // 已删章节的死样式 / 死脚本
+  const DEAD = ['hero-piece', 'hero-pieces', 'hero-light', 'hero-mat', 'hero-room', 'hero-row', 'stage-phone',
+    'object-cell', 'object-card', 'object-footnote', 'frame-strip', 'frame-pair', 'frame-cell', 'scene-art'];
+  {
+    const hit = DEAD.filter((k) => doc.includes('.' + k) || doc.includes('#' + k));
+    if (hit.length) E('UI-02', `死样式残留：${hit.join(', ')}`);
+  }
+  for (const s of ['portrait.js', 'objects.js']) {
+    if (doc.includes(`src="${s}"`)) E('UI-03', `仍加载 ${s}，对应章节已删`);
+  }
+
+  // 章节数与编号
+  {
+    const chapters = [...doc.matchAll(/<button[^>]*class="[^"]*nav-toggle[^"]*"[^>]*>[\s\S]{0,200}?<span class="no">(\d+)<\/span>/g)].map((m) => m[1]);
+    if (chapters.join(',') !== '01,02,03') E('UI-04', `章节编号应为 01/02/03，实测 ${chapters.join('/') || '无'}`);
+  }
+
+  // 统计数字自洽
+  if (/13 Semantic|13 SEMANTIC/.test(doc)) E('UI-05', '仍有 13 Semantic，与 21 角色行矛盾');
+  if (!/49 primitives\. 21 roles/.test(doc)) E('UI-05', 'Foundations 统计行缺「49 primitives. 21 roles.」');
+  if (!/3 Chapters/i.test(doc)) E('UI-05', '首屏统计缺 3 Chapters');
+
+  // 已删章节的词典条目
+  {
+    const stale = ['"Objects"', '"Scenes"', '"Stacked"', '"Item card"', '"Other scenes"', '"Scene pieces"'].filter((k) => doc.includes(k));
+    if (stale.length) E('UI-06', `中文词典仍有已删章节条目：${stale.join(', ')}`);
+  }
+
+  // 外壳 token 层必须挂上
+  if (!doc.includes('href="design-system/tokens.css"')) E('UI-10', '未加载 tokens-ui.css（新外壳色板/字体层）');
+  {
+    const ui = read('design-system/tokens.css');
+    const keys = (ui.match(/--color-(?:surface|text|border|brand|action|feedback|chrome)-[a-z-]+:/g) || []).map((k) => k.replace(':',''));
+    const uniq = new Set(keys);
+    if (uniq.size !== 22) E('UI-10', `tokens-ui.css 语义色应有 22 键（21 色卡 + action-secondary），实测 ${uniq.size}`);
+  }
+
+  // 标题层级大小写 + 大标题只用英文
+  {
+    const ui = read('design-system/tokens.css');
+    if (!/h1\{text-transform:uppercase\}/.test(ui.replace(/\s/g,'')) && !/text-transform:uppercase/.test(ui)) E('UI-11','tokens-ui.css 缺 h1 全大写规则');
+    if (!/h2,h3,h4\{text-transform:lowercase\}/.test(ui.replace(/\s/g,'')) && !/text-transform:lowercase/.test(ui)) E('UI-11','tokens-ui.css 缺 h2/h3/h4 全小写规则');
+    const h1 = (doc.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '';
+    if (/[\u4e00-\u9fff]/.test(h1)) E('UI-11','h1 含中文；大标题只写英文、不翻译');
+    if (doc.includes('"The app,":')) E('UI-11','词典仍有 h1 词条，切 zh 会出现中文大标题');
+  }
+
+  // 字体层级：≤14 与控件走 DM Mono，像素字在 v2 停用
+  {
+    const uiCss = read('design-system/tokens.css');
+    for (const f of ['storybook-ui.html','house-ui.html']) {
+      const h = read(f);
+      if (!/--type-ui:\s*(14px|var\(--type-size-14\))/.test(uiCss)) E('UI-12', 'tokens-ui.css 缺 --type-ui:14px / var(--type-size-14)');
+      if (/font-family:var\(--font-pixel\)/.test(h)) E('UI-12', `${f} 仍在使用像素字（--font-pixel）`);
+      
+      if (!/design-system\/components\.css/.test(h)) E('UI-12', `${f} 未加载 components-ui.css`);
+    }
+    if (doc.includes('13 roles')) E('UI-12','统计口径仍写 13 roles');
+  }
+
+  // 字体归一：只允许 4 个字族、只允许 token 字号、别名单向映射
+  {
+    const uiCss = read('design-system/tokens.css');
+    for (const f of ['storybook-ui.html','house-ui.html']) {
+      const h = read(f);
+      const fams = [...h.matchAll(/font-family:([^;}"']+)/g)].map(m => m[1].trim());
+      const bad = fams.filter(x => !['var(--font-display)','var(--font-text)','var(--font-mono)','var(--font-system)'].includes(x));
+      if (bad.length) E('UI-13', `${f} 出现字族白名单外的声明：${[...new Set(bad)].join(', ')}`);
+      const sizes = [...h.matchAll(/font-size:([^;}"']+)/g)].map(m => m[1].trim());
+      const raw = sizes.filter(x => /^\d/.test(x));
+      if (raw.length) E('UI-13', `${f} 仍有硬编码字号：${[...new Set(raw)].join(', ')}`);
+      if (/var\(--type-pixel-/.test(h)) E('UI-13', `${f} 仍引用 v1 的 --type-pixel-*`);
+    }
+    if (!/--type-micro:\s*(12px|var\(--type-size-12\))/.test(uiCss)) E('UI-13','tokens-ui.css 缺 --type-micro:12px / var(--type-size-12)');
+    if (!/--type-ui:\s*(14px|var\(--type-size-14\))/.test(uiCss)) E('UI-13','tokens-ui.css 缺 --type-ui:14px / var(--type-size-14)');
+    // v1 兼容别名只要求存在且页面不引用；具体取值由 v1 基座决定，v2 组件不读它。
+  }
+
+  // v2 组件层：只读 token，不出现像素字与硬编码字号
+  {
+    const c = read('design-system/components.css');
+    const fams = [...c.matchAll(/font-family:([^;}"']+)/g)].map(m => m[1].trim());
+    const bad = fams.filter(x => !['var(--font-display)','var(--font-text)','var(--font-mono)','var(--font-system)'].includes(x));
+    if (bad.length) E('UI-14', `components-ui.css 字族越界：${[...new Set(bad)].join(', ')}`);
+    if (/font-family:var\(--font-pixel\)|var\(--type-pixel-/.test(c)) E('UI-14','components-ui.css 仍引像素字或 v1 字号');
+    if (!/button,input,select,textarea,[\s\S]*?font-size:var\(--type-ui\)/.test(c)) E('UI-14','components-ui.css 控件未指向 --type-ui');
+  }
+
+  // 图标：单一来源 pixelarticons，只用登记名
+  {
+    const iconsUi = read('design-system/icons.js');
+    if (!/pixelarticons/.test(iconsUi) || !/MIT/.test(iconsUi)) E('UI-15','icons-ui.js 缺来源/MIT 声明');
+    if (!/自动生成，勿手改/.test(iconsUi)) E('UI-15','icons-ui.js 不是生成文件');
+    const block = iconsUi.slice(iconsUi.indexOf('UI_ICON_PATHS = {'), iconsUi.indexOf('UI_ICON_REGISTRY'));
+    const allowed = [...block.matchAll(/^\s{2}"([a-z0-9-]+)":/gm)].map(m=>m[1]);
+    if (allowed.length !== 28) E('UI-15',`icons-ui.js 图标数应为 28，实测 ${allowed.length}`);
+    for (const must of ['sofa-sharp','images-sharp','smile-sharp','info-box-sharp','plus','minus','close','flag','moon','sun','arrow-down','arrow-up','chevron-right','check','home'])
+      if (!allowed.includes(must)) E('UI-15',`icons-ui.js 缺登记图标 ${must}`);
+    for (const f of ['storybook-ui.html','house-ui.html']) {
+      const h = read(f);
+      if (!/<script src="design-system\/icons\.js"><\/script>/.test(h)) E('UI-15',`${f} 未加载 icons-ui.js`);
+      if (/icons\.js/.test(h)) E('UI-15',`${f} 仍加载旧 icons.js`);
+      const used = [...h.matchAll(/data-icon="([a-z0-9-]+)"/g)].map(m=>m[1]);
+      const bad = used.filter(n=>!allowed.includes(n));
+      if (bad.length) E('UI-15',`${f} data-icon 越界：${[...new Set(bad)].join(', ')}`);
+    }
+    const house = read('house-ui.html');
+    const tab = (house.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)||[''])[0];
+    const group = (tab.match(/<div class="tab-group">[\s\S]*?<\/div>/)||[''])[0];
+    const order = [...group.matchAll(/data-icon="([a-z0-9-]+)"/g)].map(m=>m[1]);
+    if (order.join('|') !== 'sofa-sharp|images-sharp|smile-sharp') E('UI-16',`底栏三个 tab 应为 sofa-sharp / images-sharp / smile-sharp，实测 ${order.join(' / ')}`);
+    if (!/class="tab-add"[^>]*data-icon="plus"|data-icon="plus"[^>]*class="tab-add"/.test(tab) && !/data-icon="plus"/.test(house))
+      E('UI-16','缺独立加号 plus');
+    if (/data-icon="plus"/.test(group)) E('UI-16','加号混进了 tab-group，应为独立按钮');
+    const tools = (house.match(/<div class="tools[^"]*"[\s\S]*?<\/div>\s*<div class="bubble/)?.[0] || '');
+    if (!/data-icon="flag"/.test(tools)) E('UI-16','工具栏缺 flag（摆位）');
+    const modes = [...tools.matchAll(/data-icon="(sun|moon)"/g)].map(m=>m[1]);
+    if (!modes.length) E('UI-16','工具栏缺 Mode moon/sun');
+    if (/data-icon="(play|card-text)"/.test(tools)) E('UI-16','工具栏仍有 play / card-text 旧图标');
+    const tabLabels = [...group.matchAll(/<span class="[^"]*label[^"]*">([^<]*)<\/span>/g)].map(m=>m[1]);
+    if (tabLabels.join('|') !== 'home|memory|me') E('UI-19',`底栏标签应全小写 home / memory / me，实测 ${tabLabels.join(' / ') || '无'}`);
+    const sb = read('storybook-ui.html');
+    for (const legacy of ['grid','user','home','image','chart-bar','card-text','play'])
+      if (new RegExp(`mhIcon\\('${legacy.replace('-','\\-')}'`).test(sb)) E('UI-16',`storybook 仍调用旧图标 ${legacy}`);
+  }
+
+  // 线条：卡片无外框、行/样张无分隔线、三档 token 必须存在
+  {
+    const ui = read('design-system/tokens.css');
+    for (const t of ['--line-1','--line-2','--line-accent']) {
+      if (!ui.includes(t+':')) E('UI-21',`tokens-ui.css 缺 ${t}`);
+    }
+    const sb = read('storybook-ui.html');
+    if (/\.card\{[^}]*border:\s*(?!0\b)/.test(sb)) E('UI-21','.card 不得有外框');
+    if (/(\.row|\.sample)\{{[^}]*border-bottom:/.test(sb)) E('UI-21','.row / .sample 不得画行线');
+  }
+
+  // 字体分界：正文 14/20、DM Mono；DM Sans 在 v2 停用
+  {
+    const ui = read('design-system/tokens.css');
+    if (!/--font-text:\s*(?:'DM Mono'|var\(--font-primitive-text\))/.test(ui)) E('UI-20','--font-text 必须指向 DM Mono');
+    if (!/--type-body-size:\s*(?:14px|var\(--type-size-14\))/.test(ui)) E('UI-20','--type-body-size 必须为 14px / var(--type-size-14)');
+    for (const f of ['design-system/tokens.css','design-system/components.css','storybook-ui.html','house-ui.html']) {
+      const h = read(f);
+      if (/font-family:[^;{}]*DM Sans/.test(h)) E('UI-20',`${f} 仍声明 DM Sans（v2 已停用）`);
+    }
+  }
+
+  // Typography 三层：L1 原始值必须存在，L2 角色必须指回 L1
+  {
+    const ui = read('design-system/tokens.css');
+    for (const t of ['--font-primitive-display','--font-primitive-text','--font-primitive-mono','--type-size-12','--type-size-14','--type-size-18','--type-size-20','--type-size-30','--type-size-40','--type-size-60','--type-leading-16','--type-leading-18','--type-leading-20','--weight-regular','--weight-bold','--weight-display']) {
+      if (!ui.includes(t+':')) E('UI-24',`tokens-ui.css 缺 L1 ${t}`);
+    }
+    if (!/--font-text:\s*var\(--font-primitive-text\)/.test(ui)) E('UI-24','--font-text 未指向 L1');
+    if (!/--type-body-size:\s*var\(--type-size-14\)/.test(ui)) E('UI-24','--type-body-size 未指向 L1');
+  }
+
+  // Color ramp：8 族 49 阶必须存在，语义角色不得写 hex
+  {
+    const ui = read('design-system/tokens.css');
+    const prim = (ui.match(/--color-(?:neutral|violet|ink|sand|green|amber|rose|blue)-[0-9]+:/g) || []).length;
+    if (prim !== 49) E('UI-25', `颜色 primitive 应有 49 阶，实测 ${prim}`);
+    for (const fam of ['neutral','violet','ink','sand','green','amber','rose','blue']) {
+      if (!ui.includes(`--color-${fam}-`)) E('UI-25', `颜色 primitive 缺 ${fam} 族`);
+    }
+  }
+
+  // Motion：时间/曲线只允许从 L1 四档 + 三条曲线派生，L2 语义必须指回
+  {
+    const ui = read('design-system/tokens.css');
+    for (const t of ['--duration-120','--duration-200','--duration-320','--duration-420','--easing-linear','--easing-frame']) {
+      if (!ui.includes(t+':')) E('UI-26',`tokens-ui.css 缺 Motion L1 ${t}`);
+    }
+    for (const t of ['--motion-feedback','--motion-state','--motion-enter','--motion-slide','--motion-page','--motion-frame']) {
+      if (!new RegExp(`${t}:\\s*var\\(--duration-`).test(ui)) E('UI-26',`tokens-ui.css 缺 Motion L2 ${t} 指向 L1`);
+    }
+  }
+
+  // 像素 CJK 不得回到 v2：display/text 链里不许出现 Fusion Pixel / FPF10
+  {
+    const ui = read('design-system/tokens.css');
+    if (/--font-(display|text|mono):[^;]*(Fusion Pixel|FPF10)/.test(ui)) E('UI-22','v2 字体链仍含 Fusion Pixel / FPF10');
+    if (!/--font-pixel:\s*var\(--font-mono\)/.test(ui)) E('UI-22','--font-pixel 必须在 tokens-ui.css 单向映射到 DM Mono');
+    for (const f of ['storybook-ui.html','house-ui.html']) {
+      const h = read(f);
+      if (/font-family:[^;{}]*(Fusion Pixel|FPF10)/.test(h)) E('UI-22',`${f} 仍声明像素 CJK 字族`);
+    }
+  }
+
+  // 标题不翻译：h2/h3/h4 与 type-title 的静态文案不得出现在词典键里
+  {
+    const doc = read('storybook-ui.html');
+    const mapStart = doc.indexOf('const MAP={');
+    const mapEnd = doc.indexOf('};', mapStart);
+    const map = mapStart > -1 ? doc.slice(mapStart, mapEnd) : '';
+    const heads = [...doc.matchAll(/<h([2-4])\b[^>]*>([^<]{1,40})<\/h\1>/g)].map((m) => m[2].trim());
+    for (const h of heads) {
+      if (h && map.includes(`"${h}":`)) E('UI-23', `标题「${h}」仍进翻译词典，切中文会变标题`);
+    }
+  }
+
+  // 材质：界面件只能引 §CHROME token，不另立数值
+  {
+    const chromeTokens = ['alpha-chrome','alpha-chrome-raised','blur-chrome','blur-chrome-raised','sat-chrome','tex-glass'];
+    for (const f of ['design-system/tokens.css','design-system/components.css','storybook-ui.html','house-ui.html']) {
+      const h = read(f);
+      for (const t of chromeTokens) {
+        if (new RegExp(`--${t}\\s*:`).test(h) && !['design-system/tokens.css'].includes(f))
+          E('UI-18', `${f} 自建 --${t}；材质参数只能定义在 tokens 层`);
+      }
+      const noSupports = h.replace(/@supports[^{]*\{/g, '');
+      if (/backdrop-filter[^;@]*blur\(\s*[0-9]/.test(noSupports)) E('UI-18', `${f} 写了数字 blur()，必须用 var(--blur-chrome)`);
+      if (/backdrop-filter/.test(h) && !/var\(--blur-chrome/.test(h)) E('UI-18', `${f} 有模糊但没有引用 --blur-chrome`);
+      // --tex-glass 网格已按「UI chrome 不做像素化」拍板下线，此项不再检查
+    }
+  }
+
+  const probe = `<script>
+window.addEventListener('load', () => {
+  const o = { err: 0 };
+  try {
+    o.families = document.querySelectorAll('#primitive-families .ramp-family').length;
+    o.ramps = [...document.querySelectorAll('#primitive-families .ramp-family')].reduce((n,e)=>n+(+e.dataset.steps||0),0);
+    o.rooms = document.querySelectorAll('#room-grid .swatch').length;
+    o.roles = document.querySelectorAll('#role-rows .role-swatch').length;
+    o.roleGroups = document.querySelectorAll('#role-rows .role-group').length;
+    o.typeRoles = document.querySelectorAll('#type-row .sample').length;
+    o.typeMap = document.querySelectorAll('.type-map > span').length;
+    o.chapters = document.querySelectorAll('.topnav .nav-toggle').length;
+    o.icons = document.querySelectorAll('#icon-grid img, #icon-grid canvas, #icon-row svg, #icon-row img').length;
+    o.h2 = [...document.querySelectorAll('h2')].length;
+    o.heroFoot = (document.querySelector('.hero-foot') || {}).textContent || '';
+    const all = [...document.querySelectorAll('body *')].filter(e => e.childNodes.length === 1 && e.firstChild.nodeType === 3);
+    o.pixelNodes = all.filter(e => /^(Silkscreen|Fusion Pixel|FPF10)/.test(getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g,'').trim())).length;
+    o.monoBig = all.filter(e => /DM Mono/.test(getComputedStyle(e).fontFamily) && parseFloat(getComputedStyle(e).fontSize) > 14 && !e.classList.contains('mono-heading') && !e.classList.contains('menu__label') && !e.classList.contains('menu__cancel')).length;
+    o.monoBigList = all.filter(e => /DM Mono/.test(getComputedStyle(e).fontFamily) && parseFloat(getComputedStyle(e).fontSize) > 14 && !e.classList.contains('mono-heading') && !e.classList.contains('menu__label') && !e.classList.contains('menu__cancel')).map(e => (e.className || e.tagName) + '|' + e.textContent.trim().slice(0,24) + '|' + getComputedStyle(e).fontSize).join(' ; ');
+    const f = document.querySelector('.field');
+    const fc = f ? getComputedStyle(f) : null;
+    o.fieldFam = fc ? fc.fontFamily : '';
+    o.fieldSize = fc ? fc.fontSize : '';
+  } catch (e) { o.error = String(e.message || e); }
+  document.title = 'DOC' + JSON.stringify(o) + 'DOC';
+});
+</script>`;
+  const r = runProbe(doc, probe, 'doc');
+  if (!r) E('UI-07', '探针无返回，页面可能报错');
+  else {
+    if (r.error) E('UI-07', `探针异常：${r.error}`);
+    if (r.families !== 8) E('UI-08', `Primitive 应有 8 族，实测 ${r.families}`);
+    if (r.ramps !== 49) E('UI-08', `Primitive ramp 应有 49 阶，实测 ${r.ramps}`);
+    if (r.rooms !== 20) E('UI-08', `Room art 应有 20 格，实测 ${r.rooms}`);
+    if (r.pixelNodes) E('UI-17', `仍有 ${r.pixelNodes} 个文本节点落在像素字（Silkscreen / Fusion Pixel）`);
+    if (r.monoBig) E('UI-17', `DM Mono 有 ${r.monoBig} 个节点超过 14px（mono 只到 14）：${r.monoBigList || ''}`);
+    if (!/DM Mono/.test(r.fieldFam)) E('UI-17', `输入框字族不是 DM Mono：${r.fieldFam}`);
+    if (parseFloat(r.fieldSize) !== 14) E('UI-17', `输入框字号应为 14，实测 ${r.fieldSize}`);
+    if (r.roles !== 21) E('UI-08', `语义角色应有 21 行，实测 ${r.roles}`);
+    if (r.roleGroups !== 6) E('UI-08', `语义角色应分 6 组，实测 ${r.roleGroups}`);
+    if (r.typeRoles !== 8) E('UI-08', `字体角色应有 8 行，实测 ${r.typeRoles}`);
+    if (r.typeMap !== 8) E('UI-08', `组件映射应有 8 条，实测 ${r.typeMap}`);
+    if (r.chapters !== 3) E('UI-09', `导航应有 3 章，实测 ${r.chapters}`);
+    notes.push(`ramp ${r.ramps} 阶 / room ${r.rooms} 格 / 语义 ${r.roles} 行 ${r.roleGroups} 组 / 字体 ${r.typeRoles} 角色 ${r.typeMap} 映射 / 章 ${r.chapters} 个 / h2 ${r.h2} 个`);
+  }
+}
+
+/* ============ house-ui.html ============ */
+if (!only || only === 'house') {
+  const house = read('house-ui.html');
+  if (!/data-scope="ui-only"/.test(house)) E('HU-01', '缺 data-scope="ui-only" 作用域声明');
+  if (!/const ART=\{/.test(house)) E('HU-02', '缺 ART 冻结表');
+  {
+    const night = (house.match(/night:\s*\{([^}]*)\}/) || [])[1] || '';
+    const day = (house.match(/day:\s*\{([^}]*)\}/) || [])[1] || '';
+    const nN = (night.match(/#[0-9a-fA-F]{6}/g) || []).length;
+    const nD = (day.match(/#[0-9a-fA-F]{6}/g) || []).length;
+    if (nN !== 20 || nD !== 20) E('HU-03', `ART 夜/昼各应 20 色，实测 ${nN}/${nD}`);
+    notes.push(`ART ${nN} 夜 / ${nD} 昼`);
+  }
+  // recolor 不得再读 --palette-*
+  {
+    const seg = house.slice(house.indexOf('function recolor'), house.indexOf('function recolor') + 1200);
+    const hit = (seg.match(/--palette-/g) || []).length;
+    if (hit) E('HU-04', `recolor() 仍读 --palette-* ${hit} 处，画面未与 token 解耦`);
+  }
+  const canvases = [...house.matchAll(/<canvas[^>]*>/g)].length;
+  if (canvases < 2) E('HU-05', `画布数量异常：${canvases}`);
+  notes.push(`画布 ${canvases} 个`);
+
+  const probe = `<script>
+window.addEventListener('load', () => {
+  const o = {};
+  try {
+    o.canvas = [...document.querySelectorAll('canvas')].filter(c => c.width > 0).length;
+  } catch (e) { o.error = String(e.message || e); }
+  document.title = 'HU' + JSON.stringify(o) + 'HU';
+});
+</script>`;
+  const r = runProbe(house, probe, 'hu');
+  if (!r) E('HU-06', '探针无返回');
+  else {
+    if (r.error) E('HU-06', `探针异常：${r.error}`);
+    notes.push(`运行时画布 ${r.canvas} 个`);
+  }
+}
+
+function runProbe(html, inject, tag) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ui-'));
+  const f = path.join(tmp, tag + '.html');
+  // 文档站需要 base 才能加载相对 CSS；house-ui 是自包含，但注入 base 也无害
+  fs.writeFileSync(f, html.replace('<head>', `<head><base href="file://${ROOT}/">`).replace('</head>', inject + '\n</head>'));
+  let dom = '';
+  try {
+    dom = execFileSync(CHROME, ['--headless', '--disable-gpu', '--hide-scrollbars', '--window-size=1440,900',
+      '--virtual-time-budget=4000', '--dump-dom', `file://${f}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch (e) { E('RUN', `${tag} 探针启动失败：${e.message}`); return null; }
+  const hit = dom.match(new RegExp(tag.toUpperCase() + '(\\{.*?\\})' + tag.toUpperCase()));
+  return hit ? JSON.parse(hit[1]) : null;
+}
+
+/* ---------- 输出 ---------- */
+for (const n of notes) console.log('· ' + n);
+if (!errs.length) { console.log(`check-ui: 0 error / 0 warn（${notes.length} 条记录）`); process.exit(0); }
+for (const e of errs) console.error(e);
+console.error(`check-ui: ${errs.length} error`);
+process.exit(1);

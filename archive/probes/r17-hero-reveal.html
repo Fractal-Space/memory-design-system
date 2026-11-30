@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R17 · Hero 出场与 hover</title>
+<style>
+@font-face{font-family:Silkscreen;src:url(../fonts/silkscreen-latin-400.woff2) format("woff2");font-display:block}
+:root{
+  --k:#0E0B1A;--n:#2E2680;--N:#4B40CC;--m:#7068EA;--W:#F4F1E4;--r:#7A2233;
+  --S:#A9A8B4;--s:#66647E;--A:#F0BF5E;--a:#B8822F;--C:#C98552;--c:#8A5230;
+  --M:#A8E5B2;--g:#4FA27A;--B:#A8DFF0;--b:#5E9FD0;--P:#EE8FA0;--p:#C0364F;--Y:#FFF0B8;--q:#A9A3F8;
+  --live:0.5s;      /* 一件的出场时长 */
+  --stagger:0.15s;  /* 相邻两件的错开 */
+  --hover:0.15s;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--k);color:var(--W);
+  font-family:Silkscreen,monospace;
+  -webkit-font-smoothing:none;font-smooth:never;
+  overflow:hidden;
+}
+/* 空气层的点阵底：不渐变，只用 2px 方块 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle at 50% 42%, rgba(112,104,234,.20) 0 1px, transparent 1px);
+  background-size:8px 8px;
+}
+
+.hero{position:relative;height:100svh;min-height:640px}
+
+.copy{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(560px,72vw);text-align:center;
+  z-index:2;
+}
+.eyebrow{font-size:12px;letter-spacing:2px;color:var(--q);margin-bottom:18px}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.15;letter-spacing:1px;color:var(--Y)}
+.sub{margin-top:16px;font-size:13px;line-height:1.7;color:var(--S)}
+.acts{margin-top:26px;display:flex;gap:12px;justify-content:center}
+.act{
+  font-family:inherit;font-size:12px;padding:10px 18px;color:var(--W);
+  background:rgba(14,11,26,.78);border:0;box-shadow:inset 0 -2px 0 var(--s);
+  clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px),0 4px,4px 4px);
+  cursor:pointer;
+}
+.act:first-child{background:var(--A);color:var(--k);box-shadow:inset 0 -2px 0 var(--a)}
+
+/* 八件：四带环绕 */
+.piece{
+  position:absolute;transform:translate(-50%,-50%);
+  transition:transform var(--hover) linear;
+  z-index:1;
+}
+.piece canvas{
+  display:block;image-rendering:pixelated;image-rendering:crisp-edges;
+  transition:filter var(--hover) linear;
+}
+/* hover：整件上移 2 逻辑格（= 4 屏幕像素），底影留在原地 */
+.piece:hover,.piece.is-hover{transform:translate(-50%,calc(-50% - 4px))}
+.piece:hover canvas,.piece.is-hover canvas{filter:brightness(1.12)}
+.piece .shadow{
+  position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+  height:2px;background:rgba(0,0,0,.45);
+  transition:opacity var(--hover) linear,width var(--hover) linear;
+}
+.piece:hover .shadow,.piece.is-hover .shadow{opacity:.75}
+
+/* 四带落位：上 灯 / 色板条，左 相框 / 月亮，右 窗 / 角色，下 猫 / 兔 */
+.p1{left:38%;top:22%}
+.p2{left:64%;top:16%}
+.p3{left:19%;top:40%}
+.p4{left:23%;top:68%}
+.p5{left:81%;top:36%}
+.p6{left:77%;top:64%}
+.p7{left:36%;top:78%}
+.p8{left:64%;top:80%}
+
+@media (max-width:760px){
+  .p1{left:28%;top:13%}.p2{left:72%;top:12%}
+  .p3{left:10%;top:40%}.p4{left:12%;top:72%}
+  .p5{left:90%;top:36%}.p6{left:88%;top:68%}
+  .p7{left:30%;top:86%}.p8{left:70%;top:88%}
+}
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <div class="copy">
+    <div class="eyebrow">ROOM 01 · 20 COLOURS</div>
+    <h1>Every object has a room</h1>
+    <p class="sub">A pixel room that remembers what you kept.<br>One grid. Two light modes. No antialiasing.</p>
+    <div class="acts">
+      <button class="act" type="button">Enter the room</button>
+      <button class="act" type="button">Read the spec</button>
+    </div>
+  </div>
+</div>
+<script>
+/* 8 件：每件是一张"格子表"，字母对应色板键。逐格显现，单位是逻辑像素。
+   order = 从底边往上扫，行内用 Bayer 打散，避免一条硬边往上推。 */
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const CHAR_FRAMES=[["........................", "........................", "..KKKKKKKKKKKKKKKK......", "..KKKKKKKKKKKKKKKK......", "..KKKKKKKKKKKKKKKK......", "..KKKKKKKKKKKKKKKK......", "..KKPPPPPPPPPPKKKK......", "..KKPPPPPPPPPPKKKK......", "..KKPPPPPPPPPPPPKK......", "....PPPPPPPPPPPPKK......", "....PPWKKPPWKKPPKK......", "....PPKKKPPKKKPPKK......", "....PPKKKPPKKKPP........", "....PPPPPPPPPPPP........", "....PPPPppppPPPP........", "....PPPPPPPPPPPP........", "..BBBBBBBBBBBBBBBB......", "..BBBBBBBBBBBBBBBB......", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "PPbbbbbbbbbbbbbbbbPPPP..", "PPbbbbbbbbbbbbbbbbPPPP..", "PP..KKKK....KKKK..PPPP..", "PP..KKKK....KKKK..PPPP..", "....KKKK....KKKK........", "....KKKK....KKKK........", "....KKKK....KKKK........", "....KKKK....KKKK........", "....KKKK....KKKK........", "....KKKK....KKKK........", "....KKKKK...KKKKK.......", "....KKKKK...KKKKK.......", "...KKpKKKp..KpKKKpK....."],["........................", "........................", "........................", "..KKKKKKKKKKKKKKKK......", "..KKKKKKKKKKKKKKKK......", "..KKKKKKKKKKKKKKKK......", "..KKKKKKKKKKKKKKKK......", "..KKPPPPPPPPPPKKKK......", "..KKPPPPPPPPPPKKKK......", "..KKPPPPPPPPPPPPKK......", "....PPPPPPPPPPPPKK......", "....PPWKKPPWKKPPKK......", "....PPKKKPPKKKPPKK......", "....PPKKKPPKKKPP........", "....PPPPPPPPPPPP........", "....PPPPppppPPPP........", "....PPPPPPPPPPPP........", "..BBBBBBBBBBBBBBBB......", "..BBBBBBBBBBBBBBBB......", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "BBBBBBBBBBBBBBBBBBBBBb..", "PPbbbbbbbbbbbbbbbbPPPP..", "PPbbbbbbbbbbbbbbbbPPPP..", "PP..KKKK....KKKK..PPPP..", "PP..KKKK....KKKK..PPPP..", "....KKKK....KKKK........", "....KKKK....KKKK........", "....KKKK....KKKK........", "....KKKK....KKKK........", "....KKKK....KKKK........", "....KKKKK...KKKKK.......", "....KKKKK...KKKKK.......", "...KKpKKKp..KpKKKpK....."]];
+const SP={
+/* 猫 16×12 */
+cat:["....Ac....Ac....","....Ac....Ac....",".....AAcAAc.....","....ACCCCCCc....","....ACcCCcCc....","....ACCcCCCc....",".....Accccc.....","......AAAAAAA.Ac","......ACCCCCcAc.","......ACCCCCcAc.","......ACCCCCcAc.","......cc..cc...."],
+/* 兔 13×14 */
+rabbit:[".WW.......WW.",".WpW.....WpW.",".WWW.....WWW.",".WWWWWWWWWWW.",".WWKWWWWWKWW.",".WWWWWWWWWWW.",".WWWWWPWWWWW.","..WWWWWWWWW..","..WWWWWWWWW..","..WWWWWWWWW..","...WWWWWWW...","...WW...WW...","..WWW...WWW..","...WW...WW..."],
+/* 植物 11×11 */
+plant:["...M..M...","..MMMMMM..",".MMMMMMMM.","..MMMMMM..","...MMMM...","....MM....","....MM....","...CCCC...","..CCCCCC..","..CCCCCC..","...CCCC..."],
+/* 角色 24×39：直接取自 sprites.json，不再手抄 */
+char:CHAR_FRAMES[0],
+/* 窗 20×24：玻璃夜空 + 木框 + 一轮月 */
+win:["CCCCCCCCCCCCCCCCCCCC",
+"CccccccccccccccccccC",
+"Cc.nnnnWnnnnnnnnncC",
+"Cc.nNNNNNNNNNNnnncC",
+"Cc.nnnnnnnnnnnnWncC",
+"Cc.nnnnYYnnnnnnnncC",
+"Cc.nnnnYYnnnnnnnncC",
+"Cc.nnnnnnnnnnnnnnC",
+"Cc.nnnnCnCnnnnnnnC",
+"CccccccccccccccccccC",
+"Cc.nnnnnnnnnnnnnnnnC",
+"Cc.nnnnnnnnnnnnnnnC",
+"Cc.nnnnnnnnnnnnnnnC",
+"Cc.nnnnnnnnnnnnnnnC",
+"Cc.nnnnnnnnnnnnnnnC",
+"Cc.nnnnnnnnnnnnnnnC",
+"CccccccccccccccccccC",
+"Cc.nnnnnnnnnnnnnnnnnC",
+"Cc.nnnnnnnnnnnnnnnnC",
+"Cc.nnnnnnnnnnnnnnnC",
+"CccccccccccccccccccC",
+"Cc.nnnnnnnnnnnnnnnnnC",
+"Cc.nnnnnnnnnnnnnnnnC",
+"CCCCCCCCCCCCCCCCCCCC"],
+/* 相框 12×14 */
+frame:["CCCCCCCCCCCC","CccccccccccC","CcWWWWWWWWcC","CcWWWpWWWWcC","CcWWpWWpWWcC","CcWWWWWpWWcC","CcWWpWWWWWcC","CcWWWWWWpWcC","CccccccccccC","CCCCCCCCCCCC","CccccccccccC","CcWWWWWWWWcC","CccccccccccC","CCCCCCCCCCCC"],
+/* 台灯 16×13：灯罩 A/Y，杆 c，底座 C */
+lamp:["....YYYYYY......",
+"....AAaaAA......",
+"...AaaaaaaA.....",
+"..AAAAAAAAAA....",
+"......cc........",
+"......cC........",
+"......cC........",
+"....CCCCCC......",
+"...CCCCCCCC.....",
+"..CCCCCCCCCC....",
+".CCCCCCCCCCCC...",
+"CCCCCCCCCCCCCC..",
+".CCCCCCCCCCCC..."],
+/* 色板条 20×2：二十色按族排，一格一色 */
+pal:["kknnNNmmWW","rrSSssAAaC","cCMgBbPpYq"]
+};
+const SIZE={cat:5,rabbit:5,plant:4,char:3,win:4,frame:4,lamp:4,pal:10};   // 整数倍
+
+const ORDER=[['p7','cat'],['p8','rabbit'],['p6','char'],['p5','win'],['p3','frame'],['p4','plant'],['p1','lamp'],['p2','pal']];
+
+/* 20 色只读一次。逐格调用 getComputedStyle 会让第一件卡在半路。 */
+const PAL={};
+'knNmWrSsAaCcMgBbPpYq'.split('').forEach(function(c){
+  PAL[c]=getComputedStyle(document.documentElement).getPropertyValue('--'+c).trim();
+});
+
+function build(){
+  ORDER.forEach(([cls,key],i)=>{
+    const grid=SP[key], w=grid[0].length, h=grid.length, sc=SIZE[key];
+    const wrap=document.createElement('div');
+    wrap.className='piece '+cls;
+    const cv=document.createElement('canvas');
+    cv.width=w; cv.height=h;
+    cv.style.width=(w*sc)+'px'; cv.style.height=(h*sc)+'px';
+    const sh=document.createElement('div');
+    sh.className='shadow'; sh.style.width=Math.round(w*sc*0.7)+'px';
+    wrap.appendChild(cv); wrap.appendChild(sh);
+    document.getElementById('hero').appendChild(wrap);
+
+    const cx=cv.getContext('2d');
+    /* 排序：从底边往上扫，同一行按 x 的 Bayer 位次错开 */
+    const cells=[];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const ch=grid[y][x];
+      if(ch==='.'||ch===' ')continue;
+      cells.push({x,y,ch,z:(h-1-y)*8+BAY[(x&3)*4+((y*2)&3)]});
+    }
+    cells.sort((a,b)=>a.z-b.z);
+    const total=cells.length;
+    const t0=i*150;      /* = --stagger 0.15s */
+    const dur=500;       /* = --live 0.5s */
+    let done=0;
+    const start=performance.now();
+    const Q=new URLSearchParams(location.search);
+    const FULL=Q.has('full');
+    const AT=Q.has('t')?parseFloat(Q.get('t')):NaN;
+    function paint(p){
+      const need=Math.min(total,Math.max(0,Math.floor(p*total)));
+      for(;done<need;done++){
+        const c=cells[done];
+        cx.fillStyle=PAL[c.ch==='K'?'k':c.ch]||'#F4F1E4';
+        cx.fillRect(c.x,c.y,1,1);
+      }
+    }
+    if(!isNaN(AT)){paint(Math.min(1,Math.max(0,(AT-t0)/dur)));return}
+    if(FULL){paint(1);return}
+    (function step(now){paint(Math.min(1,(now-start-t0)/dur));if((now-start-t0)/dur<1)requestAnimationFrame(step);})(start);
+  });
+}
+build();
+/* ?hover=p7 强制某件进入 hover 态，用于截图验收 */
+(function(){var h=new URLSearchParams(location.search).get('hover');
+ if(h){var el=document.querySelector('.piece.'+h); if(el)el.classList.add('is-hover');}})();
+
+/* ?replay=1 时点一下重放，方便录屏与截图 */
+document.querySelectorAll('.act').forEach(b=>b.addEventListener('click',()=>location.reload()));
+</script>
+</body>
+</html>

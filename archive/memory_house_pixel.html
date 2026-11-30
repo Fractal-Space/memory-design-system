@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory House · Home</title>
+<style>
+/* 像素原生：整个画面是 125×271 的索引色缓冲，整数放大 3 倍，最近邻显示。
+   UI、文字、图标、灯光、动画全部在这一块缓冲里绘制，没有 CSS 渐变/阴影/SVG 变换。 */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0E0B1A;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage{width:375px;height:812px;overflow:hidden;position:relative;flex:none;box-shadow:0 0 0 1px #2E2680;-webkit-tap-highlight-color:transparent;user-select:none}
+canvas{display:block;width:375px;height:813px;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation}
+</style></head><body>
+<div class="stage"><canvas id="cv" width="125" height="271"></canvas></div>
+<script>
+(function(){'use strict';
+const W=125,H=271;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+/* ---------- 索引色板（C64 式有限色，明暗带色相偏移） ---------- */
+const HEX=['#0E0B1A','#2E2680','#4B40CC','#7068EA','#F4F1E4','#CFCAB4','#A9A8B4','#66647E','#F0BF5E','#B8822F','#C98552','#8A5230','#A8E5B2','#4FA27A','#A8DFF0','#5E9FD0','#EE8FA0','#C0364F','#FFF0B8','#A9A3F8'];
+const CH={K:0,n:1,N:2,m:3,W:4,w:5,S:6,s:7,A:8,a:9,C:10,c:11,M:12,g:13,B:14,b:15,P:16,p:17,Y:18,q:19};
+const LIT=HEX.map((_,i)=>i);   // 受光一档：同色系提亮
+Object.entries({K:'n',n:'N',N:'m',m:'q',s:'S',S:'w',w:'W',a:'A',A:'Y',c:'C',C:'a',g:'M',b:'B',p:'P'}).forEach(([a,b])=>LIT[CH[a]]=CH[b]);
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const AWAKE={1:'#352B94',2:'#5A4FD8',3:'#8076F0',0:'#0E0B1A'};   // 醒来时墙面换色（色板切换）
+let pal32=new Uint32Array(HEX.length);
+function setPalette(level){
+  HEX.forEach((h,i)=>{let rgb=hex2rgb(h);
+    const t=level/3,k=[1,2,3].find(j=>CH.n===i&&j===1||CH.N===i&&j===2||CH.m===i&&j===3);
+    if(k&&level>0){const a=hex2rgb(AWAKE[k]);rgb=rgb.map((v,n)=>Math.round(v+(a[n]-v)*t))}
+    pal32[i]=(255<<24)|(rgb[2]<<16)|(rgb[1]<<8)|rgb[0]});
+}
+/* ---------- 缓冲与绘制工具 ---------- */
+const base=new Uint8Array(W*H),fr=new Uint8Array(W*H);
+const ci=k=>typeof k==='number'?k:CH[k];
+let OX=-7,OY=-8;
+function px(b,x,y,k){x+=OX;y+=OY;if(x>=0&&y>=0&&x<W&&y<H)b[y*W+x]=ci(k)}
+function rect(b,x,y,w,h,k){for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(b,x+i,y+j,k)}
+function spr(b,x,y,rows,map){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch!=='.'&&ch!==' ')px(b,x+i,y+j,map&&map[ch]!==undefined?map[ch]:ch)}})}
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function dith(b,x,y,w,h,k1,k2,f){for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(b,x+i,y+j,(BAY[((y+j)&3)*4+((x+i)&3)]/16)<f?k2:k1)}
+function line(b,x0,y0,x1,y1,k){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let t=0;t<=n;t++)px(b,Math.round(x0+(x1-x0)*t/n),Math.round(y0+(y1-y0)*t/n),k)}
+/* ---------- 3×5 位图字体 ---------- */
+const F={A:[2,5,7,5,5],B:[6,5,6,5,6],C:[3,4,4,4,3],D:[6,5,5,5,6],E:[7,4,6,4,7],F:[7,4,6,4,4],G:[3,4,5,5,3],H:[5,5,7,5,5],I:[7,2,2,2,7],J:[1,1,1,5,2],K:[5,5,6,5,5],L:[4,4,4,4,7],M:[5,7,7,5,5],N:[7,5,5,5,5],O:[2,5,5,5,2],P:[6,5,6,4,4],Q:[2,5,5,7,3],R:[6,5,6,5,5],S:[3,4,2,1,6],T:[7,2,2,2,2],U:[5,5,5,5,7],V:[5,5,5,5,2],W:[5,5,7,7,5],X:[5,5,2,5,5],Y:[5,5,2,2,2],Z:[7,1,2,4,7],'0':[7,5,5,5,7],'1':[2,6,2,2,7],'2':[6,1,2,4,7],'3':[6,1,2,1,6],'4':[5,5,7,1,1],'5':[7,4,6,1,6],'6':[3,4,7,5,7],'7':[7,1,2,2,2],'8':[7,5,7,5,7],'9':[7,5,7,1,6],':':[0,2,0,2,0],'.':[0,0,0,0,2],'!':[2,2,2,0,2],'-':[0,0,7,0,0],' ':[0,0,0,0,0]};
+const tw=s=>s.length*4-1;
+function text(b,x,y,s,k){[...s].forEach((c,n)=>{const g=F[c]||F[' '];g.forEach((row,j)=>{for(let i=0;i<3;i++)if(row>>(2-i)&1)px(b,x+n*4+i,y+j,k)})})}
+/* ---------- 图标：Pixelarticons（MIT）12×12 点阵 ---------- */
+const ICON={"home": ["............", ".....##.....", "....#..#....", "...#....#...", "..#......#..", ".#........#.", ".#...##...#.", ".#..#..#..#.", ".#..#..#..#.", ".#..#..#..#.", "..########..", "............"], "bookmark": ["............", "...######...", "..#......#..", "..#......#..", "..#......#..", "..#......#..", "..#......#..", "..#......#..", "..#..##..#..", "..#.#..#.#..", "..##....##..", "............"], "image": ["............", "..########..", ".#........#.", ".#..#.....#.", ".#.#.#....#.", ".#..#.....#.", ".#......#.#.", ".#...#.#.##.", ".#..#.#...#.", ".#.#...#..#.", "..########..", "............"], "user": ["............", "....###.....", "...#...#....", "...#...#....", "...#...#....", "....###.....", "............", "....####....", "...#....#...", "..#......#..", "..#......#..", "............"], "book-open": ["............", ".####.#####.", "#....#.....#", "#....#.###.#", "#....#.....#", "#....#.###.#", "#....#.....#", "#....#.#...#", "#....#.....#", "############", ".....#......", "............"], "moon": ["............", "...####.....", "..#..#......", ".#..#.......", ".#..#.......", ".#..#.....#.", ".#...#...##.", ".#....###.#.", "..#.......#.", "...#.....#..", "....#####...", "............"], "pencil": ["............", ".......#....", "......#.#...", ".....#.#.#..", "....#...#.#.", "...#..#..#..", "..#..#..#...", ".#..#..#....", ".##...#.....", ".###.#......", ".####.......", "............"]};
+function icon(b,x,y,n,k){ICON[n].forEach((r,j)=>{for(let i=0;i<12;i++)if(r[i]==='#')px(b,x+i,y+j,k)})}
+function plate(b,x,y,w,h,k){rect(b,x+1,y+1,w,h,'K');rect(b,x,y,w,h,k||'W');rect(b,x,y+h-1,w,1,'w')}
+
+/* ================= 背景（只画一次） ================= */
+function drawBase(){
+  OX=-7;OY=-8;const b=base;
+  // 天花板与横梁
+  rect(b,0,0,W+8,25,'n');rect(b,0,24,W+8,1,'s');rect(b,0,25,W+8,1,'K');
+  [38,73].forEach(x=>{rect(b,x,0,5,24,'K');rect(b,x+1,0,3,24,'N');rect(b,x+1,0,1,24,'m')});
+  // 墙面：靛蓝 + 点阵纹理
+  rect(b,0,26,W+8,124,'N');
+  for(let y=30;y<148;y+=8)for(let x=((y/8)&1)*4;x<W+8;x+=8)px(b,x,y,'m');
+  // 护墙板
+  rect(b,0,150,W+8,22,'n');rect(b,0,150,W+8,1,'S');rect(b,0,151,W+8,1,'s');
+  for(let x=6;x<W+8;x+=12){rect(b,x,154,1,13,'K');rect(b,x+1,154,1,13,'N')}
+  rect(b,0,168,W+8,4,'K');rect(b,0,168,W+8,1,'s');
+  // 地板
+  rect(b,0,172,W+8,H-164,'n');
+  for(let y=172,r=0;y<H+8;y+=8,r++){rect(b,0,y,W+8,1,'K');for(let x=(r%2)*16;x<W+8;x+=32)rect(b,x,y,1,8,'K')}
+  // 窗户（夜空）
+  rect(b,9,37,42,49,'K');rect(b,12,39,36,46,'K');
+  dith(b,12,39,36,46,'K','n',0);
+  for(let y=62;y<85;y++)dith(b,12,y,36,1,'K','n',(y-62)/23*1.0);
+  rect(b,12,39,36,1,'s');rect(b,12,84,36,1,'s');rect(b,12,39,1,46,'s');rect(b,47,39,1,46,'s');
+  rect(b,29,40,2,44,'S');rect(b,13,61,34,2,'S');
+  spr(b,36,43,['.WW','WW.','WW.','.WW'].map(r=>r),{});   // 月牙
+  rect(b,10,85,40,2,'S');rect(b,10,87,40,1,'s');
+  spr(b,18,80,['.M.','MMM','.M.','gg.','gg.'],{});spr(b,17,79,['..M','..M'],{});
+  // 窗帘
+  [[9,'l'],[44,'r']].forEach(([x])=>{for(let i=0;i<7;i++){const k=(i%3===1)?'P':'p';rect(b,x+i,37,1,49,k)}rect(b,x,86,7,1,'K')});
+  rect(b,6,35,47,2,'a');rect(b,5,34,3,4,'A');rect(b,51,34,3,4,'A');
+  // 挂画：人像
+  line(b,61,28,61,35,'s');rect(b,56,36,12,15,'a');rect(b,57,37,10,13,'A');rect(b,58,38,8,11,'w');
+  spr(b,59,39,['..KKK..','.KPPPK.','.KPKPK.','..PPP..','.CCCCC.','CCCCCCC'].map(r=>r),{});
+  // 挂画：风景
+  rect(b,75,39,19,15,'S');rect(b,76,40,17,13,'W');rect(b,77,41,15,11,'B');rect(b,77,47,15,5,'M');rect(b,79,46,5,6,'g');rect(b,86,43,3,3,'A');
+  // 壁灯
+  rect(b,113,58,5,2,'s');rect(b,114,60,3,9,'A');rect(b,115,61,1,7,'Y');rect(b,113,69,5,2,'a');
+  // 书架
+  rect(b,103,72,22,86,'K');rect(b,104,73,21,84,'n');rect(b,103,72,22,2,'S');
+  [[75,'w'],[86,0],[109,0],[133,0]].forEach(()=>{});
+  let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  const cols='AMBPpCWgbA';
+  [[85,10],[108,10],[132,10],[155,10]].forEach(([yb,hh],si)=>{
+    rect(b,104,yb,21,2,'S');rect(b,104,yb+2,21,1,'s');
+    if(si===3)return;
+    for(let x=106;x<123;){const w=2+(rnd()*2|0),h=hh-1-(rnd()*3|0),k=cols[(rnd()*cols.length)|0];
+      rect(b,x,yb-h,w,h,k);rect(b,x,yb-h,1,h,LIT[ci(k)]);x+=w;if(rnd()<0.2)x+=1}
+  });
+  rect(b,106,148,5,6,'w');rect(b,107,150,3,1,'S');
+  // 矮桌（黑色桌面 + 钢灰桌沿，呼应参考图的桌面）
+  rect(b,26,181,77,22,'K');
+  for(let y=187;y<203;y+=6)rect(b,27,y,75,1,'n');
+  rect(b,26,181,77,1,'s');rect(b,26,203,77,3,'S');rect(b,26,206,77,1,'s');
+  rect(b,29,207,3,5,'s');rect(b,97,207,3,5,'s');
+  dith(b,28,212,73,3,'n','K',0.5);
+  // 桌上小物：相框、书堆
+  rect(b,37,167,9,7,'a');rect(b,38,168,7,5,'W');rect(b,40,169,3,2,'P');rect(b,39,171,5,1,'C');
+  rect(b,82,172,9,2,'A');rect(b,83,170,8,2,'B');rect(b,82,174,9,2,'p');
+  // 地毯
+  rect(b,19,214,99,44,'p');rect(b,21,216,95,40,'a');rect(b,22,217,93,38,'p');
+  for(let x=24;x<114;x+=3){px(b,x,219,'A');px(b,x,252,'A')}
+  for(let y=221;y<252;y+=3){px(b,24,y,'A');px(b,113,y,'A')}
+  for(let y=214;y<258;y+=2){px(b,18,y,'w');px(b,118,y,'w')}
+  // 地毯中间的小画
+  rect(b,59,235,18,11,'K');rect(b,60,236,16,9,'a');rect(b,61,237,14,7,'W');rect(b,63,240,10,1,'a');
+}
+
+/* ================= 动态精灵 ================= */
+const CHAR_ROWS=['....KKKKKK....','...KKKKKKKK...','..KKKKKKKKKK..','..KKPPPPPPKK..','..KPPPPPPPPK..','..KPKPPPPKPK..','..KPPPPPPPPK..','...PPPPPPPP...','....PPPPPP....','..BBBBBBBBBB..','.BBBBBBBBBBBB.','.BBBBBBBBBBBB.','.PBBBBBBBBBBP.','.PBBBBBBBBBBP.','..BBBBBBBBBB..','..BBBBBBBBBB..','..KKKKKKKKKK..'];
+const RABBIT=[['.W.....W.','.W.....W.','.WWWWWWW.','WWKWWWKWW','WWWWPWWWW','.WWWWWWW.','.WWWWWWW.','..WW.WW..'],['.W.....W.','.WW...WW.','.WWWWWWW.','WWKWWWKWW','WWWWPWWWW','.WWWWWWW.','.WWWWWWW.','..WW.WW..']];
+const PLANT=[['.M.MM.M.','.MMMMMM.','..MMMM..','...MM...'],['M..MM..M','.MMMMMM.','..MMMM..','...MM...']];
+const DOLL=['..KKK..','.KKKKK.','.KPPPK.','.KPPPK.','..PPP..','.BBBBB.','BBBBBBB','.BBBBB.','.BBBBB.','..W.W..','..W.W..'];
+const DOLLF=[7,5,3,5].map((w,f)=>DOLL.map(r=>{let o='';for(let i=0;i<w;i++){let sx=Math.floor((i+0.5)*7/w);o+=r[f===3?6-sx:sx]}return o}));
+const NOTE=['.A.','.AA','.A.','AA.','AA.'].map(r=>r);
+const HAND_OLD=(()=>{const h=['PPPPPP..........','PPPPPPPPPPPPAAAA','.PPPPPPPPPPPAAAA','..PPPPPPPPPPAAAA','...PPPPPPPPPAAAA','.....PPPPPP.AAAA'];const t=[];for(let i=0;i<16;i++){let r='';for(let j=0;j<6;j++)r+=h[j][i];t.push(r)}return t.reverse()})(); // 朝下的手
+const HAND=['.AAAAA..','.AAAAA..','PPPPPPP.','PPPPPPPP','PPPPPPPP','.PPPPPP.','PP......','PP......','PP......','PP......'];
+// 预渲染旋转帧：盖子 5 帧、齿轮 4 帧（离散帧，无运行时旋转变换）
+const LID=[0,28,58,88,112].map(d=>{const a=d*Math.PI/180,pts=[];for(let t=0;t<=21;t++)pts.push([Math.round(t*Math.cos(a)),-Math.round(t*Math.sin(a))]);return pts});
+const WHEEL=[0,1,2,3].map(f=>{const g=[];for(let k=0;k<4;k++){const a=(f*22.5+k*90)*Math.PI/180;for(let t=1;t<=3.5;t+=.5)g.push([4+Math.round(t*Math.cos(a)),4+Math.round(t*Math.sin(a))])}return g});
+const RIM=['..SSSSS..','.S.....S.','S.......S','S.......S','S.......S','S.......S','S.......S','.S.....S.','..SSSSS..'];
+
+/* ================= 状态 ================= */
+const S={st:'idle',t0:0,lamp:true,tab:0,pressBtn:-1,pressAt:0,hop:-1,sway:0,wheel:0,wheelV:0,
+  cx:27,cy:229,tx:27,ty:229,notes:[],lastNote:0,hint:true};
+const T={press:140,shake:280,open:360,rise:500,glow:320};T.total=T.press+T.shake+T.open+T.rise+T.glow;
+/* ================= 音效（方波） ================= */
+let ac=null;function beep(f,d,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=v||.03;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+/* ================= 灯光：Bayer 有序抖动，逐档提亮 ================= */
+function light(cx,cy,r,gain){cx+=OX;cy+=OY;
+  for(let y=Math.max(0,cy-r);y<=Math.min(H-1,cy+r);y++)for(let x=Math.max(0,cx-r);x<=Math.min(W-1,cx+r);x++){
+    const d=Math.hypot((x-cx)*1.0,(y-cy)*1.15)/r;if(d>=1)continue;
+    const lv=Math.min(2,Math.floor((1-d)*2.4*gain+BAY[(y&3)*4+(x&3)]/16));
+    if(lv<=0)continue;let i=y*W+x,c=fr[i];for(let n=0;n<lv;n++)c=LIT[c];fr[i]=c}
+}
+/* ================= 帧合成 ================= */
+const blit=(x,y,rows,map)=>spr(fr,x,y,rows,map);
+function render(now){
+  OX=-7;OY=-8;fr.set(base);
+  const tick=Math.floor(now/110);
+  // 状态进度
+  let e=S.st==='animating'?now-S.t0:-1,awake=S.st==='awake';
+  const openF=awake?4:e<0?0:Math.min(4,Math.floor(Math.max(0,(e-T.press-T.shake)/T.open)*5));
+  const rise=awake?1:e<0?0:Math.max(0,Math.min(1,(e-T.press-T.shake-T.open)/T.rise));
+  const glow=awake?1:e<0?0:Math.max(0,Math.min(1,(e-T.press-T.shake-T.open-T.rise)/T.glow));
+  const level=awake?3:e<0?0:Math.floor(glow*3);
+  setPalette(level);
+  // 灯光
+  if(S.lamp)light(96,168,30+(tick%7===0?1:0),1);
+  light(115,65,13+(tick%5===0?1:0),.9);
+  if(glow>0||rise>0)light(71,176,Math.round(8+10*Math.max(glow,rise*.5)),1);
+  // 窗外星星：色板轮转式闪烁
+  [[16,43],[22,50],[36,47],[41,55],[19,66],[26,72],[38,64],[43,76],[33,70],[15,78]].forEach(([x,y],i)=>{const p=(tick+i*2)%8;px(fr,x,y,p<4?'W':p<6?'S':'s')});
+  // 台灯（动态：开/关）
+  const lp=S.lamp?{A:'Y',a:'A'}:{A:'w',a:'S'};
+  spr(fr,92,161,['..aaaa..','.aAAAAa.','aAAAAAAa','aAAAAAAa','.aaaaaa.','...ss...','...ss...','..ssss..','.ssssss.'],lp);
+  // 音乐盒
+  let bx=60,by=178;
+  if(e>=0&&e<T.press)by+=1;
+  if(e>=T.press&&e<T.press+T.shake)bx+=[0,1,0,-1][Math.floor((e-T.press)/70)%4];
+  if(S.shakeAt&&now-S.shakeAt<260)bx+=[0,1,0,-1][Math.floor((now-S.shakeAt)/65)%4];
+  // 人偶：从盒中升起，离散帧自转
+  if(openF>=2){const dy=Math.round(rise*13);const f=DOLLF[Math.floor(now/200)%4];const bob=awake?(Math.floor(now/400)%2):0;blit(bx+7+((7-f[0].length)>>1),by-dy+2-bob,f,{})}
+  // 盒身
+  rect(fr,bx,by,22,7,'p');rect(fr,bx,by,22,1,'P');rect(fr,bx,by+3,22,1,'A');rect(fr,bx+9,by+2,4,3,'A');px(fr,bx+10,by+3,'K');rect(fr,bx+1,by+7,2,1,'K');rect(fr,bx+19,by+7,2,1,'K');
+  if(openF>=1)rect(fr,bx,by-1,22,1,'K');
+  // 盖子（预渲染帧）
+  LID[openF].forEach(([dx,dy])=>{px(fr,bx+dx,by-1+dy,'P');px(fr,bx+dx,by-2+dy,'p');px(fr,bx+dx,by-3+dy,'p')});
+  // 齿轮（4 帧）
+  const wf=Math.floor(S.wheel)&3;blit(99,230,RIM,{});WHEEL[wf].forEach(([x,y])=>px(fr,99+x,230+y,'w'));px(fr,103,234,'A');
+  // 植物
+  blit(10,240,PLANT[S.sway>0&&Math.floor(S.sway)%2?1:0],{});rect(fr,10,244,8,1,'C');rect(fr,11,245,6,3,'C');rect(fr,11,245,6,1,'c');
+  // 兔子（跳跃表）
+  let hy=0;if(S.hop>=0){hy=[0,-2,-3,-4,-3,-2,0][S.hop]||0}
+  blit(97,246+hy,RABBIT[(tick%12===0)?1:0],{});
+  // 角色
+  const mv=Math.abs(S.tx-S.cx)>0||Math.abs(S.ty-S.cy)>0;const bob=mv?0:(tick%9<4?0:1);
+  blit(S.cx,S.cy+bob,CHAR_ROWS,{});
+  const lg=mv?(tick%2):0;
+  for(let j=0;j<5;j++){[0,1].forEach(s=>{const up=(lg===s&&mv)?1:0;const L=j<4-up||true;if(j===4&&up)return;rect(fr,S.cx+2+s*6,S.cy+17+bob+j-(j===4?0:0),3,1,j===4?'W':'K')})}
+  rect(fr,S.cx+1,S.cy+22,12,1,'n');
+  // 音符粒子（3×5 精灵）
+  S.notes=S.notes.filter(n=>now-n.t<1700);
+  S.notes.forEach(n=>{const k=Math.floor((now-n.t)/100);blit(n.x+[0,1,1,0,-1,-1][k%6],n.y-k,NOTE,{A:n.c})});
+  // 指针手（待机提示）
+  if(S.st==='idle'&&S.hint)blit(68,163+(tick%8<4?0:1),HAND,{});
+  drawUI(now,awake||e>1400);
+}
+/* ================= UI（同一像素缓冲） ================= */
+const TABS=[['HOME','home'],['SAVED','bookmark'],['MEMORY','image'],['ME','user']];
+const TOOLS=['book-open','moon','pencil'];
+function drawUI(now,bubble){const _x=OX,_y=OY;OX=0;OY=0;
+  text(fr,7,3,'9:41','W');rect(fr,106,2,11,6,'S');rect(fr,107,3,9,4,'K');rect(fr,108,4,5,2,'S');rect(fr,117,4,1,2,'S');
+  plate(fr,5,11,55,14);text(fr,9,16,'MEMORY HOUSE','K');
+  TOOLS.forEach((n,i)=>{const x=72+i*16,dn=S.pressBtn===100+i&&performance.now()-S.pressAt<140?1:0;plate(fr,x,11,14,14,dn?'A':'W');icon(fr,x+1,12+dn,n,'K')});
+  if(bubble){plate(fr,24,100,77,21);text(fr,29,105,'DING DONG.','K');text(fr,29,113,'LONG TIME NO SEE!','s');rect(fr,59,121,5,1,'W');rect(fr,60,122,3,1,'W');rect(fr,61,123,1,1,'W')}
+  // 底部：抽屉式导航
+  rect(fr,0,244,W,27,'K');rect(fr,0,244,W,1,'S');rect(fr,0,245,W,1,'s');
+  TABS.forEach(([lab,ic],i)=>{const x=5+i*29,on=S.tab===i,y=on?244:247,hgt=on?25:22;
+    rect(fr,x,y,27,hgt,on?'A':'n');rect(fr,x,y+hgt-1,27,1,on?'a':'K');
+    icon(fr,x+7,y+2,ic,on?'K':'S');text(fr,x+((27-tw(lab))>>1),y+15,lab,on?'K':'S');
+    if(!on)rect(fr,x+10,y+hgt-3,7,1,'s')});
+  OX=_x;OY=_y;
+}
+/* ================= 主循环（30fps 量化） ================= */
+const img=ctx.createImageData(W,H),u32=new Uint32Array(img.data.buffer);
+let last=0;
+function tickLogic(now){
+  if(S.st==='animating'&&now-S.t0>=T.total){S.st='awake';S.t0=now;S.lastNote=now}
+  if((S.st==='awake'||(S.st==='animating'&&now-S.t0>1100))&&now-S.lastNote>900){S.lastNote=now;S.notes.push({x:63+(Math.random()*14|0),y:160,t:now,c:['A','M','B'][Math.random()*3|0]})}
+  if(S.hop>=0&&now-S.hopAt>90){S.hop++;S.hopAt=now;if(S.hop>6)S.hop=-1}
+  if(S.sway>0)S.sway=Math.max(0,S.sway-.08);
+  S.wheel+=S.wheelV;S.wheelV*=.93;if(S.wheelV<.02)S.wheelV=0;
+  if(now-(S.mvAt||0)>50){S.mvAt=now;S.cx+=Math.sign(S.tx-S.cx);S.cy+=Math.sign(S.ty-S.cy)}
+}
+function loop(now){requestAnimationFrame(loop);if(now-last<33)return;last=now;
+  tickLogic(now);render(now);for(let i=0;i<W*H;i++)u32[i]=pal32[fr[i]];ctx.putImageData(img,0,0)}
+/* ================= 交互 ================= */
+const inR=(x,y,a,b,c,d)=>x>=a&&x<=c&&y>=b&&y<=d;
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(),x0=Math.floor((e.clientX-r.left)/3),y0=Math.floor((e.clientY-r.top)/3),now=performance.now();
+  const x=x0+7,y=y0+8,sy=y;  // 场景坐标
+  // 导航与工具栏
+  if(y0>=244){const i=Math.floor((x0-3)/29);if(i>=0&&i<4){S.tab=i;beep(660,.06)}return}
+  if(inR(x0,y0,72,11,118,25)){const i=Math.floor((x0-72)/16);S.pressBtn=100+i;S.pressAt=now;beep(520,.06);return}
+  if(inR(x,y,56,160,86,186)){
+    if(S.st==='idle'){S.st='animating';S.t0=now;S.hint=false;beep(220,.08);setTimeout(()=>beep(330,.08),160);setTimeout(()=>beep(440,.1),420);setTimeout(()=>beep(660,.15),780)}
+    else if(S.st==='awake'){S.shakeAt=now;beep(300,.06)}return}
+  if(S.st==='animating'){S.st='awake';S.t0=now;S.lastNote=now}else if(S.st==='awake'){S.st='idle';S.notes=[]}
+  if(inR(x,y,90,159,102,174)){S.lamp=!S.lamp;beep(S.lamp?880:440,.06)}
+  else if(inR(x,y,95,242,108,256)){S.hop=0;S.hopAt=now;beep(760,.05)}
+  else if(inR(x,y,8,236,20,250)){S.sway=6;beep(500,.04)}
+  else if(inR(x,y,97,228,110,241)){S.wheelV+=.6;beep(400,.04)}
+  else if(y>=212&&y<=262){S.tx=Math.max(8,Math.min(100,x-7));S.ty=Math.max(216,Math.min(229,sy-22));beep(480,.03)}
+});
+drawBase();requestAnimationFrame(loop);
+})();
+</script></body></html>

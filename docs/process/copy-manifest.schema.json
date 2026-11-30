@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://roomful.dev/schema/copy-manifest.schema.json",
+  "title": "Roomful Storybook Copy Manifest",
+  "description": "Storybook 每个组件的 Token / Code 复制源。manifest 是唯一来源，按钮只读它，不在卡片里重复写字符串。",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "source",
+    "components"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "roomful.copy-manifest"
+    },
+    "version": {
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    }
+  },
+  "$defs": {
+    "tokenMap": {
+      "type": "object",
+      "description": "一个主题下，组件实际消费的 token；包含传递依赖。",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^--[a-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "themeTokens": {
+      "type": "object",
+      "description": "night / day 两套解析值；复制时按当前主题取一套。",
+      "required": [
+        "night",
+        "day"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "night": {
+          "$ref": "#/$defs/tokenMap"
+        },
+        "day": {
+          "$ref": "#/$defs/tokenMap"
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": [
+        "key",
+        "card",
+        "title",
+        "kind",
+        "scope",
+        "modes",
+        "tokens"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "复制键；同时用于 data-rf 根节点。"
+        },
+        "card": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Storybook article id。"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "atom",
+            "molecule",
+            "component",
+            "pattern"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^\\[data-rf=\"[a-z][a-z0-9-]*\"\\]$",
+          "description": "必须和 key 对应，例如 [data-rf=\"button\"]。"
+        },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "tokens",
+              "code"
+            ]
+          }
+        },
+        "tokens": {
+          "$ref": "#/$defs/themeTokens"
+        },
+        "code": {
+          "$ref": "#/$defs/code"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "modes": {
+                "contains": {
+                  "const": "code"
+                }
+              }
+            },
+            "required": [
+              "modes"
+            ]
+          },
+          "then": {
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "modes": {
+                  "contains": {
+                    "const": "code"
+                  }
+                }
+              },
+              "required": [
+                "modes"
+              ]
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "code"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "code": {
+      "type": "object",
+      "description": "当前 canonical variant 的完整代码；不是整排 demo。",
+      "required": [
+        "variant",
+        "html",
+        "css",
+        "js",
+        "hasJS",
+        "behavior",
+        "states"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "variant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "html": {
+          "type": "string",
+          "minLength": 1,
+          "description": "一个 data-rf 根节点内的 markup；不含固定 id。"
+        },
+        "css": {
+          "type": "string",
+          "minLength": 1,
+          "description": "以 [data-rf=\"key\"] 开头的 scoped CSS，包含全部状态。"
+        },
+        "js": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hasJS": {
+          "type": "boolean"
+        },
+        "behavior": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "状态和交互说明；必须和 js / css 实际行为一致。"
+        },
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "default",
+              "hover",
+              "focus",
+              "focus-visible",
+              "pressed",
+              "disabled",
+              "selected",
+              "checked",
+              "open",
+              "closed",
+              "error",
+              "loading"
+            ]
+          }
+        },
+        "events": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^rf:[a-z0-9-]+$"
+          },
+          "description": "组件对外的 CustomEvent 边界，例如 rf:press。"
+        },
+        "aria": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "复制代码必须保留的语义属性，例如 role=switch。"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "hasJS": {
+                "const": true
+              }
+            },
+            "required": [
+              "hasJS"
+            ]
+          },
+          "then": {
+            "properties": {
+              "js": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "hasJS": {
+                "const": false
+              }
+            },
+            "required": [
+              "hasJS"
+            ]
+          },
+          "then": {
+            "properties": {
+              "js": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

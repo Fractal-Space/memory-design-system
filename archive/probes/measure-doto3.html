@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><pre id="out">pending</pre>
+<script>
+window.addEventListener('load',async function(){
+  const lines=[];
+  let ff;
+  try{
+    ff=new FontFace('DotoProbe','url(../fonts/doto-latin-var.woff2)',{weight:'100 900'});
+    await ff.load(); document.fonts.add(ff);
+    lines.push('probe='+ff.status);
+  }catch(e){lines.push('probe FAIL: '+e.message);}
+  function probe(txt,size,fam,weight){
+    const a=document.createElement('div');
+    a.style.cssText=`font-family:${fam};font-size:${size}px;font-weight:${weight||800};font-variation-settings:"ROND" 100;letter-spacing:.01em;line-height:1;white-space:nowrap;display:inline-block;position:absolute`;
+    a.textContent=txt; document.body.appendChild(a);
+    const w=a.getBoundingClientRect().width; a.remove(); return Math.round(w*100)/100;
+  }
+  const U='THE APP, NOT THE CANVAS.', L='the app, not the canvas.';
+  for(const s of [72,64,48,40,32,24,20]){
+    const u=probe(U,s,'DotoProbe'), l=probe(L,s,'DotoProbe'), fb=probe(U,s,'serif');
+    lines.push(`size ${s} | U ${u} | L ${l} | U/L ${(u/l).toFixed(3)} | serif ${fb} | em/char ${(u/22/s).toFixed(3)}`);
+  }
+  const rows=['THE APP,','NOT THE','CANVAS.'];
+  for(const s of [64,48,32]){
+    const ws=rows.map(r=>probe(r,s,'DotoProbe'));
+    lines.push(`h1 ${s}px | rows ${ws.join(' / ')} | max ${Math.max(...ws)}`);
+  }
+  // 单字宽 vs 点阵模块：用 'W' 与 'I' 的宽度比推断像素网格密度
+  const W=probe('W',64,'DotoProbe'), I=probe('I',64,'DotoProbe');
+  lines.push(`W=${W} I=${I} at 64 (W/I = ${(W/I).toFixed(2)})`);
+  document.getElementById('out').textContent=lines.join('\n');
+});
+</script></body></html>

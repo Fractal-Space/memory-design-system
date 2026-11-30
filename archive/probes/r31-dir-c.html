@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh" data-mode="night">
+<head>
+<meta charset="utf-8">
+<title>Direction C · 文档与 playground 分离</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--color-surface-default);color:var(--color-text-primary);
+    font-family:var(--font-text);padding:40px 44px 56px;
+  }
+  .bar{display:flex;align-items:center;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+  .bar h1{margin:0;font-family:var(--font-pixel);font-size:var(--type-pixel-lg);font-weight:400;line-height:1}
+  .bar .note{margin:0;max-width:520px;font-size:14px;line-height:1.5;color:var(--color-text-secondary)}
+  .bar .grow{flex:1}
+  .dir-label{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);color:var(--color-action-primary);line-height:1}
+
+  .split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:stretch}
+
+  .panel{
+    background:color-mix(in srgb, var(--color-surface-overlay) 78%, transparent);
+    clip-path:var(--cut-corner);
+  }
+  .panel-head{
+    display:flex;align-items:baseline;gap:10px;padding:14px 18px 0;
+  }
+  .panel-head h2{margin:0;font-family:var(--font-pixel);font-size:var(--type-pixel-md);font-weight:400;line-height:1}
+  .panel-head .k{font-family:var(--font-pixel);font-size:11px;color:var(--color-action-primary);line-height:1}
+  .panel-head .role{font-size:12.5px;color:var(--color-text-secondary);margin:0}
+
+  /* 左：行为表 */
+  table{width:calc(100% - 36px);margin:12px 18px 0;border-collapse:collapse;font-size:13px;line-height:1.5}
+  th,td{text-align:left;padding:8px 0;vertical-align:top;border-bottom:2px solid var(--color-border-subtle)}
+  th{font-family:var(--font-pixel);font-size:11px;font-weight:400;color:var(--color-text-secondary);letter-spacing:.04em}
+  td:first-child{width:86px;font-family:var(--font-pixel);font-size:11px;color:var(--color-text-primary)}
+  td:nth-child(2){width:120px;color:var(--color-text-secondary)}
+  td:nth-child(3){color:var(--color-text-primary)}
+
+  .dodont{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 18px 18px}
+  .dd{padding:10px 12px;background:var(--color-surface-sunken)}
+  .dd .tag{font-family:var(--font-pixel);font-size:11px;line-height:1;margin-bottom:6px}
+  .dd.do .tag{color:var(--color-action-primary-hover)}
+  .dd.dont .tag{color:var(--color-feedback-danger)}
+  .dd p{margin:0;font-size:12.5px;line-height:1.55;color:var(--color-text-primary)}
+
+  /* 右：playground */
+  .pg-stage{
+    background:var(--color-surface-sunken);margin:12px 18px 0;
+    padding:40px 24px;display:grid;place-items:center;min-height:180px;
+  }
+  .pg-ctrl{display:flex;flex-wrap:wrap;gap:2px;margin:14px 18px 0}
+  .pg-ctrl button{
+    all:unset;cursor:pointer;padding:6px 9px;font-family:var(--font-pixel);
+    font-size:10px;line-height:1;color:var(--color-text-secondary);
+    box-shadow:inset 0 0 0 2px var(--color-text-secondary);
+  }
+  .pg-ctrl button[aria-selected="true"]{color:var(--color-text-primary);box-shadow:inset 0 0 0 2px var(--color-action-primary)}
+  .pg-note{margin:12px 18px 18px;font-size:12.5px;line-height:1.55;color:var(--color-text-secondary)}
+
+  /* 底部：VRT 基线 */
+  .vrt{
+    margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:14px 18px;background:color-mix(in srgb, var(--color-surface-overlay) 55%, transparent);
+    clip-path:var(--cut-corner);
+  }
+  .vrt .tag{font-family:var(--font-pixel);font-size:11px;color:var(--color-text-secondary);line-height:1}
+  .vrt p{margin:0;font-size:13px;line-height:1.5;color:var(--color-text-primary);flex:1}
+  .thumbs{display:flex;gap:6px}
+  .thumbs i{display:block;width:26px;height:26px;background:var(--color-surface-sunken);box-shadow:inset 0 0 0 2px var(--color-text-secondary)}
+  .btns{display:flex;gap:2px}
+  .btns b{font-family:var(--font-pixel);font-size:10px;font-weight:400;line-height:1;
+    padding:6px 8px;color:var(--color-text-primary);box-shadow:inset 0 0 0 2px var(--color-action-primary-hover)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>BUTTON</h1>
+  <span class="dir-label">方向 C</span>
+  <p class="note">两处分工：左边只讲行为与禁用条件（读），右边只给一个可玩的舞台（试）；全量状态快照留在 VRT，不入这两处。</p>
+  <div class="grow"></div>
+</div>
+
+<div class="split">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>行为</h2>
+      <span class="k">READ</span>
+      <p class="role">文档页，无交互件</p>
+    </div>
+    <table>
+      <tr><th>状态</th><th>何时</th><th>差在哪</th></tr>
+      <tr><td>DEFAULT</td><td>静止</td><td>脸与底同色，2px 切角</td></tr>
+      <tr><td>HOVER</td><td>鼠标指到</td><td>亮度 +12%，不改尺寸</td></tr>
+      <tr><td>PRESSED</td><td>按下未松</td><td>脸下移 2px，底边收进 2px</td></tr>
+      <tr><td>FOCUS</td><td>键盘 / 读屏</td><td>外框 3px，偏移 2，转 action-primary</td></tr>
+      <tr><td>SELECTED</td><td>松手后仍选中</td><td>描边转 action-primary，脸不变</td></tr>
+      <tr><td>DISABLED</td><td>条件未满足</td><td>降为 text-disabled，不降透明</td></tr>
+    </table>
+    <div class="dodont">
+      <div class="dd do">
+        <div class="tag">DO</div>
+        <p>一屏只放一颗主操作；标签用动词。</p>
+      </div>
+      <div class="dd dont">
+        <div class="tag">DON'T</div>
+        <p>不做 hover 缩放；不把 disabled 做成灰色半透明。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>试试</h2>
+      <span class="k">PLAY</span>
+      <p class="role">playground，件可动</p>
+    </div>
+    <div class="pg-stage">
+      <button class="btn"><span class="glyph" data-icon="moon"></span><span class="label">DREAM</span></button>
+    </div>
+    <div class="pg-ctrl">
+      <button aria-selected="true">MD 48</button>
+      <button>SM 32</button>
+      <button>LG 64</button>
+      <button>LIVE</button>
+    </div>
+    <p class="pg-note">开着 LIVE 就是真伪类：指上去、按下去、用 Tab 跳进去都能看到。左侧表格是它的文字版。</p>
+  </section>
+</div>
+
+<div class="vrt">
+  <span class="tag">VRT BASELINE</span>
+  <p>6 状态 × 3 尺寸 = 18 张快照，只用于像素回归，改了要接受或拒绝，不给读者看。</p>
+  <div class="thumbs"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="btns"><b>ACCEPT</b><b>REJECT</b></div>
+</div>
+
+<script src="../icons.js"></script>
+<script>
+  document.querySelectorAll('[data-icon]').forEach(el=>{
+    if(window.mhIcon) el.innerHTML = mhIcon(el.dataset.icon);
+  });
+</script>
+</body>
+</html>

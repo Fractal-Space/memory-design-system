@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-mode="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roomful · three surfaces</title>
+<meta name="description" content="Roomful static build: Storybook, House board and Tweaks workbench.">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="tokens-ui.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%;background:var(--color-chrome-surround);color:var(--color-text-primary)}
+body{font-family:var(--font-text);font-size:var(--type-body-size);line-height:1.5;font-weight:var(--type-body-weight);font-synthesis:none}
+a{color:inherit}
+.index-shell{width:min(1120px,100%);margin:0 auto;padding:var(--space-32) var(--space-24) var(--space-32);min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:var(--space-32)}
+.index-head{display:flex;flex-direction:column;gap:var(--space-16);max-width:720px}
+.index-kicker{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--color-action-primary)}
+.index-head h1{font-family:var(--font-display);font-size:var(--type-display-l);font-weight:700;line-height:1;letter-spacing:.01em}
+.index-lead{max-width:52ch;font-family:var(--font-mono);font-size:var(--type-ui);line-height:1.6;color:var(--color-text-secondary)}
+.index-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-16);align-items:stretch}
+.index-card{position:relative;display:flex;flex-direction:column;gap:var(--space-16);min-height:280px;padding:var(--space-24);background:var(--color-surface-default);text-decoration:none;transition:background-color var(--motion-state),translate var(--motion-feedback)}
+.index-card:hover{background:var(--color-surface-overlay);translate:0 -2px}
+.index-card:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+.index-card__meta{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-8);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.5;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em}
+.index-card__no{color:var(--color-action-primary);font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.index-card h2{font-family:var(--font-display);font-size:var(--type-heading);font-weight:700;line-height:1;margin-top:auto}
+.index-card p{font-family:var(--font-mono);font-size:var(--type-ui);line-height:1.6;color:var(--color-text-secondary)}
+.index-card__cta{margin-top:var(--space-8);font-family:var(--font-mono);font-size:var(--type-ui);line-height:1.5;color:var(--color-action-primary)}
+.index-foot{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-16);flex-wrap:wrap;border-top:var(--line-w1) solid var(--line-1);padding-top:var(--space-16);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.5;color:var(--color-text-secondary)}
+@media (max-width:900px){
+  .index-shell{justify-content:flex-start;padding:var(--space-24) var(--space-16);gap:var(--space-24)}
+  .index-grid{grid-template-columns:minmax(0,1fr)}
+  .index-card{min-height:0}
+}
+@media (max-height:700px){
+  .index-shell{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="index-shell">
+  <header class="index-head">
+    <p class="index-kicker">Memory House · static build</p>
+    <h1>Roomful</h1>
+    <p class="index-lead">Three surfaces share one token layer: the catalog, the room shell, and the live tweaks workbench. Pick a surface to enter.</p>
+  </header>
+
+  <main class="index-grid" aria-label="Roomful surfaces">
+    <a class="index-card" href="storybook-ui.html">
+      <span class="index-card__meta"><span class="index-card__no">01</span><span>Catalog</span></span>
+      <h2>Storybook</h2>
+      <p>Tokens, foundations, components and live previews. The primary reference for the roomful UI.</p>
+      <span class="index-card__cta">Open Storybook →</span>
+    </a>
+
+    <a class="index-card" href="house-ui.html">
+      <span class="index-card__meta"><span class="index-card__no">02</span><span>Room shell</span></span>
+      <h2>House</h2>
+      <p>The room board at 375 × 812 with the right-side palette rail and live component states.</p>
+      <span class="index-card__cta">Open House →</span>
+    </a>
+
+    <a class="index-card" href="tweaks.html">
+      <span class="index-card__meta"><span class="index-card__no">03</span><span>Workbench</span></span>
+      <h2>Tweaks</h2>
+      <p>Switch between the House palette board, the theme preview, and the archived tweak prototypes.</p>
+      <span class="index-card__cta">Open Tweaks →</span>
+    </a>
+  </main>
+
+  <footer class="index-foot">
+    <span>No build step · local fonts · v1.0</span>
+    <span>Storybook / House / Tweaks</span>
+  </footer>
+</div>
+</body>
+</html>

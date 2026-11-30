@@ -1,0 +1,238 @@
+/* Memory House tokens. Three tiers, one direction only.
+   L1 Primitive  — raw values: palette, alphas, type, screen metrics. Nothing else holds a hex.
+   L2 Semantic   — intent: --color-*. Points at L1. Modes swap here.
+   L3 Component  — scope: --size- / --space- / --type- prefixes for one control or atom. Points at L2 or L1 metrics.
+   Never upward, never skipped: a component never reaches L1 color directly. */
+
+@font-face{
+  font-family:"Silkscreen";
+  src:url("fonts/silkscreen-latin-400.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:block;
+}
+@font-face{
+  font-family:"DM Sans";
+  src:url("fonts/dm-sans-latin-var.woff2") format("woff2");
+  font-weight:400 700;
+  font-style:normal;
+  font-display:swap;
+}
+/* 中文档：Silkscreen 没有 CJK 字形，汉字的像素体落在这一档。
+   unicode-range 把范围卡死在 CJK，拉丁字母仍走 Silkscreen，换字面不动英文。
+   12 是该字体的设计像素（1 逻辑像素 = 1 字格），放大只能整数倍。 */
+@font-face{
+  font-family:"Fusion Pixel 12";
+  src:url("fonts/fusion-pixel-12-sc.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:block;
+  unicode-range:U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF01-FF60, U+FFE0-FFE6;
+}
+
+:root {
+  /* 1 logical pixel = this many screen pixels */
+  --unit: 2;
+  --size-scene-width: 188;
+  --size-scene-height: 406;
+
+  /* Indexed room palette. Names match the pixel keys. */
+  --palette-k: #0E0B1A;
+  --palette-n: #2A2278;
+  --palette-N: #5347D6;
+  --palette-m: #7068EA;
+  --palette-W: #F4F1E4;
+  --palette-r: #7A2233;
+  --palette-S: #A9A8B4;
+  --palette-s: #615F76;
+  --palette-A: #F0BF5E;
+  --palette-a: #B8822F;
+  --palette-C: #C98552;
+  --palette-c: #8A5230;
+  --palette-M: #A8E5B2;
+  --palette-g: #4FA27A;
+  --palette-B: #A8DFF0;
+  --palette-b: #5E9FD0;
+  --palette-P: #EE8FA0;
+  --palette-p: #C0364F;
+  --palette-Y: #FFF0B8;
+  --palette-q: #A9A3F8;
+
+  /* L2 Semantic. Interface color comes from here, not from a new hex.
+     R30: 19 roles in 6 groups; old appearance names are not kept as aliases. */
+  --color-text-primary: var(--palette-W);
+  --color-text-secondary: var(--palette-S);
+  --color-text-disabled: var(--palette-s);
+  --color-text-on-action: var(--palette-k);
+  --color-text-on-inverse: var(--palette-k);
+  --color-surface-overlay: var(--palette-k);
+  --color-surface-inverse: var(--palette-W);
+  --color-surface-default: var(--palette-N);
+  --color-surface-sunken: var(--palette-n);
+  --color-border-subtle: var(--palette-k);
+  --color-action-primary: var(--palette-A);
+  --color-action-primary-hover: var(--palette-Y);
+  --color-action-primary-pressed: var(--palette-a);
+  --color-feedback-danger: var(--palette-p);
+  --color-feedback-success: var(--palette-g);
+  --color-feedback-warning: var(--palette-a);
+  --color-chrome-status: #FFFFFF;
+  --color-chrome-island: #000000;
+  --color-chrome-surround: #0A0807;
+
+  /* Glass alpha, 0–255. Components turn these into a mix percentage. */
+  --alpha-tool: 200;
+  --alpha-tab-1: 174;
+  --alpha-tab-2: 225;
+  --alpha-tab-3: 245;
+  --alpha-hint: 220;
+  --alpha-popup: 210;
+
+  /* Room grid, then screen-pixel sizes for components and system chrome. */
+  --space-1: calc(var(--unit) * 1px);
+  --space-edge: var(--space-1);
+  --space-8: 8px;
+  --space-icon-pad: 12px;
+  --space-label-gap: var(--space-8);
+  --space-tool-inset: var(--space-8);
+  --space-tool-top: 48px;
+  --space-tab-inset: 4px;
+  --space-focus-offset: var(--space-1);
+  --size-16: 16px;
+  --size-24: 24px;
+  --size-32: 32px;
+  --size-64: 64px;
+  --size-icon: 24px;
+  --size-tab-icon: 24px;
+  --size-target: 48px;
+  --size-tab: 49px;
+  --size-scrim: 132px;
+  --size-hairline: 1px;
+  --hint-top: 312px;
+  --tool-gap: var(--space-1);
+  --size-stage-width: 376px;
+  --size-stage-height: 812px;
+  --size-card: 280px;
+
+  /* Button sizes. Visual height; the hit area is never below --size-target. */
+  --size-button-sm: var(--size-32);
+  --size-button-lg: 64px;
+  --space-button-pad-sm: 8px;
+  --space-button-pad-lg: 16px;
+  --size-icon-sm: 16px;
+  --size-icon-lg: var(--size-32);
+  --type-pixel-xs: 12px;
+
+  /* Interface corners. Every control corner is a stepped notch, never a
+     radius: 2 steps of 2px, so every edge stays axis-aligned at any zoom. */
+  --cut-step: 2px;
+  --cut-button: calc(var(--cut-step) * 2);
+  --cut-corner: polygon(
+    var(--cut-button) 0,
+    calc(100% - var(--cut-button)) 0,
+    calc(100% - var(--cut-button)) var(--cut-step),
+    calc(100% - var(--cut-step)) var(--cut-step),
+    calc(100% - var(--cut-step)) var(--cut-button),
+    100% var(--cut-button),
+    100% calc(100% - var(--cut-button)),
+    calc(100% - var(--cut-step)) calc(100% - var(--cut-button)),
+    calc(100% - var(--cut-step)) calc(100% - var(--cut-step)),
+    calc(100% - var(--cut-button)) calc(100% - var(--cut-step)),
+    calc(100% - var(--cut-button)) 100%,
+    var(--cut-button) 100%,
+    var(--cut-button) calc(100% - var(--cut-step)),
+    var(--cut-step) calc(100% - var(--cut-step)),
+    var(--cut-step) calc(100% - var(--cut-button)),
+    0 calc(100% - var(--cut-button)),
+    0 var(--cut-button),
+    var(--cut-step) var(--cut-button),
+    var(--cut-step) var(--cut-step),
+    var(--cut-button) var(--cut-step)
+  );
+
+  /* Atoms. Screen-pixel sizes for the smallest parts. */
+  --size-field: var(--size-target);
+  --space-field-pad: var(--space-icon-pad);
+  --size-mark: var(--size-icon);
+  --size-mark-dot: 8px;
+  --size-track: calc(var(--unit) * 1px * 2);
+  --size-thumb: calc(var(--space-8) * 2);
+
+  --size-status: 44px;
+  --size-status-col: 140px;
+  --size-status-group: 132px;
+  --size-island: 95px;
+  --size-island-height: 36.67px;
+  --radius-island: 18.33px;
+  --size-home-area: 34px;
+  --size-home-width: 144px;
+  --size-home-height: 5px;
+  --space-home-top: 21px;
+  --radius-home: 100px;
+
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-pixel: "Silkscreen", "Fusion Pixel 12", monospace;
+  --font-text: "DM Sans", "PingFang SC", "Noto Sans SC", -apple-system, sans-serif;
+  /* Silkscreen: 16 is the label, 12 the small tier; 24 / 32 for titles. */
+  --type-pixel-sm: 16px;
+  --type-pixel-md: 24px;
+  --type-pixel-lg: 32px;
+  --type-body-size: 16px;
+  --type-body-leading: 24px;
+  --type-body-weight: 400;
+  --type-hint-size: var(--type-pixel-sm);
+  --type-hint-weight: 400;
+  --type-status-size: 17.67px;
+  --type-status-weight: 590;
+  --type-status-leading: 22px;
+
+  --focus-width: 3px;
+  --focus-color: var(--color-action-primary);
+  --tool-size: var(--size-target);
+  --tab-height: var(--size-tab);
+  --tab-gap: var(--space-1);
+}
+
+/* Day mode. Same 20 indices, a different light. Every value keeps its key and
+   its rank; only the colour changes. Never add keys here — the index板 is a
+   data format, not a palette (see §COLOR 索引冻结). */
+:root[data-mode="day"]{
+  /* 昼不是"把夜漂白"：色相不动，饱和度守住夜值（-5 以内），只提明度。
+     旧昼值把紫族饱和度砍掉一半（n 20% / N 36%），整间房因此发灰发枯。 */
+  --palette-k: #1C142E;   /* ink */
+  --palette-n: #4D3DC2;   /* floor：仍是紫，不是灰；比墙暗两档 */
+  --palette-N: #857BE0;   /* wall */
+  --palette-m: #B6AFF3;   /* wall, lit */
+  --palette-W: #F8F5ED;   /* paper */
+  --palette-r: #89293C;   /* cloth, dark */
+  --palette-S: #B5B3C6;   /* neutral */
+  --palette-s: #393654;   /* edge + 接地影：影要暗且带紫，不能是灰 */
+  --palette-A: #FFD270;   /* amber, lit */
+  --palette-a: #C18B2F;   /* amber, dark */
+  --palette-C: #DBA376;   /* wood, lit */
+  --palette-c: #995A33;   /* wood */
+  --palette-M: #A8E6B2;   /* green, lit */
+  --palette-g: #41AA79;   /* green */
+  --palette-B: #C9EFF7;   /* cyan, lit */
+  --palette-b: #55A6D8;   /* cyan */
+  --palette-P: #F6C5CC;   /* blush, lit */
+  --palette-p: #C63F53;   /* red */
+  --palette-Y: #FFF2C7;   /* highlight */
+  --palette-q: #DEDAFB;   /* lavender, wall brightest */
+
+  /* Roles flip, not just values. On a lit room the surface becomes paper and
+     the foreground becomes ink; the role names keep their meaning, the
+     mapping swaps. This is the whole point of a second mode — §COLOR 前景按底色翻转. */
+  --color-text-primary: var(--palette-k);
+  --color-text-secondary: var(--palette-s);
+  --color-text-disabled: var(--palette-S);
+  --color-text-on-inverse: var(--palette-W);
+  --color-surface-overlay: var(--palette-W);
+  --color-surface-inverse: var(--palette-k);
+  --color-border-subtle: var(--palette-k);
+  --color-action-primary: var(--palette-a);
+  --color-action-primary-pressed: var(--palette-c);
+  --color-chrome-status: var(--palette-k);
+  --color-chrome-surround: var(--palette-S);
+}
+

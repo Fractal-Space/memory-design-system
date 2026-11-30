@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEMORY HOUSE · PIXEL PROTOTYPE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink-900:#171310;
+  --text:#E8D9BC;
+  --text-2:#A89880;
+  --text-3:#6E6255;
+  --spirit:#E8B563;
+  --px:'Press Start 2P',monospace;
+}
+html,body{
+  width:100%;height:100vh;
+  background:#0A0807;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+.stage{
+  width:375px;height:812px;
+  position:relative;background:#0A0807;overflow:hidden;
+  box-shadow:0 0 0 1px #1F1A15,0 0 0 8px #0A0807,0 0 0 9px #221B15;
+  flex:0 0 auto;
+  cursor:crosshair;
+  -webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+canvas{
+  position:absolute;inset:0;
+  width:375px;height:812px;
+  image-rendering:pixelated;image-rendering:crisp-edges;
+  display:block;
+}
+#bg{z-index:1}
+#mid{z-index:2;pointer-events:none}
+#fg{z-index:3;pointer-events:none}
+.state-tag{
+  position:absolute;right:18px;top:132px;align-items:flex-end;
+  display:flex;flex-direction:column;gap:4px;
+  z-index:22;pointer-events:none;
+  opacity:.7;
+}
+.state-tag .st-l{
+  font-family:var(--px);font-size:11px;
+  color:var(--spirit);letter-spacing:0;line-height:1;
+  display:flex;align-items:center;gap:7px;
+}
+.state-tag .st-l::before{
+  content:"";width:6px;height:6px;background:var(--spirit);
+  animation:blinkDot 1.6s steps(1,end) infinite;
+}
+@keyframes blinkDot{0%,49.99%{opacity:1}50%,100%{opacity:.28}}
+.bubble{
+  position:absolute;
+  left:50%;top:298px;
+  transform:translateX(-50%) translateY(6px);
+  background:rgba(23,19,16,.92);
+  border:2px solid var(--spirit);
+  box-shadow:0 0 0 3px #171310;
+  padding:12px 16px;z-index:20;white-space:nowrap;
+  opacity:0;pointer-events:none;
+  transition:none;
+}
+.bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bubble .bn{font-family:var(--px);font-size:12px;color:var(--spirit);letter-spacing:0;line-height:1.3}
+.bubble .bs{font-family:var(--px);font-size:11px;color:var(--text-2);letter-spacing:0;margin-top:8px;line-height:1.5}
+.bubble::after{
+  content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  width:0;height:0;
+  border-left:8px solid transparent;border-right:8px solid transparent;border-top:8px solid var(--spirit);
+}
+.ui-top{
+  position:absolute;top:0;left:0;right:0;height:90px;
+  display:flex;flex-direction:column;z-index:30;pointer-events:none;
+}
+.statusbar{
+  height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;
+  font-family:var(--px);font-size:12px;color:var(--text-2);letter-spacing:0;
+}
+.statusbar .icons{display:flex;gap:6px;align-items:center}
+.px-bat{width:20px;height:10px;border:2px solid var(--text-2);position:relative}
+.px-bat::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:2px;background:var(--text-2)}
+.px-bat::before{content:"";position:absolute;right:-4px;top:2px;width:2px;height:4px;background:var(--text-2)}
+.toolbar{height:46px;display:flex;align-items:center;gap:8px;padding:0 16px;pointer-events:auto}
+.tbtn{
+  display:flex;align-items:center;gap:6px;
+  font-family:var(--px);font-size:11px;color:var(--text-2);
+  background:rgba(23,19,16,.72);
+  border:2px solid #4A3A2E;
+  padding:8px 10px;letter-spacing:0;line-height:1;
+  cursor:pointer;
+}
+.tbtn:active{transform:scale(.95)}
+.tbtn .ti{width:24px;height:24px;color:var(--text-2)}
+.tbtn .ti svg{display:block;width:100%;height:100%}
+.tbtn.on{color:var(--spirit);border-color:var(--spirit);background:rgba(23,19,16,.9)}
+.tbtn.on .ti{color:var(--spirit)}
+.spacer{flex:1}
+.fab{
+  position:absolute;right:20px;bottom:100px;
+  width:48px;height:48px;background:rgba(23,19,16,.85);
+  border:2px solid #C49A6C;box-shadow:0 0 0 2px #171310;
+  display:flex;align-items:center;justify-content:center;
+  z-index:25;cursor:pointer;
+}
+.fab svg{width:30px;height:30px;color:#E8B563}
+.tabbar canvas{position:absolute;inset:0;width:375px;height:80px;image-rendering:pixelated;z-index:0}
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;height:80px;
+  display:flex;align-items:flex-start;padding-top:10px;
+  background:transparent;
+  z-index:30;
+}
+.tabbar button{
+  flex:1;border:none;background:transparent;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  font-family:var(--px);font-size:11px;color:var(--text-2);
+  letter-spacing:0;cursor:pointer;padding:8px 0 0;
+  position:relative;z-index:1;
+}
+.tabbar button .ti{width:24px;height:24px;color:#C2AC8E}
+.tabbar button .ti svg{display:block;width:100%;height:100%}
+.tabbar button.on{color:var(--spirit)}
+.tabbar button.on .ti{color:var(--spirit)}
+.tabbar button.on::before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:20px;height:2px;background:var(--spirit)}
+.home-indicator{
+  position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+  width:100px;height:3px;background:var(--text-3);opacity:.35;z-index:31;
+}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <canvas id="bg" width="375" height="812"></canvas>
+  <canvas id="mid" width="375" height="812"></canvas>
+  <canvas id="fg" width="375" height="812"></canvas>
+
+
+  <div class="state-tag" id="stateTag">
+    <div class="st-l" id="stateLabel">IDLE</div>
+  </div>
+
+  <div class="bubble" id="bubble">
+    <div class="bn">DING DONG.</div>
+    <div class="bs">LONG TIME NO SEE.</div>
+  </div>
+
+  <div class="ui-top">
+    <div class="statusbar">
+      <span>9:41</span>
+      <div class="icons"><span>▮▮▮</span><span>WiFi</span><span class="px-bat"></span></div>
+    </div>
+    <div class="toolbar">
+      <button class="tbtn">
+        <span class="ti"><svg viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="2" width="1" height="1"/><rect x="4" y="2" width="7" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="4" y="5" width="7" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="4" y="8" width="7" height="1"/></svg></span>
+        GUIDE
+      </button>
+      <button class="tbtn">
+        <span class="ti"><svg viewBox="0 0 12 12" fill="currentColor"><rect x="5" y="1" width="4" height="2"/><rect x="4" y="3" width="3" height="6"/><rect x="5" y="9" width="4" height="2"/><rect x="10" y="0" width="2" height="1"/><rect x="9" y="1" width="3" height="2"/></svg></span>
+        DREAM
+      </button>
+      <div class="spacer"></div>
+      <button class="tbtn">
+        <span class="ti"><svg viewBox="0 0 12 12" fill="currentColor"><rect x="8" y="1" width="3" height="2"/><rect x="6" y="3" width="3" height="2"/><rect x="4" y="5" width="3" height="2"/><rect x="2" y="7" width="3" height="2"/><rect x="1" y="9" width="2" height="2"/></svg></span>
+        EDIT
+      </button>
+    </div>
+  </div>
+
+  <div class="fab" id="fab">
+    <svg viewBox="0 0 12 12" fill="currentColor"><rect x="5" y="2" width="2" height="8"/><rect x="2" y="5" width="8" height="2"/></svg>
+  </div>
+
+
+  <div class="tabbar">
+    <canvas id="nvg" width="375" height="80"></canvas>
+    <button class="on"><span class="ti"><svg viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1" width="8" height="1"/><rect x="2" y="10" width="8" height="1"/><rect x="2" y="1" width="1" height="10"/><rect x="9" y="1" width="1" height="10"/><rect x="3" y="5" width="6" height="1"/><rect x="5" y="2" width="2" height="1"/><rect x="5" y="7" width="2" height="1"/></svg></span>CABINET</button>
+    <button><span class="ti"><svg viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1" width="4" height="2"/><rect x="2" y="3" width="8" height="1"/><rect x="2" y="4" width="8" height="7"/><rect x="3" y="2" width="3" height="1"/></svg></span>COLLECT</button>
+    <button><span class="ti"><svg viewBox="0 0 12 12" fill="currentColor"><rect x="3" y="1" width="2" height="2"/><rect x="7" y="1" width="2" height="2"/><rect x="2" y="3" width="8" height="2"/><rect x="3" y="5" width="6" height="2"/><rect x="4" y="7" width="4" height="2"/><rect x="5" y="9" width="2" height="2"/></svg></span>MEMORY</button>
+    <button><span class="ti"><svg viewBox="0 0 12 12" fill="currentColor"><rect x="4" y="1" width="4" height="3"/><rect x="3" y="4" width="6" height="1"/><rect x="3" y="5" width="6" height="1"/><rect x="4" y="6" width="4" height="5"/></svg></span>ME</button>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   基础
+   ============================================================ */
+const W = 375, H = 812;
+const bg = document.getElementById('bg');
+const midEl = document.getElementById('mid');
+const fg = document.getElementById('fg');
+const bx = bg.getContext('2d');
+const mx = midEl.getContext('2d');
+const fx = fg.getContext('2d');
+
+function G2(v){ return Math.round(v/2)*2; }
+function GS(v){ var n=Math.round(v/2)*2; return n < 2 ? 2 : n; }
+function R(c,x,y,w,h,col){
+  c.fillStyle = col;
+  c.fillRect(G2(x), G2(y), GS(w), GS(h));
+}
+/* 2px 抖点阴影：用密度代替半透明 */
+function PXSH(c,x,y,w,h,rgb,a){
+  if (a <= 0) return;
+  c.fillStyle = rgb;
+  var x0=Math.round(x/2)*2, y0=Math.round(y/2)*2;
+  for (var yy=y0; yy<y+h; yy+=2){
+    for (var xx=x0; xx<x+w; xx+=2){
+      if (a <= BAY[((yy>>1)&3)*4+((xx>>1)&3)]/16) continue;
+      c.fillRect(xx, yy, 2, 2);
+    }
+  }
+}
+function O(c,x,y,w,h,col){
+  R(c,x,y,w,2,col); R(c,x,y+h-2,w,2,col);
+  R(c,x,y,2,h,col); R(c,x+w-2,y,2,h,col);
+}
+/* 2px 点阵光晕（替代径向渐变柔光） */
+var BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,5,13];
+function PXG(c,cx,cy,r,rgb,a){
+  var st=2, rr=r|0;
+  if(a <= 0) return;
+
+  for(var dy=-rr; dy<rr; dy+=st){
+    for(var dx=-rr; dx<rr; dx+=st){
+      var d=Math.sqrt(dx*dx+dy*dy);
+      if(d>=r) continue;
+      var t=1-d/r, dens=Math.pow(t,1.5)*1.5;
+      var ix=Math.round((dx+r)/st), iy=Math.round((dy+r)/st);
+      if(dens < BAY[(iy&3)*4+(ix&3)]/16 + .18) continue;
+      c.fillStyle='rgba('+rgb+','+(a*Math.min(1,dens)).toFixed(3)+')';
+      c.fillRect(G2(cx+dx), G2(cy+dy), 2, 2);
+    }
+  }
+}
+function clamp01(t){ return t < 0 ? 0 : t > 1 ? 1 : t; }
+function easeOut(t){ return 1 - Math.pow(1-t,3); }
+function easeOutBack(t){
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t-1,3) + c1 * Math.pow(t-1,2);
+}
+function spring(t){
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  return 1 - Math.exp(-t*7) * Math.cos(t*Math.PI*2.2);
+}
+function safeR(r){ return (typeof r === 'number' && isFinite(r) && r > 0) ? r : 0.5; }
+
+/* 物件坐标 */
+const MB = { x: 156, y: 500, w: 64, h: 20 };
+const LAMP = { x: 252, y: 452 };
+const FRAME = { x: 86, y: 478 };
+const WLAMP = { x: 312, y: 152 };
+const PLANT = { x: 6, y: 700 };
+const RABBIT = { x: 268, y: 720 };
+const WHEEL = { x: 298, y: 690 };
+const CHAR = { x: 62, y: 664, curX: 62, curY: 664, targetX: 62, targetY: 664 };
+
+/* ============================================================
+   状态
+   ============================================================ */
+const S = {
+  state: 'idle',
+  startTime: 0,
+  cooldownUntil: 0,
+  lastClickAt: 0,
+  notes: [],
+  lastNoteAt: 0,
+  lampOn: false,
+  lampPulse: 0,
+  framePeek: 0,
+  plantSway: 0,
+  rabbitHop: 0,
+  wheelSpin: 0,
+  charLookAt: null,
+  charLookStart: 0,
+  bubbleShown: false,
+  dust: [],
+};
+
+const T = { press: 120, shake: 200, open: 300, rise: 380, glow: 600, total: 1600 };
+
+/* 灰尘粒子 */
+for (let i = 0; i < 24; i++) {
+  S.dust.push({
+    x: Math.random() * W,
+    y: 100 + Math.random() * 400,
+    vx: (Math.random() - 0.5) * 0.08,
+    vy: (Math.random() - 0.5) * 0.06,
+    size: Math.random() > 0.7 ? 1.5 : 1,
+    alpha: 0.2 + Math.random() * 0.4,
+    phase: Math.random() * Math.PI * 2,
+    twinkleSpeed: 0.001 + Math.random() * 0.002,
+  });
+}
+
+/* ============================================================
+   音效
+   ============================================================ */
+let audioCtx = null;
+function initAudio(){
+  if (audioCtx) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  } catch (e) {}
+}
+function tone(freq, dur, type, vol, delay){
+  if (!audioCtx) return;
+  try {
+    const t0 = audioCtx.currentTime + (delay || 0);
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.06, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(t0);
+    o.stop(t0 + dur);
+  } catch (e) {}
+}
+function sfxClick(){ tone(660, 0.05, 'square', 0.03); }
+function sfxShake(){ tone(320, 0.08, 'triangle', 0.025); }
+function sfxOpen(){ tone(440, 0.15, 'sine', 0.04); tone(660, 0.12, 'sine', 0.04, 0.06); }
+function sfxRise(){ tone(880, 0.2, 'sine', 0.05); tone(1320, 0.15, 'sine', 0.03, 0.05); }
+function sfxNote(f){ tone(f, 0.25, 'sine', 0.03); }
+function sfxLamp(){ tone(520, 0.1, 'triangle', 0.04); }
+function sfxRabbit(){ tone(1200, 0.08, 'sine', 0.04); tone(1600, 0.06, 'sine', 0.03, 0.05); }
+
+/* ============================================================
+   背景层（一次性绘制）
+   ============================================================ */
+function drawBackground(){
+  try {
+    /* 天花板 */
+    R(bx,0,0,W,52,'#5E4433');
+    for (let x = 0; x < W; x += 94) {
+      R(bx,x,0,6,52,'#7A5A42');
+      R(bx,x+6,0,2,52,'#9A7454');
+    }
+    R(bx,0,48,W,4,'#3E2D22');
+    R(bx,0,52,W,2,'#8A6A4A');
+
+    /* 墙面：上下两阶色带 + 板缝（结构代替噪点） */
+    R(bx,0,54,W,176,'#DFC5A4');
+    R(bx,0,228,W,4,'#D3B694');
+    R(bx,0,230,W,200,'#D9BE9C');
+    for (let x = 0; x < W; x += 62) {
+      R(bx,x,54,2,376,'#D5BA98');
+    }
+
+    /* 墙裙 */
+    R(bx,0,430,W,62,'#7A5640');
+    R(bx,0,429,W,3,'#A87A54');
+    R(bx,0,432,W,1,'#C89A6E');
+    for (let x = 0; x < W; x += 32) {
+      R(bx,x,435,1.5,55,'#5A3D2C');
+      R(bx,x+2,437,1,51,'#9A7454');
+
+    }
+    R(bx,0,490,W,3,'#4A3326');
+    R(bx,0,490,W,1,'#C89A6E');
+
+    /* 地板 */
+    R(bx,0,493,W,H-493,'#6E4E3A');
+    for (let y = 498; y < H; y += 20) {
+      R(bx,0,y,W,1,'#4A3527');
+      for (let x = (y%40 ? 0 : 24); x < W; x += 56) {
+        R(bx,x,y+2,1.5,16,'#946848');
+        R(bx,x+2,y+14,14,1,'#5A3D2C');
+        R(bx,x+8,y+6,10,1,'#7E5A42');
+      }
+    }
+
+
+    /* 窗户 */
+    drawWindowBg(bx);
+    /* 挂钟 */
+    drawClockBg(bx);
+    /* 挂画框 */
+    drawFrameBg(bx);
+    /* 书柜 */
+    drawBookcaseBg(bx);
+    /* 主桌 */
+    drawTableBg(bx);
+    /* 书堆 */
+    R(bx,224,478,24,5,'#8A3E3A');
+    R(bx,225,476,24,5,'#3E6A5A');
+    R(bx,226,474,22,5,'#4A6A8A');
+    R(bx,224,478,24,1,'#C89A5E');
+    R(bx,225,476,24,1,'#C89A5E');
+    R(bx,226,474,22,1,'#C89A5E');
+    /* 地毯 */
+    drawCarpetBg(bx);
+    /* 兔子/绿植/滚轮底座 */
+    drawBaseBg(bx);
+  } catch (e) {
+    console.error('drawBackground error:', e);
+  }
+}
+
+function drawWindowBg(c){
+  const x=22, y=96, w=92, h=124;
+  R(c,x+6,y+4,w,h,'#33475E');
+  R(c,x-4,y-4,w+8,h+8,'#8A6448');
+  R(c,x-2,y-2,w+4,h+4,'#B88A5C');
+  R(c,x,y,w,h,'#E8C8A0');
+  R(c,x+4,y+4,w-8,h-8,'#6A4A36');
+  R(c,x+6,y+6,w-12,h-12,'#3A5570');
+  R(c,x+7,y+7,w-14,h-14,'#2E4460');
+
+  const cx=x+Math.floor(w/2), cy=y+Math.floor(h/2);
+  R(c,cx-2,y+6,4,h-12,'#8A6448');
+  R(c,cx-1,y+6,2,h-12,'#C89A6E');
+  R(c,x+6,cy-2,w-12,4,'#8A6448');
+  R(c,x+6,cy-1,w-12,2,'#C89A6E');
+
+  /* 月亮 */
+  R(c,x+58,y+18,9,9,'#F5DEA8');
+  R(c,x+61,y+16,7,11,'#2E4460');
+  R(c,x+62,y+21,3,3,'#F5DEA8');
+  /* 星星 */
+  const stars=[[18,22],[34,34],[24,58],[70,70],[16,80],[46,28],[64,48]];
+  for(let i=0;i<stars.length;i++){
+    const sx=x+stars[i][0], sy=y+stars[i][1];
+    R(c,sx,sy, i%2?2:1.5, i%2?2:1.5, i%3===0?'#F5E8C0':'#E8DCA8');
+  }
+  R(c,x+14,y+10,2,10,'rgba(200,220,240,.22)');
+  R(c,x+16,y+20,2,10,'rgba(200,220,240,.16)');
+  R(c,x+18,y+30,2,10,'rgba(200,220,240,.10)');
+
+  /* 窗帘 */
+  R(c,x-8,y-2,10,h+4,'#8E3E3A');
+  R(c,x-6,y+4,4,h-4,'#B8544E');
+  R(c,x-4,y+10,2,h-14,'#C97A66');
+  R(c,x+w-2,y-2,10,h+4,'#8E3E3A');
+  R(c,x+w-2,y+4,4,h-4,'#B8544E');
+  R(c,x+w+2,y+10,2,h-14,'#C97A66');
+
+  /* 窗台 */
+  R(c,x-8,y+h+4,w+16,7,'#6A4A36');
+  R(c,x-6,y+h+2,w+12,4,'#A87A54');
+  R(c,x-4,y+h+9,w+8,3,'#4A3527');
+
+  /* 窗台植物 */
+  R(c,x+4,y+h-6,14,6,'#6A4430');
+  R(c,x+5,y+h-8,12,3,'#A87A54');
+  R(c,x+8,y+h-20,3,12,'#4A7A5C');
+  R(c,x+13,y+h-24,3,16,'#5B9870');
+  R(c,x+6,y+h-16,4,8,'#3A6A4C');
+  R(c,x+15,y+h-18,4,10,'#4A8A5C');
+  R(c,x+10,y+h-24,3,3,'#E8B563');
+}
+
+function drawClockBg(c){
+  const x=140, y=80;
+  R(c,x+8,y+4,26,4,'#5A3D2C');
+  R(c,x+4,y+8,34,36,'#8A6448');
+  R(c,x+8,y+12,26,28,'#E8C8A0');
+  R(c,x+10,y+14,22,24,'#3A2E26');
+  O(c,x+8,y+12,26,28,'#E8B563');
+  R(c,x+20,y+16,2,14,'#E8B563');
+  R(c,x+20,y+26,10,2,'#E8B563');
+  R(c,x+20,y+16,2,2,'#FFF0BC');
+  R(c,x+16,y+20,12,6,'#C77B8B');
+  R(c,x+18,y+19,7,6,'#F2D5B3');
+  R(c,x+20,y+21,3,3,'#171310');
+  R(c,x+8,y+44,26,3,'#5A3D2C');
+}
+
+function drawFrameBg(c){
+  const x=200, y=92, w=58, h=44;
+  R(c,x,y,w,h,'#5A3D2C');
+  R(c,x+3,y+3,w-6,h-6,'#D5AC70');
+  R(c,x+6,y+6,w-12,h-12,'#3E5548');
+  R(c,x+8,y+8,w-16,h-16,'#5E7565');
+  R(c,x+8,y+h-16,w-16,10,'#3A4E3A');
+  R(c,x+12,y+h-22,10,6,'#C9A269');
+  R(c,x+w-22,y+12,10,8,'#D8B77B');
+  O(c,x,y,w,h,'#E8C8A0');
+}
+
+function drawBookcaseBg(c){
+  const x=290, y=200, w=78, h=240;
+  R(c,x+4,y+6,w-8,h,'#3E2D22');
+  R(c,x,y,w-4,h,'#6A4A36');
+  R(c,x+3,y+3,w-10,h-6,'#8A6448');
+  R(c,x+5,y+5,w-14,h-10,'#3E2D22');
+  R(c,x-3,y-3,w+2,8,'#5A3D2C');
+  R(c,x-1,y-5,w-2,4,'#A87A54');
+
+  const rows = 4, rowH = Math.floor((h-50)/rows), topY = y + 50;
+  for (let i = 0; i < rows; i++) {
+    const yy = topY + i*rowH;
+    R(c,x+4,yy,w-12,3,'#A87A54');
+    R(c,x+4,yy+3,w-12,2,'#3E2D22');
+    R(c,x+4,yy+1,w-12,1,'#C89A6E');
+
+    let bxx = x+7;
+    for (let j = 0; j < 6; j++) {
+      const bw = 5 + ((i*7+j*3) % 4);
+      const bh = 26 + ((i*5+j*11) % 14);
+      const cols = ['#8A3E3A','#C89A5E','#3E6A5A','#4A6A8A','#9A4E3A','#B8873E'];
+      const col = cols[(i+j) % 6];
+      R(c,bxx,yy-bh+3,bw,bh,col);
+      R(c,bxx+1,yy-bh+5,bw-2,2,'#E8C8A0');
+
+
+      bxx += bw + 2;
+      if (bxx > x+w-14) break;
+    }
+
+  }
+
+  R(c,x+10,y+h-12,10,8,'#E8D4B0');
+  R(c,x+12,y+h-14,2,2,'#171310');
+  R(c,x+16,y+h-14,2,2,'#171310');
+  R(c,x+14,y+h-10,2,1,'#8A6448');
+  R(c,x+5,y+h,7,8,'#3E2D22');
+  R(c,x+w-14,y+h,7,8,'#3E2D22');
+}
+
+function drawTableBg(c){
+  const x=60, y=520, w=222, h=70;
+  R(c,x+8,y+h+2,w-16,4,'rgba(20,15,10,.30)');
+
+  R(c,x+10,y+h-8,8,20,'#5A3D2C');
+  R(c,x+w-18,y+h-8,8,20,'#5A3D2C');
+  R(c,x+8,y+h+10,12,3,'#3E2D22');
+  R(c,x+w-20,y+h+10,12,3,'#3E2D22');
+  R(c,x,y,w,h,'#9A7250');
+  R(c,x,y,w,6,'#C49A6C');
+  R(c,x,y,6,h,'#A87A54');
+  R(c,x+w-6,y,6,h,'#5A3D2C');
+  /* 抽屉分割 */
+  R(c,x+10,y+18,w-20,2,'#7E5638');
+  R(c,G2(x+w/2)-1,y+18,2,h-26,'#7E5638');
+  R(c,x+10,y+20,w-20,1,'#C49A6C');
+  /* 两道木纹 */
+  for (let i = 0; i < 2; i++) {
+    const yy = y+26+i*24;
+    R(c,x+12,yy,w-24,2,'rgba(60,40,24,.32)');
+    R(c,x+12,yy+2,w-24,2,'rgba(255,220,170,.10)');
+  }
+  /* 两个黄铜拉手 */
+  R(c,x+50,y+42,10,4,'#E8B563');
+  R(c,x+52,y+43,6,2,'#FFF0BC');
+  R(c,x+w-60,y+42,10,4,'#E8B563');
+  R(c,x+w-58,y+43,6,2,'#FFF0BC');
+  R(c,x+8,y+2,w-20,2,'#C9A276');
+  R(c,x,y+h-4,w,4,'#5A3D2C');
+  R(c,x,y+h-4,w,1.5,'#B88A5C');
+}
+
+function drawCarpetBg(c){
+  const x=32, y=620, w=300, h=110;
+  R(c,x+4,y+4,w,4,'#C8A986');
+  R(c,x,y,w,h,'#3E2D26');
+  R(c,x+3,y-2,w-6,h-2,'#8A3E42');
+  R(c,x+6,y+4,w-12,h-8,'#B8544E');
+  O(c,x+6,y+4,w-12,h-8,'#D98A6E');
+  O(c,x+14,y+12,w-28,h-24,'#5A2E32');
+  O(c,x+18,y+16,w-36,h-32,'#E8B563');
+  for (let i = x+28; i < x+w-28; i += 22) {
+    R(c,i,y+22,6,2,'#E8B563');
+    R(c,i,y+h-24,6,2,'#E8B563');
+  }
+  /* 中央圆毯：逐行半透明外晕 + 同心环 */
+  const cx=x+w/2, cy=y+h/2;
+  for (let q=-30; q<30; q+=2){
+    const hw2 = 30*Math.sqrt(1-(q*q)/900);
+    R(c,G2(cx-hw2),G2(cy+q),GS(hw2*2),2,'rgba(60,20,24,.22)');
+  }
+  for (let q=-22; q<22; q+=2){
+    const hw2 = 22*Math.sqrt(Math.max(0,1-(q*q)/484));
+    R(c,G2(cx-hw2),G2(cy+q),GS(hw2*2),2,'#8A3E42');
+  }
+  /* 菱形虚线 + 四角点 */
+  for (let q=-18; q<=18; q+=6){
+    var d=18-Math.abs(q);
+    R(c,G2(cx-d),G2(cy+q),6,2,'#E8B563');
+    R(c,G2(cx+d-6),G2(cy+q),6,2,'#E8B563');
+  }
+  R(c,cx-18,cy-2,4,4,'#FFF0BC');
+  R(c,cx+14,cy-2,4,4,'#FFF0BC');
+  R(c,cx-2,cy-20,4,4,'#FFF0BC');
+  R(c,cx-2,cy+16,4,4,'#FFF0BC');
+  /* 中心菱 */
+  for (let q=-8; q<=8; q+=4){
+    var d2=8-Math.abs(q);
+    R(c,G2(cx-d2/2),G2(cy+q),GS(d2),4,'#E8B563');
+  }
+  R(c,cx-2,cy-2,4,4,'#FFF0BC');
+  R(c,x,y+h-2,w,2,'#5A2E32');
+}
+
+function drawBaseBg(c){
+  /* 兔子底座 */
+  const rx=RABBIT.x, ry=RABBIT.y;
+  R(c,rx+5,ry+20,18,4,'#8F4A48');
+
+  /* 绿植底座 */
+  const px=PLANT.x, py=PLANT.y;
+  R(c,px+3,py+14,18,12,'#5A3D2C');
+  R(c,px+5,py+12,14,3,'#A87A54');
+  R(c,px+6,py+16,12,1,'#3E2D22');
+
+  /* 滚轮底座 */
+  const wx=WHEEL.x, wy=WHEEL.y;
+  R(c,wx+2,wy+2,20,20,'#A87A54');
+  R(c,wx+4,wy+4,16,16,'#3E2D22');
+}
+
+/* ============================================================
+   中层（持续氛围）
+   ============================================================ */
+function drawMid(now){
+  try {
+    mx.clearRect(0, 0, W, H);
+
+    drawWindowLight(mx, now);
+    drawCurtains(mx, now);
+    drawClockPendulum(mx, now);
+    drawFrameFigure(mx, now);
+    drawCandle(mx, now);
+    drawDust(mx, now);
+  } catch (e) {
+    console.error('drawMid error:', e);
+  }
+}
+
+function drawWindowLight(c, now){
+  try {
+    const x=22, y=96, w=92, h=124;
+    const top=y+h, len=248, shift=150;
+    for (var yy=top; yy<top+len; yy+=2){
+      var t=(yy-top)/len;
+      var col = yy < 430 ? '255,248,232' : (yy < 492 ? '255,228,186' : '255,216,168');
+      var a = yy < 430 ? (1-t)*0.30 : (1-t)*0.22;
+      var lx = x+14+shift*t;
+      c.fillStyle = 'rgba('+col+','+a.toFixed(3)+')';
+      c.fillRect(G2(lx), G2(yy), G2(w-24+t*10), 2);
+    }
+  } catch (e) {}
+}
+
+function drawCurtains(c, now){
+  try {
+    const x=22, y=96, w=92, h=124;
+    const sw = Math.round(Math.sin(now * 0.0012) / 2) * 2;
+    /* 帘头：向外挑 4px，带两档褶 */
+    R(c, x-16, y-10, w+32, 4, '#8A6448');
+    R(c, x-14, y-6, w+28, 4, '#B08A62');
+    R(c, x-12, y-2, w+24, 2, '#C9A276');
+    /* 左帘 */
+    R(c, x-16+sw, y, 16, h+4, '#B08A62');
+    R(c, x-14+sw, y, 2, h+4, '#C9A276');
+    R(c, x-8+sw,  y, 2, h+4, '#DCC0A0');
+    R(c, x-4+sw,  y, 2, h+4, '#8A6448');
+    /* 右帘 */
+    R(c, x+w+0-sw, y, 16, h+4, '#B08A62');
+    R(c, x+w+2-sw, y, 2, h+4, '#C9A276');
+    R(c, x+w+8-sw, y, 2, h+4, '#DCC0A0');
+    R(c, x+w+12-sw, y, 2, h+4, '#8A6448');
+  } catch (e) {}
+}
+
+function drawClockPendulum(c, now){
+  try {
+    const x=140, y=80;
+    const swing = Math.sin(now * 0.002) * 6;
+    const lineX = x+20;
+    for (var i=0; i<=5; i++){
+      R(c, lineX + swing*i/5 - 1, y+44 + i*2, 2, 2, '#B8873E');
+    }
+    R(c, lineX + swing - 6, y+54, 12, 6, '#8A6448');
+    R(c, lineX + swing - 3, y+55, 6, 3, '#E8B563');
+  } catch (e) {}
+}
+
+function drawFrameFigure(c, now){
+  try {
+    if (S.framePeek <= 0) return;
+    const x=200, y=92;
+    const peek = spring(clamp01(S.framePeek));
+    if (peek < 0.4) return;
+    const cx = x + 30;
+    const cy = y + 26 - Math.round(peek*2)*2;
+    R(c, cx - 4, cy - 4, 8, 6, '#F2D5B3');
+    R(c, cx - 4, cy - 6, 8, 2, '#3A2E26');
+    R(c, cx - 2, cy - 2, 2, 2, '#171310');
+    R(c, cx + 2, cy - 2, 2, 2, '#171310');
+    R(c, cx - 2, cy, 4, 2, '#A8574A');
+    R(c, cx - 4, cy + 2, 8, 4, '#7A8FA3');
+  } catch (e) {}
+}
+
+function drawCandle(c, now){
+  try {
+    const x=290, y=200;
+    const f = (Math.floor(now / 160) % 2) ? 1 : 0;
+    const cx = x + 44, cy = y + 168;
+    PXG(c, cx, cy, 8 + f * 4, '232,181,99', 0.34);
+  } catch (e) {}
+}
+
+function drawDust(c, now){
+  try {
+    for (let i = 0; i < S.dust.length; i++) {
+      const p = S.dust[i];
+      p.x += p.vx + Math.sin(now * 0.0005 + p.phase) * 0.05;
+      p.y += p.vy + Math.cos(now * 0.0004 + p.phase) * 0.03;
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 100) p.y = 500;
+      if (p.y > 500) p.y = 100;
+      const twinkle = 0.5 + Math.sin(now * p.twinkleSpeed + p.phase) * 0.5;
+      if (p.alpha * twinkle < 0.5) continue;
+      c.fillStyle = '#EFDCBE';
+      c.fillRect(G2(p.x), G2(p.y), 2, 2);
+    }
+  } catch (e) {}
+}
+
+/* ============================================================
+   前景层
+   ============================================================ */
+function drawFg(now){
+  try {
+    fx.clearRect(0, 0, W, H);
+
+    let a = { press:0, shake:0, open:0, rise:0, glow:0, bubble:0, showDoll:false };
+    let inAnimating = false;
+    let inAwake = false;
+
+    if (S.state === 'animating') {
+      inAnimating = true;
+      a = computeAnim(now - S.startTime);
+    } else if (S.state === 'awake') {
+      inAwake = true;
+      a = { press:1, shake:1, open:1, rise:1, glow:1, bubble:1, showDoll:true };
+    }
+
+    const ambient = inAnimating ? a.glow : (inAwake ? 1 : 0);
+
+    /* 壁灯 */
+    try {
+      const lampBright = inAnimating ? (1 - a.shake * 0.3) : (inAwake ? 1 : 0.7);
+      drawWallLamp(fx, now, lampBright);
+    } catch (e) { console.error('wallLamp:', e); }
+
+    /* 台灯 */
+    try { drawDeskLamp(fx, now); } catch (e) { console.error('deskLamp:', e); }
+
+    /* 相框内框边线 */
+    try { drawFrameInner(fx); } catch (e) { console.error('frameInner:', e); }
+
+    /* 绿植 */
+    try { drawPlant(fx, now); } catch (e) { console.error('plant:', e); }
+
+    /* 兔子 */
+    try { drawRabbit(fx, now); } catch (e) { console.error('rabbit:', e); }
+
+    /* 滚轮 */
+    try { drawWheel(fx, now); } catch (e) { console.error('wheel:', e); }
+
+    /* 地面暖光投影 */
+    try {
+      if (ambient > 0) {
+        const cx = MB.x + MB.w/2, cy = 640, r = 132, ry = 40;
+        for (var gy=-ry; gy<ry; gy+=2){
+          var hw = r * Math.sqrt(1 - (gy*gy)/(ry*ry));
+          var ag = 0.22 * ambient * Math.pow(1 - Math.abs(gy)/ry, 1.3);
+          fx.fillStyle = 'rgba(255,208,128,'+ag.toFixed(3)+')';
+          fx.fillRect(G2(cx-hw), G2(cy+gy), G2(hw*2), 2);
+        }
+      }
+    } catch (e) { console.error('groundGlow:', e); }
+
+    /* 音乐盒光晕 */
+    try {
+      if (inAnimating && a.glow > 0) {
+        const cx = MB.x + MB.w/2;
+        const cy = MB.y + MB.h/2;
+        const r = safeR(18 + 30 * a.glow);
+        const alpha = 0.62 * (1 - a.glow) + 0.22;
+        PXG(fx, cx, cy - 28, r, '255,230,160', alpha * 0.8);
+      }
+      if (inAwake) {
+        /* 常驻：盒口上方三段渐窄光带，2 帧呼吸 */
+        const cx = MB.x + MB.w/2;
+        const w1 = (Math.floor(now / 520) % 2) ? 20 : 16;
+        for (var gl=-16; gl<16; gl+=2){
+          var ghw = 20 * Math.sqrt(Math.max(0,1-(gl*gl)/256));
+          fx.fillStyle = 'rgba(255,230,170,'+(0.16*Math.pow(1-Math.abs(gl)/16,1.4)).toFixed(3)+')';
+          fx.fillRect(G2(cx-ghw), G2(MB.y-16+gl), G2(ghw*2), 2);
+        }
+        R(fx, cx-w1, MB.y-4, w1*2, 2, '#FFF0BC');
+        R(fx, cx-w1+4, MB.y-8, (w1-4)*2, 2, '#FFE6A0');
+        R(fx, cx-w1+8, MB.y-12, (w1-8)*2, 2, '#F2CE86');
+      }
+    } catch (e) { console.error('boxGlow:', e); }
+
+    /* 音乐盒 */
+    try { drawMusicBox(fx, a, now); } catch (e) { console.error('musicBox:', e); }
+
+    /* 角色 */
+    try {
+      const turn = inAnimating ? a.shake : (inAwake ? 1 : 0);
+      drawCharacter(fx, turn, now);
+    } catch (e) { console.error('character:', e); }
+
+    /* 音符 */
+    try { updateAndDrawNotes(fx, now); } catch (e) { console.error('notes:', e); }
+
+  } catch (e) {
+    console.error('drawFg error:', e);
+  }
+}
+
+function drawWallLamp(c, now, intensity){
+  const x = WLAMP.x, y = WLAMP.y;
+  R(c, x+8, y, 6, 4, '#5A3D2C');
+  R(c, x+5, y+4, 12, 4, '#A87A54');
+  R(c, x+7, y+8, 8, 20, '#7A4E32');
+  R(c, x+9, y+10, 4, 16, '#E8B563');
+  R(c, x+8, y+12, 8, 12, '#E56D4B');
+  R(c, x+10, y+10, 3, 12, '#FFF0A6');
+  R(c, x+3, y+28, 16, 4, '#5A3D2C');
+  R(c, x+7, y+32, 8, 3, '#B8873E');
+  PXG(c, x+11, y+20, 26, '255,196,132', 0.10 + intensity * 0.10);
+
+
+}
+
+function drawDeskLamp(c, now){
+  const x = LAMP.x, y = LAMP.y;
+  R(c, x+3, y+44, 22, 4, 'rgba(20,15,10,.30)');
+  R(c, x+2, y+40, 22, 5, '#5A3D2C');
+  R(c, x+4, y+38, 18, 3, '#8A6448');
+  R(c, x+11, y+20, 4, 20, '#8A6448');
+  R(c, x+12, y+20, 2, 20, '#B88A5C');
+
+  R(c, x+2, y+8, 22, 14, '#E56D4B');
+  R(c, x+4, y+6, 18, 4, '#A84A3E');
+  R(c, x+4, y+10, 18, 10, '#FFD98A');
+  R(c, x+6, y+11, 14, 8, '#FFF0A6');
+  R(c, x+8, y+12, 10, 6, '#FFF8D8');
+  R(c, x+6, y+8, 4, 2, '#FFF0BC');
+
+  let brightness = S.lampOn ? 1 : 0;
+  if (S.lampPulse > 0) brightness = Math.max(brightness, S.lampPulse);
+
+  if (brightness > 0) {
+    PXG(c, x+13, y+16, 30 + brightness * 10, '255,220,150', 0.10 + brightness * 0.12);
+  }
+}
+
+function drawFrameInner(c){
+  const x=FRAME.x, y=FRAME.y;
+  R(c, x+1, y+18, 28, 4, 'rgba(20,15,10,.22)');
+  R(c, x, y, 28, 20, '#5A3D2C');
+  R(c, x+2, y+2, 24, 16, '#C89A5E');
+  R(c, x+4, y+4, 20, 12, '#3E5548');
+  R(c, x+4, y+12, 20, 4, '#5E7565');
+  /* 画中人（静态部分） */
+  R(c, x+11, y+7, 6, 6, '#F2D5B3');
+  R(c, x+10, y+6, 8, 2, '#3A2E26');
+  R(c, x+12, y+9, 1.5, 1.5, '#171310');
+  R(c, x+15, y+9, 1.5, 1.5, '#171310');
+  R(c, x+13, y+11, 2, 1, '#A8574A');
+  R(c, x+9, y+13, 10, 3, '#7A8FA3');
+  O(c, x, y, 28, 20, '#E8B563');
+}
+
+function drawPlant(c, now){
+  const x = PLANT.x, y = PLANT.y;
+  const sway = Math.round((Math.sin(now * 0.0018) * 1 + S.plantSway * Math.sin(now * 0.02) * 4) / 2) * 2;
+
+  /* 茎 */
+  R(c, x+9, y+6, 3, 8, '#3A6A4C');
+  R(c, x+11+sway, y+2, 3, 12, '#4A8A5C');
+  /* 叶：三档大叶 */
+  R(c, x+1+sway, y+2, 8, 6, '#3A7A5C');
+  R(c, x+2+sway, y+3, 5, 2, '#5AAE74');
+  R(c, x+15+sway, y+4, 8, 6, '#4A8A5C');
+  R(c, x+17+sway, y+5, 4, 2, '#6ABE84');
+  R(c, x+5+sway, y-4, 7, 7, '#3A7A5C');
+  R(c, x+6+sway, y-3, 4, 2, '#5AAE74');
+  R(c, x+13+sway, y-2, 7, 6, '#4A8A5C');
+  R(c, x+14+sway, y-1, 4, 2, '#6ABE84');
+  R(c, x+10+sway, y+1, 3, 3, '#E8B563');
+}
+
+function drawRabbit(c, now){
+  const x = RABBIT.x, y = RABBIT.y;
+  const hop = S.rabbitHop > 0 ? -Math.round(Math.sin(clamp01(S.rabbitHop) * Math.PI) * 7) * 2 : 0;
+  const earOn = (now % 3200) < 320;
+  const earShift = earOn ? ((Math.floor(now / 160) % 2) ? 2 : 0) : 0;
+
+  R(c, x+3, y+10-hop, 18, 10, '#E8D9BA');
+  R(c, x+6, y+6-hop, 12, 8, '#F2E8CE');
+  R(c, x+5-earShift, y-6-hop, 2, 12, '#E8D4B0');
+  R(c, x+13+earShift, y-8-hop, 2, 12, '#E8D4B0');
+  R(c, x+6-earShift, y-4-hop, 2, 8, '#C77B8B');
+  R(c, x+15+earShift, y-6-hop, 2, 8, '#C77B8B');
+  R(c, x+8, y+8-hop, 2, 2, '#2E2620');
+  R(c, x+13, y+8-hop, 2, 2, '#2E2620');
+  R(c, x+10, y+11-hop, 4, 2, '#C77B8B');
+  R(c, x-2, y+14-hop, 3, 3, '#F2E8CE');
+}
+
+function drawWheel(c, now){
+  const x = WHEEL.x, y = WHEEL.y;
+  const spin = S.wheelSpin;
+  R(c, x+10, y+2, 2.5, 20, '#E8B563');
+  R(c, x+2, y+10, 20, 2.5, '#E8B563');
+  var q = Math.round(spin / (Math.PI/2)) * (Math.PI/2);
+  c.save();
+  c.translate(x+12, y+12);
+  c.rotate(q);
+  R(c, -3, -3, 6, 6, '#C77B8B');
+  R(c, -2, -2, 4, 4, '#FFF0BC');
+  c.restore();
+}
+
+/* ---------- 音乐盒 ---------- */
+function drawMusicBox(c, a, now){
+  const x = MB.x, y = MB.y, w = MB.w, h = MB.h;
+  const cx = x + w/2;
+
+  const pressY = easeOut(a.press) * 2;
+  let shakeX = 0;
+  if (a.shake > 0 && a.shake < 1) {
+    const amp = 3.5 * (1 - a.shake);
+    shakeX = Math.sin(a.shake * Math.PI * 6) * amp;
+  }
+
+  const baseX = x + shakeX;
+  const baseY = y + pressY;
+
+  const shadowAlpha = 0.34 - 0.14 * a.open;
+  for (var sh=0; sh<3; sh++){
+    R(c, baseX-2+sh*4, baseY+h+sh*2, w+4-sh*8, 2, 'rgba(20,15,10,'+(0.26-sh*0.07).toFixed(2)+')');
+  }
+
+  R(c, baseX, baseY+12, w, h-4, '#6E2E28');
+  R(c, baseX+2, baseY+10, w-4, h-6, '#8A3A32');
+  R(c, baseX+2, baseY+10, w-4, 2, '#A84A3E');
+  R(c, baseX+2, baseY+12, 2, h-6, '#7A322C');
+  R(c, baseX+w-4, baseY+12, 2, h-6, '#5A2A24');
+  R(c, baseX+18, baseY+14, 2, h-8, 'rgba(60,24,20,.30)');
+  R(c, baseX+w-20, baseY+14, 2, h-8, 'rgba(60,24,20,.30)');
+  R(c, baseX+4, baseY+h-4, w-8, 2, '#5A2A24');
+
+  R(c, cx+shakeX-4, baseY+16, 8, 6, '#E8B563');
+  R(c, cx+shakeX-2, baseY+17, 4, 4, '#B8873E');
+  R(c, cx+shakeX-1, baseY+18, 2, 2, '#FFF0BC');
+
+
+
+  if (a.showDoll && a.rise >= 0) {
+    const riseY = -28 * spring(a.rise);
+    const dollSway = Math.sin(now * 0.0015) * 0.8;
+    drawDoll(c, cx + shakeX + dollSway, baseY + riseY - 24);
+  }
+
+  const lidAngle = -110 * easeOutBack(a.open);
+  drawLid(c, baseX, baseY, w, lidAngle, a.open);
+
+  R(c, cx+shakeX-3, baseY+6, 6, 4, '#5A3D2C');
+  R(c, cx+shakeX-2, baseY+7, 4, 2, '#E8B563');
+}
+
+function drawLid(c, x, y, w, angleDeg, openProgress){
+  /* 盖板掀起用 2px 台阶代替任意角旋转 */
+  var k=clamp01(openProgress);
+  var off=Math.round(k*2)*2;
+  var hi = k<=0 ? 0 : Math.max(1, Math.round(k*2));  /* 每段抬升格数（格=2px） */
+
+  if (k > 0.15) {
+    R(c, x+2, y+4, w-4, 6, '#6E2E28');
+    R(c, x+4, y+6, w-8, 4, '#E8D4B0');
+    R(c, x+8, y+6, 4, 4, '#C77B8B');
+    R(c, x+w-12, y+6, 4, 4, '#C77B8B');
+  }
+
+  /* 盖子按 4 段台阶，右端抬起 */
+  var sw = Math.round((w/4)/2)*2;
+  for (var si=0; si<4; si++){
+    var dy = -(si+1)*hi*2;
+    R(c, x+si*sw+off, y+4+dy, sw, 2, '#E8B563');
+    R(c, x+si*sw+off, y+6+dy, sw, 2, '#A84A3E');
+    R(c, x+si*sw+off, y+8+dy, sw, 2, '#7A322C');
+  }
+}
+
+function drawDoll(c, cx, by){
+  R(c, cx-10, by+20, 20, 3, '#B8873E');
+  R(c, cx-8, by+19, 16, 2, '#E8B563');
+
+  R(c, cx-5, by+14, 3, 6, '#F2D5B3');
+  R(c, cx+2, by+14, 3, 6, '#F2D5B3');
+  R(c, cx-6, by+19, 4, 2, '#5A3D2C');
+  R(c, cx+2, by+19, 4, 2, '#5A3D2C');
+
+  R(c, cx-9, by+8, 18, 8, '#7A8FA3');
+  R(c, cx-7, by+8, 14, 2, '#9AAFC3');
+  R(c, cx-9, by+15, 18, 1, '#5A6F83');
+  R(c, cx-7, by+12, 14, 0.5, '#5A6F83');
+
+  R(c, cx-5, by+2, 10, 7, '#7A8FA3');
+  R(c, cx-5, by+8, 10, 1, '#E8B563');
+
+  R(c, cx-9, by, 3, 7, '#F2D5B3');
+  R(c, cx+6, by, 3, 7, '#F2D5B3');
+  R(c, cx-10, by-1, 3, 3, '#F2D5B3');
+  R(c, cx+7, by-1, 3, 3, '#F2D5B3');
+
+  R(c, cx-5, by-9, 10, 10, '#F2D5B3');
+  R(c, cx-6, by-11, 12, 3, '#3A2E26');
+  R(c, cx-6, by-8, 2, 5, '#3A2E26');
+  R(c, cx+4, by-8, 2, 5, '#3A2E26');
+  R(c, cx-3, by-5, 2, 2, '#171310');
+  R(c, cx+2, by-5, 2, 2, '#171310');
+  R(c, cx-1, by-2, 2, 1, '#A8574A');
+  R(c, cx-5, by-3, 1, 1, '#C77B8B');
+  R(c, cx+4, by-3, 1, 1, '#C77B8B');
+  R(c, cx-4, by-10, 3, 1, '#5A4A3A');
+}
+
+/* ---------- 角色 ---------- */
+function drawCharacter(c, turnProgress, now){
+  const x = CHAR.curX;
+  const y = CHAR.curY;
+  const s = 4;
+  const breathe = (Math.floor(now / 900) % 2) ? 0.5 : 0;
+
+  R(c, x-s, y+20*s, 12*s, 4, 'rgba(20,15,10,.30)');
+  R(c, x+2*s, y+14*s, 2*s, 4*s, '#2E2620');
+  R(c, x+6*s, y+14*s, 2*s, 4*s, '#2E2620');
+  R(c, x+2*s, y+18*s, 2.5*s, 1*s, '#171310');
+  R(c, x+6*s, y+18*s, 2.5*s, 1*s, '#171310');
+
+  R(c, x+1*s, y+(8+breathe)*s, 8*s, 6*s, '#7A8FA3');
+  R(c, x+1*s, y+(8+breathe)*s, 8*s, 1*s, '#9AAFC3');
+  R(c, x+1*s, y+(13+breathe)*s, 8*s, 1*s, '#5A6F83');
+
+  R(c, x-1*s, y+(9+breathe)*s, 2*s, 4*s, '#7A8FA3');
+  R(c, x+9*s, y+(9+breathe)*s, 2*s, 4*s, '#7A8FA3');
+  R(c, x-1*s, y+(13+breathe)*s, 2*s, 2*s, '#F2D5B3');
+  R(c, x+9*s, y+(13+breathe)*s, 2*s, 2*s, '#F2D5B3');
+
+  let headOffset = Math.round(turnProgress) * 2;
+  if (S.charLookAt) {
+    const lookT = clamp01((now - S.charLookStart) / 400);
+    const dx = S.charLookAt.x - (x + 5*s);
+    headOffset = (dx > 0 ? 1 : -1) * Math.round(lookT) * 2;
+  }
+
+  const headX = x + 2*s + headOffset;
+  const headY = y + (3+breathe)*s;
+
+  R(c, headX, headY, 6*s, 5*s, '#F2D5B3');
+  R(c, headX-1*s, headY-2*s, 8*s, 2*s, '#3A2E26');
+  R(c, headX-1*s, headY, 1.5*s, 3*s, '#3A2E26');
+  R(c, headX+6.5*s, headY, 1.5*s, 3*s, '#3A2E26');
+
+  const eyeShift = Math.round(headOffset);
+  if ((now % 4600) < 140) {
+    /* 眨眼：眼睛压成 2px 横条 */
+    R(c, headX+1*s+eyeShift, headY+2*s+2, 1.5*s, 2, '#3A2E26');
+    R(c, headX+5*s+eyeShift, headY+2*s+2, 1.5*s, 2, '#3A2E26');
+  } else {
+    R(c, headX+1*s+eyeShift, headY+2*s, 1.5*s, 1.5*s, '#171310');
+    R(c, headX+5*s+eyeShift, headY+2*s, 1.5*s, 1.5*s, '#171310');
+  }
+  R(c, headX+3*s, headY+4*s, 2*s, 0.5*s, '#A8574A');
+  R(c, headX+0.5*s, headY+3*s, 1*s, 1*s, '#E8A8A8');
+  R(c, headX+6*s, headY+3*s, 1*s, 1*s, '#E8A8A8');
+}
+
+/* ---------- 音符 ---------- */
+function spawnNote(){
+  const cx = MB.x + MB.w/2;
+  const cy = MB.y - 30;
+  S.notes.push({
+    x: cx + (Math.random()-0.5) * 26,
+    y: cy + (Math.random()-0.5) * 14,
+    vx: (Math.random()-0.5) * 1.6,
+    vy: -0.8 - Math.random() * 0.5,
+    life: 1,
+    char: ['♪','♫','♩','♬'][Math.floor(Math.random()*4)],
+    size: 10 + Math.random() * 4,
+    rot: (Math.random()-0.5) * 0.3,
+    rotV: (Math.random()-0.5) * 0.03,
+  });
+}
+
+function drawNoteGlyph(c, x, y, col){
+  /* 8×8 八分音符，每格 2px；x,y 为底部中心 */
+  const g=[[5,0,2,1],[5,1,2,1],[5,1,1,5],[2,5,3,2],[2,6,3,1]];
+  c.fillStyle = col;
+  for (var i=0;i<g.length;i++){
+    c.fillRect(x-6 + g[i][0]*2, y-14 + g[i][1]*2, g[i][2]*2, g[i][3]*2);
+  }
+}
+
+function updateAndDrawNotes(c, now){
+  const inActive = S.state === 'animating' || S.state === 'awake';
+  if (inActive) {
+    const interval = S.state === 'awake' ? 1600 : 200;
+    if (now - S.lastNoteAt > interval) {
+      if (S.state === 'awake' || (now - S.startTime) > 900) {
+        spawnNote();
+        sfxNote(700 + Math.random() * 800);
+        S.lastNoteAt = now;
+      }
+    }
+  }
+
+  for (let i = S.notes.length - 1; i >= 0; i--) {
+    const n = S.notes[i];
+    n.x += n.vx;
+    n.y += n.vy;
+    n.life -= 0.008;
+    n.rot += n.rotV;
+    if (n.life <= 0 || n.y < 180) {
+      S.notes.splice(i, 1);
+      continue;
+    }
+    drawNoteGlyph(c, Math.round(n.x/2)*2, Math.round(n.y/2)*2, n.life > 0.55 ? '#E8B563' : '#A87A3E');
+  }
+}
+
+/* ============================================================
+   动画进度
+   ============================================================ */
+function computeAnim(elapsed){
+  const a = { press:0, shake:0, open:0, rise:0, glow:0, bubble:0, showDoll:false };
+  a.press = clamp01(elapsed / T.press);
+  a.shake = clamp01((elapsed - T.press) / T.shake);
+  a.open  = clamp01((elapsed - T.press - T.shake) / T.open);
+  a.rise  = clamp01((elapsed - T.press - T.shake - T.open) / T.rise);
+  a.glow  = clamp01((elapsed - T.press - T.shake - T.open - T.rise) / T.glow);
+  a.bubble = clamp01((elapsed - 1400) / 400);
+  a.showDoll = elapsed > (T.press + T.shake + T.open);
+  return a;
+}
+
+/* ============================================================
+   交互
+   ============================================================ */
+const stage = document.getElementById('stage');
+const bubble = document.getElementById('bubble');
+const stateLabel = document.getElementById('stateLabel');
+
+function inMusicBox(px, py){
+  return px >= MB.x-8 && px <= MB.x+MB.w+8 && py >= MB.y-12 && py <= MB.y+MB.h+10;
+}
+function inLamp(px, py){
+  return px >= LAMP.x-4 && px <= LAMP.x+26 && py >= LAMP.y-4 && py <= LAMP.y+48;
+}
+function inFrame(px, py){
+  return px >= FRAME.x-4 && px <= FRAME.x+30 && py >= FRAME.y-4 && py <= FRAME.y+22;
+}
+function inPlant(px, py){
+  return px >= PLANT.x-4 && px <= PLANT.x+24 && py >= PLANT.y-26 && py <= PLANT.y+28;
+}
+function inRabbit(px, py){
+  return px >= RABBIT.x-6 && px <= RABBIT.x+24 && py >= RABBIT.y-12 && py <= RABBIT.y+22;
+}
+function inWheel(px, py){
+  return px >= WHEEL.x-2 && px <= WHEEL.x+24 && py >= WHEEL.y-2 && py <= WHEEL.y+24;
+}
+function inCharacter(px, py){
+  return px >= CHAR.curX-8 && px <= CHAR.curX+44 && py >= CHAR.curY-4 && py <= CHAR.curY+80;
+}
+
+stage.addEventListener('pointerdown', function(e){
+  const rect = stage.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
+  initAudio();
+  const now = performance.now();
+  if (now - S.lastClickAt < 120) return;
+  S.lastClickAt = now;
+
+  S.charLookAt = { x: px, y: py };
+  S.charLookStart = now;
+
+  if (inMusicBox(px, py)) {
+    if (S.state === 'idle') startAwaken(now);
+    else if (S.state === 'awake') sfxShake();
+    return;
+  }
+
+  if (S.state === 'animating') fastForwardToAwake(now);
+  else if (S.state === 'awake') fastForwardToIdle(now);
+
+  if (inLamp(px, py)) {
+    S.lampOn = !S.lampOn;
+    S.lampPulse = 1;
+    setTimeout(function(){ S.lampPulse = 0; }, 600);
+    sfxLamp();
+    return;
+  }
+
+  if (inFrame(px, py)) {
+    S.framePeek = 1;
+    sfxClick();
+    return;
+  }
+
+  if (inPlant(px, py)) {
+    S.plantSway = 1;
+    sfxClick();
+    return;
+  }
+
+  if (inRabbit(px, py)) {
+    S.rabbitHop = 1;
+    sfxRabbit();
+    return;
+  }
+
+  if (inWheel(px, py)) {
+    S.wheelSpin += Math.PI;
+    sfxClick();
+    return;
+  }
+
+  if (inCharacter(px, py)) {
+    sfxClick();
+    return;
+  }
+
+  if (py > 590 && py < 780) {
+    CHAR.targetX = Math.max(20, Math.min(W-60, px-20));
+    CHAR.targetY = Math.max(620, Math.min(720, py-40));
+    sfxClick();
+    return;
+  }
+
+  sfxClick();
+});
+
+function startAwaken(now){
+  S.state = 'animating';
+  S.startTime = now;
+  S.lastNoteAt = now + 800;
+  bubble.classList.remove('show');
+  S.bubbleShown = false;
+  stateLabel.textContent = 'AWAKE';
+  sfxClick();
+  setTimeout(sfxShake, 130);
+  setTimeout(sfxOpen, 340);
+  setTimeout(sfxRise, 660);
+}
+
+function fastForwardToAwake(now){
+  S.state = 'awake';
+  S.startTime = now;
+  S.lastNoteAt = now;
+  bubble.classList.add('show');
+  S.bubbleShown = true;
+  stateLabel.textContent = 'AWAKE';
+}
+
+function fastForwardToIdle(now){
+  S.state = 'idle';
+  S.startTime = now;
+  S.notes = [];
+  bubble.classList.remove('show');
+  S.cooldownUntil = now + 800;
+  stateLabel.textContent = 'IDLE';
+}
+
+/* ============================================================
+   主循环（健壮）
+   ============================================================ */
+let lastFrameTime = 0;
+
+function tick(now){
+  /* 关键：立即注册下一帧，保证循环不死 */
+  requestAnimationFrame(tick);
+
+  try {
+    if (!now || !isFinite(now)) now = performance.now();
+    const delta = lastFrameTime ? Math.min(now - lastFrameTime, 100) : 16;
+    lastFrameTime = now;
+
+    /* 状态推进 */
+    if (S.state === 'animating') {
+      const elapsed = now - S.startTime;
+      if (elapsed >= T.total) {
+        S.state = 'awake';
+        S.startTime = now;
+        S.lastNoteAt = now;
+        bubble.classList.add('show');
+        S.bubbleShown = true;
+        stateLabel.textContent = 'AWAKE';
+      } else {
+        const a = computeAnim(elapsed);
+        if (a.bubble > 0.5 && !S.bubbleShown) {
+          S.bubbleShown = true;
+          bubble.classList.add('show');
+        }
+      }
+    }
+
+    /* 状态衰减 */
+    if (S.lampPulse > 0) S.lampPulse = Math.max(0, S.lampPulse - 0.02);
+    if (S.framePeek > 0) S.framePeek = Math.max(0, S.framePeek - 0.02);
+    if (S.plantSway > 0) S.plantSway = Math.max(0, S.plantSway - 0.015);
+    if (S.rabbitHop > 0) S.rabbitHop = Math.max(0, S.rabbitHop - 0.025);
+    if (S.wheelSpin !== 0) {
+      S.wheelSpin *= 0.92;
+      if (Math.abs(S.wheelSpin) < 0.001) S.wheelSpin = 0;
+    }
+
+    /* 角色移动 */
+    const dx = CHAR.targetX - CHAR.curX;
+    const dy = CHAR.targetY - CHAR.curY;
+    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+      CHAR.curX += dx * 0.08;
+      CHAR.curY += dy * 0.08;
+    }
+
+    /* 渲染 */
+    drawMid(now);
+    drawFg(now);
+
+  } catch (e) {
+    console.error('tick error:', e);
+  }
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+drawBackground();
+/* 底栏 2px 抖点渐变（替代 CSS linear-gradient） */
+(function bakeNavBg(){
+  var nc=document.getElementById('nvg');
+  if(!nc) return;
+  var nx=nc.getContext('2d');
+  nx.clearRect(0,0,W,80);
+  var bands=[[0,6,'#5E4230'],[6,12,'#432F23'],[12,20,'#3E2C21'],[20,30,'#241A13'],[30,74,'#171310']];
+  for (var bi=0; bi<bands.length; bi++){
+    nx.fillStyle = bands[bi][2];
+    nx.fillRect(0, bands[bi][0], W, bands[bi][1]-bands[bi][0]);
+  }
+  nx.fillStyle='#171310';
+  nx.fillRect(0,74,W,6);
+})();
+/* 2px 抖动暗角（像素原生，无径向柔光） */
+(function bakeVig(){
+  var cx=W/2, cy=H*0.44, maxd=Math.sqrt(cx*cx+cy*cy);
+  for (var y=0; y<H; y+=2){
+    for (var x=0; x<W; x+=2){
+      if (y > H*0.74) continue;
+      var d=Math.sqrt((x-cx)*(x-cx)+(y-cy)*(y-cy))/maxd;
+      if (d<0.8) continue;
+      var t=(d-0.8)/0.2, dens=t*t*0.85;
+      if (dens < BAY[((y>>1)&3)*4+((x>>1)&3)]/16) continue;
+      bx.fillStyle='#100C09';
+      bx.fillRect(x,y,2,2);
+    }
+  }
+})();
+requestAnimationFrame(tick);
+
+setTimeout(function(){
+}, 4500);
+
+})();
+</script>
+</body>
+</html>

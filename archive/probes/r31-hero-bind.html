@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh" data-mode="night">
+<head>
+<meta charset="utf-8">
+<title>Hero 与三条阅读路径怎么接</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--color-surface-default);color:var(--color-text-primary);
+    font-family:var(--font-text);padding:36px 44px 48px;
+  }
+  .head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px}
+  .head h1{margin:0;font-family:var(--font-text);font-size:23px;font-weight:600;line-height:1.2}
+  .head p{margin:0;font-size:13.5px;line-height:1.55;color:var(--color-text-secondary);max-width:600px}
+
+  /* hero 截图 + 编号标注 */
+  .heroStrip{position:relative;width:100%;margin-bottom:8px}
+  .heroStrip img{display:block;width:100%;height:auto;box-shadow:0 0 0 2px var(--color-border-subtle)}
+  .pin{
+    position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;
+    display:grid;place-items:center;
+    font-family:var(--font-pixel);font-size:9px;line-height:1;
+    color:var(--color-text-on-action);background:var(--color-action-primary)
+  }
+  .note{
+    font-size:12.5px;line-height:1.55;color:var(--color-text-secondary);
+    margin:10px 0 26px
+  }
+
+  /* 图例 */
+  .legend{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 18px;margin:0 0 30px}
+  .legend div{display:flex;gap:8px;align-items:baseline;font-size:12.5px;line-height:1.7}
+  .legend b{font-family:var(--font-pixel);font-size:10px;font-weight:400;color:var(--color-action-primary);flex:0 0 18px}
+  .legend span{color:var(--color-text-secondary)}
+  .legend em{font-style:normal;color:var(--color-text-primary)}
+
+  /* 第 2 屏：三条路径 */
+  .band{
+    padding-top:18px;box-shadow:inset 0 2px 0 var(--color-border-subtle);
+  }
+  .band .cap{
+    font-family:var(--font-pixel);font-size:10px;line-height:1;letter-spacing:.04em;
+    color:var(--color-text-secondary);margin:0 0 14px
+  }
+  .paths{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .path{
+    background:color-mix(in srgb, var(--color-surface-overlay) 78%, transparent);
+    padding:16px 16px 18px;display:flex;flex-direction:column;gap:10px
+  }
+  .path .t{display:flex;align-items:baseline;gap:8px}
+  .path .t i{
+    font-family:var(--font-pixel);font-style:normal;font-size:10px;
+    color:var(--color-text-on-action);background:var(--color-action-primary);
+    padding:4px 5px;line-height:1
+  }
+  .path .t h3{margin:0;font-family:var(--font-pixel);font-size:13px;font-weight:400;line-height:1}
+  .path p{margin:0;font-size:12px;line-height:1.6;color:var(--color-text-secondary)}
+  /* 迷你版式 */
+  .mini{height:74px;background:var(--color-surface-sunken);position:relative;overflow:hidden}
+  .mini.a .stage{position:absolute;left:8px;top:8px;right:34px;bottom:8px;background:var(--color-surface-sunken);box-shadow:inset 0 0 0 1px var(--color-border-subtle)}
+  .mini.a .dot{position:absolute;left:50%;top:50%;width:16px;height:8px;margin:-4px 0 0 -8px;background:var(--color-action-primary)}
+  .mini.a .rail{position:absolute;right:8px;top:8px;bottom:8px;width:20px;display:flex;flex-direction:column;gap:3px}
+  .mini.a .rail b{display:block;height:7px;background:var(--color-text-secondary);opacity:.55}
+  .mini.b{display:flex;flex-direction:column;gap:4px;padding:6px}
+  .mini.b b{display:block;flex:1;background:var(--color-surface-sunken);box-shadow:inset 0 0 0 1px var(--color-border-subtle);position:relative}
+  .mini.b b::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:6px;margin:-3px 0 0 -6px;background:var(--color-action-primary)}
+  .mini.c{display:grid;grid-template-columns:1.3fr 1fr;gap:4px;padding:6px}
+  .mini.c b{display:block;background:var(--color-surface-sunken);box-shadow:inset 0 0 0 1px var(--color-border-subtle)}
+  .mini.c b i{display:block;height:4px;margin:4px 5px;background:var(--color-text-secondary);opacity:.5}
+  .mini.c .vt{position:absolute;left:14px;bottom:12px;width:24%;height:6px;background:var(--color-action-primary);opacity:.85}
+
+  .foot{
+    margin-top:26px;padding-top:14px;box-shadow:inset 0 2px 0 var(--color-border-subtle);
+    display:flex;gap:24px;flex-wrap:wrap;font-size:12.5px;line-height:1.6;color:var(--color-text-secondary)
+  }
+  .foot b{font-family:var(--font-pixel);font-size:10px;font-weight:400;color:var(--color-action-primary);margin-right:6px}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>HERO 不动，接法改</h1>
+  <p>hero 仍是 R20 那版：一屏 100svh、文案居中、八件四带环绕。要动的是它底下接哪三条路，以及八件从装饰变成目录。</p>
+</div>
+
+<div class="heroStrip">
+  <img src="hero-r20.png" alt="R20 hero">
+  <i class="pin" style="left:44.2%;top:13.0%">1</i>
+  <i class="pin" style="left:27.6%;top:35.6%">2</i>
+  <i class="pin" style="left:17.4%;top:50.6%">3</i>
+  <i class="pin" style="left:86.4%;top:55.4%">4</i>
+  <i class="pin" style="left:62.2%;top:75.4%">5</i>
+  <i class="pin" style="left:44.4%;top:88.8%">6</i>
+  <i class="pin" style="left:96.2%;top:77.6%">7</i>
+  <i class="pin" style="left:24.6%;top:93.6%">8</i>
+</div>
+<p class="note">八个位置今天只是构图：灯在顶、相框在左、窗在右、人贴右下。改成目录后每个位置绑定一章，点击跳过去——视觉不变，功能从装饰变导航。</p>
+
+<div class="legend">
+  <div><b>1</b><span><em>灯</em> → LIGHT · AIR</span></div>
+  <div><b>2</b><span><em>相框</em> → CARDART</span></div>
+  <div><b>3</b><span><em>色板条</em> → COLOR · TOKEN</span></div>
+  <div><b>4</b><span><em>窗</em> → OBJECT · VIEW</span></div>
+  <div><b>5</b><span><em>小窗</em> → PIXEL · GRID</span></div>
+  <div><b>6</b><span><em>猫</em> → ANIM · MOTION</span></div>
+  <div><b>7</b><span><em>人</em> → SCREEN · ATOM</span></div>
+  <div><b>8</b><span><em>统计条</em> → 三条路径的入口</span></div>
+</div>
+
+<div class="band">
+  <p class="cap">SCREEN 2 · 统计条滚走之后，接三块入口，读者在这里分岔</p>
+  <div class="paths">
+    <div class="path">
+      <div class="t"><i>A</i><h3>BOARDS</h3></div>
+      <p>每件一个舞台，切状态、切尺寸。给要看“这件长什么样”的人。</p>
+      <div class="mini a"><div class="stage"></div><div class="dot"></div><div class="rail"><b></b><b></b><b></b><b></b></div></div>
+    </div>
+    <div class="path">
+      <div class="t"><i>B</i><h3>EXAMPLES</h3></div>
+      <p>按用例分块，块内 Preview ⇄ Code。给要抄一段实现的人。</p>
+      <div class="mini b"><b></b><b></b><b></b></div>
+    </div>
+    <div class="path">
+      <div class="t"><i>C</i><h3>SPEC</h3></div>
+      <p>行为表 + Do/Don't，右边一个 playground。给要定规则的人。</p>
+      <div class="mini c"><b><i></i><i></i><i></i><i></i></b><b></b><div class="vt"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  <div><b>层级</b>hero 是封面，不承担状态说明</div>
+  <div><b>导航</b>ROOM / BOARDS / EXAMPLES / SPEC 四项，与三路径一一对应</div>
+  <div><b>计数</b>统计条的 20 / 19 / 7 / 5 由 token 与章节数算，不写死</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh" data-mode="night">
+<head>
+<meta charset="utf-8">
+<title>Direction B · 每用例一块 Example</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--color-surface-default);color:var(--color-text-primary);
+    font-family:var(--font-text);
+    padding:40px 44px 56px;
+  }
+  .bar{display:flex;align-items:center;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+  .bar h1{margin:0;font-family:var(--font-pixel);font-size:var(--type-pixel-lg);font-weight:400;line-height:1}
+  .bar .note{margin:0;max-width:460px;font-size:14px;line-height:1.5;color:var(--color-text-secondary)}
+  .bar .grow{flex:1}
+  .dir-label{
+    font-family:var(--font-pixel);font-size:var(--type-pixel-sm);
+    color:var(--color-action-primary);line-height:1
+  }
+
+  .sheet{
+    display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;
+    align-items:start;
+  }
+  /* 左：用例目录 */
+  .toc{padding-top:6px;border-top:2px solid var(--color-border-subtle)}
+  .toc .cap{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);color:var(--color-text-secondary);margin:10px 0 8px;line-height:1}
+  .toc a{
+    display:block;padding:7px 0 7px 10px;font-size:13px;line-height:1.4;
+    color:var(--color-text-secondary);text-decoration:none;border-left:2px solid transparent;
+  }
+  .toc a[aria-current]{color:var(--color-text-primary);border-left-color:var(--color-action-primary)}
+
+  /* 右：用例块 */
+  .page{display:flex;flex-direction:column;gap:20px}
+  .block{
+    background:color-mix(in srgb, var(--color-surface-overlay) 78%, transparent);
+    clip-path:var(--cut-corner);
+  }
+  .block-head{
+    display:flex;align-items:baseline;gap:12px;padding:14px 18px 0;
+  }
+  .block-head h2{margin:0;font-family:var(--font-pixel);font-size:var(--type-pixel-md);font-weight:400;line-height:1}
+  .block-head .when{font-size:13px;line-height:1.45;color:var(--color-text-secondary);margin:0;flex:1}
+  .tabs{display:flex;gap:2px}
+  .tabs button{
+    all:unset;cursor:pointer;height:26px;padding:0 10px;display:inline-flex;align-items:center;
+    font-family:var(--font-pixel);font-size:11px;line-height:1;color:var(--color-text-secondary);
+    box-shadow:inset 0 0 0 2px var(--color-text-secondary);
+  }
+  .tabs button[aria-selected="true"]{
+    color:var(--color-text-primary);box-shadow:inset 0 0 0 2px var(--color-action-primary)
+  }
+  .stage{
+    background:var(--color-surface-sunken);margin:12px 18px 18px;
+    padding:34px 28px;display:grid;place-items:center;min-height:150px;
+  }
+  .code{
+    display:none;margin:12px 18px 18px;padding:14px 16px;
+    background:var(--color-surface-overlay);border-left:2px solid var(--color-action-primary);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:12.5px;line-height:1.7;color:var(--color-text-primary);white-space:pre;
+  }
+  .block[data-view="code"] .stage{display:none}
+  .block[data-view="code"] .code{display:block}
+
+  /* 组件按需摆在舞台上 */
+  .btn{font-family:var(--font-pixel)}
+  .foot-note{
+    margin-top:6px;padding-top:12px;border-top:2px solid var(--color-border-subtle);
+    font-size:13px;line-height:1.6;color:var(--color-text-secondary)
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>BUTTON</h1>
+  <span class="dir-label">方向 B</span>
+  <p class="note">每个用例一块 Example：块内 Preview / Code 切换。状态差异写在“何时用”一句里，不另铺格子。</p>
+  <div class="grow"></div>
+</div>
+
+<div class="sheet">
+  <nav class="toc">
+    <div class="cap">USES</div>
+    <a href="#" aria-current="page">01 主操作</a>
+    <a href="#">02 表单提交</a>
+    <a href="#">03 不可用</a>
+  </nav>
+
+  <div class="page">
+    <!-- 用例 1 -->
+    <section class="block" data-view="stage">
+      <div class="block-head">
+        <h2>01 主操作</h2>
+        <p class="when">只有一件最重要的事时用。一屏最多一颗；悬停时只提亮，不位移。</p>
+        <div class="tabs">
+          <button aria-selected="true">PREVIEW</button>
+          <button>CODE</button>
+        </div>
+      </div>
+      <div class="stage">
+        <button class="btn"><span class="glyph" data-icon="moon"></span><span class="label">DREAM</span></button>
+      </div>
+      <div class="code">&lt;button class="btn"&gt;
+  &lt;span class="glyph" data-icon="moon"&gt;&lt;/span&gt;
+  &lt;span class="label"&gt;DREAM&lt;/span&gt;
+&lt;/button&gt;</div>
+    </section>
+
+    <!-- 用例 2 -->
+    <section class="block" data-view="stage">
+      <div class="block-head">
+        <h2>02 表单提交</h2>
+        <p class="when">提交类动作，与输入框同宽。按下时脸下移 2px、底边收进 2px，松手回原位。</p>
+        <div class="tabs">
+          <button aria-selected="true">PREVIEW</button>
+          <button>CODE</button>
+        </div>
+      </div>
+      <div class="stage">
+        <button class="btn"><span class="glyph" data-icon="plus"></span><span class="label">KEEP THIS MEMORY</span></button>
+      </div>
+      <div class="code">&lt;button class="btn"&gt;
+  &lt;span class="glyph" data-icon="plus"&gt;&lt;/span&gt;
+  &lt;span class="label"&gt;KEEP THIS MEMORY&lt;/span&gt;
+&lt;/button&gt;</div>
+    </section>
+
+    <!-- 用例 3 -->
+    <section class="block" data-view="stage">
+      <div class="block-head">
+        <h2>03 不可用</h2>
+        <p class="when">条件未满足时置为 text-disabled，不用半透明、不缩字号；仍要能读清标签。</p>
+        <div class="tabs">
+          <button aria-selected="true">PREVIEW</button>
+          <button>CODE</button>
+        </div>
+      </div>
+      <div class="stage">
+        <button class="btn" disabled><span class="glyph" data-icon="card-text"></span><span class="label">NO MEMORY YET</span></button>
+      </div>
+      <div class="code">&lt;button class="btn" disabled&gt;
+  &lt;span class="glyph" data-icon="card-text"&gt;&lt;/span&gt;
+  &lt;span class="label"&gt;NO MEMORY YET&lt;/span&gt;
+&lt;/button&gt;</div>
+    </section>
+
+    <div class="foot-note">
+      状态在 B 里没有独立位置：hover / pressed / focus 全部写进用例的那句“何时用”。读者要试，点 Preview 直接按。
+    </div>
+  </div>
+</div>
+
+<script src="../icons.js"></script>
+<script>
+  document.querySelectorAll('.block').forEach(b=>{
+    const btns=b.querySelectorAll('.tabs button');
+    btns.forEach(btn=>btn.addEventListener('click',()=>{
+      btns.forEach(x=>x.removeAttribute('aria-selected'));
+      btn.setAttribute('aria-selected','true');
+      b.dataset.view = btn.textContent.trim().toLowerCase()==='code'?'code':'stage';
+    }));
+  });
+  document.querySelectorAll('[data-icon]').forEach(el=>{
+    if(window.mhIcon) el.innerHTML = mhIcon(el.dataset.icon);
+  });
+</script>
+</body>
+</html>

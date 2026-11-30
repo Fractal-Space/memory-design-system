@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Button corner — decision</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+body{margin:0;background:var(--palette-k);color:var(--color-cream);
+  font:400 13px/1.7 -apple-system,"PingFang SC",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 28px 72px}
+h1{font-family:var(--font-pixel);font-size:20px;font-weight:400;margin:0 0 8px}
+.sub{color:var(--palette-S);margin:0 0 8px;max-width:760px}
+.decide{color:var(--color-amber);font-weight:600;margin:0 0 32px}
+.band{padding:28px 24px;margin-bottom:20px}
+.band--wall{background:var(--palette-N)}
+.band--floor{background:var(--palette-n)}
+.bl{font-family:var(--font-pixel);font-size:11px;color:var(--color-cream);opacity:.7;margin-bottom:18px;letter-spacing:0}
+.row{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin-bottom:16px}
+.cell{display:flex;flex-direction:column;gap:6px}
+.cap{font-family:var(--font-pixel);font-size:10px;color:var(--color-cream);opacity:.6}
+.glyph{display:block;width:var(--size-icon);height:var(--size-icon);background:currentColor}
+.btn:not(.demo-tool){width:132px;justify-content:flex-start}
+.btn .glyph{margin-right:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Button corner</h1>
+  <p class="sub">Face on ::before, corner clipped as a 2-step notch (2px each), hit area on ::after at 48. No radius, no alpha edge, so every outline stays axis-aligned at 4×.</p>
+  <p class="decide">Decision: 2 steps for all three sizes. One corner, not a per-size corner.</p>
+
+  <div class="band band--wall">
+    <div class="bl">ICON BUTTON · on wall</div>
+    <div class="row" id="iconWall"></div>
+  </div>
+
+  <div class="band band--wall">
+    <div class="bl">TEXT BUTTON · on wall</div>
+    <div class="row" id="textWall"></div>
+  </div>
+
+  <div class="band band--floor">
+    <div class="bl">TEXT BUTTON · on floor</div>
+    <div class="row" id="textFloor"></div>
+  </div>
+</div>
+
+<script>
+const SIZES=[
+  {cls:'btn--sm',h:'32'},
+  {cls:'',h:'48'},
+  {cls:'btn--lg',h:'64'}
+];
+
+function iconBtn(cls,state){
+  const c=document.createElement('div');c.className='cell';
+  const b=document.createElement('button');
+  b.className=('btn demo-tool '+cls).trim();
+  if(state==='on')b.setAttribute('aria-pressed','true');
+  const g=document.createElement('span');g.className='glyph';
+  if(cls==='btn--sm'){g.style.width='var(--size-icon-sm)';g.style.height='var(--size-icon-sm)'}
+  if(cls==='btn--lg'){g.style.width='var(--size-icon-lg)';g.style.height='var(--size-icon-lg)'}
+  b.appendChild(g);
+  if(state==='down')b.classList.add('is-pressed');
+  c.appendChild(b);
+  const t=document.createElement('div');t.className='cap';
+  t.textContent=cls?cls.replace('btn--',''):'md';
+  c.appendChild(t);
+  return c;
+}
+
+function textBtn(cls,state){
+  const c=document.createElement('div');c.className='cell';
+  const b=document.createElement('button');
+  b.className=('btn '+cls).trim();
+  if(state==='on')b.setAttribute('aria-pressed','true');
+  if(state==='down')b.classList.add('is-pressed');
+  const g=document.createElement('span');g.className='glyph';
+  if(cls==='btn--sm'){g.style.width='var(--size-icon-sm)';g.style.height='var(--size-icon-sm)'}
+  if(cls==='btn--lg'){g.style.width='var(--size-icon-lg)';g.style.height='var(--size-icon-lg)'}
+  b.appendChild(g);
+  const s=document.createElement('span');s.textContent='Dream';
+  b.appendChild(s);
+  c.appendChild(b);
+  const t=document.createElement('div');t.className='cap';
+  t.textContent=(cls?cls.replace('btn--',''):'md')+' / '+state;
+  c.appendChild(t);
+  return c;
+}
+
+const iw=document.getElementById('iconWall');
+SIZES.forEach(s=>{iw.appendChild(iconBtn(s.cls,'idle'));iw.appendChild(iconBtn(s.cls,'on'))});
+const tw=document.getElementById('textWall');
+SIZES.forEach(s=>{tw.appendChild(textBtn(s.cls,'idle'));tw.appendChild(textBtn(s.cls,'down'));tw.appendChild(textBtn(s.cls,'on'))});
+const tf=document.getElementById('textFloor');
+SIZES.forEach(s=>{tf.appendChild(textBtn(s.cls,'idle'));tf.appendChild(textBtn(s.cls,'on'))});
+</script>
+</body>
+</html>

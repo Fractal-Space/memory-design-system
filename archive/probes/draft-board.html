@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Board direction draft · D1 / D2 / D3</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+/* Draft only. Three directions for the Button board, same content, one variable:
+   where the sentence lives. Not part of the doc site. */
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--color-surface-default)}
+body{font-family:var(--font-text);color:var(--color-text-primary);padding:40px 48px 56px}
+.page{max-width:1000px;margin:0 auto}
+.hdr{display:flex;align-items:baseline;gap:16px;padding-bottom:12px;border-bottom:var(--space-edge) solid var(--color-border-subtle)}
+.hdr h1{margin:0;font-family:var(--font-pixel);font-size:var(--type-pixel-md);font-weight:400;line-height:1;font-synthesis:none;-webkit-font-smoothing:none}
+.hdr .dir{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);color:var(--color-action-primary);line-height:1;font-synthesis:none;-webkit-font-smoothing:none}
+.hdr .meta{margin-left:auto;font-size:var(--type-body-size);line-height:1.4;color:var(--color-text-secondary);text-align:right;max-width:460px}
+.board{margin-top:24px;background:color-mix(in srgb, var(--color-surface-overlay) 78%, transparent);
+  box-shadow:inset 0 -2px 0 var(--color-border-subtle);clip-path:var(--cut-corner);position:relative}
+.board-head{display:flex;align-items:baseline;gap:12px;padding:16px 20px 0}
+.board-head h2{margin:0;font-family:var(--font-pixel);font-size:var(--type-pixel-md);font-weight:400;line-height:1;font-synthesis:none;-webkit-font-smoothing:none}
+.board-head p{margin:0;font-size:var(--type-body-size);line-height:1.4;color:var(--color-text-secondary)}
+.tierbar{display:flex;align-items:flex-start;gap:8px;padding:12px 20px 0}
+.tierbar button{all:unset;display:inline-block;cursor:pointer;padding:4px 2px 6px;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
+.tierbar button[aria-selected="true"]{color:var(--color-text-primary);box-shadow:inset 0 -2px 0 var(--color-text-primary)}
+.stage{background:var(--color-surface-sunken);margin:12px 0 0 20px;padding:32px;min-height:248px;display:grid;place-items:center}
+.stage *{pointer-events:none}
+.stage .btn.is-hover::before{filter:brightness(1.12)}
+
+/* D1 / D2: rail on the right, 216 fixed */
+.board.rail-right{display:grid;grid-template-columns:minmax(0,1fr) 216px;grid-template-rows:auto auto auto 1fr}
+.board.rail-right .board-head{grid-column:1/-1;grid-row:1}
+.board.rail-right .tierbar{grid-column:1;grid-row:2}
+.board.rail-right .stage{grid-column:1;grid-row:3}
+.board.rail-right .rail{grid-column:2;grid-row:2/4;border-left:2px solid var(--color-border-subtle);padding:12px 12px 16px;display:flex;flex-direction:column;gap:2px}
+.board.rail-right .readout{grid-column:1/-1;grid-row:4;border-top:var(--space-edge) solid var(--color-border-subtle);padding:12px 20px 16px;font-size:var(--type-body-size);line-height:1.4;color:var(--color-text-secondary)}
+.board.rail-right .readout b{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);color:var(--color-text-primary);font-weight:400;margin-right:8px}
+
+.rail .rl{margin:0 0 6px;font-size:12px;line-height:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--color-text-secondary)}
+.rail button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 10px;color:var(--color-text-primary)}
+.rail button .n{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;font-synthesis:none;-webkit-font-smoothing:none}
+.rail button[aria-selected="true"]{box-shadow:inset 2px 0 0 var(--color-action-primary)}
+.rail button[aria-selected="true"] .n{color:var(--color-action-primary)}
+
+/* D2 only: sentence leaves the rail, rail keeps a 8-char code */
+.board.d2 .rail button .k{font-family:var(--font-text);font-size:12px;line-height:16px;color:var(--color-text-secondary)}
+.board.d2 .sentence{grid-column:1/-1;grid-row:4;padding:10px 20px 0;margin:0;font-size:var(--type-body-size);line-height:1.45;color:var(--color-text-primary)}
+.board.d2 .sentence b{font-family:var(--font-pixel);font-weight:400;color:var(--color-action-primary);margin-right:10px}
+.board.d2 .readout{grid-row:5}
+
+/* D1 only: rail carries the sentence, two lines */
+.board.d1 .rail button .k{font-size:12px;line-height:16px;color:var(--color-text-secondary)}
+
+/* D3: stage full width, rail horizontal under it */
+.board.d3 .stage{margin:12px 20px 0}
+.board.d3 .rail{display:grid;grid-template-columns:repeat(6,1fr);border-top:2px solid var(--color-border-subtle);margin:12px 20px 0}
+.board.d3 .rail button{padding:10px 8px;border-left:2px solid var(--color-border-subtle);gap:6px}
+.board.d3 .rail button:first-child{border-left:0}
+.board.d3 .rail button .n{font-size:var(--type-pixel-sm)}
+.board.d3 .rail button .k{font-size:12px;line-height:16px;color:var(--color-text-secondary)}
+.board.d3 .readout{display:flex;gap:24px;align-items:baseline;padding:12px 20px 16px}
+.board.d3 .readout .b{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;color:var(--color-text-primary);white-space:nowrap}
+.board.d3 .readout .s{font-size:var(--type-body-size);line-height:1.45;color:var(--color-text-primary)}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hdr">
+    <h1>Button</h1>
+    <span class="dir" id="dirtag"></span>
+    <p class="meta" id="meta"></p>
+  </div>
+  <section class="board" id="board">
+    <div class="board-head"><h2>Button</h2><p>48 / 32 / 64 · 4px cut, two steps</p></div>
+    <div class="tierbar" id="tierbar"></div>
+    <div class="stage" id="stage"></div>
+    <div class="rail" id="rail" role="tablist" aria-label="Button state"></div>
+    <div class="readout" id="readout"></div>
+  </section>
+</div>
+<script src="../icons.js"></script>
+<script>
+const q=new URLSearchParams(location.search);
+const D=q.get('d')||'1';
+const TIERS=[['md','md 48'],['sm','sm 32'],['lg','lg 64']];
+const ST={
+  default:{n:'Default',k:'—',s:'No change from the default state.'},
+  hover:{n:'Hover',k:'+12%',s:'Brightness +12%; size and position unchanged.'},
+  pressed:{n:'Pressed',k:'−2px',s:'Face and label drop 2px; bottom edge pulls in 2px.'},
+  focus:{n:'Focus',k:'+3px',s:'Focus ring 3px, offset 2px.'},
+  selected:{n:'Selected',k:'fill',s:'Edge turns the action colour; the label stays.'},
+  disabled:{n:'Disabled',k:'dim',s:'Text drops to disabled; no opacity change.'}
+};
+const ORDER=['default','hover','pressed','focus','selected','disabled'];
+let tier=q.get('tier')||'md', state=q.get('state')||'pressed';
+
+document.getElementById('board').className='board d'+D+(D==='3'?'':' rail-right');
+document.getElementById('dirtag').textContent =
+  D==='1'?'D1 · sentence in the rail' : D==='2'?'D2 · sentence under the stage' : 'D3 · rail horizontal under the stage';
+document.getElementById('meta').textContent =
+  D==='1'?'rail 216 · state name 16 + sentence 12, two lines · one-line cap 15 zh / 30 en'
+ : D==='2'?'rail 216 · name 16 + code 12 · sentence 16 full width · cap 56 en'
+ : 'stage full width · rail six segments, 166 each · sentence shares the readout row';
+
+/* tiers */
+const tb=document.getElementById('tierbar');
+TIERS.forEach(([id,label])=>{
+  const b=document.createElement('button');
+  b.type='button';b.setAttribute('aria-selected',String(id===tier));b.textContent=label;b.tabIndex=-1;
+  tb.appendChild(b);
+});
+
+/* stage: one button, current state */
+function node(){
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='btn'+(tier==='md'?'':' btn--'+tier);
+  b.innerHTML=mhGlyph('moon')+'<span>Dream</span>';
+  if(state==='pressed')b.classList.add('is-pressed');
+  if(state==='hover')b.classList.add('is-hover');
+  if(state==='focus')b.classList.add('is-focus');
+  if(state==='selected')b.setAttribute('aria-pressed','true');
+  if(state==='disabled')b.disabled=true;
+  return b;
+}
+document.getElementById('stage').appendChild(node());
+
+/* rail */
+const rail=document.getElementById('rail');
+if(D!=='3'){const l=document.createElement('p');l.className='rl';l.textContent='State';rail.appendChild(l);}
+ORDER.forEach(id=>{
+  const b=document.createElement('button');
+  b.type='button';b.role='tab';b.setAttribute('aria-selected',String(id===state));b.tabIndex=-1;
+  b.innerHTML='<span class="n">'+ST[id].n+'</span><span class="k">'+(D==='1'?ST[id].s.replace(/^./,c=>c.toUpperCase()):ST[id].k)+'</span>';
+  b.onclick=()=>{state=id;refresh();};
+  rail.appendChild(b);
+});
+
+/* readout + sentence */
+function refresh(){
+  document.getElementById('stage').replaceChildren(node());
+  [...rail.querySelectorAll('button')].forEach(b=>{
+    b.setAttribute('aria-selected',String(b.querySelector('.n').textContent===ST[state].n));
+  });
+  const ro=document.getElementById('readout');
+  if(D==='3'){
+    ro.innerHTML='<b class="b">Now</b><span class="s"><b>'+ST[state].n+' · '+tier.toUpperCase()+'</b> — '+ST[state].s+'</span>';
+  }else if(D==='2'){
+    ro.innerHTML='<b>Now</b><span>'+ST[state].n+' · '+tier.toUpperCase()+' · '+ST[state].k+'</span>';
+  }else{
+    ro.innerHTML='<b>Now</b><span>'+ST[state].n+' · '+tier.toUpperCase()+' · '+ST[state].k+'</span>';
+  }
+}
+refresh();
+
+/* D2: sentence block between stage and readout */
+if(D==='2'){
+  const s=document.createElement('p');s.className='sentence';s.id='sentence';
+  document.getElementById('board').insertBefore(s, document.getElementById('readout'));
+  const paintSentence=()=>{s.innerHTML='<b>'+ST[state].n+'</b>'+ST[state].s;};
+  paintSentence();
+  const origRefresh=refresh;
+  refresh=function(){origRefresh();paintSentence();};
+}
+</script>
+</body>
+</html>

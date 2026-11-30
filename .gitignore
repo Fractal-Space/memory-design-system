@@ -1,0 +1,24 @@
+# macOS / editors
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# local agent state
+.changelog.json
+.patrol/
+.preflight/
+.shot-raw.png
+*.log
+
+# local-only design artifacts: keep on disk, do not publish
+preview/
+reference/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Node
+node_modules/

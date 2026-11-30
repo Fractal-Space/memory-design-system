@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>State Board · R31 prototype</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<style>
+  html,body{margin:0}
+  body{
+    background:var(--color-surface-default);
+    color:var(--color-text-primary);
+    font-family:var(--font-text);
+    font-synthesis:none;
+    -webkit-font-smoothing:none;
+    padding:56px 40px 96px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  .stage button{background:none;border:0}
+
+  /* ---------- 顶栏 ---------- */
+  .bar{display:flex;align-items:center;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+  .bar h1{margin:0;font-family:var(--font-pixel);font-size:var(--type-pixel-lg);font-weight:400;line-height:1}
+  .bar .note{
+    margin:0;max-width:420px;font-family:var(--font-text);
+    font-size:14px;line-height:1.5;color:var(--color-text-secondary)
+  }
+  .bar .grow{flex:1}
+  .switch{display:flex;gap:8px}
+  .pill{
+    all:unset;cursor:pointer;position:relative;height:32px;padding:0 12px;
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--font-pixel);font-size:var(--type-pixel-sm);line-height:1;
+    color:var(--color-text-primary);
+  }
+  .pill::before{
+    content:"";position:absolute;inset:0;
+    background:color-mix(in srgb, var(--color-surface-overlay) 78%, transparent);
+    box-shadow:inset 0 -2px 0 var(--color-border-subtle);
+    clip-path:var(--cut-corner);
+  }
+  .pill>*{position:relative}
+  .pill[aria-pressed="true"]{color:var(--color-action-primary)}
+  .pill[aria-pressed="true"]::before{box-shadow:inset 0 0 0 2px var(--color-action-primary)}
+
+  /* ---------- 板 ---------- */
+  .board{
+    margin-top:24px;
+    background:color-mix(in srgb, var(--color-surface-overlay) 78%, transparent);
+    box-shadow:inset 0 -2px 0 var(--color-border-subtle);
+    clip-path:var(--cut-corner);
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 216px;
+  }
+  .board-head{grid-row:1;grid-column:1/-1;display:flex;align-items:baseline;gap:12px;padding:16px 20px 0}
+  .board-head h2{margin:0;font-family:var(--font-pixel);font-size:var(--type-pixel-md);font-weight:400;line-height:1}
+  .board-head .why{
+    font-family:var(--font-text);font-size:13px;line-height:1.5;
+    color:var(--color-text-secondary);margin:0
+  }
+
+  .stage{
+    grid-row:3;grid-column:1;
+    background:var(--color-surface-sunken);
+    margin:10px 0 20px 20px;
+    padding:32px;
+    min-height:176px;
+    display:grid;place-items:center;
+  }
+  /* 静态模式：舞台上的件不接鼠标，鼠标只用来切轨，免得 hover 打断对比 */
+  .stage:not(.live) *{pointer-events:none}
+
+  .rail{
+    grid-row:2 / 4;grid-column:2;
+    border-left:2px solid var(--color-border-subtle);
+    padding:16px 12px 20px;
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .rail .rl{
+    margin:0 0 6px;font-family:var(--font-text);font-size:12px;
+    letter-spacing:.04em;text-transform:uppercase;color:var(--color-text-secondary)
+  }
+  .rail button{
+    all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;
+    gap:3px;padding:7px 10px;line-height:1;color:var(--color-text-primary);
+    font-family:var(--font-pixel);font-size:var(--type-pixel-sm);
+  }
+  .rail button:hover{color:var(--color-action-primary-hover)}
+  .rail button[aria-selected="true"]{
+    color:var(--color-action-primary);
+    box-shadow:inset 2px 0 0 var(--color-action-primary);
+  }
+  .rail button .k{
+    font-family:var(--font-text);font-size:12px;line-height:1.3;color:var(--color-text-secondary)
+  }
+  .rail button[aria-selected="true"] .k{color:var(--color-action-primary)}
+
+  /* 尺寸轨：横排在舞台上方 */
+  .tierbar{
+    grid-row:2;grid-column:1;display:flex;gap:2px;margin:12px 0 0 20px;align-self:start;
+  }
+  .tierbar button{
+    all:unset;cursor:pointer;padding:6px 10px;font-family:var(--font-pixel);font-size:var(--type-pixel-sm);
+    line-height:1;color:var(--color-text-secondary);
+  }
+  .tierbar button[aria-selected="true"]{color:var(--color-text-primary);box-shadow:inset 0 -2px 0 var(--color-text-primary)}
+
+  /* 读数 */
+  .readout{
+    grid-row:4;grid-column:1/-1;display:flex;gap:20px;flex-wrap:wrap;
+    padding:12px 20px 16px;border-top:2px solid var(--color-border-subtle);
+    font-family:var(--font-text);font-size:13px;line-height:1.5
+  }
+  .readout b{font-family:var(--font-pixel);font-size:var(--type-pixel-sm);
+    font-weight:400;color:var(--color-action-primary);margin-right:8px}
+  .readout span{color:var(--color-text-secondary)}
+
+  /* live 模式下的真实反馈，全部来自 §MOTION / §COMPONENT 口径 */
+  .stage.live .btn:hover::before{filter:brightness(1.12)}
+  .stage.live .btn:active::before{inset:2px 0 2px 0}
+  .stage.live .btn:active>*{transform:translateY(2px)}
+  .stage.live .btn:focus-visible{outline:var(--focus-width) solid var(--focus-color);
+    outline-offset:var(--space-focus-offset)}
+
+  @media (max-width:760px){
+    body{padding:32px 16px 64px}
+    .board{grid-template-columns:1fr}
+    .board-head{grid-column:1}
+    .stage{grid-row:auto;margin:12px 16px 0;padding:28px 16px}
+    .tierbar{grid-row:auto;margin-left:16px}
+    .rail{grid-row:auto;grid-column:1;border-left:0;border-top:2px solid var(--color-border-subtle);
+      flex-direction:row;flex-wrap:wrap;gap:6px;padding:12px 16px 16px}
+    .readout{grid-row:auto}
+    .rail .rl{width:100%;margin-bottom:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <h1>State Board</h1>
+    <p class="note">一个件一个舞台，状态用轨切。顺序是按用户遇到的顺序排的，不是字母序。</p>
+    <div class="grow"></div>
+    <div class="switch" id="mode-switch">
+      <button class="pill" type="button" data-mode="night" aria-pressed="true"><span class="glyph" data-icon="moon"></span>Night</button>
+      <button class="pill" type="button" data-mode="day" aria-pressed="false"><span class="glyph" data-icon="sun"></span>Day</button>
+    </div>
+    <button class="pill" type="button" id="live-toggle" aria-pressed="false"><span class="glyph" data-icon="hand"></span>Live</button>
+  </div>
+
+  <div class="board" id="b-button">
+    <div class="board-head">
+      <h2>Button</h2>
+      <p class="why">48 / 32 / 64，4px 切角两步。按下脸不动、脸下面下移 2px。</p>
+    </div>
+    <div class="tierbar" role="tablist" aria-label="Button size"></div>
+    <div class="stage" data-stage="button"></div>
+    <div class="rail" role="tablist" aria-label="Button state" data-rail="button"></div>
+    <div class="readout"><b>现在</b><span data-readout="button"></span></div>
+  </div>
+
+  <div class="board" id="b-input">
+    <div class="board-head">
+      <h2>Input</h2>
+      <p class="why">48 × 280，墨玻璃底 2px 边。错误态只换边和说明，不改高度。</p>
+    </div>
+    <div class="stage" data-stage="input"></div>
+    <div class="rail" role="tablist" aria-label="Input state" data-rail="input"></div>
+    <div class="readout"><b>现在</b><span data-readout="input"></span></div>
+  </div>
+
+  <div class="board" id="b-tab">
+    <div class="board-head">
+      <h2>Tab bar</h2>
+      <p class="why">四项等分，当前项只有一个。当前项是状态，不是四种并列的件。</p>
+    </div>
+    <div class="stage" data-stage="tab"></div>
+    <div class="rail" role="tablist" aria-label="Tab current" data-rail="tab"></div>
+    <div class="readout"><b>现在</b><span data-readout="tab"></span></div>
+  </div>
+</div>
+
+<script src="../icons.js"></script>
+<script>
+const q=new URLSearchParams(location.search);
+let live=q.get('live')==='1';
+let mode=q.get('mode')==='day'?'day':'night';
+const S={
+  button:q.get('bstate')||'default',
+  input:q.get('istate')||'default',
+  tab:q.get('tstate')||'home'
+};
+let tier=q.get('tier')||'md';
+
+/* 状态轨：按用户遇到顺序 */
+const BUTTON_STATES=[
+  ['default','Default','静止'],
+  ['hover','Hover','亮度 +12%'],
+  ['pressed','Pressed','脸下移 2px'],
+  ['focus','Focus','外框 3px · 偏移 2'],
+  ['selected','Selected','描边转 amber'],
+  ['disabled','Disabled','降为次级前景']
+];
+const INPUT_STATES=[
+  ['default','Default','占位字'],
+  ['focus','Focus','边转 amber'],
+  ['filled','Filled','有值'],
+  ['error','Error','边转 p + 说明'],
+  ['disabled','Disabled','不可输入']
+];
+const TABS=[
+  ['home','Home','01'],
+  ['memory','Memory','02'],
+  ['collect','Collect','03'],
+  ['me','Me','04']
+];
+
+/* ---------- 舞台渲染 ---------- */
+function buttonNode(){
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='btn'+(tier==='md'?'':' btn--'+tier);
+  b.innerHTML=`<span class="glyph">${mhIcon('moon')}</span><span>Dream</span>`;
+  if(!live){
+    if(S.button==='pressed')b.classList.add('is-pressed');
+    if(S.button==='focus')b.classList.add('is-focus');
+    if(S.button==='selected')b.setAttribute('aria-pressed','true');
+    if(S.button==='disabled')b.disabled=true;
+  }
+  return b;
+}
+function inputNode(){
+  const f=document.createElement('div');
+  f.style.width='280px';
+  const inp=document.createElement('input');
+  inp.type='text';inp.className='field';
+  inp.style.width='100%';
+  const err=document.createElement('p');
+  err.className='field-note';err.style.margin='8px 0 0';
+  if(!live){
+    if(S.input==='focus')inp.classList.add('is-focus');
+    if(S.input==='filled')inp.value='Music box';
+    if(S.input==='disabled'){inp.disabled=true;inp.value='Music box'}
+    if(S.input==='error'){inp.classList.add('is-error');err.textContent='A name is needed.'}
+    else if(S.input!=='filled')inp.placeholder='Name this memory';
+    inp.readOnly=true;
+  }else{
+    inp.placeholder='Name this memory';
+  }
+  f.appendChild(inp);f.appendChild(err);
+  return f;
+}
+function tabNode(){
+  const host=document.createElement('div');
+  host.style.cssText='position:relative;width:360px;height:200px;background:var(--color-surface-sunken)';
+  const scrim=document.createElement('div');
+  scrim.className='tabscrim';
+  host.appendChild(scrim);
+  const bar=document.createElement('div');
+  bar.className='tabbar';
+  TABS.forEach(([id,label])=>{
+    const b=document.createElement('button');
+    b.type='button';
+    if(S.tab===id)b.setAttribute('aria-current','page');
+    b.innerHTML=`<span class="glyph">${mhIcon(id==='me'?'user':id==='collect'?'grid':id==='memory'?'card-text':'home')}</span><span>${label}</span>`;
+    bar.appendChild(b);
+  });
+  host.appendChild(bar);
+  return host;
+}
+function paint(){
+  const sb=document.querySelector('[data-stage="button"]');
+  const si=document.querySelector('[data-stage="input"]');
+  const st=document.querySelector('[data-stage="tab"]');
+  sb.replaceChildren(buttonNode());
+  si.replaceChildren(inputNode());
+  st.replaceChildren(tabNode());
+  sb.classList.toggle('live',live);
+  si.classList.toggle('live',live);
+  st.classList.toggle('live',live);
+}
+
+/* ---------- 轨 ---------- */
+function buildRail(key,items,current){
+  const rail=document.querySelector(`[data-rail="${key}"]`);
+  rail.replaceChildren();
+  const l=document.createElement('p');l.className='rl';l.textContent='State';
+  rail.appendChild(l);
+  items.forEach(([id,label,diff],i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.role='tab';
+    b.setAttribute('aria-selected',String(id===current));
+    b.tabIndex=id===current?0:-1;
+    b.innerHTML=`<span>${label}</span><span class="k">${diff}</span>`;
+    b.onclick=()=>{S[key]=id;paint();buildRail(key,items,id);readout(key,items,id);};
+    b.onkeydown=e=>{
+      const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;
+      if(!d)return;e.preventDefault();
+      const n=items[(i+d+items.length)%items.length][0];
+      S[key]=n;paint();buildRail(key,items,n);readout(key,items,n);
+      document.querySelector(`[data-rail="${key}"] [aria-selected="true"]`).focus();
+    };
+    rail.appendChild(b);
+  });
+}
+function readout(key,items,current){
+  const row=items.find(x=>x[0]===current);
+  const el=document.querySelector(`[data-readout="${key}"]`);
+  if(!row)return;
+  el.innerHTML=`<span style="color:var(--color-text-primary)">${row[1]}</span> · ${row[2]}`+
+    (key==='button'?` · 尺寸 ${tier}`:'');
+}
+
+/* ---------- 尺寸轨 ---------- */
+function buildTier(){
+  const host=document.querySelector('.tierbar');
+  host.replaceChildren();
+  [['md','md 48'],['sm','sm 32'],['lg','lg 64']].forEach(([id,label])=>{
+    const b=document.createElement('button');
+    b.type='button';b.role='tab';
+    b.setAttribute('aria-selected',String(tier===id));
+    b.textContent=label;
+    b.onclick=()=>{tier=id;paint();buildTier();readout('button',BUTTON_STATES,S.button);};
+    host.appendChild(b);
+  });
+}
+
+/* ---------- 顶栏 ---------- */
+document.documentElement.dataset.mode=mode;
+document.querySelectorAll('#mode-switch .pill').forEach(b=>{
+  b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  b.onclick=()=>{mode=b.dataset.mode;document.documentElement.dataset.mode=mode;
+    document.querySelectorAll('#mode-switch .pill')
+      .forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)));};
+});
+const lt=document.getElementById('live-toggle');
+lt.setAttribute('aria-pressed',String(live));
+lt.onclick=()=>{live=!live;lt.setAttribute('aria-pressed',String(live));paint();};
+
+/* 顶栏图标：icons.js 只有 moon / sun / grid … hand 不在 set 里，用 play 顶上 */
+document.querySelectorAll('[data-icon]').forEach(g=>{
+  g.innerHTML=mhIcon(g.dataset.icon==='hand'?'play':g.dataset.icon);
+  g.className='glyph';
+});
+
+buildTier();
+buildRail('button',BUTTON_STATES,S.button);
+buildRail('input',INPUT_STATES,S.input);
+buildRail('tab',TABS,S.tab);
+paint();
+readout('button',BUTTON_STATES,S.button);
+readout('input',INPUT_STATES,S.input);
+readout('tab',TABS,S.tab);
+</script>
+</body>
+</html>

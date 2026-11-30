@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Doto';src:url('../fonts/doto-latin-var.woff2') format('woff2');font-weight:100 900;font-display:block}
+</style></head><body><pre id="out">pending</pre>
+<script>
+window.addEventListener('load',async function(){
+  const lines=[];
+  lines.push('faces='+document.fonts.size);
+  document.fonts.forEach(f=>lines.push('face '+f.family+' '+f.weight+' '+f.status));
+  try{
+    const ff=new FontFace('DotoProbe','url(../fonts/doto-latin-var.woff2)','{weight:"100 900"}');
+    ff.weight='100 900';
+    await ff.load(); document.fonts.add(ff);
+    lines.push('probe load ok -> '+ff.status);
+    const a=document.createElement('div');
+    a.style.cssText='font-family:DotoProbe;font-size:64px;font-weight:800;letter-spacing:.01em;white-space:nowrap;display:inline-block';
+    a.textContent='THE APP, NOT THE CANVAS.'; document.body.appendChild(a);
+    lines.push('probe width='+a.getBoundingClientRect().width.toFixed(2));
+  }catch(e){lines.push('probe FAIL: '+e.message);}
+  const b=document.createElement('div');
+  b.style.cssText='font-family:Doto;font-size:64px;font-weight:800;letter-spacing:.01em;white-space:nowrap;display:inline-block';
+  b.textContent='THE APP, NOT THE CANVAS.'; document.body.appendChild(b);
+  lines.push('declared width='+b.getBoundingClientRect().width.toFixed(2)+' status='+document.fonts.check('800 64px Doto'));
+  const c=document.createElement('div');
+  c.style.cssText='font-family:serif;font-size:64px;white-space:nowrap;display:inline-block';
+  c.textContent='THE APP, NOT THE CANVAS.'; document.body.appendChild(c);
+  lines.push('serif width='+c.getBoundingClientRect().width.toFixed(2));
+  document.getElementById('out').textContent=lines.join('\n');
+});
+</script></body></html>

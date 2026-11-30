@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E0B1A">
+<title>Memory House</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* 当前这一屏。房间沿用像素版，组件沿用 origin。
+   数值只引用 tokens.css。 */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--color-chrome-surround);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage{
+  position:relative;width:var(--size-stage-width);height:var(--size-stage-height);overflow:hidden;flex:none;background:var(--color-surface-overlay);
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--color-action-primary) 12%, transparent),0 0 0 8px var(--color-chrome-surround),0 0 0 9px var(--color-surface-sunken),0 30px 80px rgb(0 0 0 / 85%);
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+canvas{position:absolute;left:0;top:0;width:var(--size-stage-width);height:calc(var(--size-scene-height) * var(--unit) * 1px);image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus{outline:none}
+button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+.tabbar{grid-template-columns:repeat(3,1fr)}
+.box-hit,.lamp-hit{position:absolute;z-index:4;width:var(--size-target);height:var(--size-target)}
+.curtain-hit{position:absolute;z-index:4}
+body[data-walk="1"] .stage{cursor:pointer}
+.desk-hit{position:absolute;z-index:4;width:var(--size-target);height:var(--size-target)}
+.obj-hit{position:absolute;z-index:4}
+.bubble{
+  position:absolute;z-index:4;left:50%;top:calc(var(--hint-top) + 104px);transform:translateX(-50%);
+  padding:var(--space-8) var(--space-icon-pad);color:var(--color-text-primary);text-align:center;white-space:nowrap;
+  background:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-hint) * 100% / 255), transparent);
+  border:var(--space-edge) solid var(--color-action-primary);
+  font-family:var(--font-pixel);font-size:var(--type-hint-size);font-weight:var(--type-hint-weight);
+  font-synthesis:none;line-height:1.5;letter-spacing:0;-webkit-font-smoothing:none;font-smooth:never;
+}
+.bubble[hidden]{display:none}
+#air{position:absolute;left:0;top:0;width:var(--size-stage-width);height:var(--size-stage-height);z-index:1;pointer-events:none}
+/* 暗角不再用 CSS 渐变，改由空气层点阵画（§AIR 3） */
+/* Tool box：一条竖列，工具格在上、加号在下；整条可上下拖动（默认停在右下角）。
+   高度 = 把手 24 + 工具格 48×3 + 间隔 2 + 加号 56 = 226，底部留 90 给底栏。 */
+.toolbox{
+  top:496px;right:var(--space-8);z-index:5;
+  flex-direction:column;gap:0;
+  width:var(--size-target);
+  background:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-tool) * 100% / 255), transparent);
+  box-shadow:inset 0 0 0 var(--space-edge) var(--color-border-subtle);
+}
+.toolbox.is-drag{box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary)}
+.tb-grip{
+  height:24px;display:grid;place-items:center;cursor:grab;touch-action:none;
+  box-shadow:inset 0 calc(var(--space-edge) * -1) 0 var(--color-border-subtle);
+}
+.tb-grip:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:calc(var(--focus-width) * -1)}
+.tb-grip .dots{display:flex;flex-direction:column;align-items:center;gap:calc(var(--space-edge) * 2)}
+.tb-grip .dots i{display:block;width:calc(var(--space-edge) * 7);height:var(--space-edge);background:var(--color-text-secondary)}
+.tb-grip:hover .dots i,.toolbox.is-drag .dots i{background:var(--color-action-primary)}
+.toolbox.is-drag .tb-grip{cursor:grabbing}
+#toolbox>button:not(.add-fab){width:100%}
+/* 三个模式开关的激活态：底色翻琥珀，图标压深墨。只有 aria-pressed 不够，
+   开着的模式看不见状态，用户点物品会莫名弹出卡片。 */
+#toolbox>button[aria-pressed="true"]{background:var(--color-action-primary);color:var(--color-chrome-island)}
+#toolbox>button[aria-pressed="true"]:hover{background:var(--color-action-primary-hover)}
+#toolbox .add-fab{
+  width:100%;height:56px;margin-top:var(--space-edge);
+  display:grid;place-items:center;
+  color:var(--palette-k); /* raw-ok: 加号永远压深墨，琥珀底昼夜两套都够亮，不随语义翻转 */
+  background:none; /* 琥珀改由下面那层裁角板承载，板在字形之下、盒底之上 */
+  box-shadow:0 calc(var(--space-edge) * 2) 0 color-mix(in srgb, var(--color-surface-overlay) 62%, transparent);
+}
+/* 工具格那层板是 78% 罩色，加号也是 #toolbox>button，会被它压成 78% 罩色的土褐。
+   加号自己铺最亮一档琥珀，仍走同一个 clip-path 裁角；--color-action-primary 在昼版是 a 暗档，
+   压在浅底上是糊的，所以这里直连 L1。 */
+#toolbox .add-fab::before{
+  background:var(--palette-A); /* raw-ok: FAB 是 chrome 件，琥珀固定取最亮档，不随 mode 的 action 槽翻转 */
+  box-shadow:inset 0 calc(var(--space-edge) * -1) 0 var(--palette-a); /* raw-ok: 同族暗一档做板底压线 */
+}
+#toolbox .add-fab:hover::before{background:var(--palette-Y)} /* raw-ok: hover 提亮同族一档 */
+#toolbox .add-fab:active::before{background:var(--palette-a)} /* raw-ok: 按下同族退两档 */
+.add-fab:active{transform:translateY(calc(var(--space-edge) * 2));box-shadow:none}
+#toolbox .add-fab .glyph svg{width:calc(var(--size-icon) + var(--space-edge) * 2);height:calc(var(--size-icon) + var(--space-edge) * 2)}
+.add-fab .glyph{pointer-events:none}
+.add-fab:focus-visible{outline-color:var(--color-text-primary)}
+.popup-action{margin-top:var(--space-8);width:100%;justify-content:center}
+.popup-action[disabled]{background:transparent;box-shadow:none;border:var(--space-edge) dashed var(--color-text-secondary)}
+</style>
+</head>
+<body>
+<main class="stage">
+  <canvas id="air" width="188" height="406" aria-hidden="true"></canvas>
+  <canvas id="scene" width="188" height="406" role="img" aria-label="A room at night, with a music box on the table"></canvas>
+  <script type="application/json" id="sprites-data">{"cat":{"w":16,"h":12,"frameLenMs":300,"idleFrameLenMs":1200,"anchor":{"x":40,"y":348},"framesWalk":[["....Ac....Ac....","....Ac....Ac....",".....AAcAAc.....","....ACCCCCCc....","....ACcCCcCc....",".....ACcCCc.....",".....Accccc...Ac","......AAAAAAA.Ac","......ACCCCCcAc.","......ACCCCCcAcA","......ACCCCCcAc.","......cc..cc...."],["....Ac....Ac....","....Ac....Ac....",".....AAcAAc.....","....ACCCCCCc....","....ACcCCcCc....",".....ACcCCc.....",".....Accccc...Ac","......AAAAAAA.Ac","......ACCCCCcAc.","......ACCCCCcAcA","......ACCCCCcAc.",".......c...c...."]],"framesIdle":[["....Ac....Ac....","....Ac....Ac....",".....AAcAAc.....","....ACCCCCCc....","....ACcCCcCc....",".....ACcCCc.....",".....Accccc...Ac","......AAAAAAA.Ac","......ACCCCCcAc.","......ACCCCCcAcA","......ACCCCCcAc.","......cc..cc...."],["....Ac....Ac....","....Ac....Ac....",".....AAcAAc.....","....ACCCCCCc....","....ACcCCcCc....",".....ACcCCc...Ac",".....Accccc...a.","......AAAAAAA.Ac","......ACCCCCcAc.","......ACCCCCcAcA","......ACCCCCcAc.","......cc..cc...."]],"walk":{"nodes":[56,76,96,116],"y":348,"stepMs":300,"idleMs":1200}},"plant":{"w":11,"h":11,"frameLenMs":1200,"anchor":{"x":4,"y":340},"frames":[["...M..M...","..MMMMMM..",".MMMMMMMM.","..MMMMMM..","...MMMM...","....MM....","....MM....","...CCCC...","..CCCCCC..","..CCCCCC..","...CCCC..."]]},"character":{"w":24,"h":39,"frameLenMs":500,"anchor":{"x":80,"y":308},"frames":[["...........K............","..........K.............","..KKKKKKKKKKKKKKKK......","..KKKKKKKKKKKKKKKK......","..KKKKKKKKKKKKKKKK......","..KKKKKKKKKKKKKKKK......","..KKPPPPPPPPPPKKKK......","..KKPPPPPPPPPPKKKK......","..KKPPPPPPPPPPPPKK......","....PPPPPPPPPPPPKK......","....PKKKKPPKKKKPKK......","....PKWpKKKKWpKPKK......","....PKKKKPPKKKKP........","....PPPPPPPPPPPP........","....PPPPppppPPPP........","....PPPPPPPPPPPP........","..BBBBBBBBBBBBBBBB......","..BBBBBBBBBBBBBBBB......","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","PPbbbbbbbbbbbbbbbbPPPP..","PPbbbbbbbbbbbbbbbbPPPP..","PP..KKKK....KKKK..PPPP..","PP..KKKK....KKKK..PPPP..","....KKKK....KKKK........","....KKKK....KKKK........","....KKKK....KKKK........","....KKKK....KKKK........","....KKKK....KKKK........","....KKKK....KKKK........","....KKKKK...KKKKK.......","....KKKKK...KKKKK.......","...KKpKKKp..KpKKKpK....."],["........................","...........K............","..........K.............","..KKKKKKKKKKKKKKKK......","..KKKKKKKKKKKKKKKK......","..KKKKKKKKKKKKKKKK......","..KKKKKKKKKKKKKKKK......","..KKPPPPPPPPPPKKKK......","..KKPPPPPPPPPPKKKK......","..KKPPPPPPPPPPPPKK......","....PPPPPPPPPPPPKK......","....PKKKKPPKKKKPKK......","....PKWpKKKKWpKPKK......","....PKKKKPPKKKKP........","....PPPPPPPPPPPP........","....PPPPppppPPPP........","....PPPPPPPPPPPP........","..BBBBBBBBBBBBBBBB......","..BBBBBBBBBBBBBBBB......","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","BBBBBBBBBBBBBBBBBBBBBb..","PPbbbbbbbbbbbbbbbbPPPP..","PPbbbbbbbbbbbbbbbbPPPP..","PP..KKKK....KKKK..PPPP..","PP..KKKK....KKKK..PPPP..","....KKKK....KKKK........","....KKKK....KKKK........","....KKKK....KKKK........","....KKKK....KKKK........","....KKKK....KKKK........","....KKKKK...KKKKK.......","....KKKKK...KKKKK.......","...KKpKKKp..KpKKKpK....."]]}}</script>
+  <div class="status" aria-hidden="true">
+    <div class="time">9:41</div>
+    <div class="island"></div>
+    <div class="levels">
+      <span class="cell"><i></i><i></i><i></i><i></i></span>
+      <svg preserveAspectRatio="none" width="19.333" height="14.3333" viewBox="0 0 19.333 14.3333" fill="none" aria-hidden="true"><path d="M0.415933 5.54283C0.902185 6.04412 1.66017 5.95818 2.27513 5.41393C4.30595 3.58064 6.83731 2.63535 9.66901 2.63535C12.5007 2.63535 15.0464 3.60928 17.0629 5.41393C17.6636 5.97251 18.4215 6.0298 18.9221 5.54283C19.4226 5.02722 19.4942 4.2538 18.9793 3.70954C16.8341 1.51819 13.3302 0 9.66901 0C6.00783 0 2.48965 1.53251 0.358727 3.72387C-0.156127 4.2538 -0.0989213 5.02722 0.415933 5.55715V5.54283ZM3.94841 9.13779C4.50617 9.68205 5.22124 9.62476 5.85051 9.10915C6.88022 8.29276 8.25316 7.73418 9.66901 7.7485C11.0706 7.7485 12.4435 8.29276 13.4875 9.12347C14.1168 9.63908 14.8605 9.66773 15.4039 9.12347C15.9331 8.57921 16.0189 7.7485 15.4611 7.23289C14.0739 5.98683 11.9859 5.11315 9.68332 5.11315C7.38077 5.11315 5.27845 5.98683 3.9055 7.23289C3.41925 7.69121 3.31914 8.47896 3.96271 9.13779H3.94841ZM8.72511 13.8929C9.34008 14.4801 9.98365 14.4801 10.5986 13.8929L11.757 12.7757C12.372 12.1742 12.5007 11.4151 11.7999 10.8995C11.2136 10.4841 10.4699 10.212 9.66901 10.212C8.86813 10.212 8.11015 10.4841 7.53809 10.9138C6.83731 11.4151 6.98033 12.1885 7.59529 12.7757L8.73942 13.8929H8.72511Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+      <svg preserveAspectRatio="none" width="29.333" height="13.6667" viewBox="0 0 29.333 13.6667" fill="none" aria-hidden="true"><path d="M0 6.4C0 4.15979 0 3.03969 0.435974 2.18404C0.819467 1.43139 1.43139 0.819467 2.18404 0.435974C3.03969 0 4.15979 0 6.4 0H19.933C22.1732 0 23.2933 0 24.149 0.435974C24.9016 0.819467 25.5135 1.43139 25.897 2.18404C26.333 3.03969 26.333 4.15979 26.333 6.4V7.26666C26.333 9.50687 26.333 10.627 25.897 11.4826C25.5135 12.2353 24.9016 12.8472 24.149 13.2307C23.2933 13.6667 22.1732 13.6667 19.933 13.6667H6.4C4.15979 13.6667 3.03969 13.6667 2.18404 13.2307C1.43139 12.8472 0.819467 12.2353 0.435974 11.4826C0 10.627 0 9.50687 0 7.26666V6.4Z" fill="currentColor"/><path d="M27.333 4.33333V9.33333C27.9345 9.19583 29.333 8.08333 29.333 6.83333C29.333 5.58333 27.9345 4.47083 27.333 4.33333Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+    </div>
+  </div>
+  <div class="tools toolbox" id="toolbox">
+    <div class="tb-grip" role="button" tabindex="0" aria-label="Drag the tool box up or down" title="Drag to move">
+      <span class="dots"><i></i><i></i></span>
+    </div>
+    <button type="button" data-icon="play" aria-label="Walk mode" title="Tap the rug to send them over"></button>
+    <button type="button" data-icon="card-text" aria-label="Recall mode" aria-pressed="false" title="Recall mode"></button>
+    <button type="button" id="modeBtn" data-icon="sun" aria-label="Switch to day mode" title="Switch to day mode"></button>
+    <button type="button" class="add-fab" data-icon="plus" aria-label="Add an object" title="Add an object"></button>
+  </div>
+  <div class="bubble" id="bubble" role="status" hidden>DING DONG.<br>LONG TIME NO SEE.</div>
+  <button type="button" class="box-hit" aria-label="Music box"></button>
+  <button type="button" class="lamp-hit" aria-label="Wall lamp" aria-pressed="true"></button>
+  <button type="button" class="desk-hit" aria-label="Desk lamp" aria-pressed="true"></button>
+  <button type="button" class="curtain-hit" aria-label="Close the curtains" aria-pressed="false"></button>
+  <div class="popup" id="add-popup" role="dialog" aria-modal="true" aria-labelledby="add-title" hidden>
+    <div class="popup-sheet">
+      <button type="button" class="popup-close" data-icon="close" aria-label="Close"></button>
+      <div class="popup-panel">
+        <span class="popup-title" id="add-title">Add an object</span>
+        <p class="popup-body">One photo, one object. Pick a picture, choose the crop, and it becomes a pixel piece in this room.</p>
+        <button type="button" class="btn popup-action" disabled>Choose a photo</button>
+      </div>
+    </div>
+  </div>
+  <div class="popup" id="box-popup" role="dialog" aria-modal="true" aria-labelledby="box-title" hidden>
+    <div class="popup-sheet">
+      <button type="button" class="popup-close" data-icon="close" aria-label="Close"></button>
+      <article class="item-card">
+        <header class="card-head">
+          <h3 id="box-title">Music box</h3>
+          <span id="card-state">Kept</span>
+        </header>
+        <div class="card-memory">
+          <b>Memory</b>
+          <p id="card-text">Every night it plays the same three notes.</p>
+        </div>
+        <footer class="card-foot">
+          <span id="card-place">Table</span>
+          <span id="card-no">No. 00</span>
+        </footer>
+      </article>
+    </div>
+  </div>
+  <div class="tabscrim" aria-hidden="true"></div>
+  <nav class="tabbar" aria-label="Main">
+    <button type="button" data-icon="home" aria-current="page"><i class="tick"></i><span class="label">Home</span></button>
+    <button type="button" data-icon="grid"><i class="tick"></i><span class="label">Collect</span></button>
+    <button type="button" data-icon="user"><i class="tick"></i><span class="label">Me</span></button>
+  </nav>
+  <div class="homebar" aria-hidden="true"><div class="home"></div></div>
+</main>
+<script src="icons.js"></script>
+<script src="portrait.js"></script>
+<script>
+(function(){
+'use strict';
+const css=getComputedStyle(document.documentElement);
+const token=name=>css.getPropertyValue(name).trim();
+const W=Number(token('--size-scene-width')),H=Number(token('--size-scene-height'));
+const scene=document.getElementById('scene');
+scene.width=W;scene.height=H;
+const sctx=scene.getContext('2d');
+
+const HEX=[...'knNmWrSsAaCcMgBbPpYq'].map(ch=>token('--palette-'+ch));
+const CH={K:0,n:1,N:2,m:3,W:4,r:5,S:6,s:7,A:8,a:9,C:10,c:11,M:12,g:13,B:14,b:15,P:16,p:17,Y:18,q:19};
+/* 每族一条单调链，受光只升一档。C 是木的亮端，再升没有下一阶——
+   旧表把 C 升成 a（亮木变暗金），等于受光反而变暗，已删。 */
+const LIT=HEX.map((_,i)=>i);
+Object.entries({K:'n',n:'N',N:'m',m:'q',s:'S',S:'W',a:'A',A:'Y',c:'C',g:'M',b:'B',p:'P',r:'p'}).forEach(([a,b])=>LIT[CH[a]]=CH[b]);
+const hex2rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+/* 每阶的相对亮度，只给 L3 反弹用：反弹只许把东西提亮，C→a 这种降阶不落 */
+let LUMA=HEX.map(()=>0);
+function readLuma(){
+  const root=getComputedStyle(document.documentElement);
+  LUMA='knNmWrSsAaCcMgBbPpYq'.split('').map(k=>{
+    const [r,g,b]=hex2rgb(root.getPropertyValue('--palette-'+k).trim());
+    return 0.2126*r+0.7152*g+0.0722*b;
+  });
+}
+const pal32=new Uint32Array(HEX.length);
+/* 调色板是活的：?mode=day 或 <html data-mode="day"> 重新读一次 tokens。
+   索引数据（base / fr）不动，所以换模式只换颜色，不重画。 */
+const qMode=new URLSearchParams(location.search).get('mode');
+let savedMode=null;
+try{savedMode=localStorage.getItem('mh-mode')}catch(e){}
+const MODE=qMode||savedMode||'night';
+document.documentElement.dataset.mode=MODE;
+/* 载入时的模式；运行时以 dataset 为准，切模式要能重画底图 */
+const MODE_START=MODE==='day';
+const isDay=()=>document.documentElement.dataset.mode==='day';
+/* 接地影的落点键：夜里压 K，昼里压 s。桌下、桌腿、地毯下沿、脚影同一把尺子 */
+const SHADOW=()=>isDay()?'s':'K';
+function recolor(){
+  const root=getComputedStyle(document.documentElement);
+  'knNmWrSsAaCcMgBbPpYq'.split('').forEach((ch,i)=>{
+    const c=hex2rgb(root.getPropertyValue('--palette-'+ch).trim());
+    pal32[i]=(255<<24)|(c[2]<<16)|(c[1]<<8)|c[0];
+  });
+  readLuma();
+}
+recolor();
+new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
+
+const base=new Uint8Array(W*H),fr=new Uint8Array(W*H);
+let OX=0,OY=0;
+const ci=k=>typeof k==='number'?k:CH[k];
+function px(b,x,y,k){x+=OX;y+=OY;if(x>=0&&y>=0&&x<W&&y<H)b[y*W+x]=ci(k)}
+function rect(b,x,y,w,h,k){for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(b,x+i,y+j,k)}
+function spr(b,x,y,rows,map){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch!=='.'&&ch!==' ')px(b,x+i,y+j,map&&map[ch]!==undefined?map[ch]:ch)}})}
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+/* 8×8 Bayer（0–63），只给 L3 反弹用：4×4 的低四档全在偶数列，恒 25% 密度会串竖条 */
+const BAY8=(()=>{
+  const b4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5], out=new Array(64);
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+    const q=(x>>2)+((y>>2)<<1), v=b4[(y&3)*4+(x&3)];
+    /* 经典递归构造：B8 = 4·B4 + B4 的象限重排 */
+    out[y*8+x]=4*v+[0,2,3,1][q];
+  }
+  return out;
+})();
+function dith(b,x,y,w,h,k1,k2,f){for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(b,x+i,y+j,(BAY[((y+j)&3)*4+((x+i)&3)]/16)<f?k2:k1)}
+function line(b,x0,y0,x1,y1,k){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let t=0;t<=n;t++)px(b,Math.round(x0+(x1-x0)*t/n),Math.round(y0+(y1-y0)*t/n),k)}
+/* 只压暗、不提亮：在已有纹理上叠一层软影 */
+function shade(b,x,y,w,h,k,f){for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(BAY[((y+j)&3)*4+((x+i)&3)]/16<f)px(b,x+i,y+j,k)}
+
+function diamond(b,cx,cy,r,k){for(let dy=-r;dy<=r;dy++){const w=r-Math.abs(dy);rect(b,cx-w,cy+dy,w*2+1,1,k)}}
+
+let skyNow=0;   /* 窗内景的时钟：云漂/星闪都取这一份，?t= 钉帧时可复现 */
+function drawBase(t){
+  if(t!==undefined)skyNow=t;
+  OX=0;OY=0;const b=base;
+
+  /* 墙顶：一道压顶线，不再是抬头看的天花板 */
+  rect(b,0,0,W,6,'n');
+  rect(b,0,5,W,1,'K');
+
+  /* 墙：整片纯 N，不撒任何点阵。墙一直落到踢脚板——
+     中间那条 34 行的深色带才是这房间读起来死板的最大来源。 */
+  rect(b,0,6,W,230,'N');
+  /* 顶光只写一条硬沿：墙面任何点阵密度放大后都读成一层网布，一概不上 */
+  rect(b,0,6,W,3,'m');
+  rect(b,0,235,W,1,'s');
+
+  /* 踢脚板：12 行，顶面受光、底部接触影，两块一分 */
+  rect(b,0,236,W,12,'n');
+  rect(b,0,236,W,1,'S');rect(b,0,237,W,1,'s');
+  rect(b,94,238,1,7,'s');
+  rect(b,0,246,W,1,'s');
+  dith(b,0,247,W,1,'n','K',0.42);   /* 踢脚落地线不再是一条全宽实黑 */
+
+
+  /* 地板：宽板、板口带一道亮边，木纹用短线不用网点 */
+  rect(b,0,248,W,H-248,'n');
+  shade(b,0,249,W,3,'n',0.9);
+  /* R32：墙 y 6–235 保持纯 N。原来这段 117 行、gain 0.82 的点阵是画面最亮的一层，
+     2× 屏上读成雨丝——光该落在地上，不是挂在墙上。 */
+
+  /* L2 窗光落梯形：从墙裙线上 beam 已经展到的宽度接着往下长，同一个式子里续一段，
+     不另起一层、不换 gain 制度。上边 = beam 落线宽（夜 106），下边随 0.36·t 展开。 */
+  if(curtainF<2)beam(b,14+Math.round(117*0.36),248,62+Math.round(117*0.38),0.36,isDay()?72:92,isDay()?0.40:0.56);
+  /* 光不上墙之后，房间少了“光存在”的线索。补两条最省的：
+     墙脚 1 行受光缝（N→m，只 2 行），以及光斑延长到地毯前沿（桌挡不住的那段）。 */
+  if(curtainF<2)dith(b,52,233,104,2,'N','m',isDay()?0.40:0.52);
+  const FSEAM=[280,336,392];
+  const FJX=[58,150,96];
+  FSEAM.forEach((y,i)=>{
+    if(y>=H)return;
+    const y0=i===0?252:FSEAM[i-1];
+    /* 缝只留三成黑点：全宽实线在地板上就是一道黑铁丝，怎么调密度都是硬线 */
+    /* 缝不贯通，也不画成一条线：每 26 格一段 13 格的两行沟，上行压暗、下行受光 */
+    for(let sx=(i*9)%26;sx<W;sx+=26){
+      const wid=Math.min(13,W-sx);
+      dith(b,sx,y,wid,1,'n','K',0.34);
+      dith(b,sx,y+1,wid,1,'n','N',0.16);
+    }
+
+    const h=y-y0, x=FJX[i%FJX.length], hh=Math.max(7,Math.round(h*0.42));
+    dith(b,x,y-hh,1,hh,'n','K',0.26);
+    for(let k=0;k<3;k++){
+      const gy=y0+8+((k*13+i*9)%Math.max(8,h-16));
+      const gx=(i*47+k*59)%(W-16);
+      rect(b,gx,gy,7+(k%2)*5,1,'s');
+    }
+  });
+
+  /* 窗：木框、月牙、城市、窗台和窗台植物 */
+  const wx=14,wy=50,ww=64,wh=78;
+  rect(b,wx-6,wy+wh,ww+12,3,'c');rect(b,wx-6,wy+wh,ww+12,1,'C');
+  rect(b,wx-5,wy-3,ww+10,wh+3,'c');
+  rect(b,wx-3,wy-2,ww+6,wh+2,'C');
+  /* 窗框外圈贴暗墙，取木作亮阶 C 收边；K 只留玻璃内腔 */
+  rect(b,wx-1,wy-1,ww+2,wh+1,'C');
+  if(isDay()){
+    /* 昼：天空平铺 B，窗中线上方一行 b 压地平线，远岸 n，屋顶剪影 s；月亮星点不画 */
+    rect(b,wx,wy,ww,wh,'B');
+    rect(b,wx,wy+wh-13,ww,13,'b');   /* 与夜同构：地平线下只留 13 格远岸带 */
+    /* 云：每 1.2s 右移 1 格，飘出右边从左侧回场；逐像素裁在玻璃内，不压窗框 */
+    const drift=Math.floor(skyNow/1200)%(ww+12);
+    [[6,10,5],[27,18,7],[56,13,4]].forEach(([dx,dy,cw])=>{
+      const c0=wx+(((dx+drift)%(ww+12))-6);
+      for(let i=0;i<cw;i++){
+        const gx=c0+i; if(gx<wx||gx>=wx+ww)continue;
+        px(b,gx,wy+dy,'W');
+        if(i>0&&i<cw-1&&(BAY[((wy+dy+1)&3)*4+(gx&3)]/16)<.5)px(b,gx,wy+dy+1,'W');
+      }
+    });
+    [[0,4],[9,9],[19,5],[27,11],[38,7],[47,10],[57,5]].forEach(([dx,h])=>{
+      rect(b,wx+dx,wy+wh-13-h,9,h,'s');
+    });
+  }else{
+    rect(b,wx,wy,ww,wh,'K');
+    for(let y=0;y<wh;y++)dith(b,wx,wy+y,ww,1,'K','n',0.08+y/wh*0.5);
+    rect(b,wx,wy+wh-13,ww,13,'n');
+    [[0,4],[9,9],[19,5],[27,11],[38,7],[47,10],[57,5]].forEach(([dx,h])=>{
+      rect(b,wx+dx,wy+wh-13-h,9,h,'K');
+    });
+    [[24,68],[31,70],[52,66],[65,64]].forEach(([sx,sy])=>px(b,wx+sx,wy+sy,'A'));
+    spr(b,wx+43,wy+10,['..YYYY..','.YYYYYY.','YYYYYYYY','YYYAAYYY','YYYYYYYY','.YYYYYY.','..YYYY..'],{});
+    /* 星：每 0.5s 走一相，七点各自错相位；暗下去只退两阶（W→s、q→m），不出色板 */
+    const sph=Math.floor(skyNow/500);
+    [[7,8,'q'],[13,22,'W'],[22,14,'q'],[8,34,'W'],[53,30,'q'],[58,22,'W'],[11,45,'q']]
+      .forEach(([sx,sy,k],i)=>{
+        const lit=i!==(sph%7);   /* 同一时刻只让一颗暗下去，七颗轮流，像慢慢眨眼 */
+        px(b,wx+sx,wy+sy,lit?k:(k==='W'?'s':'m'));
+      });
+  }
+  rect(b,wx+31,wy,2,wh,'C');rect(b,wx,wy+38,ww,2,'C');
+  rect(b,wx+31,wy,1,wh,'a');rect(b,wx,wy+37,ww,1,isDay()?'b':'K');   /* 昼：地平线取 b，夜仍是中框下的 K 压线 */
+  rect(b,wx-9,wy-5,ww+18,2,'s');rect(b,wx-9,wy-5,ww+18,1,'S');
+  /* 窗帘两态：拉开是两侧各 7 列窄帘；合上时两片各 39 列推到中柱，
+     褶皱沿用同一套 3 列节奏，靠缝两列压 c 当折影 */
+  /* 三态：0 拉开（两片各 7 列在外侧）、1 半合（各 19 列骑在框上）、2 合上（各 31 列只盖玻璃）。
+     点一次走一步 0.3s，两跳走完；褶皱仍是 3 列节奏，内缘压一列 c 当折影 */
+  if(curtainF===2){
+    for(let i=0;i<31;i++){const k=i%3===1?'S':'s';rect(b,wx+i,wy,1,wh,k)}
+    for(let i=0;i<31;i++){const k=i%3===1?'S':'s';rect(b,wx+ww-1-i,wy,1,wh,k)}
+    rect(b,wx+30,wy,1,wh,'c');rect(b,wx+ww-31,wy,1,wh,'c');
+  }else if(curtainF===1){
+    for(let i=0;i<19;i++){const k=i%3===1?'S':'s';rect(b,wx-8+i,wy-3,1,wh+3,k)}
+    for(let i=0;i<19;i++){const k=i%3===1?'S':'s';rect(b,wx+ww+7-i,wy-3,1,wh+3,k)}
+    rect(b,wx+10,wy,1,wh,'c');rect(b,wx+ww-11,wy,1,wh,'c');
+  }else{
+    for(let i=0;i<7;i++){const k=i%3===1?'S':'s';rect(b,wx-8+i,wy-3,1,wh+3,k)}
+    for(let i=0;i<7;i++){const k=i%3===1?'S':'s';rect(b,wx+ww+1+i,wy-3,1,wh+3,k)}
+  }
+
+  /* 相框：外圈贴暗墙取亮阶 C，内腔没有 K */
+  rect(b,106,50,24,30,'C');rect(b,107,51,22,28,'C');
+  rect(b,108,52,20,26,'a');rect(b,109,53,18,24,'N');
+  dith(b,109,53,18,24,'N','m',0.25);
+  spr(b,113,64,['..KKKKKK..','.KKKKKKKK.','.KKWWWWKK.','.KWWWWWWK.','.KWWKWWWK.','.KWWWWWWK.','.KWWPPWWK.','.KWWWWWWK.','..BBBBBB..','.BBBBBBBB.','.BBBBBBBB.','.BBBBBBBB.','..BBBBBB..','..KK..KK..'],{});
+
+  /* 书架：四层，木框 + 深色内腔 + 每层一组书 */
+  rect(b,148,72,36,4,'c');rect(b,148,72,36,1,'A');
+  /* 这里的 K 是书架内腔（比木作暗两阶），不是描边，保留 */
+  rect(b,150,76,32,136,'K');
+  rect(b,151,78,30,132,'c');
+  rect(b,153,80,26,128,'n');
+  [104,132,160,188].forEach(y=>{rect(b,153,y,26,2,'C');rect(b,153,y,26,1,'A')});
+  const shelfPal=[['C','c'],['c','C'],['C','c'],['c','C']];
+  [104,132,160,188].forEach((sy,i)=>{
+    let x=154;
+    for(let j=0;j<6&&x<177;j++){
+      const bw=3+((i*5+j*3)%3);
+      const bh=12+((i*7+j*5)%8);
+      const k=(j===2&&i%2===0)?'P':shelfPal[i][j%2];
+      rect(b,x,sy-bh,bw,bh,k);
+      rect(b,x,sy-bh,bw,1,LIT[ci(k)]);
+      px(b,x+Math.floor(bw/2),sy-bh+2,'W');
+      x+=bw+1;
+    }
+  });
+  rect(b,171,126,2,6,'C');rect(b,171,124,2,2,'Y');px(b,171,123,'A');
+  rect(b,151,208,30,4,'c');rect(b,151,208,30,1,'C');
+  contact(b,151,211,30);                      /* L4 书架底：2 行，宽 28 */
+
+  /* 壁灯不在这里画：灯要跟着 lampOn 换色阶，见 drawLamp */
+  /* 主桌：厚台面、围板、四条腿，桌下先落一层软影 */
+  /* 桌下软影：落点键跟模式走 */
+  /* 桌下软影只有两行：原来 8 行 0.95 密度等于在地板上糊了一条黑带 */
+  for(let y=281;y<284;y++)shade(b,34,y,104,1,SHADOW(),0.62-(y-281)*0.22);
+  rect(b,30,254,112,7,'C');rect(b,30,254,112,1,'A');rect(b,30,260,112,1,'c');
+  rect(b,30,261,112,6,'c');rect(b,30,266,112,1,'K');
+  rect(b,36,267,4,13,'c');rect(b,36,267,1,13,'C');
+  rect(b,138,267,4,13,'c');rect(b,138,267,1,13,'C');
+  const SK=SHADOW();
+  contact(b,36,279,4);contact(b,138,279,4);   /* L4 桌腿：2 行，宽 2 */
+  rect(b,30,280,112,1,SK);rect(b,32,281,108,1,'n');
+
+  /* 书跟着灯降阶，见 drawBook */
+  /* 台灯体也跟着自己的开关降阶，见 drawDeskLamp；光锥同理见 conePix */
+
+  rect(b,77,243,34,2,'c');rect(b,79,245,30,2,'P');
+  rect(b,78,247,32,9,'p');rect(b,78,247,32,1,'c');rect(b,79,249,30,1,'P');
+  rect(b,92,249,4,4,'A');px(b,93,250,'K');px(b,94,252,'Y');
+
+  /* 地毯：矩形，与可走区 x 18–166 对齐，厚度靠前沿 */
+  const RX0=18,RX1=166,RY0=300,RY1=368;
+  rect(b,RX0,RY0,RX1-RX0+1,RY1-RY0,'r');
+  dith(b,RX0,RY0-1,RX1-RX0+1,1,'n',SHADOW(),0.55);   /* 毯上沿不再是一条实黑，五成点就够交代它压着地 */
+  rect(b,RX0+1,RY0,RX1-RX0-1,1,'A');
+  rect(b,RX0,RY1-2,RX1-RX0+1,2,'p');
+  rect(b,RX0,RY1-1,RX1-RX0+1,1,'a');
+  /* 地毯花纹：两枚对称小菱，中间让给站着的人 */
+  diamond(b,34,334,4,'P');px(b,34,334,'r');
+  diamond(b,148,334,4,'P');px(b,148,334,'r');
+
+  /* 地面物件（植物、猫）不烤进 base：它们要按底边 y 排序，见 paintScene */
+}
+
+/* 角色：24×38，与 origin 的 12s×19s（s=2）同比例 */
+function drawCharacter(b,x,y,breath){
+  const d=breath?1:0;   /* 呼吸帧：腰以上连同头整体下沉 1 格，腿与接地影不动 */
+  dith(b,x+3,y+38,7,1,'p',SHADOW(),0.6);dith(b,x+12,y+38,7,1,'p',SHADOW(),0.6);
+  rect(b,x+4,y+28,4,8,'K');rect(b,x+12,y+28,4,8,'K');
+  rect(b,x+4,y+36,5,2,'K');rect(b,x+12,y+36,5,2,'K');
+  rect(b,x-2,y+18+d,4,8,'B');rect(b,x+18,y+18+d,4,8,'B');
+  rect(b,x-3,y+18+d,1,8,'b');rect(b,x+21,y+18+d,1,8,'b');
+  rect(b,x-2,y+26+d,4,4,'P');rect(b,x+18,y+26+d,4,4,'P');
+  rect(b,x+2,y+16+d,16,12,'b');
+  rect(b,x+2,y+26+d,16,2,'b');
+  rect(b,x+4,y+6+d,12,10,'P');
+  rect(b,x+2,y+2+d,16,4,'K');
+  rect(b,x+2,y+6+d,2,3,'K');rect(b,x+16,y+6+d,2,6,'K');
+  rect(b,x+14,y+6+d,2,2,'K');
+  /* SHADES：染色镜片 3 行 + 呆毛。眼窝整片让给镜片，每片只留 1 格高光，
+     鼻梁 2 格让脸透出来，1× 下是一横两片的墨镜，不是两块黑板 */
+  rect(b,x+5,y+10+d,4,3,'K');rect(b,x+11,y+10+d,4,3,'K');
+  rect(b,x+6,y+11+d,2,1,'p');rect(b,x+12,y+11+d,2,1,'p');
+  px(b,x+6,y+11+d,'W');px(b,x+12,y+11+d,'W');
+  rect(b,x+9,y+11+d,2,1,'K');
+  px(b,x+10,y+1+d,'K');px(b,x+11,y+d,'K');
+  rect(b,x+8,y+14+d,4,1,'p');
+}
+/* 帧数据：sprites.json 烘焙成页面内联 JSON，这里只调度，不再画死 */
+const SPR=JSON.parse(document.getElementById('sprites-data').textContent);
+const PLANT=SPR.plant.frames[0];
+const CHAR_AT={x:SPR.character.anchor.x,y:SPR.character.anchor.y};
+/* 走路两帧：站姿只有呼吸两帧，抬腿帧由站姿就地派生——把一条腿（含鞋）从髋下整体上提 1 格，
+   末行空掉，看上去就是这只脚离地了。左右腿轮流，配 0.3s 帧长 */
+function liftLeg(rows,c0,c1,n){
+  const up=n||1, g=rows.map(r=>r.split(''));
+  for(let y=30;y<rows.length;y++){
+    for(let x=c0;x<=c1;x++){g[y-up][x]=g[y][x];if(y>=rows.length-up)g[y][x]='.'}
+  }
+  return g.map(r=>r.join(''));
+}
+const CHAR_WALK=[liftLeg(SPR.character.frames[0],3,9,2),liftLeg(SPR.character.frames[0],11,18,2)];
+function drawRows(b,rows,x,y,map){
+  for(let j=0;j<rows.length;j++){
+    const r=rows[j];
+    for(let i=0;i<r.length;i++){
+      const ch=r[i];
+      if(ch!=='.')px(b,x+i,y+j,map&&map[ch]!==undefined?map[ch]:ch);
+    }
+  }
+}
+/* 降阶只走 LIT 的反向：同一族退一阶，不跨族换色 */
+const DIM=(()=>{
+  const m=HEX.map((_,i)=>i);
+  for(let i=0;i<LIT.length;i++){const l=LIT[i];if(l!==i&&m[l]===l)m[l]=i}
+  return m;
+})();
+/* 灯体、书、猫的灭灯降阶：都走 LIT 的反向表 DIM，同族退一阶，不换色相 */
+const REVKEY={};Object.keys(CH).forEach(k=>REVKEY[CH[k]]=k);
+const DIMCH={};Object.keys(CH).forEach(k=>{const t=DIM[CH[k]];if(t!==CH[k])DIMCH[k]=REVKEY[t]});
+function drawLamp(b,on){
+  const m=on?null:DIMCH, put=(x,y,w,h,k)=>rect(b,x,y,w,h,m&&m[k]?m[k]:k);
+  put(159,58,2,12,'s');
+  put(153,70,14,1,'a');put(154,67,12,1,'A');
+  put(152,65,16,2,'A');put(154,64,10,1,'C');put(156,66,8,2,'Y');
+}
+function drawDeskLamp(b,on){
+  const m=on?null:DIMCH, put=(x,y,w,h,k)=>rect(b,x,y,w,h,m&&m[k]?m[k]:k);
+  put(133,238,2,18,'c');
+  put(130,232,8,1,'c');put(129,233,10,1,'A');
+  put(128,234,12,1,'A');put(130,235,8,1,'A');put(132,236,4,2,'Y');
+  put(131,256,6,2,'a');
+}
+function drawBook(b,on){
+  const m=on?null:DIMCH, put=(x,y,w,h,k)=>rect(b,x,y,w,h,m&&m[k]?m[k]:k);
+  put(112,252,14,4,'B');put(112,252,14,1,'W');
+  put(113,248,13,4,'M');put(113,248,13,1,'W');
+  put(112,255,14,1,SHADOW());   /* 书压在桌上也是接地影，跟桌下同一把尺子 */
+}
+
+/* 光只用色板逐级提亮 + Bayer 抖动，不做透明渐变 */
+/* 有序抖动，4x4 Bayer 给 16 级密度。旧版只有 100 / 50 / 25 / 0 四档，
+   档与档之间是硬跳，2x 屏上能看出台阶。
+   16 级不按 f 直接均分——那样会把 0.2-0.45 这一段整体提亮，房间变亮变脏。
+   改成锚住旧节点、段内线性：0.20→25%、0.45→50%、0.72→87%、0.94→100%。
+   密度总量与旧版一致，只是把台阶填成了坡。 */
+function lightPx(b,x,y,f,warm){
+  if(f<=0.08)return;
+  let t;
+  if(f<0.2)t=f*20;
+  else if(f<0.45)t=4+(f-0.2)*16;
+  else if(f<0.72)t=8+(f-0.45)*22.2;
+  else t=Math.min(16,14+(f-0.72)*9.1);
+  const q=y*W+x,cur=b[q],nx=LIT[cur];
+  if(nx===cur)return;
+  /* L1 色温分族：一像素只升一阶，且升的方向不许跨族。
+     暖光把 B 提成 m（青提成蓝紫）会发脏，直接不落；昼不提 Y，免得琥珀烧成奶白块。 */
+  if(warm&&(cur===CH.B||cur===CH.q))return;
+  if(warm&&isDay()&&nx===CH.Y)return;
+  if(BAY[(y&3)*4+(x&3)]<t)b[q]=nx;
+}
+function lift(b,cx,cy,r,gain){
+  for(let y=Math.max(0,cy-r);y<=Math.min(H-1,cy+r);y++){
+    for(let x=Math.max(0,cx-r);x<=Math.min(W-1,cx+r);x++){
+      const d=Math.hypot(x-cx,(y-cy)*1.2)/r;if(d>=1)continue;
+      lightPx(b,x,y,(1-d)*gain,true);   /* 灯=暖光 */
+    }
+  }
+}
+/* 窗光：从玻璃宽度起步，随距离外扩并变淡。
+   三处跟 0.58 那份不同的地方：中心要能压到 lightPx 的实心档（>0.72）、
+   竖中柱的影子随外扩一起走、边缘用撒点收，不留齐边。 */
+/* 窗光：与 lift 同一套语法——归一化距离线性衰减，一个 gain 定峰值，
+   不额外加抖动、不削边、不换档制。灯看着自然，窗光就该长成同一个东西。 */
+function beam(b,x0,y0,w,skew,len,gain){
+  for(let t=0;t<len;t++){
+    const y=y0+t;if(y>=H)break;
+    const x=x0+Math.round(skew*t),ww=w+Math.round(t*0.38);
+    const fadeIn=Math.min(1,t/3);
+    const fall=Math.pow(1-t/len,1.3);   /* 纵向比横向降得快：亮的部分贴着窗台 */
+    for(let i=0;i<ww;i++){
+      const xx=x+i;if(xx<0||xx>=W)continue;
+      const e=Math.abs(i/ww-0.5)*2;
+      lightPx(b,xx,y,gain*fadeIn*fall*(1-e),false);   /* 窗光=冷光 */
+    }
+  }
+}
+/* L2 落点：灯在地板上的椭圆斑。归一化距离 d = hypot((x−cx)/rx, (y−cy)/ry)，
+   f = gain·(1−d)，和壁灯、台灯、窗光同一式——一个 gain 定峰值，密度交给 lightPx。
+   rx 46 / ry 10 = 4.6 : 1，把俯视透视压扁的圆再横向拉回来。 */
+function pool(b,cx,cy,rx,ry,gain){
+  for(let y=Math.max(0,cy-ry);y<=Math.min(H-1,cy+ry);y++){
+    for(let x=Math.max(0,cx-rx);x<=Math.min(W-1,cx+rx);x++){
+      const d=Math.hypot((x-cx)/rx,(y-cy)/ry);
+      if(d>=1)continue;
+      /* 线性衰减 (1−d)：椭圆只有 ry 10 那么薄，再收裙边中心就撑不住亮度，
+         验收要的“中心比上方亮 ≥12”会掉到个位数。 */
+      lightPx(b,x,y,gain*(1-d),true);
+    }
+  }
+}
+/* L3 反弹：地板亮区把光反照回墙下 1/3。峰值仍是 Bayer<4 的点（16 级里的 0–3，≈25%，
+   即 f 0.20），但密度沿高度/纵深线性收到 0——一条同密度的横向带会在 2× 屏上读成一条脏噪带，
+   收到 0 之后边界自己消失。
+   只提「升一阶会变亮」的点：木作 C→a 是降阶，反弹去提它等于把桌子压黑。 */
+const BOUNCE_T=4;
+function bounce(b,y0,y1,gx){
+  const h=Math.max(1,y1-y0);
+  /* 只在「地板亮区」的正上方落光：先按 gx 那行算出被光打亮过的列（基阶 n 之外的 N/m/q），
+     没被照亮的地板不往外反光，整幅横贯的脏噪带就不会出现。掩膜先算，不受本轮写入影响。 */
+  /* 看 gx 往下 6 行：抖动行里单看一行只有一部分格子被提上去，拿单行做掩膜会漏成一根根竖线；
+     6 行并起来，被窗光照到的那一片列就连续了。 */
+  const mask=new Uint8Array(W);
+  for(let x=0;x<W;x++){
+    for(let yy=gx;yy<Math.min(gx+6,H);yy++){
+      const gp=b[yy*W+x];
+      if(gp===CH.N||gp===CH.m||gp===CH.q){mask[x]=1;break;}
+    }
+  }
+  for(let y=y0;y<=y1;y++){
+    /* 8×8 Bayer（0–63）代 4×4：4×4 的低四档只落在偶数列，恒 25% 密度会竖着串成条；
+       8×8 的低 16 档落在 2×2 点阵上，行列都匀。峰值仍是 25%，即 f 0.20。逐行递减收边。 */
+    const th8=16*Math.pow(1-(y-y0)/h,1.6);
+    if(th8<=0)continue;
+    for(let x=0;x<W;x++){
+      if(!mask[x])continue;
+      if(BAY8[(y&7)*8+(x&7)]<th8){
+        const q=y*W+x,cur=b[q],nx=LIT[cur];
+        if(nx!==cur&&LUMA[nx]>LUMA[cur])b[q]=nx;
+      }
+    }
+  }
+}
+/* L4 接触影：物件自己的底边 2 行、左右各内缩 1 格（宽 = 物宽 − 2），
+   一个物件只落一次——它是“接触”不是“投影”，所以压在物件身上，不往地板外再铺一层。 */
+function contact(b,x,yb,w){
+  if(w<4||!FLAG.l4)return;
+  rect(b,x+1,yb-1,w-2,2,SHADOW());
+}
+
+/* 台灯的光锥：只在灯亮时叠在像素层，灯灭不画 */
+function conePix(b,gain){
+  const g=gain===undefined?1:gain;
+  /* 原锥止于 y 253，桌面从 254 起——灯亮着桌面一点没亮。锥要落到台面上。 */
+  for(let i=0;i<20;i++){const ww=2+Math.round(i*0.7),xx=134-Math.round(ww/2);for(let k=0;k<ww;k++)lightPx(b,xx+k,238+i,0.70*g*(1-i/24),true)}
+}
+
+function paintScene(st){
+  OX=0;OY=0;fr.set(base);
+  /* 灯体与书先落位，再叠光——顺序与它们原来在 base 里时一致 */
+  drawLamp(fr,st.wall);      /* 壁灯 */
+  drawDeskLamp(fr,st.desk);  /* 台灯 */
+  drawBook(fr,st.desk);      /* 书在台灯底下，跟台灯 */
+  /* 五处光斑全部挂在灯上：灯灭时墙面与桌面回到基阶，不留下“关了灯还有光”。
+     昼里房间已经亮，手动开灯时峰值只取 0.6，光不抢。 */
+  const GAIN=isDay()?0.6:1;
+  /* 光源表（R21 L5）：只有三处有名字的光，编外的补光一律删。
+     S1 壁灯 161,68 r14 gain .85；S2 台灯 134,246 r13 gain .70；S3 地毯补光已由 L3 反弹替代。 */
+  if(st.wall)lift(fr,161,68,14,0.85*GAIN);
+  if(st.desk){
+    lift(fr,134,244,9,0.55*GAIN);          /* S2：半径 13 在 188 宽里是一团云，收到 9 */
+    /* 桌下不该有光斑：原来 pool 落在 340，等于灯照穿了桌面。桌面受光手绘，木作 C 的 LIT 是自身。 */
+    if(FLAG.l2){
+      dith(fr,118,254,30,3,'C','a',0.55*(isDay()?0.7:1));
+      dith(fr,126,257,16,2,'C','a',0.35*(isDay()?0.7:1));
+    }
+  }
+  /* L3 反弹：地板亮区把光反照回墙下 1/3——先贴墙裙的 40 行，再沿地面收 92 行，
+     两段同一个式子、同一个峰值，接缝处密度连续，不会出现一条横线。 */
+  if(FLAG.l3&&(curtainF<2||st.desk||st.wall)){
+    /* bounce 墙段撤掉：窗光不上墙之后，墙下 1/3 的反照会变成一条孤立的横向点带，
+       在 2× 屏上比没光更脏。地板段保留。 */
+    bounce(fr,250,306,252);   /* 地板近墙段：窗外光落地后往屋里退的那 56 行，n→N */
+  }
+  if(!st.desk){
+    /* 灯灭：桌下阴影加深一档 */
+    for(let y=281;y<283;y++)shade(fr,34,y,104,1,SHADOW(),0.40);
+  }
+  if(st.desk)conePix(fr,GAIN);   /* 台灯光锥只在灯亮时叠一次，不进 base */
+  drawRows(fr,st.charRows,CHAR_AT.x,CHAR_AT.y);
+  /* 地面物件按底边 y 排序：近的压远的，影跟着物件一起走 */
+  const props=[
+    {rows:SPR.plant.frames[0],x:SPR.plant.anchor.x,y:SPR.plant.anchor.y,cw:11},
+    {rows:st.catRows,x:st.catX,y:SPR.cat.anchor.y,cw:16,dim:!st.desk},
+  ];
+  props.sort((a,b)=>(a.y+a.rows.length)-(b.y+b.rows.length));
+  for(const p of props){
+    drawRows(fr,p.rows,p.x,p.y,p.dim?DIMCH:null);
+    contact(fr,p.x,p.y+p.rows.length-1,p.cw);   /* L4：压在 sprite 上，先画 sprite 再落影 */
+
+  }
+  const img=sctx.createImageData(W,H),u32=new Uint32Array(img.data.buffer);
+  for(let i=0;i<W*H;i++)u32[i]=pal32[fr[i]];
+  sctx.putImageData(img,0,0);
+}
+
+/* 单一 tick：像素层按各自帧长取整，空气层 100ms 一次；帧号 = 累计时间 / 帧长 */
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const FREEZE=new URLSearchParams(location.search).get('f');
+/* ?t=毫秒 把时钟钉在某一帧，用于出帧带 */
+const ATT=new URLSearchParams(location.search).get('t');
+/* ?air=1 只出空气层，?noair=1 关掉空气层——§AIR 7 的枯荣测试两张图 */
+const AIRONLY=new URLSearchParams(location.search).get('air');
+const NOAIR=new URLSearchParams(location.search).get('noair');
+/* 分层开关：只在出 A/B 证据时用（?noL2=1 关 L2 落点、?noL3=1 关 L3 反弹、?noL4=1 关 L4 接触影） */
+const FLAG={l2:new URLSearchParams(location.search).get('noL2')!=='1',
+            l3:new URLSearchParams(location.search).get('noL3')!=='1',
+            l4:new URLSearchParams(location.search).get('noL4')!=='1'};
+if(AIRONLY){
+  const st=document.querySelector('.stage');
+  [...st.children].forEach(el=>{ if(el.id!=='air')el.style.display='none' });
+}
+if(NOAIR)document.getElementById('air').style.display='none';
+/* ?shot=1 把舞台贴到页面左上角，截图时按 0,0 裁，不受窗口居中影响 */
+if(new URLSearchParams(location.search).get('shot')){
+  document.documentElement.style.display='block';
+  document.body.style.display='block';
+  document.querySelector('.stage').style.margin='0';
+}
+/* 灯状态：壁灯与台灯各自一个绝对布尔，互不牵连（切换各走 0.2s 防抖）
+   ?lamp= 同时管两盏，?wall= / ?desk= 单独管；都没给就昼灭、夜亮 */
+const QS=new URLSearchParams(location.search);
+const LAMPQ=QS.get('lamp'), WALLQ=QS.get('wall'), DESKQ=QS.get('desk');
+const DEF_ON=!MODE_START;
+let wallOn=WALLQ!==null?WALLQ!=='0':(LAMPQ!==null?LAMPQ!=='0':DEF_ON);
+let deskOn=DESKQ!==null?DESKQ!=='0':(LAMPQ!==null?LAMPQ!=='0':DEF_ON);
+let wallLock=0, deskLock=0, lastKey=null, airNext=0, rafId=0;
+let curtainShut=false;   /* 目标态：true 合上。画面上看的是 curtainF（0 开 / 1 半 / 2 合） */
+let curtainF=0, curtainTimer=0;
+
+/* 猫：节点之间来回走，1 格 / 0.3s，到点站 1.2s */
+const CATW=SPR.cat.walk, CN=CATW.nodes, STEP=CATW.stepMs, IDLE=CATW.idleMs;
+const CAT_SEG=[];
+for(let i=0;i<CN.length-1;i++)CAT_SEG.push([CN[i],CN[i+1]]);
+for(let i=CN.length-1;i>0;i--)CAT_SEG.push([CN[i],CN[i-1]]);
+const CAT_TOTAL=CAT_SEG.reduce((a,[f,t])=>a+Math.abs(t-f)*STEP+IDLE,0);
+/* 猫的帧是头朝左、尾朝右：往右走时整行镜像，头才在前 */
+const mir=rows=>rows.map(r=>r.split('').reverse().join(''));
+const CAT_W_M=SPR.cat.framesWalk.map(mir), CAT_I_M=SPR.cat.framesIdle.map(mir);
+function catAt(t){
+  let u=((t%CAT_TOTAL)+CAT_TOTAL)%CAT_TOTAL;
+  for(const [f,to] of CAT_SEG){
+    const w=Math.abs(to-f)*STEP, dir=to>f?1:-1;
+    if(u<w){
+      const p=Math.floor(u/STEP);
+      return {x:f+p*dir,walking:true,frame:Math.floor(t/STEP)%2,face:dir};
+    }
+    u-=w;
+    /* 驻足：整段 idle 拆四拍（0.3s），第 3 拍尾巴抖一下。
+       原先每停一次只落到两帧之一（站 1.2s 只换一帧），站久了像僵住 */
+    if(u<IDLE)return {x:to,walking:false,frame:Math.floor(u/300)%4===2?1:0,face:dir};
+    u-=IDLE;
+  }
+  return {x:CN[0],walking:false,frame:0,face:1};
+}
+/* 人物走动：沿地毯那条线来回，1 格 0.3s，两端各站 1.2s。
+   点地面变成「走过去」而不是瞬移；到点站一下，再接着踱步 */
+const CW={min:24,max:140,a:56,b:104,msPerPx:300,pause:1200};
+let cState='idle', cUntil=0, cDir=1, cAcc=0, cFrame=0, cLast=0, cTarget=CHAR_AT.x;
+const POSEQ=new URLSearchParams(location.search).get('pose');
+const POSEN=POSEQ==='w0'?0:(POSEQ==='w1'?1:-1);   /* 调试：?pose=w0/w1 钉住抬腿帧出图 */
+function charRows(t){
+  if(POSEN>=0)return {rows:CHAR_WALK[POSEN],tag:'p'+POSEN};
+  if(cState==='walk')return {rows:CHAR_WALK[cFrame],tag:'w'+cFrame};
+  return {rows:SPR.character.frames[Math.floor(t/SPR.character.frameLenMs)%2],tag:'br'};
+}
+function stepChar(now){
+  if(ATT!==null||FREEZE||reduceMotion.matches)return;   /* 钉帧/冻结/减动效下不走 */
+  if(!cLast){cLast=now;cUntil=now+CW.pause;return}
+  const dt=Math.min(120,now-cLast);cLast=now;
+  if(cState==='idle'){
+    if(now<cUntil)return;
+    cState='walk';
+    cTarget=CHAR_AT.x<=CW.a?CW.b:(CHAR_AT.x>=CW.b?CW.a:(cDir>0?CW.b:CW.a));
+    cDir=cTarget>CHAR_AT.x?1:-1;
+    cAcc=0;
+    return;
+  }
+  cAcc+=dt/CW.msPerPx;
+  while(cAcc>=1&&CHAR_AT.x!==cTarget){
+    CHAR_AT.x+=cDir;cAcc-=1;cFrame^=1;
+  }
+  if(CHAR_AT.x===cTarget){cState='idle';cUntil=now+CW.pause;cAcc=0;}
+}
+function walkCharTo(x){
+  const to=Math.max(CW.min,Math.min(CW.max,x-12));   /* 24 宽，点击点对准身体中线 */
+  if(to===CHAR_AT.x){cState='idle';cUntil=performance.now()+CW.pause;return}
+  cTarget=to;cDir=to>CHAR_AT.x?1:-1;cState='walk';cAcc=0;cLast=performance.now();
+  lastKey=null;paintFrame(performance.now());drawAir(0);
+}
+function stateAt(t){
+  const c=catAt(t);
+  const ch=charRows(t);
+  return {charX:CHAR_AT.x, charRows:ch.rows, charTag:ch.tag,
+          breath:Math.floor(t/SPR.character.frameLenMs)%2, wall:wallOn, desk:deskOn,
+          catX:c.x,
+          catRows:c.walking?(c.face>0?CAT_W_M[c.frame]:SPR.cat.framesWalk[c.frame])
+                          :(c.face>0?CAT_I_M[c.frame]:SPR.cat.framesIdle[c.frame]),
+          catTag:(c.walking?'w':'i')+c.frame+'f'+c.face};
+}
+let lastSky=-1;
+function paintFrame(t){
+  const now=ATT!==null?Number(ATT):(FREEZE?0:t);
+  const st=stateAt(now);
+  const sk=Math.floor(now/(isDay()?1200:500));   /* 昼 1.2s 一格云，夜 0.5s 一相星 */
+  const key=[st.charX,st.charTag,st.breath,st.wall?1:0,st.desk?1:0,st.catX,st.catTag,sk].join('|');
+  if(key!==lastKey){
+    lastKey=key;
+    if(sk!==lastSky){lastSky=sk;drawBase(now)}   /* 换相只重画底图，像素层照旧叠在上面 */
+    paintScene(st);
+  }
+}
+function loop(now){
+  rafId=requestAnimationFrame(loop);
+  if(now-airNext<100)return;
+  airNext=now;
+  stepChar(now);
+  drawAir(now);
+  paintFrame(now);
+}
+function play(){ if(reduceMotion.matches||document.hidden||rafId)return; airNext=0; rafId=requestAnimationFrame(loop) }
+function pause(){ if(rafId){cancelAnimationFrame(rafId);rafId=0} }
+/* 两盏灯各自的绝对布尔 + 各自的 0.2s 防抖；连开连关十次色阶仍回原值 */
+function syncLampAria(){
+  document.querySelector('.lamp-hit').setAttribute('aria-pressed',String(wallOn));
+  document.querySelector('.desk-hit').setAttribute('aria-pressed',String(deskOn));
+}
+function toggleWall(){
+  const now=performance.now();
+  if(now-wallLock<200)return;
+  wallLock=now;
+  wallOn=!wallOn;
+  syncLampAria();
+  lastKey=null;
+  paintFrame(now);
+  drawAir(0);
+}
+function toggleDesk(){
+  const now=performance.now();
+  if(now-deskLock<200)return;
+  deskLock=now;
+  deskOn=!deskOn;
+  syncLampAria();
+  lastKey=null;
+  paintFrame(now);
+  drawAir(0);
+}
+document.addEventListener('visibilitychange',()=>{document.hidden?pause():play()});
+reduceMotion.addEventListener('change',()=>{
+  if(reduceMotion.matches){pause();lastKey=null;paintFrame(0);drawAir(0)}else play();
+});
+
+document.querySelector('meta[name="theme-color"]').content=token('--palette-k');
+document.querySelectorAll('[data-icon]').forEach(btn=>{
+  const html=mhGlyph(btn.dataset.icon);
+  const label=btn.querySelector('.label');
+  if(label)label.insertAdjacentHTML('beforebegin',html);
+  else btn.insertAdjacentHTML('afterbegin',html);
+});
+
+const UI={tab:0,tour:false,hasChar:false,recall:false,opener:null};
+const bubble=document.getElementById('bubble');
+let bubbleTimer=0;
+function bindPress(btn,onUp){
+  btn.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;onUp()});
+  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onUp()}});
+}
+const toolBtns=[...document.querySelectorAll('.tools button')];
+
+/* 模式开关：图标显示的是「点下去会变成什么」，和 play / info 一样是动作，不是状态。
+   URL 参数 > 上次选择 > 夜；换模式只换 pal32，索引数据不动。 */
+const modeBtn=document.getElementById('modeBtn');
+function syncModeBtn(){
+  const cur=document.documentElement.dataset.mode==='day'?'day':'night';
+  const next=cur==='day'?'night':'day';
+  const name=next==='day'?'sun':'moon';
+  const label='Switch to '+next+' mode';
+  const g=modeBtn.querySelector('.glyph');
+  if(g)g.innerHTML=mhIcon(name);
+  else modeBtn.insertAdjacentHTML('afterbegin',mhGlyph(name));
+  modeBtn.dataset.icon=name;
+  modeBtn.setAttribute('aria-label',label);
+  modeBtn.title=label;
+}
+function setMode(m){
+  document.documentElement.dataset.mode=m;
+  try{localStorage.setItem('mh-mode',m)}catch(e){}
+  syncModeBtn();
+  document.querySelector('meta[name="theme-color"]').content=
+    getComputedStyle(document.documentElement).getPropertyValue('--palette-k').trim();
+  recolor();                 /* 先换色板 */
+  wallOn = deskOn = (m!=='day');   /* 昼默认两盏都灭、夜默认都亮，仍可手动开关 */
+  syncLampAria();
+  drawBase();                /* 再重画底图：窗内景与影键都跟模式走 */
+  lastKey=null;paintFrame(performance.now());drawAir(0);
+}
+syncModeBtn();
+const tabBtns=[...document.querySelectorAll('.tabbar button')];
+function syncTabs(){
+  tabBtns.forEach((b,i)=>{
+    if(i===UI.tab)b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+}
+tabBtns.forEach((b,i)=>bindPress(b,()=>{UI.tab=i;syncTabs()}));
+
+const unit=Number(token('--unit'));
+const hit=parseFloat(token('--size-target'));
+
+/* 小屋 · 添加物件 */
+const addPopup=document.getElementById('add-popup');
+const addClose=addPopup.querySelector('.popup-close');
+const addFab=document.querySelector('.add-fab');
+function openAdd(){UI.opener=addFab;addPopup.hidden=false;addClose.focus()}
+addFab.addEventListener('click',openAdd);
+
+/* Tool box：拖动把手整条上下走，位置吸到逻辑格（2px），夹在 8 与底栏之上 */
+const stageEl=document.querySelector('.stage');
+const toolbox=document.getElementById('toolbox');
+const grip=toolbox.querySelector('.tb-grip');
+const tbLimit=()=>stageEl.clientHeight-toolbox.offsetHeight-90;
+function tbSet(v){
+  const top=Math.max(8,Math.min(tbLimit(),Math.round(v/unit)*unit));
+  toolbox.style.top=top+'px';
+}
+let tbDrag=null;
+grip.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();grip.setPointerCapture(e.pointerId);
+  tbDrag={y:e.clientY,top:toolbox.offsetTop};
+  toolbox.classList.add('is-drag');
+});
+grip.addEventListener('pointermove',e=>{if(tbDrag)tbSet(tbDrag.top+(e.clientY-tbDrag.y))});
+['pointerup','pointercancel'].forEach(ev=>grip.addEventListener(ev,e=>{
+  if(!tbDrag)return;
+  tbDrag=null;toolbox.classList.remove('is-drag');
+  if(grip.hasPointerCapture(e.pointerId))grip.releasePointerCapture(e.pointerId);
+}));
+/* 开发钩子：?tb=像素 直接落位，用于出「拖到头上」的截图与边界核对 */
+const TBP=new URLSearchParams(location.search).get('tb');
+if(TBP!==null)tbSet(Number(TBP));
+grip.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;
+  e.preventDefault();tbSet(toolbox.offsetTop+(e.key==='ArrowUp'?-16:16));
+});
+
+/* 小屋 · 让人物走：开着「走动」模式时，点地毯任意一点他就走过去（不再先点人再点地两步） */
+bindPress(toolBtns[0],()=>{
+  UI.tour=!UI.tour;
+  toolBtns[0].setAttribute('aria-pressed',String(UI.tour));
+  document.body.dataset.walk=UI.tour?'1':'0';
+  UI.hasChar=false;
+});
+/* 走动模式开着时，地毯那条带就是移动板：捕获阶段先接住，
+   免得猫/植物的热区把这一下吃掉（它们关了走动模式照样能点开） */
+document.addEventListener('pointerup',e=>{
+  if(!UI.tour)return;
+  const r=scene.getBoundingClientRect();
+  const x=Math.round((e.clientX-r.left)/unit), y=Math.round((e.clientY-r.top)/unit);
+  if(y<298||y>372)return;
+  e.stopPropagation();
+  walkCharTo(x);
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&UI.tour){UI.tour=false;toolBtns[0].setAttribute('aria-pressed','false');document.body.dataset.walk='0'}
+});
+
+/* 小屋 · 查看物件：音乐盒详情；点音乐盒出 1.5 秒回忆气泡 */
+const BOX={x:78,y:247,w:32,h:9};
+const boxHit=document.querySelector('.box-hit');
+boxHit.style.left=((BOX.x+BOX.w/2)*unit-hit/2)+'px';
+boxHit.style.top=((BOX.y+BOX.h/2)*unit-hit/2)+'px';
+function say(html){
+  bubble.innerHTML=html;bubble.hidden=false;
+  clearTimeout(bubbleTimer);
+  bubbleTimer=setTimeout(()=>{bubble.hidden=true},1500);
+}
+bindPress(boxHit,()=>{UI.recall?openCard('box',boxHit):say('DING DONG.<br>LONG TIME NO SEE.')});
+const boxPopup=document.getElementById('box-popup');
+const boxClose=boxPopup.querySelector('.popup-close');
+const boxTitle=document.getElementById('box-title');
+const cardState=document.getElementById('card-state');
+const cardText=document.getElementById('card-text');
+const cardPlace=document.getElementById('card-place');
+const cardNo=document.getElementById('card-no');
+
+/* 每件物件的卡。名字、状态、一句话记忆、摆放位置、编号。
+   关着回忆模式点物件是互动，开着是翻卡：同一个热区，两条出口。 */
+const CARDS={
+  box:{title:'Music box',state:'Kept',text:'Every night it plays the same three notes.',place:'Table',no:'No. 01'},
+  win:{title:'Window',state:'Kept',text:'From here you watched the city go quiet.',place:'Wall',no:'No. 02'},
+  lamp:{title:'Wall lamp',state:'Kept',text:'Left on, in case someone came home late.',place:'Wall',no:'No. 03'},
+  desk:{title:'Desk lamp',state:'Kept',text:'It stayed on past midnight, every winter.',place:'Desk',no:'No. 04'},
+  cat:{title:'Cat',state:'Kept',text:'It chose this corner and never moved.',place:'Floor',no:'No. 05'},
+  plant:{title:'Plant',state:'Kept',text:'Watered on Sunday. Twice, some weeks.',place:'Floor',no:'No. 06'}
+};
+function openCard(id,src){
+  const d=CARDS[id];
+  if(!d)return;
+  boxTitle.textContent=d.title;
+  cardState.textContent=d.state;
+  cardText.textContent=d.text;
+  cardPlace.textContent=d.place;
+  cardNo.textContent=d.no;
+  UI.opener=src||toolBtns[1];
+  boxPopup.hidden=false;
+  boxClose.focus();
+}
+/* 热区出口：召回开着先翻卡，关着才跑原本的动作 */
+function wireObject(id,el,act){
+  bindPress(el,()=>{if(UI.tour)return;UI.recall?openCard(id,el):act()});
+}
+/* 猫与植物没画进 base，热区得盖在舞台层（scene 是 canvas，子节点不渲染）。
+   猫沿 56–116 走，热区包整条走动带，不能钉在出生点。 */
+function addHit(rect,label,id,talk){
+  const el=document.createElement('button');
+  el.type='button';
+  el.className='obj-hit';
+  el.setAttribute('aria-label',label);
+  const w=Math.max(rect.w*unit,hit), h=Math.max(rect.h*unit,hit);
+  el.style.left=((rect.x+rect.w/2)*unit-w/2)+'px';
+  el.style.top=((rect.y+rect.h/2)*unit-h/2)+'px';
+  el.style.width=w+'px';
+  el.style.height=h+'px';
+  boxHit.parentElement.appendChild(el);
+  wireObject(id,el,()=>say(talk));
+}
+addHit({x:54,y:343,w:80,h:20},'Cat','cat','MRAOW.');
+addHit({x:4,y:340,w:11,h:11},'Plant','plant','THE LEAVES ARE WARM.');
+
+/* 回忆模式：不是"查看"，是隔一层玻璃看这间屋子。开着时按钮翻琥珀底 */
+bindPress(toolBtns[1],()=>{
+  UI.recall=!UI.recall;
+  const on=UI.recall;
+  const label=on?'Recall mode on':'Recall mode off';
+  toolBtns[1].setAttribute('aria-pressed',String(on));
+  toolBtns[1].setAttribute('aria-label',label);
+  toolBtns[1].title=label;
+});
+bindPress(modeBtn,()=>setMode(document.documentElement.dataset.mode==='day'?'night':'day'));
+
+/* 窗帘：点窗开关。热区盖住玻璃 wx..wx+ww / wy..wy+wh 外扩 6 格 */
+/* 两段式：目标态先定，再每 0.3s 走一格，两跳（0↔1↔2）走完；
+   reduce-motion 下直接落终态，不表演 */
+function stepCurtain(){
+  const target=curtainShut?2:0;
+  if(curtainF!==target){
+    curtainF+=curtainF<target?1:-1;
+    drawBase();
+    lastKey=null;
+    paintFrame(performance.now());
+  }
+  if(curtainF!==target)curtainTimer=setTimeout(stepCurtain,300);
+}
+function toggleCurtain(){
+  curtainShut=!curtainShut;
+  const h=document.querySelector('.curtain-hit');
+  h.setAttribute('aria-pressed',String(curtainShut));
+  h.setAttribute('aria-label',curtainShut?'Open the curtains':'Close the curtains');
+  clearTimeout(curtainTimer);
+  if(reduceMotion.matches){curtainF=curtainShut?2:0;drawBase();lastKey=null;paintFrame(performance.now());return}
+  stepCurtain();
+}
+const curtainHit=document.querySelector('.curtain-hit');
+curtainHit.style.left=((14-6)*unit-hit/2)+'px';
+curtainHit.style.top=((50-6)*unit-hit/2)+'px';
+curtainHit.style.width=((64+12)*unit-hit/2)+'px';
+curtainHit.style.height=((78+12)*unit-hit/2)+'px';
+wireObject('win',curtainHit,toggleCurtain);
+
+/* 壁灯：点灯开关。位置按灯体 152–167 / 58–70 的中心 */
+const lampHit=document.querySelector('.lamp-hit');
+lampHit.style.left=(160*unit-hit/2)+'px';
+lampHit.style.top=(65*unit-hit/2)+'px';
+wireObject('lamp',lampHit,toggleWall);
+/* 台灯：位置按灯罩 128–139 / 232–236 与灯杆中心 */
+const deskHit=document.querySelector('.desk-hit');
+deskHit.style.left=(134*unit-hit/2)+'px';
+deskHit.style.top=(242*unit-hit/2)+'px';
+wireObject('desk',deskHit,toggleDesk);
+syncLampAria();
+
+/* 三个面板共用的关闭：按钮、遮罩、Esc */
+[[addPopup,addClose,()=>addFab],[boxPopup,boxClose,()=>toolBtns[1]]].forEach(([popup,close,back])=>{
+  const closeIt=()=>{popup.hidden=true;back().focus()};
+  bindPress(close,closeIt);
+  popup.addEventListener('pointerup',e=>{if(e.target===popup)closeIt()});
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const wasOpen=![addPopup,boxPopup].every(p=>p.hidden);
+  addPopup.hidden=true;boxPopup.hidden=true;
+  if(wasOpen&&UI.opener)UI.opener.focus();
+});
+
+/* 空气层：窗光斜柱 + 灯晕 + 浮尘，单独一层叠在像素房间上 */
+const air=document.getElementById('air');
+const actx=air.getContext('2d');
+/* 空气层只有四类：灯晕、暗角、尘埃、呼吸。一个光点 = 1 逻辑像素，
+   落点由 Bayer 阈值决定，alpha 只控点的浓度——这一层不许有任何平滑渐变。 */
+const AIR=actx.createImageData(W,H);
+const AIRD=AIR.data;
+/* 光源中心与半径写死（§AIR），中心必须等于灯体像素中心 */
+const AIR_SRC=[
+  {x:160,y:68,r:24,peak:.18,rgb:[255,214,140]},
+  {x:134,y:246,r:46,peak:.14,rgb:[246,197,112]},
+];
+function airDot(x,y,r,g,b,a){
+  if(x<0||x>=W||y<0||y>=H)return;
+  const q=(y*W+x)*4;
+  AIRD[q]=r;AIRD[q+1]=g;AIRD[q+2]=b;AIRD[q+3]=Math.round(Math.min(1,a)*255);
+}
+/* 尘埃：1 逻辑像素、整数格、同屏 24 颗、速度 ≤ 0.5 格/秒（10fps 每帧 ≤ .05） */
+/* 固定种子：尘埃布局每次载入一致，截图与像素回归可比 */
+let dustSeed=1337;
+const drnd=()=>{dustSeed=(dustSeed*1664525+1013904223)>>>0;return dustSeed/4294967296};
+const DUST_N=isDay()?12:24;   /* 昼：房间已亮，同屏尘埃减半 */
+const DUST=[];
+for(let i=0;i<DUST_N;i++){
+  let x,y;
+  if(i<Math.round(DUST_N*15/24)){ /* 多数落在窗光带里，让光有“体积” */
+    const t=drnd,l=53+32*t,r=113+52*t;
+    x=Math.round(l+drnd*(r-l)); y=Math.round(220+120*t);
+  }else{
+    x=Math.round(10+drnd*167); y=Math.round(75+drnd*260);
+  }
+  DUST.push({
+    x,y, vx:Math.round((drnd-.5)*10)/100, vy:-(1+Math.floor(drnd*4))/100,
+    a:.05+drnd*.10,
+    ph:drnd*6.28, sp:.0006+drnd*.0009
+  });
+}
+function drawAir(t){
+  AIRD.fill(0);
+  const day=isDay();
+  const breath=.94+Math.sin(t*.0012)*.06;  /* 呼吸：整层浓度微动，不改形状 */
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const bay=BAY[(y&3)*4+(x&3)]/16;
+      let a=0,r=0,g=0,b=0;
+      /* 暗角：离页面中心越远越密，中心 55% 以内不落点，峰值 ≤ .20；昼不执行 */
+      if(!day){
+        const vd=Math.min(1,Math.sqrt(((x-93.5)/93.5)**2+((y-202.5)/202.5)**2)/1.28);
+        if(vd>.55&&bay<(vd-.55)*1.5){a=(vd-.55)*.44;r=14;g=11;b=26}
+      }
+      /* 灯晕：离光源中心越近越密，边缘处密度归零；灯灭时两枚光晕都不落。
+         昼：壁灯晕整段不执行，台灯晕保留但峰值 ×0.6 */
+      for(let i=0;i<AIR_SRC.length;i++){
+        const lit=i===0?wallOn:deskOn;
+        if(!lit)continue;
+        if(day&&i===0)continue;
+        const s=AIR_SRC[i],peak=day?s.peak*.6:s.peak;
+        const d=Math.sqrt(((x-s.x)/s.r)**2+((y-s.y)/s.r)**2);
+        if(d>=1)continue;
+        if(bay<(1-d)*.6){a=peak;r=s.rgb[0];g=s.rgb[1];b=s.rgb[2]}
+      }
+      if(a>0)airDot(x,y,r,g,b,a*breath);
+    }
+  }
+  for(const p of DUST){
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<1)p.x=W-2; if(p.x>W-2)p.x=1;
+    if(p.y<30)p.y=352; if(p.y>352)p.y=30;
+    const tw=.5+Math.sin(t*p.sp+p.ph)*.5;
+    const dx=Math.round(p.x),dy=Math.round(p.y);
+    /* 不落在物件轮廓与文字上：底色为 K 的格子、状态栏与底栏都不放 */
+    if(base[dy*W+dx]===CH.K||dy<26||dy>352)continue;
+    airDot(dx,dy,255,236,198,p.a*tw);
+  }
+  actx.putImageData(AIR,0,0);
+}
+/* 调试钩子：?curtain=shut 直接给合帘态，用来出图 */
+const CQ=new URLSearchParams(location.search).get('curtain');
+if(CQ==='shut'||CQ==='mid'){
+  curtainShut=CQ==='shut';curtainF=CQ==='shut'?2:1;
+  curtainHit.setAttribute('aria-pressed',String(curtainShut));
+  curtainHit.setAttribute('aria-label',curtainShut?'Open the curtains':'Close the curtains');
+}
+drawBase();
+/* 开发钩子：?dump=char 把角色的两个呼吸帧导出成色键行，供 tools/build-sprites.mjs 烘焙 sprites.json */
+if(new URLSearchParams(location.search).get('dump')==='char'){
+  const rev={};Object.keys(CH).forEach(k=>rev[CH[k]]=k);
+  const frames=[0,1].map(bf=>{
+    const g=new Uint8Array(W*H).fill(255);
+    OX=-CHAR_AT.x;OY=-CHAR_AT.y;
+    drawCharacter(g,CHAR_AT.x,CHAR_AT.y,bf);
+    OX=0;OY=0;
+    const rows=[];
+    for(let y=0;y<39;y++){let r='';for(let x=0;x<24;x++){const v=g[y*W+x];r+=v===255?'.':(rev[v]||'K')}rows.push(r)}
+    return rows;
+  });
+  const holder=document.createElement('script');
+  holder.type='application/json';holder.id='dump-char';
+  holder.textContent=JSON.stringify({character:frames});
+  document.head.appendChild(holder);
+}
+lastKey=null;
+if(ATT!==null){drawAir(Number(ATT));paintFrame(0)}
+else if(reduceMotion.matches){drawAir(0);paintFrame(0)}else play();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh" data-mode="night">
+<head>
+<meta charset="utf-8">
+<title>壳是中性，紫是窗</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:#0B0912;color:var(--color-text-primary);
+    font-family:var(--font-text);padding:34px 44px 44px;
+  }
+  .head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+  .head h1{margin:0;font-size:23px;font-weight:600;line-height:1.2}
+  .head p{margin:0;max-width:620px;font-size:13.5px;line-height:1.55;color:#9C99AE}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .col .tag{
+    display:flex;align-items:baseline;gap:10px;margin-bottom:8px
+  }
+  .col .tag b{font-family:var(--font-pixel);font-size:10px;font-weight:400;line-height:1;
+    padding:5px 6px;color:#0E0B1A;background:#F0BF5E}
+  .col .tag span{font-size:12.5px;color:#9C99AE}
+
+  .shot{position:relative;width:100%;aspect-ratio:552/345;overflow:hidden;
+    box-shadow:0 0 0 2px #35314A}
+  .shot img{display:block;width:100%;height:100%;object-fit:cover}
+
+  /* 右：自绘壳 */
+  .shell{
+    width:100%;aspect-ratio:552/345;background:#0E0B1A;
+    box-shadow:0 0 0 2px #35314A;display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+  .shell .nav{
+    height:34px;flex:0 0 auto;display:flex;align-items:center;gap:14px;
+    padding:0 20px;box-shadow:inset 0 -1px 0 #2C2740;
+  }
+  .shell .nav .logo{font-family:var(--font-pixel);font-size:8px;line-height:1;color:#F4F1E4;letter-spacing:.06em}
+  .shell .nav .links{margin-left:auto;display:flex;gap:12px}
+  .shell .nav .links a{font-family:var(--font-pixel);font-size:7px;line-height:1;color:#7A7790;text-decoration:none}
+  .shell .nav .links a:first-child{color:#F0BF5E}
+  .shell .nav .mode{font-family:var(--font-pixel);font-size:7px;line-height:1;color:#F4F1E4;
+    padding:3px 5px;box-shadow:inset 0 0 0 1px #F0BF5E;margin-left:12px}
+
+  .shell .body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 118px;
+    gap:18px;align-items:center;padding:0 20px}
+  .shell .copy .eb{font-family:var(--font-pixel);font-size:7px;line-height:1;color:#F0BF5E;margin:0 0 10px}
+  .shell .copy h2{
+    margin:0 0 8px;font-family:var(--font-pixel);font-weight:400;font-size:22px;line-height:1.14;color:#F4F1E4
+  }
+  .shell .copy p{margin:0 0 14px;font-size:10.5px;line-height:1.6;color:#A9A8B4;max-width:210px}
+  .shell .copy .cta{display:flex;gap:6px}
+  .shell .copy .cta i{
+    display:inline-flex;align-items:center;height:24px;padding:0 9px;
+    font-family:var(--font-pixel);font-size:7px;font-style:normal;line-height:1;
+    color:#F4F1E4;box-shadow:inset 0 0 0 1px #3A3452
+  }
+  .shell .copy .cta i.on{background:#F0BF5E;color:#0E0B1A;box-shadow:none}
+  .shell .room{
+    width:118px;height:100%;align-self:center;
+    box-shadow:0 0 0 2px #35314A;overflow:hidden;max-height:258px
+  }
+  .shell .room img{display:block;width:118px;height:auto;image-rendering:pixelated}
+
+  .shell .stat{
+    height:32px;flex:0 0 auto;display:flex;align-items:center;gap:16px;padding:0 20px;
+    box-shadow:inset 0 2px 0 #F0BF5E;
+    font-family:var(--font-pixel);font-size:7px;line-height:1;color:#7A7790
+  }
+  .shell .stat b{color:#F4F1E4;font-weight:400}
+
+  table{width:100%;border-collapse:collapse;margin-top:26px;font-size:12.5px;line-height:1.6}
+  th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid #2C2740;vertical-align:top}
+  th{font-family:var(--font-pixel);font-size:9px;font-weight:400;color:#7A7790}
+  td:first-child{font-family:var(--font-pixel);font-size:9px;color:#F4F1E4;white-space:nowrap}
+  td.sw{white-space:nowrap}
+  .chip{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+
+  .foot{margin-top:18px;font-size:12.5px;line-height:1.65;color:#9C99AE}
+  .foot b{color:#F4F1E4}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>壳是中性，紫是窗</h1>
+  <p>全屏紫的问题不是“紫色丑”，而是把房间的墙当成了网站的底。墙色是给 188×406 的画布用的，#5347D6 铺满 1440 像素就是荧光。</p>
+</div>
+
+<div class="cols">
+  <div class="col">
+    <div class="tag"><b>现在</b><span>紫占满屏 = 100%</span></div>
+    <div class="shot"><img src="hero-r20.png" alt=""></div>
+  </div>
+
+  <div class="col">
+    <div class="tag"><b>改后</b><span>墨底 + 紫只在窗里 ≈ 16%</span></div>
+    <div class="shell">
+      <div class="nav">
+        <span class="logo">MEMORY HOUSE</span>
+        <div class="links"><a href="#">ROOM</a><a href="#">BOARDS</a><a href="#">EXAMPLES</a><a href="#">SPEC</a></div>
+        <span class="mode">NIGHT</span>
+      </div>
+      <div class="body">
+        <div class="copy">
+          <p class="eb">ROOM 01 · NIGHT</p>
+          <h2>A ROOM,<br>DRAWN IN<br>PIXELS.</h2>
+          <p>A pixel room, its parts, and one assembled scene.</p>
+          <div class="cta"><i class="on">WALK IN →</i><i>BOARDS</i><i>SPEC</i></div>
+        </div>
+        <div class="room"><img src="room-night-crop.png" alt=""></div>
+      </div>
+      <div class="stat"><span><b>20</b> COLORS</span><span><b>19</b> ROLES</span><span><b>7</b> ATOMS</span><span><b>5</b> CHAPTERS</span></div>
+    </div>
+  </div>
+</div>
+
+<table>
+  <tr><th>方案</th><th>页面底</th><th>前景</th><th>对比</th><th>紫面积</th><th>说明</th></tr>
+  <tr>
+    <td>现状</td>
+    <td class="sw"><span class="chip" style="background:#5347D6"></span>N #5347D6</td>
+    <td class="sw">W #F4F1E4</td><td>5.72</td><td>100%</td>
+    <td>把一个画布色当页面底，面板无从分层，读两屏就累</td>
+  </tr>
+  <tr>
+    <td>夜色壳</td>
+    <td class="sw"><span class="chip" style="background:#0E0B1A"></span>k #0E0B1A</td>
+    <td class="sw">W #F4F1E4</td><td>17.15</td><td>≈16%</td>
+    <td>紫退成“窗里的东西”，房间本身更跳出来</td>
+  </tr>
+  <tr>
+    <td>白昼壳</td>
+    <td class="sw"><span class="chip" style="background:#F8F5ED"></span>W #F8F5ED</td>
+    <td class="sw">k #1C142E</td><td>16.21</td><td>≈16%</td>
+    <td>壳永远是纸/墨，昼夜只换壳的值，房间自己变亮</td>
+  </tr>
+</table>
+
+<div class="foot">
+  <b>落到 token 上说一句：</b>R30 的 surface-default = N 是“房间的默认面”，不是“网站的默认面”。网站壳该用 surface-inverse（夜 W / 昼 k），房间紫只出现在受控容器（手机框、色块、强调线）里。这条现在文档里没写，是这次要补的。
+</div>
+
+</body>
+</html>
