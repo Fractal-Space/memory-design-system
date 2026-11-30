@@ -81,15 +81,19 @@ node tools/changelog.mjs "改了什么"       # 文件 hash diff + 门禁结果�
 | 过程 | `docs/`、`daily/` | 所有人 | 永久，按天/按任务分文件 |
 | 证据 | `preview/` | 执行线 | 每轮留最终一张，作废进 `archive/` |
 
-## 仓库状态
+## 仓库与页面
 
-- 这是独立源码仓；当前没有配置远端，准备推送到新的 GitHub 仓库。
-- 入库内容：源码、`design-system/`、文档、过程记录、归档与导出。
+- 源码仓：`https://github.com/Fractal-Space/memory-design-system`
+- 线上入口：`https://fractal-space.github.io/memory-design-system/`
+- Storybook：`https://fractal-space.github.io/memory-design-system/storybook-ui.html`
+- House：`https://fractal-space.github.io/memory-design-system/house-ui.html`
+- Tweaks：`https://fractal-space.github.io/memory-design-system/tweaks.html`
+- `main` 放源码；线上由 `gh-pages` 分支发布。改完源码后需要重新生成并推 `gh-pages`，Pages 不会自动跟进 `main`。
 - `preview/` 与 `reference/` 是本地工作资料，已在 `.gitignore` 排除；截图与来源图不随仓库发布。
 - `design-system/` 可单独作为外部引用包；`archive/site-2026-11-30/` 只保留旧站归档。
 
 ## 已知边界
 
 - 房间插画是外部资产，`house-ui.html` 的 `ART` 表冻结画面色板，和 UI token 互不影响。
-- v1 存档页通过软链读根目录 CSS/JS；根目录改名会牵动 `archive/v1/`，动前先看 `docs/process/ARCHIVE.md`。
+- `archive/v1/` 是冻结旧稿，引用旧路径；不跟随当前 `design-system/` 更新，动前先看 `docs/process/ARCHIVE.md`。
 - Git 仓库的版本记录以提交为准；`daily/` 继续记录每天施工与变更。
