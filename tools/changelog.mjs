@@ -10,7 +10,7 @@ const ROOT = process.cwd();
 const TRACK = [
   'DESIGN.md', 'DESIGN-UI.md', 'TYPE-RULES.md', 'COLLAB.md',
   'design-system/tokens.css', 'design-system/components.css',
-  'design-system/icons.js', 'storybook-ui.html', 'house-ui.html',
+  'design-system/icons.js', 'storybook-ui.html', 'house-ui.html', 'house-app.html',
 ];
 const SNAP = '.changelog.json';
 const short = (p) => (fs.existsSync(p) ? crypto.createHash('sha1').update(fs.readFileSync(p)).digest('hex').slice(0, 8) : '—');

@@ -1144,7 +1144,7 @@ body.preview-open{overflow:hidden}
       <span class="app-drawer__title" id="app-drawer-title">Memory House</span>
       <button type="button" class="app-drawer__close" data-app-close aria-label="Close app"><span class="glyph" data-icon="close" aria-hidden="true"></span></button>
     </div>
-    <iframe src="house-ui.html" title="Memory House app" loading="lazy"></iframe>
+    <iframe src="house-app.html" title="Memory House app" loading="lazy"></iframe>
   </aside>
 </div>
 
@@ -1194,7 +1194,7 @@ body.preview-open{overflow:hidden}
       <button type="button" class="app-drawer__close" data-board-close aria-label="Close board preview"><span class="glyph" data-icon="close" aria-hidden="true"></span></button>
     </div>
     <div class="app-drawer__body board-tweaks__body">
-      <iframe src="house-ui.html" title="Memory House board with its right-side tweaks" loading="lazy"></iframe>
+      <iframe src="house-app.html" title="Memory House board with its right-side tweaks" loading="lazy"></iframe>
     </div>
   </aside>
 </div>
@@ -2328,7 +2328,7 @@ body.preview-open{overflow:hidden}
     paintRows(canvas,rows,24,39,CHAR_MAP);
   }
   function paintObjects(){
-    /* All foreground art is lifted from house-ui.html:
+    /* All foreground art is lifted from house-app.html:
        sprites for cat / plant / character, id-keyed room crops for the frame, books, photos and music box. */
     paintAsset(document.getElementById('hp-frame'),HOUSE_ASSETS.frame);
     paintAsset(document.getElementById('hp-palette'),HOUSE_ASSETS.books);
@@ -4477,7 +4477,7 @@ addEventListener('hashchange',restoreHash);
 </script>
 
 <script>
-/* Board tweaks：抽屉只拉起 house-ui.html；house-ui 自己的右侧 Tweaks 就是这块画板的控件。 */
+/* Board tweaks：抽屉只拉起 house-app.html；house-ui 自己的右侧 Tweaks 就是这块画板的控件。 */
 (function(){
   const drawer=document.getElementById('board-tweaks-drawer');
   if(!drawer)return;

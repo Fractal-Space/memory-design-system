@@ -1,4 +1,4 @@
-// tools/check-ui.mjs — UI-only 存档验收（storybook-ui.html + house-ui.html）
+// tools/check-ui.mjs — UI-only 存档验收（storybook-ui.html + house-app.html）
 // 与 check-doc / check-house 分开：这两份只管「画面以外的外壳」，断言也只覆盖外壳。
 // 用法：node tools/check-ui.mjs [--only doc|house]
 import fs from 'node:fs';
@@ -75,7 +75,7 @@ if (!only || only === 'doc') {
   // 字体层级：≤14 与控件走 DM Mono，像素字在 v2 停用
   {
     const uiCss = read('design-system/tokens.css');
-    for (const f of ['storybook-ui.html','house-ui.html']) {
+    for (const f of ['storybook-ui.html','house-app.html']) {
       const h = read(f);
       if (!/--type-ui:\s*(14px|var\(--type-size-14\))/.test(uiCss)) E('UI-12', 'tokens-ui.css 缺 --type-ui:14px / var(--type-size-14)');
       if (/font-family:var\(--font-pixel\)/.test(h)) E('UI-12', `${f} 仍在使用像素字（--font-pixel）`);
@@ -88,7 +88,7 @@ if (!only || only === 'doc') {
   // 字体归一：只允许 4 个字族、只允许 token 字号、别名单向映射
   {
     const uiCss = read('design-system/tokens.css');
-    for (const f of ['storybook-ui.html','house-ui.html']) {
+    for (const f of ['storybook-ui.html','house-app.html']) {
       const h = read(f);
       const fams = [...h.matchAll(/font-family:([^;}"']+)/g)].map(m => m[1].trim());
       const bad = fams.filter(x => !['var(--font-display)','var(--font-text)','var(--font-mono)','var(--font-system)'].includes(x));
@@ -123,7 +123,7 @@ if (!only || only === 'doc') {
     if (allowed.length !== 28) E('UI-15',`icons-ui.js 图标数应为 28，实测 ${allowed.length}`);
     for (const must of ['sofa-sharp','images-sharp','smile-sharp','info-box-sharp','plus','minus','close','flag','moon','sun','arrow-down','arrow-up','chevron-right','check','home'])
       if (!allowed.includes(must)) E('UI-15',`icons-ui.js 缺登记图标 ${must}`);
-    for (const f of ['storybook-ui.html','house-ui.html']) {
+    for (const f of ['storybook-ui.html','house-app.html']) {
       const h = read(f);
       if (!/<script src="design-system\/icons\.js"><\/script>/.test(h)) E('UI-15',`${f} 未加载 icons-ui.js`);
       if (/icons\.js/.test(h)) E('UI-15',`${f} 仍加载旧 icons.js`);
@@ -131,7 +131,7 @@ if (!only || only === 'doc') {
       const bad = used.filter(n=>!allowed.includes(n));
       if (bad.length) E('UI-15',`${f} data-icon 越界：${[...new Set(bad)].join(', ')}`);
     }
-    const house = read('house-ui.html');
+    const house = read('house-app.html');
     const tab = (house.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)||[''])[0];
     const group = (tab.match(/<div class="tab-group">[\s\S]*?<\/div>/)||[''])[0];
     const order = [...group.matchAll(/data-icon="([a-z0-9-]+)"/g)].map(m=>m[1]);
@@ -167,7 +167,7 @@ if (!only || only === 'doc') {
     const ui = read('design-system/tokens.css');
     if (!/--font-text:\s*(?:'DM Mono'|var\(--font-primitive-text\))/.test(ui)) E('UI-20','--font-text 必须指向 DM Mono');
     if (!/--type-body-size:\s*(?:14px|var\(--type-size-14\))/.test(ui)) E('UI-20','--type-body-size 必须为 14px / var(--type-size-14)');
-    for (const f of ['design-system/tokens.css','design-system/components.css','storybook-ui.html','house-ui.html']) {
+    for (const f of ['design-system/tokens.css','design-system/components.css','storybook-ui.html','house-app.html']) {
       const h = read(f);
       if (/font-family:[^;{}]*DM Sans/.test(h)) E('UI-20',`${f} 仍声明 DM Sans（v2 已停用）`);
     }
@@ -209,7 +209,7 @@ if (!only || only === 'doc') {
     const ui = read('design-system/tokens.css');
     if (/--font-(display|text|mono):[^;]*(Fusion Pixel|FPF10)/.test(ui)) E('UI-22','v2 字体链仍含 Fusion Pixel / FPF10');
     if (!/--font-pixel:\s*var\(--font-mono\)/.test(ui)) E('UI-22','--font-pixel 必须在 tokens-ui.css 单向映射到 DM Mono');
-    for (const f of ['storybook-ui.html','house-ui.html']) {
+    for (const f of ['storybook-ui.html','house-app.html']) {
       const h = read(f);
       if (/font-family:[^;{}]*(Fusion Pixel|FPF10)/.test(h)) E('UI-22',`${f} 仍声明像素 CJK 字族`);
     }
@@ -230,7 +230,7 @@ if (!only || only === 'doc') {
   // 材质：界面件只能引 §CHROME token，不另立数值
   {
     const chromeTokens = ['alpha-chrome','alpha-chrome-raised','blur-chrome','blur-chrome-raised','sat-chrome','tex-glass'];
-    for (const f of ['design-system/tokens.css','design-system/components.css','storybook-ui.html','house-ui.html']) {
+    for (const f of ['design-system/tokens.css','design-system/components.css','storybook-ui.html','house-app.html']) {
       const h = read(f);
       for (const t of chromeTokens) {
         if (new RegExp(`--${t}\\s*:`).test(h) && !['design-system/tokens.css'].includes(f))
@@ -290,9 +290,9 @@ window.addEventListener('load', () => {
   }
 }
 
-/* ============ house-ui.html ============ */
+/* ============ house-app.html ============ */
 if (!only || only === 'house') {
-  const house = read('house-ui.html');
+  const house = read('house-app.html');
   if (!/data-scope="ui-only"/.test(house)) E('HU-01', '缺 data-scope="ui-only" 作用域声明');
   if (!/const ART=\{/.test(house)) E('HU-02', '缺 ART 冻结表');
   {
