@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roomful · Tweaks</title>
+<meta name="description" content="One page to switch between the active palette board, theme preview and legacy tweaks prototypes.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="design-system/tokens.css">
+<link rel="stylesheet" href="design-system/components.css">
+<style>
+/* Tweaks 主页：左竖栏切换 + 右侧满高视图。外壳只引用现有 token，不新增 token。 */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--color-chrome-surround);color:var(--color-text-primary)}
+body{font-family:var(--font-text);font-size:var(--type-body-size);line-height:var(--type-body-leading);font-weight:var(--type-body-weight);font-synthesis:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+
+.tweaks-shell{display:flex;height:100dvh;min-height:0}
+
+/* ---- 左竖栏 ---- */
+.tweaks-rail{flex:none;width:76px;display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-16) 0;background:var(--color-surface-overlay);border-right:var(--line-w1) solid var(--line-1)}
+.tweaks-rail__brand{flex:none;padding:0 var(--space-8);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;color:var(--color-text-secondary);letter-spacing:.08em;text-transform:uppercase}
+.tweaks-rail__list{display:flex;flex-direction:column;gap:var(--space-8);padding:0 var(--space-8)}
+.tweaks-rail__item{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--space-1) * 2);padding:var(--space-8) calc(var(--space-1) * 2);color:var(--color-text-secondary);text-align:center}
+.tweaks-rail__item:hover{background:var(--color-surface-sunken);color:var(--color-text-primary)}
+.tweaks-rail__item[aria-selected="true"]{color:var(--color-action-primary);box-shadow:inset var(--line-w2) 0 0 var(--color-action-primary)}
+.tweaks-rail__glyph{display:grid;place-items:center;width:var(--size-icon);height:var(--size-icon)}
+.tweaks-rail__glyph svg{width:var(--size-icon-sm);height:var(--size-icon-sm);display:block;shape-rendering:crispEdges}
+.tweaks-rail__label{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33}
+.tweaks-rail__note{padding:0 var(--space-8);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary)}
+.tweaks-rail__divider{flex:none;height:var(--line-w1);margin:var(--space-8) var(--space-8);background:var(--line-1)}
+
+/* ---- 右侧视图区 ---- */
+.tweaks-stage{flex:1;min-width:0;min-height:0;position:relative}
+.tweak-view{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0}
+.tweak-view[hidden]{display:none}
+.tweak-view iframe{flex:1;width:100%;height:100%;min-height:0;border:0;background:var(--color-chrome-island)}
+
+/* 归档原型顶栏 */
+.legacy-bar{flex:none;display:flex;align-items:baseline;gap:var(--space-8);padding:var(--space-8) var(--space-16);background:var(--color-surface-overlay);border-bottom:var(--line-w1) solid var(--line-1);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary)}
+.legacy-bar strong{font-weight:400;color:var(--color-text-primary)}
+.legacy-bar code{font-family:var(--font-mono);color:var(--color-text-secondary)}
+
+/* ---- Theme 预览卡片（迁移自 storybook Component tweaks，作用域限本页） ---- */
+.theme-card{margin:auto;width:min(520px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:var(--space-16);padding:var(--space-24);background:var(--color-chrome-surround)}
+.theme-card__lead{margin:0;font-family:var(--font-mono);font-size:var(--type-ui);line-height:1.4;color:var(--color-text-secondary);max-width:32em}
+.theme-card__lead code,.theme-card__note code{font-family:var(--font-mono);color:var(--color-text-primary);background:var(--color-surface-sunken);padding:1px 4px}
+.theme-group{display:flex;flex-direction:column;gap:var(--space-icon-pad);padding-top:var(--space-16);border-top:var(--line-w1) solid var(--line-1)}
+.theme-group__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-8)}
+.theme-group__head h4{margin:0;font-family:var(--font-display);font-size:var(--type-heading);line-height:1;color:var(--color-text-primary)}
+.theme-group__head span{font-family:var(--font-mono);font-size:var(--type-micro);color:var(--color-text-secondary)}
+.theme-mode{width:100%}
+.theme-swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8)}
+.theme-swatch{display:flex;flex-direction:column;gap:calc(var(--space-1) * 2);min-width:0;padding:0;border:0;background:none;cursor:pointer;text-align:left}
+.theme-chip{position:relative;display:block;width:100%;height:var(--size-row);box-sizing:border-box;background:var(--chip-fill,var(--color-action-primary));clip-path:var(--cut-corner)}
+.theme-chip::after{content:"";position:absolute;inset:0;background:var(--chip-fill,var(--color-action-primary));clip-path:var(--cut-corner-inset);pointer-events:none}
+.theme-swatch[aria-pressed="true"] .theme-chip{--cut-inset:var(--line-w2);background:var(--color-text-on-action)}
+.theme-swatch:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+.theme-swatch__name{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary);overflow:hidden;text-overflow:ellipsis}
+.theme-swatch__token{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.theme-swatch[aria-pressed="true"] .theme-swatch__name{color:var(--color-text-primary)}
+.theme-swatch[aria-pressed="true"] .theme-swatch__token{color:var(--color-text-primary)}
+.theme-actions{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-8);margin-top:auto;padding-top:var(--space-16);border-top:var(--line-w1) solid var(--line-1)}
+.theme-card__note{margin:0;font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary)}
+
+@media (max-width:560px){
+  .tweaks-rail{width:56px}
+  .tweaks-rail__label,.tweaks-rail__note{display:none}
+  .theme-card{padding:var(--space-16)}
+  .theme-swatches{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="tweaks-shell">
+  <nav class="tweaks-rail" aria-label="Tweaks views">
+    <span class="tweaks-rail__brand">Tweaks</span>
+    <div class="tweaks-rail__list" role="tablist" aria-label="Tweak panels">
+      <button type="button" class="tweaks-rail__item" role="tab" data-view="house" aria-selected="true" aria-controls="view-house">
+        <span class="tweaks-rail__glyph glyph" data-icon="gallery-thumbnails" aria-hidden="true"></span>
+        <span class="tweaks-rail__label">House</span>
+      </button>
+      <button type="button" class="tweaks-rail__item" role="tab" data-view="industrial" aria-label="House-简约UI版" aria-selected="false" aria-controls="view-industrial">
+        <span class="tweaks-rail__glyph glyph" data-icon="grid" aria-hidden="true"></span>
+        <span class="tweaks-rail__label">House-简约UI版</span>
+      </button>
+      <button type="button" class="tweaks-rail__item" role="tab" data-view="theme" aria-selected="false" aria-controls="view-theme">
+        <span class="tweaks-rail__glyph glyph" data-icon="moon" aria-hidden="true"></span>
+        <span class="tweaks-rail__label">Theme</span>
+      </button>
+      <span class="tweaks-rail__divider" aria-hidden="true"></span>
+      <button type="button" class="tweaks-rail__item" role="tab" data-view="legacy-v1" aria-selected="false" aria-controls="view-legacy-v1">
+        <span class="tweaks-rail__glyph glyph" data-icon="archive" aria-hidden="true"></span>
+        <span class="tweaks-rail__label">Legacy 1</span>
+      </button>
+      <button type="button" class="tweaks-rail__item" role="tab" data-view="legacy-v2" aria-selected="false" aria-controls="view-legacy-v2">
+        <span class="tweaks-rail__glyph glyph" data-icon="box" aria-hidden="true"></span>
+        <span class="tweaks-rail__label">Legacy 2</span>
+      </button>
+      <span class="tweaks-rail__note">read-only</span>
+    </div>
+  </nav>
+
+  <main class="tweaks-stage">
+    <section class="tweak-view" id="view-house" role="tabpanel" aria-label="House board with palette tweaks">
+      <iframe src="house-app.html" title="Memory House board with its right-side palette tweaks" loading="lazy"></iframe>
+    </section>
+
+    <section class="tweak-view" id="view-industrial" role="tabpanel" aria-label="House-简约UI版预览" hidden>
+      <iframe src="house-app.html?tweak=industrial" title="House-简约UI版" loading="lazy"></iframe>
+    </section>
+
+    <section class="tweak-view" id="view-theme" role="tabpanel" aria-label="Theme preview" hidden>
+      <div class="theme-card">
+        <p class="theme-card__lead">Page-level theme preview. <code>tokens.css</code> stays the source of truth; nothing is persisted.</p>
+        <div class="theme-group">
+          <div class="theme-group__head"><h4>Mode</h4><span>Night / Day</span></div>
+          <div class="pillbar theme-mode" id="tweak-mode" role="tablist" aria-label="Color mode">
+            <div class="pillbar__scroll">
+              <span class="pillbar__thumb" aria-hidden="true"></span>
+              <button class="pillbar__item" type="button" role="tab" data-mode-value="night" aria-selected="true"><span class="pillbar__label">Night</span></button>
+              <button class="pillbar__item" type="button" role="tab" data-mode-value="day" aria-selected="false"><span class="pillbar__label">Day</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="theme-group">
+          <div class="theme-group__head"><h4>Accent</h4><span>Action · focus</span></div>
+          <div class="theme-swatches" role="group" aria-label="Accent color">
+            <button type="button" class="theme-swatch" data-accent="violet" aria-pressed="true"><span class="theme-chip" style="--chip-fill:var(--color-violet-400)"></span><span class="theme-swatch__name">Violet</span><span class="theme-swatch__token">--color-violet-400</span></button>
+            <button type="button" class="theme-swatch" data-accent="amber" aria-pressed="false"><span class="theme-chip" style="--chip-fill:var(--color-amber-300)"></span><span class="theme-swatch__name">Amber</span><span class="theme-swatch__token">--color-amber-300</span></button>
+            <button type="button" class="theme-swatch" data-accent="rose" aria-pressed="false"><span class="theme-chip" style="--chip-fill:var(--color-rose-300)"></span><span class="theme-swatch__name">Rose</span><span class="theme-swatch__token">--color-rose-300</span></button>
+            <button type="button" class="theme-swatch" data-accent="blue" aria-pressed="false"><span class="theme-chip" style="--chip-fill:var(--color-blue-300)"></span><span class="theme-swatch__name">Blue</span><span class="theme-swatch__token">--color-blue-300</span></button>
+            <button type="button" class="theme-swatch" data-accent="green" aria-pressed="false"><span class="theme-chip" style="--chip-fill:var(--color-green-300)"></span><span class="theme-swatch__name">Green</span><span class="theme-swatch__token">--color-green-300</span></button>
+          </div>
+        </div>
+        <div class="theme-actions">
+          <button type="button" class="btn btn--sm btn--secondary" data-tweaks-reset><span class="label">Reset</span></button>
+        </div>
+        <p class="theme-card__note">Writes <code>--color-action-primary</code>, <code>--color-action-primary-pressed</code>, and <code>data-mode</code> on <code>:root</code>.</p>
+      </div>
+    </section>
+
+    <section class="tweak-view" id="view-legacy-v1" role="tabpanel" aria-label="Legacy prototype v1" hidden>
+      <div class="legacy-bar"><strong>Legacy prototype v1</strong><code>archive/origin_tweaks.html</code><span>read-only</span></div>
+      <iframe src="archive/origin_tweaks.html" title="Origin tweaks prototype v1" loading="lazy"></iframe>
+    </section>
+
+    <section class="tweak-view" id="view-legacy-v2" role="tabpanel" aria-label="Legacy prototype v2" hidden>
+      <div class="legacy-bar"><strong>Legacy prototype v2</strong><code>archive/origin_tweaks_v2.html</code><span>read-only</span></div>
+      <iframe src="archive/origin_tweaks_v2.html" title="Origin tweaks prototype v2" loading="lazy"></iframe>
+    </section>
+  </main>
+</div>
+
+<script src="design-system/icons.js"></script>
+<script src="design-system/pill-tab.js"></script>
+<script>
+/* Tweaks 主页：图标注入 + 竖栏视图切换 + Theme 状态机（迁移自 storybook，仅作用于本页）。 */
+(function(){
+  /* 图标注入：只替换本页 data-icon 节点。 */
+  document.querySelectorAll('.glyph[data-icon]').forEach(el=>{el.innerHTML=mhIcon(el.dataset.icon)});
+
+  /* ---- 竖栏视图切换 ---- */
+  const railItems=[...document.querySelectorAll('.tweaks-rail__item')];
+  const views=Object.fromEntries(railItems.map(btn=>[btn.dataset.view,document.getElementById('view-'+btn.dataset.view)]));
+
+  function showView(name){
+    railItems.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===name)));
+    Object.entries(views).forEach(([key,el])=>{el.hidden=key!==name});
+    if(name==='theme'){const bar=document.getElementById('tweak-mode');requestAnimationFrame(()=>bar?._moveThumb?.())}
+    if(name==='house') pushTheme();
+    history.replaceState(null,'','#'+name);
+  }
+  railItems.forEach(btn=>btn.addEventListener('click',()=>showView(btn.dataset.view)));
+
+  /* 初始视图：URL hash 直达，默认 house */
+  const initial=location.hash.replace('#','');
+
+
+  /* ---- Theme 状态机：只写本页 :root，不落 tokens.css ---- */
+  const root=document.documentElement;
+  const modeBar=document.getElementById('tweak-mode');
+  const modeButtons=[...modeBar.querySelectorAll('[data-mode-value]')];
+  const accentButtons=[...document.querySelectorAll('[data-accent]')];
+  const resetButton=document.querySelector('[data-tweaks-reset]');
+
+  /* Mode-aware accent pairs: Night uses a light accent on ink action text;
+     Day uses a deep accent on sand action text. All pairs hold >=4.5:1. */
+  const ACCENTS={
+    violet:{night:{primary:'--color-violet-400',pressed:'--color-violet-500'},day:{primary:'--color-violet-700',pressed:'--color-violet-900'}},
+    amber:{night:{primary:'--color-amber-300',pressed:'--color-amber-500'},day:{primary:'--color-amber-600',pressed:'--color-amber-700'}},
+    rose:{night:{primary:'--color-rose-300',pressed:'--color-rose-400'},day:{primary:'--color-rose-600',pressed:'--color-rose-700'}},
+    blue:{night:{primary:'--color-blue-300',pressed:'--color-blue-400'},day:{primary:'--color-blue-600',pressed:'--color-blue-700'}},
+    green:{night:{primary:'--color-green-300',pressed:'--color-green-400'},day:{primary:'--color-green-600',pressed:'--color-green-700'}}
+  };
+  let mode='night';
+  let accent='violet';
+
+  function paintMode(){
+    modeButtons.forEach(button=>button.setAttribute('aria-selected',String(button.dataset.modeValue===mode)));
+    requestAnimationFrame(()=>modeBar?._moveThumb?.());
+  }
+  function paintAccent(){
+    accentButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.accent===accent)));
+  }
+  function paintChips(){
+    accentButtons.forEach(button=>{
+      const pair=ACCENTS[button.dataset.accent]?.[mode];
+      const chip=button.querySelector('.theme-chip');
+      const token=button.querySelector('.theme-swatch__token');
+      if(!pair||!chip)return;
+      chip.style.setProperty('--chip-fill',`var(${pair.primary})`);
+      if(token)token.textContent=pair.primary;
+    });
+  }
+  function applyAccent(){
+    const pair=ACCENTS[accent]?.[mode];
+    if(!pair||accent==='violet'){
+      root.style.removeProperty('--color-action-primary');
+      root.style.removeProperty('--color-action-primary-pressed');
+      return;
+    }
+    root.style.setProperty('--color-action-primary',`var(${pair.primary})`);
+    root.style.setProperty('--color-action-primary-pressed',`var(${pair.pressed})`);
+  }
+  function paintReset(){
+    if(resetButton)resetButton.disabled=mode==='night'&&accent==='violet';
+  }
+  function paint(){
+    paintMode();paintAccent();paintChips();applyAccent();paintReset();
+  }
+  function setMode(name){mode=name==='day'?'day':'night';root.dataset.mode=mode;paint();pushTheme()}
+  function setAccent(name){accent=ACCENTS[name]?name:'violet';paint();pushTheme()}
+  function reset(){
+    mode='night';accent='violet';
+    root.dataset.mode=mode;
+    root.style.removeProperty('--color-action-primary');
+    root.style.removeProperty('--color-action-primary-pressed');
+    paint();pushTheme();
+  }
+
+  /* 把主题值同步给 house iframe（复用现有 roomful:tweaks 协议）；默认 violet 不下发主色。 */
+  function houseFrame(){return document.querySelector('#view-house iframe')}
+  function pushTheme(){
+    const frame=houseFrame();
+    if(!frame||!frame.contentWindow)return;
+    const pair=ACCENTS[accent]?.[mode];
+    const msg={type:'roomful:tweaks',mode};
+    if(pair&&accent!=='violet'){msg.primary=`var(${pair.primary})`;msg.pressed=`var(${pair.pressed})`}
+    frame.contentWindow.postMessage(msg,'*');
+  }
+  const houseIframe=houseFrame();
+  if(houseIframe)houseIframe.addEventListener('load',pushTheme);
+
+  document.addEventListener('click',event=>{
+    const m=event.target.closest('[data-mode-value]');
+    if(m){setMode(m.dataset.modeValue);return}
+    const a=event.target.closest('[data-accent]');
+    if(a){setAccent(a.dataset.accent);return}
+    if(event.target.closest('[data-tweaks-reset]')){event.preventDefault();reset()}
+  });
+
+  paint();
+  showView(views[initial]?initial:'house');
+})();
+</script>
+</body>
+</html>

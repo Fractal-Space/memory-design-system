@@ -1,0 +1,550 @@
+/* Design System · Tokens
+   Single source for all design tokens. Load before components.css.
+
+   Sections:
+   1. Base primitives: fonts, unit, spacing, sizes, alpha, material, motion.
+   2. App UI colors: 49 L1 primitive colors and 21 L2 semantic roles, day/night.
+   3. Typography roles.
+
+   Rules:
+   - No component selectors in this file.
+   - Components read L2 semantic roles only; L1 is for tokens, not consumers.
+   - Do not add hex values outside this file.
+*/
+
+@font-face{
+  font-family:"Silkscreen";
+  src:url("fonts/silkscreen-latin-400.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:block;
+}
+@font-face{
+  font-family:"DM Sans";
+  src:url("fonts/dm-sans-latin-var.woff2") format("woff2");
+  font-weight:400 700;
+  font-style:normal;
+  font-display:swap;
+}
+/* 中文档：Silkscreen 没有 CJK 字形，汉字的像素体落在这一档。
+   unicode-range 把范围卡死在 CJK，拉丁字母仍走 Silkscreen，换字面不动英文。
+   12 是该字体的设计像素（1 逻辑像素 = 1 字格），放大只能整数倍。 */
+@font-face{
+  font-family:"Fusion Pixel 12";
+  src:url("fonts/fusion-pixel-12-sc.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:block;
+  unicode-range:U+2E80-2EFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF01-FF60, U+FFE0-FFE6;
+}
+
+:root {
+  /* 1 logical pixel = this many screen pixels */
+  --unit: 2;
+  --size-scene-width: 188;
+  --size-scene-height: 406;
+
+  /* 色板已迁出：v2 见下方 “v2 App UI tokens” 段（21 键），v1 见 archive/v1/tokens-v1.css。 */
+
+  /* L2 Semantic. Interface color comes from here, not from a new hex.
+     R30: 19 roles in 6 groups; old appearance names are not kept as aliases. */
+
+  /* Glass alpha, 0–255. Components turn these into a mix percentage. */
+  --alpha-tool: 200;
+  --alpha-tab-1: 174;
+  --alpha-tab-2: 225;
+  --alpha-tab-3: 245;
+  --alpha-hint: 220;
+  --alpha-popup: 210;
+
+  /* §CHROME 界面件材质。只此一处定义；组件不得另写 rgba() / blur(Npx)。
+     底色窗口 30–42%：不在区间不许开模糊。 */
+  --alpha-chrome: 107;          /* 夜 42% 静止 */
+  --alpha-chrome-raised: 82;    /* 夜 32% 浮起 */
+  --blur-chrome: 6px;
+  --blur-chrome-raised: 10px;
+  --sat-chrome: .9;
+  --tex-glass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='1' height='1' fill='%23fff' fill-opacity='.1'/%3E%3C/svg%3E");
+
+  /* Room grid, then screen-pixel sizes for components and system chrome. */
+  --space-1: calc(var(--unit) * 1px);
+  --space-edge: var(--size-hairline);
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-icon-pad: 12px;
+  --space-page: 24px;
+  --space-label-gap: var(--space-8);
+  --space-tool-inset: var(--space-8);
+  --space-tool-top: 48px;
+  --space-tab-inset: 4px;
+  --space-focus-offset: var(--space-1);
+  --size-16: 16px;
+  --size-24: 24px;
+  --size-32: 32px;
+  --size-64: 64px;
+  --size-icon: 24px;
+  --size-tab-icon: 16px;
+  --size-target: 48px;
+  --size-tab: 64px;
+  --size-nav: 56px;
+  --size-row: 44px;
+  --size-tab-add: 48px;
+  --size-scrim: 132px;
+  --size-hairline: 1px;
+  --hint-top: 312px;
+  --tool-gap: var(--space-1);
+  --toolbox-top: 424px;         /* R84 定位口径：竖条顶接书架墨线 422/423；R93 A3 起的唯一来源 */
+  --size-aside: 280px;          /* Tweaks 外屏侧栏宽（宽视口常驻，调试态不进产品界面） */
+  --size-card-art: 136px;       /* Memory 条目卡缩略图：68 源 × 2 整数放大 */
+  --size-tag: 20px;             /* 标签 pill 高（图标不进 tag，纯文字 12 号） */
+  --size-avatar: 36px;          /* Me 页头像方块 */
+  --size-stage-width: 376px;   /* 设备画布基准 = 房子场景 188 逻辑宽 × 2；storybook 全部演示按此绘制 */
+  --size-stage-height: 812px;
+  --size-card: 280px;
+
+  /* Button sizes. Visual height; the hit area is never below --size-target. */
+  --size-button-sm: var(--size-32);
+  --size-button-lg: 56px;
+  --space-button-pad-sm: 8px;
+  --space-button-pad-lg: 16px;
+  --size-icon-sm: 16px;
+  --size-icon-lg: var(--size-32);
+  --type-pixel-xs: 12px;
+
+  /* Interface corners. Every control corner is a stepped notch, never a
+     radius: 2 steps of 2px, so every edge stays axis-aligned at any zoom. */
+  --cut-step: 2px;
+  --cut-button: calc(var(--cut-step) * 2);
+  --cut-corner: polygon(
+    var(--cut-button) 0,
+    calc(100% - var(--cut-button)) 0,
+    calc(100% - var(--cut-button)) var(--cut-step),
+    calc(100% - var(--cut-step)) var(--cut-step),
+    calc(100% - var(--cut-step)) var(--cut-button),
+    100% var(--cut-button),
+    100% calc(100% - var(--cut-button)),
+    calc(100% - var(--cut-step)) calc(100% - var(--cut-button)),
+    calc(100% - var(--cut-step)) calc(100% - var(--cut-step)),
+    calc(100% - var(--cut-button)) calc(100% - var(--cut-step)),
+    calc(100% - var(--cut-button)) 100%,
+    var(--cut-button) 100%,
+    var(--cut-button) calc(100% - var(--cut-step)),
+    var(--cut-step) calc(100% - var(--cut-step)),
+    var(--cut-step) calc(100% - var(--cut-button)),
+    0 calc(100% - var(--cut-button)),
+    0 var(--cut-button),
+    var(--cut-step) var(--cut-button),
+    var(--cut-step) var(--cut-step),
+    var(--cut-button) var(--cut-step)
+  );
+
+  /* The same notch, pulled in by --cut-inset. A clipped surface painted on top
+     of a clipped box gives a contour that keeps running along the steps —
+     a plain inset box-shadow is cut off at every notch and reads as a broken
+     outline. Raise --cut-inset to thicken the contour (the focus ring uses 3px). */
+  --cut-inset: 1px;
+  --cut-corner-inset: polygon(
+    calc(var(--cut-button) + var(--cut-inset)) var(--cut-inset),
+    calc(100% - var(--cut-button) - var(--cut-inset)) var(--cut-inset),
+    calc(100% - var(--cut-button) - var(--cut-inset)) calc(var(--cut-step) + var(--cut-inset)),
+    calc(100% - var(--cut-step) - var(--cut-inset)) calc(var(--cut-step) + var(--cut-inset)),
+    calc(100% - var(--cut-step) - var(--cut-inset)) calc(var(--cut-button) + var(--cut-inset)),
+    calc(100% - var(--cut-inset)) calc(var(--cut-button) + var(--cut-inset)),
+    calc(100% - var(--cut-inset)) calc(100% - var(--cut-button) - var(--cut-inset)),
+    calc(100% - var(--cut-step) - var(--cut-inset)) calc(100% - var(--cut-button) - var(--cut-inset)),
+    calc(100% - var(--cut-step) - var(--cut-inset)) calc(100% - var(--cut-step) - var(--cut-inset)),
+    calc(100% - var(--cut-button) - var(--cut-inset)) calc(100% - var(--cut-step) - var(--cut-inset)),
+    calc(100% - var(--cut-button) - var(--cut-inset)) calc(100% - var(--cut-inset)),
+    calc(var(--cut-button) + var(--cut-inset)) calc(100% - var(--cut-inset)),
+    calc(var(--cut-button) + var(--cut-inset)) calc(100% - var(--cut-step) - var(--cut-inset)),
+    calc(var(--cut-step) + var(--cut-inset)) calc(100% - var(--cut-step) - var(--cut-inset)),
+    calc(var(--cut-step) + var(--cut-inset)) calc(100% - var(--cut-button) - var(--cut-inset)),
+    var(--cut-inset) calc(100% - var(--cut-button) - var(--cut-inset)),
+    var(--cut-inset) calc(var(--cut-button) + var(--cut-inset)),
+    calc(var(--cut-step) + var(--cut-inset)) calc(var(--cut-button) + var(--cut-inset)),
+    calc(var(--cut-step) + var(--cut-inset)) calc(var(--cut-step) + var(--cut-inset)),
+    calc(var(--cut-button) + var(--cut-inset)) calc(var(--cut-step) + var(--cut-inset))
+  );
+
+  /* Small mark notch: ONE step of 2px, for labels and badges up to 24 high.
+     Same axis-aligned language as --cut-corner, fewer steps so a 16px chip
+     keeps a readable flat edge. Never use it on controls 32+ tall. */
+  --cut-mark: var(--cut-step);
+  --cut-corner-sm: polygon(
+    var(--cut-mark) 0,
+    calc(100% - var(--cut-mark)) 0,
+    calc(100% - var(--cut-mark)) var(--cut-mark),
+    100% var(--cut-mark),
+    100% calc(100% - var(--cut-mark)),
+    calc(100% - var(--cut-mark)) calc(100% - var(--cut-mark)),
+    calc(100% - var(--cut-mark)) 100%,
+    var(--cut-mark) 100%,
+    var(--cut-mark) calc(100% - var(--cut-mark)),
+    0 calc(100% - var(--cut-mark)),
+    0 var(--cut-mark),
+    var(--cut-mark) var(--cut-mark)
+  );
+  --cut-corner-sm-inset: polygon(
+    calc(var(--cut-mark) + var(--cut-inset)) var(--cut-inset),
+    calc(100% - var(--cut-mark) - var(--cut-inset)) var(--cut-inset),
+    calc(100% - var(--cut-mark) - var(--cut-inset)) var(--cut-mark),
+    calc(100% - var(--cut-inset)) var(--cut-mark),
+    calc(100% - var(--cut-inset)) calc(100% - var(--cut-mark)),
+    calc(100% - var(--cut-mark) - var(--cut-inset)) calc(100% - var(--cut-mark)),
+    calc(100% - var(--cut-mark) - var(--cut-inset)) calc(100% - var(--cut-inset)),
+    calc(var(--cut-mark) + var(--cut-inset)) calc(100% - var(--cut-inset)),
+    calc(var(--cut-mark) + var(--cut-inset)) calc(100% - var(--cut-mark)),
+    var(--cut-inset) calc(100% - var(--cut-mark)),
+    var(--cut-inset) var(--cut-mark),
+    calc(var(--cut-mark) + var(--cut-inset)) var(--cut-mark)
+  );
+
+  /* Atoms. Screen-pixel sizes for the smallest parts. */
+  --size-field: var(--size-target);
+  --space-field-pad: var(--space-icon-pad);
+  --size-mark: var(--size-icon);
+  --size-mark-dot: 8px;
+  --size-track: calc(var(--unit) * 1px * 2);
+  --size-thumb: calc(var(--space-8) * 2);
+
+  --size-status: 44px;
+  --size-status-col: 140px;
+  --size-status-group: 132px;
+  --size-island: 95px;
+  --size-island-height: 36.67px;
+  --radius-island: 18.33px;
+  --size-home-area: 34px;
+  --size-home-width: 144px;
+  --size-home-height: 5px;
+  --space-home-top: 21px;
+  --radius-home: 100px;
+
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-pixel: "Silkscreen", "Fusion Pixel 12", monospace;
+  --font-text: "DM Sans", "PingFang SC", "Noto Sans SC", -apple-system, sans-serif;
+  /* Silkscreen: 16 is the label, 12 the small tier; 24 / 32 for titles. */
+  --type-pixel-sm: 16px;
+  --type-pixel-md: 24px;
+  --type-pixel-lg: 32px;
+  --type-body-size: 16px;
+  --type-body-leading: 24px;
+  --type-body-weight: 400;
+  --type-hint-size: var(--type-pixel-sm);
+  --type-hint-weight: 400;
+  --type-status-size: 17.67px;
+  --type-status-weight: 590;
+  --type-status-leading: 22px;
+
+  --focus-width: 3px;
+  --focus-color: var(--color-action-primary);
+  --tool-size: var(--size-target);
+  --tab-height: var(--size-tab);
+  --tab-gap: var(--space-1);
+}
+
+/* Day mode. Same 20 indices, a different light. Every value keeps its key and
+   its rank; only the colour changes. Never add keys here — the index板 is a
+   data format, not a palette (see §COLOR 索引冻结). */
+:root[data-mode="day"]{
+  --alpha-chrome: 97;           /* 昼 38% 静止 */
+  --alpha-chrome-raised: 76;    /* 昼 30% 浮起 */
+  --sat-chrome: .88;
+  /* 昼不是"把夜漂白"：色相不动，饱和度守住夜值（-5 以内），只提明度。
+     旧昼值把紫族饱和度砍掉一半（n 20% / N 36%），整间房因此发灰发枯。 */
+
+  /* Roles flip, not just values. On a lit room the surface becomes paper and
+     the foreground becomes ink; the role names keep their meaning, the
+     mapping swaps. This is the whole point of a second mode — §COLOR 前景按底色翻转. */
+}
+
+/* ===== v2 App UI tokens (merged from tokens-ui.css) ===== */
+/* ---------- Type · L0 Primitive ---------- */
+@font-face{font-family:'Doto';src:url('fonts/doto-latin-var.woff2') format('woff2');font-weight:100 900;font-display:block}
+@font-face{font-family:'DM Mono';src:url('fonts/dm-mono-latin-400.woff2?v=20261128') format('woff2');font-weight:400;font-display:block}
+
+/* ---------- Color · L1 Primitive（8 族 / 49 阶） ----------
+   只在这里写 UI 原始色。房间插画色在 assets 卡冻结，不参与这一层。
+   语义层只从这些阶里挑，不写 hex。 */
+html{
+  /* neutral · 13：昼面、夜面、边、次级文字 */
+  --color-neutral-0:#F7F4FA;
+  --color-neutral-50:#ECE7F3;
+  --color-neutral-100:#DED8E8;
+  --color-neutral-200:#C9C1D6;
+  --color-neutral-300:#AAA1BC;
+  --color-neutral-400:#8D83A1;
+  --color-neutral-500:#706583;
+  --color-neutral-600:#574D68;
+  --color-neutral-700:#423A52;
+  --color-neutral-800:#2E2840;
+  --color-neutral-900:#211B30;
+  --color-neutral-950:#181222;
+  --color-neutral-975:#0F0B16;
+
+  /* violet · 9：brand / action / focus */
+  --color-violet-100:#ECE6FF;
+  --color-violet-200:#D5CAFF;
+  --color-violet-300:#BCA8FF;
+  --color-violet-400:#9B82FF;
+  --color-violet-500:#8266EF;
+  --color-violet-600:#684CD0;
+  --color-violet-700:#5036A9;
+  --color-violet-800:#3C2782;
+  --color-violet-900:#2A1A5C;
+
+  /* ink · 3：硬件黑、反相字 */
+  --color-ink-800:#1D1926;
+  --color-ink-900:#0E0B14;
+  --color-ink-950:#08070D;
+
+  /* sand · 4：主文字、奶油岛 */
+  --color-sand-50:#FBF8EF;
+  --color-sand-100:#F7F1E4;
+  --color-sand-200:#F1EBDD;
+  --color-sand-300:#D8CEBC;
+
+  /* feedback · 4 族 × 5 阶 */
+  --color-green-100:#CBE9D6;
+  --color-green-300:#8DC7A2;
+  --color-green-400:#68AE80;
+  --color-green-600:#3F7A56;
+  --color-green-700:#2A5C41;
+
+  --color-amber-100:#F8E3AE;
+  --color-amber-300:#DBB86C;
+  --color-amber-500:#B68A45;
+  --color-amber-600:#8A6227;
+  --color-amber-700:#654513;
+
+  --color-rose-100:#F4C5CB;
+  --color-rose-300:#DB929B;
+  --color-rose-400:#C8737E;
+  --color-rose-600:#9C4D58;
+  --color-rose-700:#73323B;
+
+  --color-blue-100:#C2E0F2;
+  --color-blue-300:#83BBD5;
+  --color-blue-400:#5FA3C0;
+  --color-blue-600:#33728D;
+  --color-blue-700:#1E526A;
+}
+
+:root{
+  --focus-color: var(--color-action-primary);
+
+  /* L1 字族：只在这里写字体名；L2 只做语义指向 */
+  --font-primitive-display:'Doto','PingFang SC','Noto Sans SC',system-ui,sans-serif;
+  --font-primitive-text:'DM Mono','PingFang SC','Noto Sans SC',system-ui,sans-serif;
+  --font-primitive-mono:'DM Mono','PingFang SC','Noto Sans SC',system-ui,sans-serif;
+
+  /* L1 字号刻度：只有这七档，16 档已取消 */
+  --type-size-12: 12px;
+  --type-size-14: 14px;
+  --type-size-18: 18px;
+  --type-size-20: 20px;
+  --type-size-30: 30px;
+  --type-size-40: 40px;
+  --type-size-60: 60px;
+
+  /* L1 行高：正文 20、微字 16、双行图注 18 */
+  --type-leading-16: 16px;
+  --type-leading-18: 18px;
+  --type-leading-20: 20px;
+
+  /* L1 字重：正文 400、标题 700、hero 800 */
+  --weight-regular: 400;
+  --weight-bold: 700;
+  --weight-display: 800;
+
+  /* L1 Motion：时间只有四档，曲线只有三条；页面动效只从 L2 取 */
+  --duration-120: 120ms;
+  --duration-200: 200ms;
+  --duration-320: 320ms;
+  --duration-420: 420ms;
+  --easing-linear: linear;
+  --easing-frame: steps(16,end);
+
+  /* L2 Motion：语义槽位；UI 全部线性，步进只留给插画逐帧 */
+  --motion-feedback: var(--duration-120) var(--easing-linear);
+  --motion-state: var(--duration-200) var(--easing-linear);
+  --motion-enter: var(--duration-320) var(--easing-linear);
+  --motion-slide: var(--duration-200) var(--easing-linear);
+  --motion-page: var(--duration-420) var(--easing-linear);
+  --motion-frame: var(--duration-320) var(--easing-frame);
+
+  /* ---------- Type · L2 Semantic ---------- */
+  --font-display:var(--font-primitive-display);  /* Doto 只带拉丁；中文标题落系统字，禁止再回像素字 */
+  --font-text:var(--font-primitive-text);        /* 正文层=DM Mono 14/20；中文落系统 */
+  --font-mono:var(--font-primitive-mono);
+  --font-pixel:var(--font-mono);                 /* v1 别名单向映射；Fusion Pixel / FPF10 不再出现 */
+
+  --type-display-xl:var(--type-size-60);
+  --type-display-l:var(--type-size-40);
+  --type-display-m:var(--type-size-30);
+  --type-display:var(--type-size-40);
+  --type-title:var(--type-size-30);
+  --type-heading:var(--type-size-20);
+  --type-heading-s:var(--type-size-18);
+  --type-ui:var(--type-size-14);
+  --type-body-size:var(--type-size-14);
+  --type-body-leading:var(--type-leading-20);
+  --type-body-weight:var(--weight-regular);
+  --type-micro:var(--type-size-12);
+  --leading-micro:var(--type-leading-16);
+  --leading-caption:var(--type-leading-18);
+  --type-mono-size:var(--type-size-12);
+  --type-mono-leading:var(--type-leading-16);
+
+  /* 兼容别名：components.css 仍按 v1 的 --type-pixel-* 读字号，
+     单向映射到上面的刻度，不另立第二套字号。 */
+  --type-pixel-xs:var(--type-micro);
+  --type-pixel-sm:var(--type-micro);
+  --type-pixel-md:var(--type-display-m);
+  --type-pixel-lg:var(--type-display-l);
+  --type-hint-size:var(--type-micro);
+  --type-hint-weight:var(--weight-regular);
+
+  /* ---------- Color · L2 Semantic · Night（默认） ---------- */
+  --color-surface-default:var(--color-neutral-950);
+  --color-surface-sunken:var(--color-neutral-975);
+  --color-surface-overlay:var(--color-neutral-900);
+  --color-surface-inverse:var(--color-sand-100);
+
+  --color-text-primary:var(--color-sand-200);
+  --color-text-secondary:var(--color-neutral-300);
+  --color-text-disabled:var(--color-neutral-500);
+  --color-text-on-action:var(--color-ink-900);
+  --color-text-on-inverse:var(--color-ink-950);
+
+  --color-border-subtle:var(--color-neutral-500);
+
+  /* ── 线 · 单一阶梯（2026-11-29 合并 edge / line 两套） ─────────────
+     一条线只由两个变量决定：颜色档 --line-1…5 / --line-accent，厚度 --line-w1/w2/w4。
+     所有颜色档都从 border-subtle 派生，Night/Day 只换 border-subtle，整套自动跟随；
+     这里定义一次，昼块不再重复（惰性 var 替换）。 */
+  --line-1: color-mix(in srgb, var(--color-border-subtle) 28%, transparent); /* 分隔 / 内线，不围合 */
+  --line-2: color-mix(in srgb, var(--color-border-subtle) 62%, transparent); /* 弱框：tab 轨、次要容器 */
+  --line-3: color-mix(in srgb, var(--color-border-subtle) 90%, var(--color-action-primary) 10%); /* 标准框：卡、列表、输入 */
+  --line-4: color-mix(in srgb, var(--line-3) 78%, var(--color-text-secondary) 22%); /* 强调：选中、嵌套 */
+  --line-5: color-mix(in srgb, var(--color-violet-900) 78%, var(--color-ink-950) 22%); /* 座圈：填色面上的环 */
+  --line-accent: var(--color-action-primary); /* 选中指示，只作 2px 底/侧条 */
+  --line-w1: var(--size-hairline);
+  --line-w2: calc(var(--size-hairline) * 2);
+  --line-w4: calc(var(--size-hairline) * 4);
+
+  /* ── 光 · 材质（不是线） ─────────────────────────────────────
+     面上的受光与暗边。只有 alpha 白/黑，Night/Day 换值，组件不自己写颜色。 */
+  --rim-light:rgb(255 255 255 / 0.30);
+  --rim-shade:rgb(0 0 0 / 0.40);
+  --bevel-light:rgb(255 255 255 / 0.16);
+  --bevel-shade:rgb(0 0 0 / 0.24);
+  --sheen:rgb(255 255 255 / 0.08);
+  --sheen-soft:rgb(255 255 255 / 0.06);
+  --sheen-strong:rgb(255 255 255 / 0.10);
+
+  --color-brand-mark:var(--color-violet-400);
+  --color-brand-deep:var(--color-violet-900);
+
+  --color-action-primary:var(--color-violet-400);
+  --color-action-primary-pressed:var(--color-violet-500);
+  --color-action-secondary:var(--color-violet-700);
+
+  --color-feedback-success:var(--color-green-400);
+  --color-feedback-warning:var(--color-amber-300);
+  --color-feedback-danger:var(--color-rose-400);
+  --color-feedback-info:var(--color-blue-400);
+
+  --color-chrome-status:var(--color-sand-200);
+  --color-chrome-island:var(--color-ink-900);
+  --color-chrome-surround:var(--color-ink-950);
+
+  /* 像素头像四色：与角色 sprite 的 k/P/W/p 同值，供 .me__avatar 引用 */
+  --sprite-avatar-ink:#1B2B58;
+  --sprite-avatar-blush:#C67BB7;
+  --sprite-avatar-wash:#DBE5F8;
+  --sprite-avatar-deep:#825087;
+}
+
+/* ---------- Color · L2 Semantic · Day ---------- */
+:root[data-mode='day']{
+  --color-surface-default:var(--color-neutral-50);
+  --color-surface-sunken:var(--color-neutral-200);
+  --color-surface-overlay:var(--color-neutral-0);
+  --color-surface-inverse:var(--color-sand-100);
+
+  --sprite-avatar-ink:#2A3A66;
+  --sprite-avatar-blush:#D695C4;
+  --sprite-avatar-wash:#EEF2FC;
+  --sprite-avatar-deep:#96609C;
+
+  --color-text-primary:var(--color-ink-800);
+  --color-text-secondary:var(--color-neutral-800);
+  --color-text-disabled:var(--color-neutral-500);
+  --color-text-on-action:var(--color-sand-50);
+  --color-text-on-inverse:var(--color-ink-950);
+
+  --color-border-subtle:var(--color-neutral-400);
+  /* 线阶梯（--line-1…5 / --line-w*）不在此重定义：全部由昼版 --color-border-subtle 派生。 */
+  /* 光 · 材质：昼面更亮，受光略强、暗边略弱。 */
+  --rim-light:rgb(255 255 255 / 0.35);
+  --rim-shade:rgb(0 0 0 / 0.26);
+  --bevel-light:rgb(255 255 255 / 0.18);
+  --bevel-shade:rgb(0 0 0 / 0.14);
+  --sheen:rgb(255 255 255 / 0.10);
+  --sheen-soft:rgb(255 255 255 / 0.08);
+  --sheen-strong:rgb(255 255 255 / 0.12);
+
+  --color-brand-mark:var(--color-violet-700);
+  --color-brand-deep:var(--color-violet-900);
+
+  --color-action-primary:var(--color-violet-700);
+  --color-action-primary-pressed:var(--color-violet-900);
+  --color-action-secondary:var(--color-violet-300);
+
+  --color-feedback-success:var(--color-green-700);
+  --color-feedback-warning:var(--color-amber-600);
+  --color-feedback-danger:var(--color-rose-600);
+  --color-feedback-info:var(--color-blue-700);
+
+  --color-chrome-status:var(--color-ink-800);
+  --color-chrome-island:var(--color-ink-900);
+  --color-chrome-surround:var(--color-neutral-100);
+}
+
+/* Industrial House preview palette. */
+:root[data-house-tweak="industrial"] .stage {
+  --color-chrome-status: var(--color-text-primary);
+  --color-action-primary-pressed: var(--color-violet-700);
+  --color-surface-default: #f5f5f2;
+  --color-surface-overlay: #fafaf8;
+  --color-surface-sunken: #e5e6e2;
+  --color-text-primary: #202322;
+  --color-text-secondary: #555c59;
+  --color-action-primary: #45406b;
+  --color-action-secondary: #dfddeb;
+  --color-text-on-action: #fafaf8;
+  --color-border-subtle: #b6bcb8;
+  --me-lilac: #cab6e4;
+  --me-blue: #8bbbd4;
+  --me-leaf: #d4e7bb;
+  --me-ink: #343448;
+  --me-meter-blue: #9fc3d3;
+  --me-meter-purple: #816ead;
+}
+
+:root[data-house-tweak="industrial"][data-mode="night"] .stage {
+  --color-surface-default: #18191e;
+  --color-surface-overlay: #23242b;
+  --color-surface-sunken: #111216;
+  --color-text-primary: #f3f2f6;
+  --color-text-secondary: #bebcc8;
+  --color-action-primary: #c6b9e2;
+  --color-action-primary-pressed: #a998ca;
+  --color-action-secondary: #383640;
+  --color-text-on-action: #201d28;
+  --color-border-subtle: #65636f;
+  --me-meter-purple: #c6b9e2;
+  --me-ink: #968ab5;
+}
