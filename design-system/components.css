@@ -1399,3 +1399,67 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
 .badge[data-status="info"]{background:var(--color-feedback-info);color:var(--color-feedback-info)}
 /* 状态方块：8×8 像素块，不是圆点。 */
 .badge__dot{width:var(--space-8);height:var(--space-8);flex:0 0 auto;background:currentColor}
+
+/* Optional minimal tab bar. */
+.tabbar[data-variant="minimal"] .pillbar::before,
+.tabbar[data-variant="minimal"] .pillbar::after {
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.tabbar[data-variant="minimal"] {
+  --font-text: var(--font-primitive-mono);
+  --line-1: color-mix(in srgb, var(--color-border-subtle) 52%, transparent);
+  left: var(--space-16);
+  right: var(--space-16);
+  padding: var(--space-8);
+  gap: var(--space-8);
+  border: var(--line-w1) solid var(--line-1);
+  border-radius: var(--size-tab);
+  background: color-mix(in srgb, var(--color-surface-overlay) 82%, transparent);
+  -webkit-backdrop-filter: blur(var(--space-16));
+  backdrop-filter: blur(var(--space-16));
+  box-shadow: 0 var(--space-edge) var(--space-8) color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+}
+.tabbar[data-variant="minimal"] .pillbar__thumb,
+.tabbar[data-variant="minimal"] .pillbar__item::before { display: none; }
+.tabbar[data-variant="minimal"] .pillbar__item {
+  border-radius: var(--size-target);
+  font-family: var(--font-text);
+  font-size: var(--type-micro);
+  letter-spacing: normal;
+  color: var(--color-text-secondary);
+}
+.tabbar[data-variant="minimal"] .pillbar__item[aria-selected="true"] {
+  background: var(--color-violet-700);
+  color: var(--color-neutral-0);
+  font-weight: 600;
+}
+.tabbar[data-variant="minimal"] .tab-add {
+  border-radius: 50%;
+  border: var(--line-w1) solid var(--line-1);
+  background: var(--color-violet-300);
+  color: black;
+  filter: none;
+  clip-path: none;
+  box-shadow: none;
+}
+.tabbar[data-variant="minimal"] .tab-add:hover { background: var(--color-violet-400); }
+.tabbar[data-variant="minimal"] .pillbar__item:not([aria-selected="true"]):hover {
+  background: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+}
+.tabbar[data-variant="minimal"] :is(.tab-add, .pillbar__item):focus-visible {
+  outline: var(--line-w2) solid var(--color-text-primary);
+  outline-offset: calc(-1 * var(--line-w2));
+}
+.tabbar[data-variant="minimal"] .pillbar__item:hover .pillbar__label { text-decoration: none; }
+
+.tabbar[data-variant="minimal"] .tab-add > .glyph { display: none; }
+.tabbar[data-variant="minimal"] .tab-add::after {
+  content: "";
+  width: var(--line-w2);
+  height: var(--line-w2);
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: -7px 0, -3.5px 0, 3.5px 0, 7px 0, 0 -7px, 0 -3.5px, 0 3.5px, 0 7px;
+}

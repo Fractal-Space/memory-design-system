@@ -30,9 +30,8 @@ roomful/
 │   ├── fonts/           woff2 + OFL
 │   └── spec/            设计规范与 AI 指引
 ├── storybook-ui.html    文档站 v2
-├── house-ui.html        House 工作台入口
+├── tweaks.html        House 工作台入口
 ├── house-app.html       工作台内的原版与简约 UI 主屏
-├── tweaks.html          旧工作台入口，保留标签页链接
 ├── portrait.js          主屏角色调度（v2 在跑）
 ├── icons/pixelarticons/ 图标源 SVG（MIT）
 ├── tools/               检查、构建、截图、播报脚本
@@ -87,8 +86,7 @@ node tools/changelog.mjs "改了什么"       # 文件 hash diff + 门禁结果�
 - 源码仓：`https://github.com/Fractal-Space/memory-design-system`
 - 线上入口：`https://fractal-space.github.io/memory-design-system/`
 - Storybook：`https://fractal-space.github.io/memory-design-system/storybook-ui.html`
-- House：`https://fractal-space.github.io/memory-design-system/house-ui.html`
-- Tweaks：`https://fractal-space.github.io/memory-design-system/tweaks.html`
+- House：`https://fractal-space.github.io/memory-design-system/tweaks.html`
 - `main` 放源码；线上由 `gh-pages` 分支发布。改完源码后需要重新生成并推 `gh-pages`，Pages 不会自动跟进 `main`。
 - `preview/` 与 `reference/` 是本地工作资料，已在 `.gitignore` 排除；截图与来源图不随仓库发布。
 - `design-system/` 可单独作为外部引用包；`archive/site-2026-11-30/` 只保留旧站归档。

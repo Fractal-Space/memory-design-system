@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Memory House — Design System</title>
 <meta name="description" content="Design system for the app chrome: tokens, foundations and components. The illustration canvas is an external asset and out of scope.">
-<script>document.documentElement.classList.add('js')</script>
+<script>
+const requestedCatalog = new URLSearchParams(location.search).get('system');
+const catalogView = ['minimal','compare'].includes(requestedCatalog) ? requestedCatalog : 'original';
+const catalogRoot = document.documentElement;
+catalogRoot.classList.add('js');
+catalogRoot.dataset.catalog = catalogView;
+if (catalogView !== 'original') catalogRoot.dataset.mode = 'day';
+if (catalogView === 'minimal') catalogRoot.dataset.theme = 'minimal';
+document.title = {original:'House 原版设计系统', minimal:'House 简约设计系统', compare:'House 风格对比'}[catalogView];
+</script>
 <!-- App-UI catalog. Scope: the chrome only (nav, cards, tabs, controls, type).
      The room canvas is an external illustration asset; no rule in this catalog maps onto it. -->
 <link rel="stylesheet" href="design-system/tokens.css">
@@ -92,6 +101,23 @@ html{scroll-padding-top:0}
 .topnav .nav-toggle .no{color:var(--color-text-secondary);font-variant-numeric:tabular-nums;letter-spacing:.1em}
 .topnav .nav-toggle[aria-current="page"] .no{color:var(--color-action-primary)}
 .topnav .nav-toggle em{flex:none;margin-left:2px;text-align:right;font-style:normal;color:var(--color-text-secondary);font-size:var(--type-micro);font-variant-numeric:tabular-nums}
+
+.nav-notifications{flex:none}
+#review-notifications{
+  position:fixed;inset:calc(var(--size-nav) + var(--space-8)) var(--space-24) auto auto;
+  margin:0;box-sizing:border-box;width:min(24rem,calc(100% - var(--space-32)));
+  max-height:calc(100dvh - var(--size-nav) - var(--space-24));overflow:auto;
+  padding:var(--space-16);border:var(--line-w1) solid var(--color-border-subtle);
+  background:var(--color-surface-overlay);color:var(--color-text-primary);
+}
+#review-notifications h2{margin:0 0 var(--space-8);font-size:var(--type-ui);color:var(--color-text-secondary)}
+#review-notifications article{border-top:var(--line-w1) solid var(--color-border-subtle);padding-top:var(--space-8)}
+#review-notifications h3{margin:0;font-size:var(--type-heading)}
+#review-notifications p{margin:var(--space-8) 0 var(--space-16);color:var(--color-text-secondary)}
+@media(max-width:700px){
+  #review-notifications{inset-inline:var(--space-16);width:auto}
+}
+
 .topnav .nav-open{flex:none;color:var(--color-text-on-action)}
 .topnav .nav-export{flex:none;color:var(--color-text-secondary)}
 .topnav .nav-export:hover{color:var(--color-text-primary)}
@@ -1107,6 +1133,29 @@ body.preview-open{overflow:hidden}
   .worktoc__item,.bento > .card.is-active .card-seq,.card-copy button{transition:none}
   .workpreview__live,#workpreview-context.is-changing{animation:none}
 }
+#minimal-theme-review {max-width:1080px;margin-inline:auto;padding:var(--space-24);color:var(--color-text-primary)}
+#minimal-theme-review p {margin-block:var(--space-8)}
+#minimal-theme-review h1 {margin-block:var(--space-24) var(--space-8)}
+#minimal-theme-review .theme-review-bars {margin-top:var(--space-16)}
+.theme-review-bars figure {border:1px solid var(--color-border-subtle)}
+.theme-review-bars figcaption {font-size:var(--type-heading);font-weight:700}
+.review-swatches {display:flex;gap:var(--space-16);flex-wrap:wrap;margin-block:var(--space-16);font-size:var(--type-micro)}
+.review-swatches span::before {content:"";display:inline-block;width:1em;height:1em;background:var(--swatch);border:1px solid var(--color-border-subtle);margin-right:.4em;vertical-align:middle}
+html:not([data-catalog="compare"]) #minimal-theme-review,
+html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
+.theme-review-bars figure {padding:var(--space-16);background:var(--color-surface-default);color:var(--color-text-primary)}
+.theme-review-bars .review-sample {font-family:var(--font-display);font-size:var(--type-display-m);margin-block:var(--space-16) var(--space-8)}
+#minimal-theme-review {display:block;padding-block:var(--space-24);scroll-margin-top:var(--size-nav)}
+.theme-review-bars {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 320px),1fr));gap:var(--space-16)}
+.theme-review-bars figure {margin:0;min-width:0}
+.theme-review-bars figcaption {margin:var(--space-8) 0}
+.theme-review-bars .phone {width:100%;max-width:var(--size-stage-width);background:var(--color-surface-default)}
+</style>
+<style>
+.minimal-tokens { margin: 1em 0 0; }
+.minimal-tokens > div { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.25em 1em; padding:.6em 0; border-bottom:1px solid var(--color-border-subtle); }
+.minimal-tokens dd { display:flex; flex-wrap:wrap; align-items:center; gap:.6em; margin:0; font-size:var(--type-micro); }
+.minimal-tokens output[style]::before { content:""; display:inline-block; width:1em; height:1em; vertical-align:middle; background:var(--sample); margin-right:.4em; border:1px solid var(--color-border-subtle); }
 </style>
 </head>
 <body>
@@ -1132,7 +1181,16 @@ body.preview-open{overflow:hidden}
         <a class="btn btn--sm btn--secondary nav-export" href="exports/roomful-figma-variables.zip" download="roomful-figma-variables.zip" aria-label="Export Figma variables" aria-describedby="nav-export-help"><span class="glyph" data-icon="arrow-down" aria-hidden="true"></span><span class="label">Export</span><span class="nav-info" data-icon="info-box-sharp" aria-hidden="true"></span></a>
         <div class="nav-help" id="nav-export-help" role="tooltip"><b>Figma variables</b><p>ZIP → Figma Variables. Import Night and Day as two modes.</p></div>
       </div>
-      <a class="btn btn--sm btn--primary nav-open" href="house-ui.html" data-open-app><span class="glyph" data-icon="home" aria-hidden="true"></span><span class="label">Open room</span></a>
+      <button type="button" class="btn btn--sm btn--secondary btn--icon nav-notifications" popovertarget="review-notifications" aria-label="通知" title="通知"><span class="glyph" data-icon="flag" aria-hidden="true"></span></button>
+      <section id="review-notifications" popover aria-labelledby="review-notifications-title">
+        <h2 id="review-notifications-title">通知</h2>
+        <article>
+          <h3>House 简约 UI · 待评审</h3>
+          <p>用同一间房对照两版 UI，看看底栏是否容易辨认、文字层级是否清楚，以及面板遮挡了多少房间画面。</p>
+          <a class="btn btn--sm btn--secondary" href="tweaks.html#industrial"><span class="label">打开工作台 →</span></a>
+        </article>
+      </section>
+      <a class="btn btn--sm btn--primary nav-open" href="tweaks.html" data-open-app><span class="glyph" data-icon="home" aria-hidden="true"></span><span class="label">Open room</span></a>
     </div>
   </div>
 </nav>
@@ -1142,6 +1200,7 @@ body.preview-open{overflow:hidden}
   <aside class="app-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="app-drawer-title" tabindex="-1">
     <div class="app-drawer__bar">
       <span class="app-drawer__title" id="app-drawer-title">Memory House</span>
+      <a class="type-micro" href="tweaks.html">House workbench</a>
       <button type="button" class="app-drawer__close" data-app-close aria-label="Close app"><span class="glyph" data-icon="close" aria-hidden="true"></span></button>
     </div>
     <iframe src="house-app.html" title="Memory House app" loading="lazy"></iframe>
@@ -1224,7 +1283,7 @@ body.preview-open{overflow:hidden}
       <p class="deck">The chrome, not the canvas.<br>Read Foundations, Components in that order.</p>
       <p class="deck deck--zh">外壳，不是画布。<br>按 Foundations、Components 的顺序读。</p>
       <div class="hero-actions">
-        <a class="btn btn--primary" href="house-ui.html" data-open-app><span class="label mono-heading">Open room</span></a>
+        <a class="btn btn--primary" href="tweaks.html" data-open-app><span class="label mono-heading">Open room</span></a>
         <a class="btn btn--secondary" href="#foundations"><span class="label mono-heading">Start at Foundations</span></a>
         <a class="btn btn--secondary hero-export" href="exports/roomful-figma-variables.zip" download="roomful-figma-variables.zip" title="Export Figma variables · DTCG JSON, Night + Day" aria-label="Export Figma variables"><span class="label mono-heading">Export</span></a>
       </div>
@@ -1237,6 +1296,14 @@ body.preview-open{overflow:hidden}
     <div><a class="hero-chapters" href="#foundations"><b>2</b> <span><em class="stat-en">chapters</em><em class="stat-zh">章节</em></span><!-- 2 chapters --><span class="arrow-down" data-icon="arrow-down" aria-hidden="true"></span></a></div>
   </div>
 </header>
+
+<section id="minimal-theme-review" class="shell" aria-labelledby="minimal-review-title">
+  <a href="?system=original">← 返回原版设计系统</a>
+  <h1 id="minimal-review-title">House 风格对比</h1>
+  <p>这套简约外观是否应该成为第二种可选主题？</p>
+  <label>显示模式 <select id="compare-mode"><option value="day">浅色</option><option value="night">Night</option></select></label>
+  <div class="theme-review-bars"></div>
+</section>
 
 <div class="shell workbench">
 
@@ -3759,6 +3826,7 @@ function demoBar(current,tone='primary',opt={}){
   const labels=['home','memory','me'];
   const items=labels.map((label,i)=>`<button type="button" class="pillbar__item" role="tab" aria-selected="${i===current}" tabindex="${i===current?0:-1}"><span class="pillbar__icon glyph">${mhIcon(icons[i])}</span><span class="pillbar__label">${label}</span></button>`).join('');
   frame.innerHTML='<div class="tabscrim"></div><nav class="tabbar" aria-label="Main"><div class="tab-group"><div class="pillbar" data-size="md" data-tone="'+tone+'" role="tablist" aria-label="Rooms"><div class="pillbar__scroll"><span class="pillbar__thumb" aria-hidden="true"></span>'+items+'</div></div></div><button type="button" class="tab-add'+(opt.pressed?' is-pressed':'')+'" aria-label="Add an object"><span class="glyph">'+mhIcon('plus')+'</span></button></nav>';
+  if(catalogView==='minimal') frame.querySelector('.tabbar').dataset.variant='minimal';
   const list=frame.querySelector('.pillbar');
   const thumb=frame.querySelector('.pillbar__thumb');
   const btnItems=[...frame.querySelectorAll('.pillbar__item')];
@@ -3804,6 +3872,48 @@ tabInline.className='spec-inline spec-inline--tab';
 });
 tabSpecimen.frame.appendChild(tabInline);
 tabStates.appendChild(tabSpecimen.figure);
+if(catalogView==='minimal'){
+  document.querySelector('.hero-title').textContent='简约设计系统';
+  document.querySelector('.brand__meta').textContent='简约设计系统';
+  for(const frame of document.querySelectorAll('iframe[src="house-app.html"]')) frame.src='house-app.html?tweak=industrial';
+}
+const themeReview=document.getElementById('minimal-theme-review');
+document.getElementById('compare-mode').addEventListener('change',event=>{catalogRoot.dataset.mode=event.target.value;});
+for(const [caption,minimal] of [['House 原版',false],['简约版 UI',true]]){
+  const frame=demoBar(1,'secondary');
+  if(minimal){
+    frame.dataset.theme='minimal';
+    frame.querySelector('.tabbar').dataset.variant='minimal';
+  }
+  const figure=document.createElement('figure');
+  const label=document.createElement('figcaption');
+  label.textContent=caption;
+  if(minimal) figure.dataset.theme='minimal';
+  const sample=document.createElement('p');
+  sample.className='review-sample';
+  sample.textContent='Memories';
+  const description=document.createElement('p');
+  description.textContent=minimal?'暖白与石墨灰表面 · 悬浮胶囊导航':'原版语义色 · 像素切角导航';
+  const colors=document.createElement('div');
+  colors.className='review-swatches';
+  for(const [name,token] of [['页面','--color-surface-default'],['文字','--color-text-primary'],['动作','--color-action-primary']]){
+    const swatch=document.createElement('span');
+    swatch.style.setProperty('--swatch','var('+token+')');
+    swatch.textContent=name;
+    colors.append(swatch);
+  }
+  const typography=document.createElement('p');
+  typography.textContent=minimal?'Me 与 Memory 使用 DM Mono 正文，点阵标题区分信息层级。':'导航保留像素图标、切角和立体按键边缘。';
+  figure.append(label,description,colors,sample,typography,frame);
+  if(minimal){
+    const link=document.createElement('a');
+    link.href='?system=minimal#foundations';
+    link.className='btn btn--secondary';
+    link.innerHTML='<span class="label">查看简约版 Design Tokens →</span>';
+    figure.append(link);
+  }
+  themeReview.querySelector('.theme-review-bars').append(figure);
+}
 /* Atom cards keep one static specimen at 1440; full states live in Preview. */
 (function(){
   const host=kind=>document.querySelector(`.atom-visual[data-atom="${kind}"]`);
@@ -4364,7 +4474,8 @@ addEventListener('hashchange',restoreHash);
     blue:{night:{primary:'--color-blue-300',pressed:'--color-blue-400'},day:{primary:'--color-blue-600',pressed:'--color-blue-700'}},
     green:{night:{primary:'--color-green-300',pressed:'--color-green-400'},day:{primary:'--color-green-600',pressed:'--color-green-700'}}
   };
-  let mode='night';
+  const defaultMode=catalogView==='minimal'?'day':'night';
+  let mode=defaultMode;
   let accent='violet';
   let returnFocus=null;
   let closeTimer=0;
@@ -4398,7 +4509,7 @@ addEventListener('hashchange',restoreHash);
     root.style.setProperty('--color-action-primary-pressed',`var(${pair.pressed})`);
   }
   function paintReset(){
-    if(resetButton)resetButton.disabled=mode==='night'&&accent==='violet';
+    if(resetButton)resetButton.disabled=mode===defaultMode&&accent==='violet';
   }
   function paint(){
     paintMode();
@@ -4417,7 +4528,7 @@ addEventListener('hashchange',restoreHash);
     paint();
   }
   function reset(){
-    mode='night';
+    mode=defaultMode;
     accent='violet';
     root.dataset.mode=mode;
     root.style.removeProperty('--color-action-primary');
@@ -4550,6 +4661,85 @@ addEventListener('hashchange',restoreHash);
   try{window.refreshChapterNav?.()}catch(err){console.warn('Chapter nav unavailable',err)}
 
   const cards=[...main.querySelectorAll('.bento > .card')];
+
+  if(catalogView==='minimal'){
+    const sections={
+      palette:['页面配色', [
+        ['封面底色','--me-blue'],['封面浅紫','--me-lilac'],['封面浅绿','--me-leaf'],
+        ['进度条混色','--me-ink'],['进度条底轨','--me-meter-blue'],['进度条填充','--me-meter-purple'],
+        ['导航选中底色','--color-violet-700'],['新增按钮底色','--color-violet-300']]],
+      roles:['界面语义色', [
+        ['页面','--color-surface-default'],['浮层与物件卡','--color-surface-overlay'],['凹面','--color-surface-sunken'],
+        ['正文','--color-text-primary'],['辅助文字','--color-text-secondary'],['动作','--color-action-primary'],
+        ['按下','--color-action-primary-pressed'],['次级动作','--color-action-secondary'],
+        ['动作上的文字','--color-text-on-action'],['细边框','--color-border-subtle']]],
+      type:['字体与字号',[
+        ['Matti · Doto 850','--type-heading'],['Room / Saves / Account · Doto 850','--type-heading-s'],
+        ['Me、Memory 正文 · DM Mono','--type-body-size'],['辅助数值与导航 · DM Mono','--type-micro']]],
+      space:['页面间距',[['页面左右留白','--space-page'],['Me 分组间距','--space-24'],['卡片内边距','--space-icon-pad'],['标签间距','--space-8']]],
+      corner:['圆角',[['物件卡与菜单面板','--space-16'],['物件缩略图','--space-8'],['悬浮导航外框','--size-tab']]],
+      line:['分隔线',[['列表与卡片描边宽度','--line-w1'],['描边基色 · 以 52% 与透明混合','--color-border-subtle']]]
+    };
+    const notes={
+      type:'Home 的系统控件使用 DM Sans。Me、Memory 和工具菜单使用 DM Mono，分组标题使用点阵字。',
+      material:'底部导航使用 82% 浮层色，背景模糊量取 --space-16。Me 与 Memory 的封面共用同一张像素色块底图。',
+      tabs:'Home、Memory、Me 共用悬浮胶囊。当前页使用深紫底和白色图文，新增按钮使用浅紫底和黑色点阵加号。'
+    };
+    const actions=document.querySelector('#foundations .tweaks-actions');
+    const mode=document.createElement('select');
+    mode.setAttribute('aria-label','简约主题配色');
+    mode.innerHTML='<option value="day">Day · 浅色</option><option value="night">Night · 深色</option>';
+    actions.replaceChildren(mode);
+    mode.onchange=()=>{catalogRoot.dataset.mode=mode.value; refreshValues();};
+    document.querySelector('.hero-export')?.remove();
+    document.querySelectorAll('.hero-foot > div:not(:last-child)').forEach(node=>node.remove());
+    document.querySelector('.hero .deck').textContent='House minimal theme · Foundations and components';
+    document.querySelector('.hero .deck--zh').textContent='简约主题的界面规范与已收录组件。';
+    document.querySelector('#components .chapter-rule span:last-child').textContent='本轮收录底部导航，其余组件保留目录位置。';
+    for(const chapter of main.querySelectorAll('.chapter')){
+      chapter.querySelector('.chapter-title-row .count').textContent=chapter.querySelectorAll('.bento > .card').length+' entries';
+    }
+    const tabSample=main.querySelector('#tab-states .phone');
+    for(const card of cards){
+      const heading=card.querySelector('h3');
+      const spec=sections[card.id];
+      if(spec)heading.textContent=spec[0];
+      card.removeAttribute('data-layer');
+      card.replaceChildren(heading);
+      if(spec){
+        const list=document.createElement('dl');
+        list.className='minimal-tokens';
+        for(const [label,token] of spec[1]){
+          const row=document.createElement('div');
+          row.innerHTML='<dt></dt><dd><code></code><output></output></dd>';
+          row.querySelector('dt').textContent=label;
+          row.querySelector('code').textContent=token;
+          row.querySelector('output').dataset.token=token;
+          list.append(row);
+        }
+        card.append(list);
+      }
+      if(notes[card.id]||!spec){
+        const note=document.createElement('p');
+        note.className='spec-caption';
+        note.textContent=notes[card.id]||'待整理';
+        card.append(note);
+      }
+      if(card.id==='tabs' && tabSample){
+        tabSample.classList.add('minimal-example');
+        card.append(tabSample);
+      }
+    }
+    function refreshValues(){
+      const css=getComputedStyle(catalogRoot);
+      for(const output of main.querySelectorAll('output[data-token]')){
+        const value=css.getPropertyValue(output.dataset.token).trim();
+        output.textContent=value;
+        if(CSS.supports('color',value))output.style.setProperty('--sample',value);
+      }
+    }
+    refreshValues();
+  }
 
   /* Chapter heading icons are painted here too: the hero boot owns the global
      icon pass, and the Contents/Preview path must not depend on it. */
@@ -4737,6 +4927,7 @@ addEventListener('hashchange',restoreHash);
   const sourceIndex=new Map();
   const sourceRecords=new Map();
   function selectorsForCard(card){
+    if(catalogView==='minimal')return card.id==='tabs'?['.minimal-example']:[];
     const selectors=new Set(PREVIEW_SOURCE[card.id]||[]);
     (STORIES[card.id]||[]).forEach(story=>{
       (story.selectors||[]).forEach(sel=>selectors.add(sel));
@@ -4782,6 +4973,7 @@ addEventListener('hashchange',restoreHash);
     return (card.querySelector('.meta-label')?.textContent||'').trim();
   }
   function storiesFor(card){
+    if(catalogView==='minimal')return card.id==='tabs'?[{label:'简约底部导航',selectors:['.minimal-example']}]:[];
     if(card.id==='palette')return [];
     if(STORIES[card.id])return STORIES[card.id];
     const base=PREVIEW_SOURCE[card.id];
@@ -4960,7 +5152,7 @@ addEventListener('hashchange',restoreHash);
       }
     }
     if(!(desktopMQ.matches||previewOpen)||!previewStage)return;
-    if(card.id==='palette'){
+    if(card.id==='palette' && catalogView!=='minimal'){
       restoreMoved();
       previewSwitch&&(previewSwitch.hidden=true);
       previewSwitch&&previewSwitch.replaceChildren();

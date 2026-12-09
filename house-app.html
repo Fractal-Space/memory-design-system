@@ -310,6 +310,8 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 if (new URLSearchParams(location.search).get('tweak') === 'industrial') {
   document.documentElement.dataset.houseTweak = 'industrial';
   document.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('.stage').dataset.theme = 'minimal';
+    document.querySelector('.tabbar').dataset.variant = 'minimal';
     document.querySelector('.me__foot').textContent = '© fractal team';
   });
   const skin = document.createElement('link');

@@ -28,7 +28,7 @@ for (const [name, file] of CHECKS) {
     rows.push([name, 'FAIL', (String(e.stdout || e.message).trim().split('\n').pop() || '').slice(0, 90)]);
   }
 }
-const hashes = ['design-system/tokens.css', 'design-system/components.css', 'design-system/icons.js', 'storybook-ui.html', 'house-ui.html', 'house-app.html']
+const hashes = ['design-system/tokens.css', 'design-system/components.css', 'design-system/icons.js', 'storybook-ui.html', 'tweaks.html', 'house-app.html']
   .filter((f) => fs.existsSync(f))
   .map((f) => [f, crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8)]);
 const receipt = {

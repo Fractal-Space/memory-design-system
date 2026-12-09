@@ -17,7 +17,7 @@
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-.stage :is(.status, .homebar, .tabbar, .nav, .toolbox, .alert-dialog, .sheet__panel, .menu__group, .menu__cancel, .item-card, .list--boxed, .bubble) {
+.stage :is(.status, .homebar, .nav, .toolbox, .alert-dialog, .sheet__panel, .menu__group, .menu__cancel, .item-card, .list--boxed, .bubble) {
   background: var(--color-surface-default);
   color: var(--color-text-primary);
   box-shadow: none;
@@ -27,7 +27,7 @@
 .stage :is(.status, .nav, .card-foot, .list__row, .tb-grip) {
   border-bottom: var(--line-w1) solid var(--line-1);
 }
-.stage :is(.tabbar, .sheet__panel) {
+.stage .sheet__panel {
   border-top: var(--line-w1) solid var(--color-border-subtle);
 }
 .stage :is(.tools.toolbox, .alert-dialog, .item-card, .bubble) {
@@ -36,19 +36,10 @@
 .stage .bubble {
   border-inline-start: var(--line-w2) solid var(--color-action-primary);
 }
-.stage .tabbar .pillbar::before,
-.stage .tabbar .pillbar::after {
-  background: none;
-  box-shadow: none;
-  backdrop-filter: none;
-}
 .stage .btn:not(.btn--secondary):not(:disabled) {
   background: var(--color-action-primary);
   color: var(--color-text-on-action);
   box-shadow: none;
-}
-.stage .tabbar .pillbar__item[aria-selected="true"] {
-  color: var(--color-text-primary);
 }
 .stage .homebar .home { background: var(--color-text-primary); }
 
@@ -146,56 +137,7 @@
   padding-bottom: var(--space-16);
 }
 
-.stage .tabbar {
-  left: var(--space-16);
-  right: var(--space-16);
-  padding: var(--space-8);
-  gap: var(--space-8);
-  border: var(--line-w1) solid var(--line-1);
-  border-radius: var(--size-tab);
-  background: color-mix(in srgb, var(--color-surface-overlay) 82%, transparent);
-  -webkit-backdrop-filter: blur(var(--space-16));
-  backdrop-filter: blur(var(--space-16));
-  box-shadow: 0 var(--space-edge) var(--space-8) color-mix(in srgb, var(--color-text-primary) 8%, transparent);
-}
-.stage[data-tab="home"] .tabbar {
-  --font-text: "DM Mono", var(--font-system);
-  --line-1: color-mix(in srgb, var(--color-border-subtle) 52%, transparent);
-}
-.stage .tabbar .pillbar__thumb,
-.stage .tabbar .pillbar__item::before { display: none; }
-.stage .tabbar .pillbar__item {
-  border-radius: var(--size-target);
-  font-family: var(--font-text);
-  font-size: var(--type-micro);
-  letter-spacing: normal;
-  color: var(--color-text-secondary);
-}
-.stage .tabbar .pillbar__item[aria-selected="true"] {
-  background: var(--color-violet-700);
-  color: var(--color-neutral-0);
-  font-weight: 600;
-}
-.stage .tabbar .tab-add {
-  border-radius: 50%;
-  border: var(--line-w1) solid var(--line-1);
-  background: var(--color-violet-300);
-  color: black;
-  filter: none;
-  clip-path: none;
-  box-shadow: none;
-}
-.stage .tabbar .tab-add:hover { background: var(--color-violet-400); }
-.stage .tabbar .pillbar__item:not([aria-selected="true"]):hover {
-  background: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
-}
-.stage .tabbar :is(.tab-add, .pillbar__item):focus-visible {
-  outline: var(--line-w2) solid var(--color-text-primary);
-  outline-offset: calc(-1 * var(--line-w2));
-}
 .stage:is([data-tab="me"], [data-tab="memory"]) .page-scrim { display: none; }
-
-.stage .tabbar .pillbar__item:hover .pillbar__label { text-decoration: none; }
 
 .stage .memory {
   background: var(--color-surface-default);
@@ -274,16 +216,6 @@
   border: 0;
   font-variant-numeric: tabular-nums;
 }
-.stage .tabbar .tab-add > .glyph { display: none; }
-.stage .tabbar .tab-add::after {
-  content: "";
-  width: var(--line-w2);
-  height: var(--line-w2);
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: -7px 0, -3.5px 0, 3.5px 0, 7px 0, 0 -7px, 0 -3.5px, 0 3.5px, 0 7px;
-}
-
 /* The tools sheet shares the profile palette across all three tabs. */
 #tools-popup {
   --font-text: "DM Mono", var(--font-system);
