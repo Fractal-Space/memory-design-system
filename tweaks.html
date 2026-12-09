@@ -81,6 +81,10 @@ button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline
         <span class="tweaks-rail__glyph glyph" data-icon="gallery-thumbnails" aria-hidden="true"></span>
         <span class="tweaks-rail__label">House</span>
       </button>
+      <button type="button" class="tweaks-rail__item" role="tab" data-view="industrial" aria-label="House-简约UI版" aria-selected="false" aria-controls="view-industrial">
+        <span class="tweaks-rail__glyph glyph" data-icon="grid" aria-hidden="true"></span>
+        <span class="tweaks-rail__label">House-简约UI版</span>
+      </button>
       <button type="button" class="tweaks-rail__item" role="tab" data-view="theme" aria-selected="false" aria-controls="view-theme">
         <span class="tweaks-rail__glyph glyph" data-icon="moon" aria-hidden="true"></span>
         <span class="tweaks-rail__label">Theme</span>
@@ -100,7 +104,11 @@ button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline
 
   <main class="tweaks-stage">
     <section class="tweak-view" id="view-house" role="tabpanel" aria-label="House board with palette tweaks">
-      <iframe src="house-ui.html" title="Memory House board with its right-side palette tweaks" loading="lazy"></iframe>
+      <iframe src="house-app.html" title="Memory House board with its right-side palette tweaks" loading="lazy"></iframe>
+    </section>
+
+    <section class="tweak-view" id="view-industrial" role="tabpanel" aria-label="House-简约UI版预览" hidden>
+      <iframe src="house-app.html?tweak=industrial" title="House-简约UI版" loading="lazy"></iframe>
     </section>
 
     <section class="tweak-view" id="view-theme" role="tabpanel" aria-label="Theme preview" hidden>
@@ -168,7 +176,7 @@ button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline
 
   /* 初始视图：URL hash 直达，默认 house */
   const initial=location.hash.replace('#','');
-  showView(views[initial]?initial:'house');
+
 
   /* ---- Theme 状态机：只写本页 :root，不落 tokens.css ---- */
   const root=document.documentElement;
@@ -254,6 +262,7 @@ button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline
   });
 
   paint();
+  showView(views[initial]?initial:'house');
 })();
 </script>
 </body>

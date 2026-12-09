@@ -306,6 +306,20 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .stage:not([data-tab="home"]) .curtain-hit{pointer-events:none}
 
 </style>
+<script>
+if (new URLSearchParams(location.search).get('tweak') === 'industrial') {
+  document.documentElement.dataset.houseTweak = 'industrial';
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelector('.stage').dataset.theme = 'minimal';
+    document.querySelector('.tabbar').dataset.variant = 'minimal';
+    document.querySelector('.me__foot').textContent = '© fractal team';
+  });
+  const skin = document.createElement('link');
+  skin.rel = 'stylesheet';
+  skin.href = 'design-system/tweaks/industrial.css';
+  document.head.append(skin);
+}
+</script>
 </head>
 <body>
 <main class="stage">
@@ -688,9 +702,11 @@ const pal32=new Uint32Array(HEX.length);
    索引数据（base / fr）不动，所以换模式只换颜色，不重画。 */
 const qMode=new URLSearchParams(location.search).get('mode');
 if (new URLSearchParams(location.search).get('scene')==='ref') document.body.classList.add('is-scene-ref');
+const industrialMode=document.documentElement.dataset.houseTweak==='industrial';
+const modeStorageKey=industrialMode?'mh-industrial-mode':'mh-mode';
 let savedMode=null;
-try{savedMode=localStorage.getItem('mh-mode')}catch(e){}
-const MODE=qMode||savedMode||'night';
+try{savedMode=localStorage.getItem(modeStorageKey)}catch(e){}
+const MODE=[qMode,savedMode].find(mode=>mode==='day'||mode==='night')||(industrialMode?'day':'night');
 document.documentElement.dataset.mode=MODE;
 /* 载入时的模式；运行时以 dataset 为准，切模式要能重画底图 */
 const MODE_START=MODE==='day';
@@ -1937,7 +1953,7 @@ function syncModeBtn(){
 }
 function setMode(m){
   document.documentElement.dataset.mode=m;
-  try{localStorage.setItem('mh-mode',m)}catch(e){}
+  try{localStorage.setItem(modeStorageKey,m)}catch(e){}
   syncModeBtn();
   document.querySelector('meta[name="theme-color"]').content=
     getComputedStyle(document.documentElement).getPropertyValue('--palette-k').trim();

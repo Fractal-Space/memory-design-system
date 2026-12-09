@@ -42,4 +42,4 @@
 
 ## 页面临时挂载
 
-`house-ui.html` 加了 `?scene=ref` 开关：打开 `assets/illustration/illustration_definition.png` 覆盖画面层（`z-index:1`，`375×600` 1:1 无缩放，底 `#404B92` 延展 212 逻辑），`#scene` / `#air` 隐藏。不带参数时渲染与改动前 **pixdiff pixels=0**（与 `archive/v1/memory_house_base.html` 同参数比对，全屏 305312 像素 0 差异）。
+`house-app.html` 加了 `?scene=ref` 开关：打开 `assets/illustration/illustration_definition.png` 覆盖画面层（`z-index:1`，`375×600` 1:1 无缩放，底 `#404B92` 延展 212 逻辑），`#scene` / `#air` 隐藏。不带参数时渲染与改动前 **pixdiff pixels=0**（与 `archive/v1/memory_house_base.html` 同参数比对，全屏 305312 像素 0 差异）。

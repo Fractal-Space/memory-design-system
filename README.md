@@ -30,8 +30,8 @@ roomful/
 │   ├── fonts/           woff2 + OFL
 │   └── spec/            设计规范与 AI 指引
 ├── storybook-ui.html    文档站 v2
-├── house-ui.html        主屏 v2
-├── tweaks.html          三合一工作台：House palette / Theme / Legacy
+├── tweaks.html        House 工作台入口
+├── house-app.html       工作台内的原版与简约 UI 主屏
 ├── portrait.js          主屏角色调度（v2 在跑）
 ├── icons/pixelarticons/ 图标源 SVG（MIT）
 ├── tools/               检查、构建、截图、播报脚本
@@ -76,7 +76,7 @@ node tools/changelog.mjs "改了什么"       # 文件 hash diff + 门禁结果�
 | 规范 | `DESIGN-UI.md` → `design-system/spec/design-spec.md`、`TYPE-RULES.md`、`COLLAB.md` | 规范所有者 | 永久，只增订 |
 | 唯一值 | `design-system/tokens.css`、`design-system/components.css` | 单写者 | 永久 |
 | 图标 | `design-system/icons.js` | 生成物，跑 `build-icons` | 永久 |
-| 交付页 | `storybook-ui.html` ← Storybook；`house-ui.html` ← Room html | 两位执行者（设计只派活） | 永久 |
+| 交付页 | `storybook-ui.html` ← Storybook；`house-app.html` ← Room html | 两位执行者（设计只派活） | 永久 |
 | 施工单 | `notes/house.md`、`notes/storybook.md` | PM | 一个版本周期，验收即删 |
 | 过程 | `docs/`、`daily/` | 所有人 | 永久，按天/按任务分文件 |
 | 证据 | `preview/` | 执行线 | 每轮留最终一张，作废进 `archive/` |
@@ -86,14 +86,13 @@ node tools/changelog.mjs "改了什么"       # 文件 hash diff + 门禁结果�
 - 源码仓：`https://github.com/Fractal-Space/memory-design-system`
 - 线上入口：`https://fractal-space.github.io/memory-design-system/`
 - Storybook：`https://fractal-space.github.io/memory-design-system/storybook-ui.html`
-- House：`https://fractal-space.github.io/memory-design-system/house-ui.html`
-- Tweaks：`https://fractal-space.github.io/memory-design-system/tweaks.html`
+- House：`https://fractal-space.github.io/memory-design-system/tweaks.html`
 - `main` 放源码；线上由 `gh-pages` 分支发布。改完源码后需要重新生成并推 `gh-pages`，Pages 不会自动跟进 `main`。
 - `preview/` 与 `reference/` 是本地工作资料，已在 `.gitignore` 排除；截图与来源图不随仓库发布。
 - `design-system/` 可单独作为外部引用包；`archive/site-2026-11-30/` 只保留旧站归档。
 
 ## 已知边界
 
-- 房间插画是外部资产，`house-ui.html` 的 `ART` 表冻结画面色板，和 UI token 互不影响。
+- 房间插画是外部资产，`house-app.html` 的 `ART` 表冻结画面色板，和 UI token 互不影响。
 - `archive/v1/` 是冻结旧稿，引用旧路径；不跟随当前 `design-system/` 更新，动前先看 `docs/process/ARCHIVE.md`。
 - Git 仓库的版本记录以提交为准；`daily/` 继续记录每天施工与变更。

@@ -1,11 +1,11 @@
 > **外部 APP 先读 `spec/ui-contract.md`**；本文件是本项目完整内部规范，含 Storybook / House 页面细节，外部 APP 只把它当参考。
 >
-> **本文件管什么**：`storybook-ui.html` / `house-ui.html` 的**外壳**（标题、字体、色板、图标、材质、验收）。画面与插画不在这里；材质数值与用法见 `spec/material-spec.md`；v1 组件历史口径不在本包，不作 v2 依据。
+> **本文件管什么**：`storybook-ui.html` / `tweaks.html` 的**外壳**（标题、字体、色板、图标、材质、验收）。画面与插画不在这里；材质数值与用法见 `spec/material-spec.md`；v1 组件历史口径不在本包，不作 v2 依据。
 
 # DESIGN-UI.md — App 外壳规范（v2）
 
-适用范围：`storybook-ui.html` / `house-ui.html` 里「画面以外」的一切——导航、卡片、标签栏、控件、文字。
-**不适用**：房间插画。插画是外部资产，色板在 `house-ui.html` 内的 `ART` 冻结表，本文件不定义它的一根线。
+适用范围：`storybook-ui.html` / `tweaks.html` 里「画面以外」的一切——导航、卡片、标签栏、控件、文字。
+**不适用**：房间插画。插画是外部资产，色板在 `house-app.html` 内的 `ART` 冻结表，本文件不定义它的一根线。
 
 **状态**：v2 现行规范；最后核对 2026-11-30。本文只写“应该是什么”，实现现状与已知偏差见 §7.4 / §9。
 **唯一来源**：字号 / 语义色 / 线色 / 切角 / 动效 token 在 `design-system/tokens.css`；材质数值与用法在 `spec/material-spec.md`；图标在 `design-system/icons.js`；组件样式在 `design-system/components.css`。本文不复制这些数值的第二份。
@@ -151,7 +151,7 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 
 ### 3.5 插画色板 tweaks（调试态，不进正式界面）
 
-**定位**：开发 / 预览态调试台，只服务房间原型 `house-ui.html`；不进产品界面，不承担用户可感知的设置。第一版只做插画 ART 20 键调色，不做精灵参数、角色行为、调试 overlay。
+**定位**：开发 / 预览态调试台，只服务房间原型 `house-app.html`；不进产品界面，不承担用户可感知的设置。第一版只做插画 ART 20 键调色，不做精灵参数、角色行为、调试 overlay。
 
 **资产分层（与外壳 token 互不耦合）**
 
@@ -159,7 +159,7 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 | --- | --- | --- |
 | `ART` | 冻结基线，只读 | 20 键夜昼 hex；帧数据存键名索引，消费方是 canvas `pal32` |
 | `ART_OVERRIDE` | 运行时覆盖表（内存） | picker / hex 写回；改值触发现有 `recolor()` 重算 `pal32`，帧索引不动；Reset 清对应键 |
-| `PALETTE_PRESETS` | 预设表 | `baseline` + 15 套，共 16 套；完整 id 与夜昼 20 键值以 `house-ui.html` 的 `PALETTE_PRESETS` 为准。代表套：`morandi`（灰粉/灰蓝/灰绿/灰米/灰紫，中性偏暖）、`monet`（雾蓝绿/薰衣草/灰青，冷中带暖）、`dusk`（暖棕/赤陶/砖红/暮紫，温馨傍晚）、`forest`（松绿/苔藓/雾青/月光银，沉静自然）、`rose`（藕粉/莓紫/烟粉/奶咖，柔媚暖粉）、`ocean`（深海蓝/湖蓝/薄荷/月白，清冷水系）、`peach`（蜜桃/珊瑚/奶杏/暖棕，暖调粉橘）、`slate`（石板蓝灰/雾银/冷灰，中性灰蓝） |
+| `PALETTE_PRESETS` | 预设表 | `baseline` + 15 套，共 16 套；完整 id 与夜昼 20 键值以 `house-app.html` 的 `PALETTE_PRESETS` 为准。代表套：`morandi`（灰粉/灰蓝/灰绿/灰米/灰紫，中性偏暖）、`monet`（雾蓝绿/薰衣草/灰青，冷中带暖）、`dusk`（暖棕/赤陶/砖红/暮紫，温馨傍晚）、`forest`（松绿/苔藓/雾青/月光银，沉静自然）、`rose`（藕粉/莓紫/烟粉/奶咖，柔媚暖粉）、`ocean`（深海蓝/湖蓝/薄荷/月白，清冷水系）、`peach`（蜜桃/珊瑚/奶杏/暖棕，暖调粉橘）、`slate`（石板蓝灰/雾银/冷灰，中性灰蓝） |
 | `PALETTE_GROUPS` | 展示配置 | 6 组归属 + 每键语义标注，不参与取色 |
 
 取值链：**override → preset → ART 基线**。
@@ -604,13 +604,13 @@ L1 只留四档时间、一条 UI 曲线，外加一条只给插画逐格用的�
 - `storybook-ui.html` 顶栏 Navigation：无章节号；`box` / `grid` 图标；当前章 `7%` 主色底；单条 `nav-ink` 指示条 `200ms` 平移/改宽，语言切换与字体加载后重算。
 - `storybook-ui.html` Preview：`previewIn` / `contextIn` 统一 `--motion-state` 200；TOC 当前项同步 200。
 - `storybook-ui.html` 工作台三栏只在 **≥1360** 启用：`200px / minmax(0,1fr) / 424px`，gap `24`，最大宽 `1600`；卡片 `padding:32`、bento `gap:24`。旧的 `224 / 1fr / 570` 与 `1440` 上限已废，不得回流。
-- `house-ui.html` 无 CSS transition；房间动效不在本包；本节时长只约束 APP/UI。
+- `tweaks.html` 无 CSS transition；房间动效不在本包；本节时长只约束 APP/UI。
 
 ## 8. 顶部导航（2026-11-28 定）
 
 - **单行 sticky 顶栏**：高 56（≤1020 为 52），`top:0`，不占侧栏，不再是左侧固定栏。结构固定为 `brand / 章节 tab / version / language pill / Export（内含 info） / Open room`；当前章节只有 **Foundations / Components** 两章，第 3 章若补，沿用同一 tab 模型，不改高度。
 - **动作层级**：`Open room` 是唯一 primary；`Export` 为 secondary；语言切换用中性选中块，不抢主色。hover / focus Export 按钮时显示导入步骤。
-- **Open room 行为**：不跳新页，从右侧滑入应用抽屉，内嵌 `house-ui.html`；抽屉宽 = 376 画布 + 32×2 gutter，抽屉条 32 高，标题左 32、close 右 8，≤560 标题左 8。点关闭 / 点遮罩 / Esc 收起；顶栏与 hero 的 Open room 均触发同一抽屉。
+- **Open room 行为**：不跳新页，从右侧滑入应用抽屉，内嵌 `tweaks.html`；抽屉宽 = 376 画布 + 32×2 gutter，抽屉条 32 高，标题左 32、close 右 8，≤560 标题左 8。点关闭 / 点遮罩 / Esc 收起；顶栏与 hero 的 Open room 均触发同一抽屉。
 - **不做二级导航**：章节下不再常驻 section rail，也不放 dropdown。章节 tab 直接滚到章节起点；section 层级靠页面内卡片标题承担。必要时才另做“点开再关闭”的菜单，默认不做。
 - **当前章节**：tab 用 `aria-current="page"` 标当前章，底部 2px action 下划线；滚动时按各 section 的 `top` 切换，不按点击锁定。
 - **颜色**：顶栏 `surface-overlay 78% + chrome-surround`，底边 `border-subtle 52%`；当前 tab 用 `action-primary`。卡片 `--card-bg: surface-default`，hover `surface-overlay`；Night `#181222`，Day `neutral-50`，不再用暖白混色。
@@ -634,3 +634,13 @@ L1 只留四档时间、一条 UI 曲线，外加一条只给插画逐格用的�
 | 2026-11-30 | v2.1 | 补速查表与目录；修正标签块为 1 步切角（不再写 999px）；图标清单按注册表改为 28 个、页面在用 23 个；补 `4.0.3` 编号；`--line-3` 明确卡片默认无外框；工作台三栏改回 `200 / 1fr / 424`（≥1360、max 1600）；导航当前两章与 `Open room` 口径；补当前验收基线 |
 | 2026-11-29 | v2.0 | Button 两级、线单一规范、Tab 三级、Toggle、Badge、角部台阶、动效槽位与工作台入场 |
 | 2026-11-28 | — | 标题大小写、字体 3 层 / 7 档 / 8 角色、颜色 49 阶 / 21 键、顶部导航 v2 |
+
+## 简约主题（评审候选）
+
+评审问题：这套简约外观是否应该成为第二种可选主题？Storybook 顶部的「原版设计系统」与「简约设计系统」使用相同的 Foundations 和 Components 目录。进入「风格对比」可并排比较底栏、切换标签和昼夜配色。
+
+在局部容器上设置 `data-theme="minimal"`，使用 tokens.css 中的语义色。默认浅色采用暖白表面、墨色正文与灰色次要文字。根节点设置 `data-mode="night"` 后，表面转为石墨色，正文转为近白，操作与用量读数使用浅紫。组件读取 surface、text、action 和 border 角色。
+
+身份名与分组标题使用 Doto，分别取 heading（20px）与 heading-s（18px）。列表、导航与账户读数使用 DM Mono，操作正文取 UI（14px），标签、状态与右侧读数取 micro（12px）。设备状态栏沿用系统字族。
+
+底栏复用现有 tabbar、pillbar 与键盘交互，在 nav 上添加 `data-variant="minimal"`。半透明胶囊内，选中项使用深紫底、近白图文，悬停以底色反馈，键盘焦点显示内描边。添加按钮使用淡紫底和居中的九点黑色加号。

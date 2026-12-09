@@ -4,6 +4,7 @@
 */
 (function () {
   'use strict';
+  if (document.documentElement.dataset.catalog === 'minimal') return;
 
   const COMPONENTS = [
     {key:'icon', card:'icons', title:'Icon', kind:'atom', source:'#icon-row > figure', variant:'default', states:['default'], behavior:['Inline SVG glyph; color comes from the text token, never a fixed fill.'], js:null, events:[], aria:['Decorative glyph is aria-hidden; labelled glyph carries aria-label.']},

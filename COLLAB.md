@@ -20,7 +20,7 @@
 | --- | --- | --- |
 | 规范（只读给执行线） | `DESIGN.md`、`DESIGN-UI.md`、`TYPE-RULES.md`、`COLLAB.md` | 规范所有者 |
 | 唯一值来源 | `design-system/tokens.css`、`design-system/components.css` | 只允许一条线在同一时间改 |
-| 交付页 | `storybook-ui.html` ← Storybook（Designer Storybook 派活）<br>`house-ui.html` ← Room html（Designer Room 派活） | 执行者只改自己那页；设计只派活，不直接改 |
+| 交付页 | `storybook-ui.html` ← Storybook（Designer Storybook 派活）<br>`tweaks.html` ← Room html（Designer Room 派活） | 执行者只改自己那页；设计只派活，不直接改 |
 | 图标 | `design-system/icons.js`（生成物）、`icons/pixelarticons/` | 只改源 SVG 后跑 `node tools/build-icons.mjs`，不手改生成物 |
 | 检查 | `tools/check*.mjs`、`tools/preflight.mjs` | 只读检查；判据变更必须同一次改 `DESIGN.md` / `DESIGN-UI.md` |
 | 播报 | `daily/YYYY-MM-DD.md` | 所有改动方都必须写；这是唯一播报口 |
@@ -64,7 +64,7 @@ node tools/changelog.mjs "一句话说明改了什么"
 改了什么：<文件>，<一句话>
 影响：<页面/组件/token>
 门禁：preflight 7/7 PASS，check-ui 0 error
-指纹：design-system/tokens.css@xxxx  design-system/components.css@xxxx  design-system/icons.js@xxxx  storybook-ui.html@xxxx  house-ui.html@xxxx
+指纹：design-system/tokens.css@xxxx  design-system/components.css@xxxx  design-system/icons.js@xxxx  storybook-ui.html@xxxx  tweaks.html@xxxx
 未做/待决：<无 或 列表>
 ```
 

@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SNAP = path.join(ROOT, '.patrol/last.json');
 const CHECKS = ['check', 'check-house', 'check-fonts', 'check-doc', 'check-ui', 'check-contrast','check-conformance'];
-const WATCH = ['archive/v1/storybook.html', 'archive/v1/memory_house_base.html', 'storybook-ui.html', 'house-ui.html', 'tokens.css', 'components.css', 'notes/house.md', 'notes/storybook.md', 'tokens-ui.css', 'components-ui.css', 'TYPE-RULES.md'];
+const WATCH = ['archive/v1/storybook.html', 'archive/v1/memory_house_base.html', 'storybook-ui.html', 'tweaks.html', 'house-app.html', 'tokens.css', 'components.css', 'notes/house.md', 'notes/storybook.md', 'tokens-ui.css', 'components-ui.css', 'TYPE-RULES.md'];
 
 const run = (args) => {
   try { return execFileSync('node', args, { cwd: ROOT, encoding: 'utf8' }); }
