@@ -624,6 +624,34 @@ const PALETTE_GROUPS=[
 ];
 let PALETTE_ACTIVE='baseline';
 
+/* 简约版的空间色与物件共用色位分开，切换主题时无需重建场景。 */
+const SPACE_PRESETS={
+  memphis:{name:'孟菲斯 · 经典蓝紫（默认）',wall:'#746BF2',floor:'#352EB7',trim:'#BA733A',frame:'#0D1762',sky:'#539AF5',accent:'#F6B512'},
+  vintage:{name:'复古自然 · 苔绿暖陶',wall:'#31776C',floor:'#204E48',trim:'#B68C58',frame:'#102E2B',sky:'#8CBEB6',accent:'#F0C56A'},
+  dusk:{name:'暮色现代 · 暮紫雾蓝',wall:'#654660',floor:'#412D48',trim:'#BF8263',frame:'#281A32',sky:'#C199BE',accent:'#81AEC3'},
+  digital:{name:'千禧数码 · 冰青电紫',wall:'#9CEBFA',floor:'#DDEAE6',trim:'#9366EE',frame:'#12232B',sky:'#FCFFFF',accent:'#A9ED19'},
+  scandinavian:{name:'斯堪的纳维亚 · 北欧日光',wall:'#F6F3E8',floor:'#E0D4BF',trim:'#9C765C',frame:'#4E2B20',sky:'#8298B0',accent:'#F5DE91'},
+  matisse:{name:'马蒂斯灵感 · 薄荷珊瑚',wall:'#DFF0DA',floor:'#F7F3EA',trim:'#EEA39A',frame:'#22291E',sky:'#C6AFF0',accent:'#AEEAB1'},
+  bauhaus:{name:'包豪斯 · 红黄蓝',wall:'#0976BF',floor:'#F6F9F6',trim:'#090E0D',frame:'#090E0D',sky:'#F8CB31',accent:'#EA2D1B'}
+};
+/* 模板家具按材质适配。物件素材仍使用自己的 ART 色位，不参与空间换色。 */
+const MATERIAL_PRESETS={
+  memphis:{frame:'#24274F',wood:'#B77A51',light:'#E5B680',back:'#242977',shelf:'#F3CA55',cushion:'#E3537C',cushionEdge:'#AE365F',contact:'#221F72'},
+  vintage:{frame:'#40302A',wood:'#98634C',light:'#C89370',back:'#41433B',shelf:'#BC8B65',cushion:'#D98A70',cushionEdge:'#A85745',contact:'#163B36'},
+  dusk:{frame:'#272632',wood:'#746477',light:'#AD98A4',back:'#342C40',shelf:'#A997B0',cushion:'#7FA8BC',cushionEdge:'#506E83',contact:'#302037'},
+  digital:{frame:'#253445',wood:'#667A8D',light:'#C3D5DD',back:'#334658',shelf:'#A8D7DD',cushion:'#9A70EC',cushionEdge:'#6243A7',contact:'#A1B7B3'},
+  scandinavian:{frame:'#57463A',wood:'#A38265',light:'#D5B799',back:'#716352',shelf:'#C2A383',cushion:'#BF826E',cushionEdge:'#976350',contact:'#B5A58D'},
+  matisse:{frame:'#394338',wood:'#867C68',light:'#C7B59D',back:'#4D5446',shelf:'#B9A5D5',cushion:'#DB8F85',cushionEdge:'#AD635E',contact:'#C7BAAB'},
+  bauhaus:{frame:'#181E20',wood:'#B79E75',light:'#F0E6CE',back:'#30424A',shelf:'#F8CB31',cushion:'#E94735',cushionEdge:'#9E2B22',contact:'#A9B0AA'}
+};
+const DEFAULT_SPACE='memphis';
+let activeMaterials=null;
+let activeSpace=DEFAULT_SPACE;
+const RUG_COLORS={rug:'#508866',rugEdge:'#161C18',rugMotif:'#B4D3A4'};
+const SPACE_ROLES=['wall','floor','floorLight','floorSeam','trim','frame','sky','accent',...Object.keys(RUG_COLORS)];
+const SPACE_SLOTS=Object.fromEntries(SPACE_ROLES.map((role,i)=>[role,ARTKEYS.length+i]));
+const MATERIAL_SLOTS=Object.fromEntries(Object.keys(MATERIAL_PRESETS.memphis).map((role,i)=>[role,ARTKEYS.length+SPACE_ROLES.length+i]));
+
 function presetHex(mode,ch){
   const p=PALETTE_PRESETS[PALETTE_ACTIVE];
   return p && p[mode] ? p[mode][ch] : undefined;
@@ -668,7 +696,10 @@ const HEX=[...ARTKEYS].map(artHex);
 const CH={K:0,n:1,N:2,m:3,W:4,r:5,S:6,s:7,A:8,a:9,C:10,c:11,M:12,g:13,B:14,b:15,P:16,p:17,Y:18,q:19};
 /* 每族一条单调链，受光只升一档。C 是木的亮端，再升没有下一阶——
    旧表把 C 升成 a（亮木变暗金），等于受光反而变暗，已删。 */
-const LIT=HEX.map((_,i)=>i);
+const LIT=Array.from({length:HEX.length+SPACE_ROLES.length+Object.keys(MATERIAL_SLOTS).length},(_,i)=>i);
+LIT[SPACE_SLOTS.floor]=SPACE_SLOTS.floorLight;
+LIT[MATERIAL_SLOTS.wood]=MATERIAL_SLOTS.light;
+LIT[MATERIAL_SLOTS.cushionEdge]=MATERIAL_SLOTS.cushion;
 Object.entries({K:'n',n:'N',N:'m',m:'q',s:'S',S:'W',a:'A',A:'Y',c:'C',g:'M',b:'B',p:'P',r:'p'}).forEach(([a,b])=>LIT[CH[a]]=CH[b]);
 const hex2rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 function hex2hsl(hex){
@@ -697,7 +728,7 @@ function readLuma(){
     return 0.2126*r+0.7152*g+0.0722*b;
   });
 }
-const pal32=new Uint32Array(HEX.length);
+const pal32=new Uint32Array(LIT.length);
 /* 画面调色板随 data-mode 切到 ART 的昼值；只重算 pal32，不动索引。
    索引数据（base / fr）不动，所以换模式只换颜色，不重画。 */
 const qMode=new URLSearchParams(location.search).get('mode');
@@ -719,6 +750,20 @@ function recolor(){
     const c=hex2rgb(artHex(ch));
     pal32[i]=(255<<24)|(c[2]<<16)|(c[1]<<8)|c[0];
   });
+  if(industrialMode){
+    const space=SPACE_PRESETS[activeSpace];
+    activeMaterials=MATERIAL_PRESETS[activeSpace];
+    function writeColor(slot,[r,g,b]){
+      pal32[slot]=(255<<24)|(b<<16)|(g<<8)|r;
+    }
+    for(const [role,hex] of Object.entries({...space,...RUG_COLORS})){
+      if(role!=='name')writeColor(SPACE_SLOTS[role],hex2rgb(hex));
+    }
+    const floor=hex2rgb(space.floor);
+    writeColor(SPACE_SLOTS.floorLight,floor.map(c=>Math.round(c+(255-c)*0.08)));
+    writeColor(SPACE_SLOTS.floorSeam,floor.map(c=>Math.round(c*0.91)));
+    for(const [role,hex] of Object.entries(activeMaterials??{}))writeColor(MATERIAL_SLOTS[role],hex2rgb(hex));
+  }
   readLuma();
 }
 recolor();
@@ -736,6 +781,8 @@ addEventListener('message',event=>{
 const base=new Uint8Array(W*H),fr=new Uint8Array(W*H);
 let OX=0,OY=0;
 const ci=k=>typeof k==='number'?k:CH[k];
+const spaceSlot=(role,original)=>industrialMode?SPACE_SLOTS[role]:original;
+const materialSlot=(role,original)=>activeMaterials?MATERIAL_SLOTS[role]:original;
 function px(b,x,y,k){x+=OX;y+=OY;if(x>=0&&y>=0&&x<W&&y<H)b[y*W+x]=ci(k)}
 function rect(b,x,y,w,h,k){for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(b,x+i,y+j,k)}
 function spr(b,x,y,rows,map){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch!=='.'&&ch!==' ')px(b,x+i,y+j,map&&map[ch]!==undefined?map[ch]:ch)}})}
@@ -763,27 +810,27 @@ function drawBase(t){
   OX=0;OY=0;const b=base;
 
   /* 墙顶：一道压顶线，不再是抬头看的天花板 */
-  rect(b,0,0,W,6,'n');
-  rect(b,0,5,W,1,'K');
+  rect(b,0,0,W,6,spaceSlot('wall','n'));
+  rect(b,0,5,W,1,spaceSlot('frame','K'));
 
   /* 墙：整片纯 N，不撒任何点阵。墙一直落到踢脚板——
      中间那条 34 行的深色带才是这房间读起来死板的最大来源。 */
-  rect(b,0,6,W,230,'N');
+  rect(b,0,6,W,230,spaceSlot('wall','N'));
   /* 顶光只写一条硬沿：墙面任何点阵密度放大后都读成一层网布，一概不上 */
-  rect(b,0,6,W,3,'m');
-  rect(b,0,235,W,1,'s');
+  rect(b,0,6,W,3,spaceSlot('wall','m'));
+  rect(b,0,235,W,1,spaceSlot('wall','s'));
 
   /* R75 G2：墙地交界改成 4px 木踢脚 + 1px 墨底线。
      原来 12 行灰紫板在 2× 下是一条"墙裙带"，跟木地板不是一个材料；
      现在顶沿压一行暗、板身用木作暗档 a、只留 1 行 A 当受光。 */
-  rect(b,0,236,W,1,'c');
-  rect(b,0,237,W,1,'a');
-  rect(b,0,238,W,2,'c');
-  rect(b,0,240,W,1,'K');
+  rect(b,0,236,W,1,spaceSlot('trim','c'));
+  rect(b,0,237,W,1,spaceSlot('trim','a'));
+  rect(b,0,238,W,2,spaceSlot('trim','c'));
+  rect(b,0,240,W,1,spaceSlot('frame','K'));
 
   /* 地板：从 241 起（比原来高 7 行），宽板、板口带一道亮边，木纹用短线不用网点 */
-  rect(b,0,241,W,H-241,'n');
-  rect(b,0,241,W,1,'s');
+  rect(b,0,241,W,H-241,spaceSlot('floor','n'));
+  rect(b,0,241,W,1,spaceSlot('floorSeam','s'));
   /* R75 G2：板缝不用通高竖线（会读成方格纸），改成每 8 格一枚 1px 短纹：
      位置按哈希跳开，长度 4–7 格，亮纹 N 压在地板上当木口反光，只在地面段。 */
   /* 地板随机竖纹撤掉：每 8 格一枚、位置按哈希跳开的 1px 短纹，在 2× 屏上就是一层
@@ -815,21 +862,21 @@ function drawBase(t){
     /* R77 收口：缝回到"材质有序纹理"——整条 1px 线，色只用 s（比地板 n 低一阶），
        不是黑点、也不是 26 格一段的虚线；三条线横贯，读成板口而不是撒盐。
        原来每条缝上那 3 道随机 7–12px 短划（gx/gy 哈希跳位）是"碎屑"，与 @R76 同类，删。 */
-    rect(b,0,y,W,1,'s');
+    rect(b,0,y,W,1,spaceSlot('floorSeam','s'));
     /* 只留这条 1px 线：再补一行 N 抖光，就又变成一条横贯的虚线（点预算里没有这一项）。 */
   });
 
   /* 窗：木框、月牙、城市、窗台和窗台植物 */
   const wx=14,wy=50,ww=64,wh=78;
-  rect(b,wx-6,wy+wh,ww+12,3,'s');rect(b,wx-6,wy+wh,ww+12,1,'S');   /* R37 B1：窗台也归紫灰 */
-  rect(b,wx-5,wy-3,ww+10,wh+3,'s');
-  rect(b,wx-3,wy-2,ww+6,wh+2,'S');
+  rect(b,wx-6,wy+wh,ww+12,3,spaceSlot('frame','s'));rect(b,wx-6,wy+wh,ww+12,1,spaceSlot('frame','S'));   /* R37 B1：窗台也归紫灰 */
+  rect(b,wx-5,wy-3,ww+10,wh+3,spaceSlot('frame','s'));
+  rect(b,wx-3,wy-2,ww+6,wh+2,spaceSlot('frame','S'));
   /* 窗框外圈贴暗墙，取灰亮阶 S 收边；K 只留玻璃内腔 */
-  rect(b,wx-1,wy-1,ww+2,wh+1,'S');
+  rect(b,wx-1,wy-1,ww+2,wh+1,spaceSlot('frame','S'));
   if(isDay()){
     /* 昼：天空平铺 B，窗中线上方一行 b 压地平线，远岸 n，屋顶剪影 s；月亮星点不画 */
-    rect(b,wx,wy,ww,wh,'B');
-    rect(b,wx,wy+wh-13,ww,13,'b');   /* 与夜同构：地平线下只留 13 格远岸带 */
+    rect(b,wx,wy,ww,wh,spaceSlot('sky','B'));
+    rect(b,wx,wy+wh-13,ww,13,spaceSlot('frame','b'));   /* 与夜同构：地平线下只留 13 格远岸带 */
     /* 云：每 1.2s 右移 1 格，飘出右边从左侧回场；逐像素裁在玻璃内，不压窗框 */
     const drift=Math.floor(skyNow/1200)%(ww+12);
     [[6,10,5],[27,18,7],[56,13,4]].forEach(([dx,dy,cw])=>{
@@ -841,23 +888,23 @@ function drawBase(t){
       }
     });
     [[0,3],[9,9],[19,5],[27,11],[38,4],[47,10],[57,5]].forEach(([dx,h])=>{
-      rect(b,wx+dx,wy+wh-13-h,9,h,'s');
+      rect(b,wx+dx,wy+wh-13-h,9,h,spaceSlot('frame','s'));
     });
     /* R37 B5：两处塔尖，1px，仍压在 13 行带内 */
-    px(b,wx+9+4,wy+wh-13-9-1,'s');px(b,wx+47+4,wy+wh-13-10-1,'s');
+    px(b,wx+9+4,wy+wh-13-9-1,spaceSlot('frame','s'));px(b,wx+47+4,wy+wh-13-10-1,spaceSlot('frame','s'));
   }else{
-    rect(b,wx,wy,ww,wh,'K');
+    rect(b,wx,wy,ww,wh,spaceSlot('sky','K'));
     /* R75 G5 收口：0.05→0.32 的梯度在 128×156 上仍有约 1880 个点，2× 屏上还是一层网点。
        夜空给纯 K，只留三层内容——月亮 / 星 / 城市带，不再铺任何渐变点。 */
-    rect(b,wx,wy+wh-13,ww,13,'n');
+    rect(b,wx,wy+wh-13,ww,13,spaceSlot('frame','n'));
     /* 城市剪影改用 s（比夜空 K 亮一档、比地面带 n 暗一档）：
        原来用 K 画，和夜空同色，全靠点阵渐变造反差才看得见——点阵一撤楼就消失。
        改 s 后与昼版同构，楼在夜空里立得住，也不需要噪点衬托。 */
     [[0,3],[9,9],[19,5],[27,11],[38,4],[47,10],[57,5]].forEach(([dx,h])=>{
-      rect(b,wx+dx,wy+wh-13-h,9,h,'s');
+      rect(b,wx+dx,wy+wh-13-h,9,h,spaceSlot('frame','s'));
     });
     /* R37 B5：与昼同构的塔尖，1px s */
-    px(b,wx+9+4,wy+wh-13-9-1,'s');px(b,wx+47+4,wy+wh-13-10-1,'s');
+    px(b,wx+9+4,wy+wh-13-9-1,spaceSlot('frame','s'));px(b,wx+47+4,wy+wh-13-10-1,spaceSlot('frame','s'));
     [[24,68],[31,70],[52,66],[65,64]].forEach(([sx,sy])=>px(b,wx+sx,wy+sy,'A'));
     spr(b,wx+48,wy+9,['..YYYY..','.YYYYYY.','YYYYYYYY','YYYAAYYY','YYYYYYYY','.YYYYYY.','..YYYY..'],{});
     /* 星：R75 G5 把星点从 7 颗收到 4 颗、间距拉到 4 格以上，不再跟城市剪影抢读。
@@ -866,13 +913,13 @@ function drawBase(t){
     [[7,8,'q'],[22,14,'q'],[8,34,'W'],[53,29,'W']]
       .forEach(([sx,sy,k],i)=>{
         const lit=i!==(sph%4);
-        px(b,wx+sx,wy+sy,lit?k:(k==='W'?'s':'m'));
+        px(b,wx+sx,wy+sy,lit?k:(k==='W'?spaceSlot('frame','s'):'m'));
       });
   }
-  rect(b,wx+31,wy,2,wh,'C');rect(b,wx,wy+38,ww,2,'C');
-  rect(b,wx+31,wy,1,wh,'a');rect(b,wx,wy+37,ww,1,isDay()?'b':'K');   /* 昼：地平线取 b，夜仍是中框下的 K 压线 */
+  rect(b,wx+31,wy,2,wh,spaceSlot('accent','C'));rect(b,wx,wy+38,ww,2,spaceSlot('accent','C'));
+  rect(b,wx+31,wy,1,wh,spaceSlot('accent','a'));rect(b,wx,wy+37,ww,1,spaceSlot('frame',isDay()?'b':'K'));   /* 昼：地平线取 b，夜仍是中框下的 K 压线 */
   /* R75 G5：窗内那盆 8×8 绿植撤掉——窗里只留月亮 / 星 / 城三层，台面上不再摆东西 */
-  rect(b,wx-9,wy-5,ww+18,2,'s');rect(b,wx-9,wy-5,ww+18,1,'S');
+  rect(b,wx-9,wy-5,ww+18,2,spaceSlot('frame','s'));rect(b,wx-9,wy-5,ww+18,1,spaceSlot('frame','S'));
   /* 窗帘两态：拉开是两侧各 7 列窄帘；合上时两片各 39 列推到中柱，
      褶皱沿用同一套 3 列节奏，靠缝两列压 c 当折影 */
   /* 三态：0 拉开（两片各 7 列在外侧）、1 半合（各 19 列骑在框上）、2 合上（各 31 列只盖玻璃）。
@@ -923,13 +970,13 @@ function drawBase(t){
   rect(b,177,67,6,1,'C');rect(b,177,68,6,4,'c');px(b,179,69,'M');px(b,180,70,'M');
 
   /* 书架：四层，木框 + 深色内腔 + 每层一组书 */
-  rect(b,148,72,36,4,'p');rect(b,148,72,36,1,'P');   /* R37 B2：外框与顶板转紫棕 */
+  rect(b,148,72,36,4,materialSlot('frame','p'));rect(b,148,72,36,1,materialSlot('shelf','P'));   /* R37 B2：外框与顶板转紫棕 */
   /* 这里的 K 是书架内腔（比木作暗两阶），不是描边，保留 */
-  rect(b,150,76,32,136,'K');
-  rect(b,151,78,30,132,'p');                 /* P2b：框内壁 c→p（参考实测 #936995，Δ33；m 差 108） */
-  rect(b,153,80,26,128,'n');
+  rect(b,150,76,32,136,materialSlot('frame','K'));
+  rect(b,151,78,30,132,materialSlot('frame','p'));                 /* P2b：框内壁 c→p（参考实测 #936995，Δ33；m 差 108） */
+  rect(b,153,80,26,128,materialSlot('back','n'));
   /* P2b：层板 C→P + 下沿 r（参考实测 #B787AB / #A87197） */
-  [104,132,160,188].forEach(y=>{rect(b,153,y,26,2,'r');rect(b,153,y,26,1,'P')});
+  [104,132,160,188].forEach(y=>{rect(b,153,y,26,2,materialSlot('wood','r'));rect(b,153,y,26,1,materialSlot('shelf','P'))});
   /* P2：五格只放书与一盆植物。书宽 3–5，每格右侧留 ≥40% 空；色只 P/M/B/r，每格至少一本 P */
   const bookV=(x,sy,w,h,k)=>{
     rect(b,x,sy-h,w,h,k);rect(b,x,sy-h,w,1,LIT[ci(k)]);
@@ -956,25 +1003,25 @@ function drawBase(t){
   /* L5 底格：横放 3 本，各高 3 */
   bookH(156,197,13,'r');bookH(155,201,15,'P');bookH(155,205,14,'B');
   rect(b,171,126,2,6,'C');rect(b,171,124,2,2,'Y');px(b,171,123,'A');
-  rect(b,151,208,30,4,'p');rect(b,151,208,30,1,'r');   /* P2b：底托 c→p（参考实测 #8B5C83，Δ16） */
-  contact(b,151,211,30);                      /* L4 书架底：2 行，宽 28 */
+  rect(b,151,208,30,4,materialSlot('frame','p'));rect(b,151,208,30,1,materialSlot('wood','r'));   /* P2b：底托 c→p（参考实测 #8B5C83，Δ16） */
+  contact(b,151,211,30,materialSlot('frame',SHADOW()));                      /* L4 书架底：2 行，宽 28 */
 
   /* 壁灯不在这里画：灯要跟着 lampOn 换色阶，见 drawLamp */
   /* 主桌：厚台面、围板、四条腿，桌下先落一层软影 */
   /* 桌下软影：落点键跟模式走 */
   /* 桌下软影只有两行：原来 8 行 0.95 密度等于在地板上糊了一条黑带 */
-  for(let y=281;y<284;y++)shade(b,34,y,104,1,SHADOW(),0.62-(y-281)*0.22);
-  rect(b,30,254,112,7,'C');rect(b,30,254,112,1,'C');rect(b,30,260,112,1,'c');   /* R37 B3：台面高光不再用 A */
-  rect(b,30,261,112,6,'c');rect(b,30,266,112,1,'K');
+  for(let y=281;y<284;y++)shade(b,34,y,104,1,materialSlot('contact',SHADOW()),0.62-(y-281)*0.22);
+  rect(b,30,254,112,7,materialSlot('light','C'));rect(b,30,254,112,1,materialSlot('light','C'));rect(b,30,260,112,1,materialSlot('wood','c'));   /* R37 B3：台面高光不再用 A */
+  rect(b,30,261,112,6,materialSlot('wood','c'));rect(b,30,266,112,1,materialSlot('frame','K'));
   /* R37 A7：桌面两只白杯，5×5，杯身 W / 杯口 Y / 杯把 1px S；实测书堆到 x125，故落在 126/131，避开 x138 灯座 */
   [[126,249,0],[129,251,1]].forEach(([cx,cy,h])=>{
     rect(b,cx,cy,3,1,'Y');rect(b,cx,cy+1,3,3,'W');if(h)px(b,cx+3,cy+2,'S');   /* 灯柱实测在 133 起，两只杯只留外侧一只把手 */
   });
-  rect(b,36,267,4,13,'c');rect(b,36,267,1,13,'C');
-  rect(b,138,267,4,13,'c');rect(b,138,267,1,13,'C');
-  const SK=SHADOW();
-  contact(b,36,279,4);contact(b,138,279,4);   /* L4 桌腿：2 行，宽 2 */
-  rect(b,30,280,112,1,SK);rect(b,32,281,108,1,'n');
+  rect(b,36,267,4,13,materialSlot('wood','c'));rect(b,36,267,1,13,materialSlot('light','C'));
+  rect(b,138,267,4,13,materialSlot('wood','c'));rect(b,138,267,1,13,materialSlot('light','C'));
+  const SK=materialSlot('contact',SHADOW());
+  contact(b,36,279,4,SK);contact(b,138,279,4,SK);   /* L4 桌腿：2 行，宽 2 */
+  rect(b,30,280,112,1,SK);rect(b,32,281,108,1,materialSlot('contact','n'));
 
   /* 书跟着灯降阶，见 drawBook */
   /* 台灯体也跟着自己的开关降阶，见 drawDeskLamp；光锥同理见 conePix */
@@ -985,18 +1032,18 @@ function drawBase(t){
 
   /* 地毯：矩形，与可走区 x 18–166 对齐，厚度靠前沿 */
   const RX0=18,RX1=166,RY0=300,RY1=368;
-  rect(b,RX0,RY0,RX1-RX0+1,RY1-RY0,'r');
-  dith(b,RX0,RY0-1,RX1-RX0+1,1,'n',SHADOW(),0.55);   /* 毯上沿不再是一条实黑，五成点就够交代它压着地 */
-  rect(b,RX0+1,RY0,RX1-RX0-1,1,'A');
-  rect(b,RX0,RY1-2,RX1-RX0+1,2,'p');
-  rect(b,RX0,RY1-1,RX1-RX0+1,1,'a');
+  rect(b,RX0,RY0,RX1-RX0+1,RY1-RY0,spaceSlot('rug','r'));
+  dith(b,RX0,RY0-1,RX1-RX0+1,1,activeMaterials?SPACE_SLOTS.floor:'n',materialSlot('contact',SHADOW()),0.55);   /* 毯上沿不再是一条实黑，五成点就够交代它压着地 */
+  rect(b,RX0+1,RY0,RX1-RX0-1,1,spaceSlot('rugEdge','A'));
+  rect(b,RX0,RY1-2,RX1-RX0+1,2,spaceSlot('rugEdge','p'));
+  rect(b,RX0,RY1-1,RX1-RX0+1,1,spaceSlot('rugEdge','a'));
   /* R37 A4：四边流苏，每 4 格一条 2×2；人站的中段 x60–120 空出来 */
   for(let x=RX0;x<=RX1;x+=4){
     const gap=(x>=58&&x<=120);
-    if(!gap){rect(b,x,RX0-2,2,2,'A');rect(b,x,RY1,2,2,'a')}
+    if(!gap){rect(b,x,RX0-2,2,2,spaceSlot('rugEdge','A'));rect(b,x,RY1,2,2,spaceSlot('rugEdge','a'))}
   }
   for(let y=RY0;y<RY1;y+=4){
-    if(!(y>=330&&y<=344)){rect(b,RX0-2,y,2,2,'A');rect(b,RX1,y,2,2,'a')}
+    if(!(y>=330&&y<=344)){rect(b,RX0-2,y,2,2,spaceSlot('rugEdge','A'));rect(b,RX1,y,2,2,spaceSlot('rugEdge','a'))}
   }
 
   /* R75 G3 → R82-1：毯底那条 1px K + 8 行外影落在 736–752，底栏（顶 723）是全不透明，
@@ -1006,17 +1053,17 @@ function drawBase(t){
 
   /* R37 A5：地毯四角各一枚小菱 */
   [[34,318],[148,318],[34,334],[148,334]].forEach(([cx,cy])=>{
-    diamond(b,cx,cy,4,'P');px(b,cx,cy,'r');
+    diamond(b,cx,cy,4,spaceSlot('rugMotif','P'));px(b,cx,cy,spaceSlot('rug','r'));
   });
 
   /* R37 A6：人物坐垫 33×9，面 P / 影 p / 暗边 p；必须落在毯子之后，否则被毯面盖掉 */
-  rect(b,80,336,21,1,'P');px(b,79,336,'r');px(b,101,336,'r');
-  rect(b,78,337,25,1,'P');
-  rect(b,76,338,29,5,'P');
-  rect(b,76,338,1,5,'p');rect(b,104,338,1,5,'p');   /* 边用暗一档，压在毯面的 r 上才读得出垫 */
-  rect(b,76,338,29,1,'p');
-  rect(b,76,343,29,1,'P');
-  rect(b,78,344,25,1,'p');rect(b,80,345,21,1,'p');
+  rect(b,80,336,21,1,materialSlot('cushion','P'));px(b,79,336,materialSlot('cushionEdge','r'));px(b,101,336,materialSlot('cushionEdge','r'));
+  rect(b,78,337,25,1,materialSlot('cushion','P'));
+  rect(b,76,338,29,5,materialSlot('cushion','P'));
+  rect(b,76,338,1,5,materialSlot('cushionEdge','p'));rect(b,104,338,1,5,materialSlot('cushionEdge','p'));   /* 边用暗一档，压在毯面的 r 上才读得出垫 */
+  rect(b,76,338,29,1,materialSlot('cushionEdge','p'));
+  rect(b,76,343,29,1,materialSlot('cushion','P'));
+  rect(b,78,344,25,1,materialSlot('cushionEdge','p'));rect(b,80,345,21,1,materialSlot('cushionEdge','p'));
 
 
 
@@ -1209,11 +1256,10 @@ function bounce(b,y0,y1,gx){
 }
 /* L4 接触影：物件自己的底边 2 行、左右各内缩 1 格（宽 = 物宽 − 2），
    一个物件只落一次——它是“接触”不是“投影”，所以压在物件身上，不往地板外再铺一层。 */
-function contact(b,x,yb,w){
+function contact(b,x,yb,w,S=SHADOW()){
   if(w<4||!FLAG.l4)return;
   /* R75 G1：接地不再是一条实心黑带。接触行 1px 墨线用 55% 抖点（2× 下读成断续深线，
      非底色像素占比过半），下面 2 行接触影 26% / 10% 逐行收，只在物件底边落一次。 */
-  const S=SHADOW();
   shade(b,x+1,yb,w-2,1,S,0.55);
   shade(b,x+1,yb+1,w-2,1,S,0.26);
   shade(b,x+2,yb+2,w-4,1,S,0.10);
@@ -1265,7 +1311,7 @@ function paintScene(st){
   }
   if(!st.desk){
     /* 灯灭：桌下阴影加深一档 */
-    for(let y=281;y<283;y++)shade(fr,34,y,104,1,SHADOW(),0.40);
+    for(let y=281;y<283;y++)shade(fr,34,y,104,1,materialSlot('contact',SHADOW()),0.40);
   }
   if(st.desk)conePix(fr,GAIN);   /* 台灯光锥只在灯亮时叠一次，不进 base */
   /* B4：人、猫、植物统一按底边 y 排序——腿在桌前就压桌腿，在桌后就该被桌子挡住 */
@@ -1978,7 +2024,12 @@ function syncTabs(){
   requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
   if(UI.tab===1)requestAnimationFrame(()=>requestAnimationFrame(renderMemory));
 }
-tabBtns.forEach((b,i)=>bindPress(b,()=>{if(i!==UI.tab)SFX.play('tab',i);UI.tab=i;syncTabs()}));
+tabBtns.forEach((button,i)=>bindPress(button,()=>{
+  closeFigjamReview();
+  if(i!==UI.tab)SFX.play('tab',i);
+  UI.tab=i;
+  syncTabs();
+}));
 if(QS.get('me')==='1')UI.tab=2;   /* 出图用：直接落到 Me 页 */
 /* trial 见底警示：天数写在 data-days 上，≤2 天挂 data-state="low"，文案同步改成 N days left */
 (function(){
@@ -2174,7 +2225,11 @@ function syncReadout(){
 }
 /* 显示名：机器键 id 不变（URL 钩子 / setPreset / 读数行仍用 id），色卡上呈现统一的英文自然意象名；未列名者直接用 id。 */
 const PALETTE_LABELS={baseline:'indigo',morandi:'mauve',monet:'lagoon'};
-const labelOf=id=>PALETTE_LABELS[id]||id;
+const SPACE_REVIEW_LABELS={
+  memphis:'Memphis',vintage:'Moss & Clay',dusk:'Mauve Dusk',digital:'Digital Cyan',
+  scandinavian:'Scandinavian',matisse:'Matisse',bauhaus:'Bauhaus'
+};
+const labelOf=id=>industrialMode?SPACE_REVIEW_LABELS[id]:(PALETTE_LABELS[id]||id);
 /* 色卡预览跨组取代表色：k=base 深底、A=wood 亮驼木、r=textile 红织物点缀、M=plant 亮绿互补，覆盖深/暖/红/绿四角色相；不取族内偏灰的深档 a/P/g。 */
 const CARD_KEYS=['k','A','r','M'];
 function cardHex(id,ch){
@@ -2183,20 +2238,23 @@ function cardHex(id,ch){
 }
 function syncPresetChips(){
   document.querySelectorAll('[data-act="palette-preset"]').forEach(b=>{
-    const on=!PAL_RANDOM && b.dataset.preset===PALETTE_ACTIVE;
+    const on=b.dataset.preset===(industrialMode?activeSpace:PALETTE_ACTIVE) && !PAL_RANDOM;
     b.setAttribute('aria-pressed',String(on));
   });
 }
 function renderPresets(){
   presetBoxes.forEach(box=>{
     box.innerHTML='';
-    Object.keys(PALETTE_PRESETS).forEach(id=>{
+    Object.keys(industrialMode?SPACE_PRESETS:PALETTE_PRESETS).forEach(id=>{
       const b=document.createElement('button');
       b.type='button';b.className='pal-preset';
       b.dataset.act='palette-preset';b.dataset.preset=id;
       const sw=document.createElement('span');sw.className='pal-preset__swatches';
-      CARD_KEYS.forEach(ch=>{
-        const i=document.createElement('i');i.style.background=cardHex(id,ch);sw.append(i);
+      const swatches=industrialMode
+        ? ['wall','floor','sky','accent'].map(role=>SPACE_PRESETS[id][role])
+        : CARD_KEYS.map(ch=>cardHex(id,ch));
+      swatches.forEach(color=>{
+        const i=document.createElement('i');i.style.background=color;sw.append(i);
       });
       const nm=document.createElement('span');nm.className='pal-preset__name';nm.textContent=labelOf(id);
       b.append(sw,nm);
@@ -2239,6 +2297,7 @@ function buildGroups(box){
   });
 }
 function renderPalette(){
+  if(industrialMode){syncPresetChips();return}
   groupBoxes.forEach(b=>buildGroups(b));
   /* reset 仅在有可清内容（本模式手动覆盖 / 非 baseline 预设 / 随机结果）时可用；空 baseline 置灰避免无反馈点击。 */
   const hasEdits=Object.keys(ART_OVERRIDE[PAL_MODE]).length>0||PALETTE_ACTIVE!=='baseline'||PAL_RANDOM;
@@ -2261,8 +2320,106 @@ function openPalette(){
   setTimeout(syncPresetMore,320);
 }
 function closePalette(){palettePop.dataset.open='false';setTimeout(()=>{palettePop.hidden=true},200)}
+/* 评审只替换房间画面，状态栏和底部导航继续使用小屋组件。 */
+const FIGJAM_REVIEWS=[
+  {
+    title:'pixel detail',
+    examples:[
+      ['grain-coarse','coarse'],
+      ['grain-fine','fine'],
+      ['grain-mixed','hybrid']
+    ]
+  },
+  {
+    title:'object count',
+    examples:[['input-6','6 objects'],['input-12','12 objects']]
+  }
+];
+let closeFigjamReview=()=>{};
+function mountFigjamReviews(){
+  const stage=document.querySelector('main.stage');
+  const image=document.createElement('img');
+  image.className='house-review-art';
+  image.width=376;
+  image.height=768;
+  image.hidden=true;
+  stage.querySelector('#scene').after(image);
+
+  const buttons=[];
+  let selected=null;
+  function syncSelection(){
+    buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.review===selected)));
+  }
+  closeFigjamReview=()=>{
+    if(!selected)return;
+    selected=null;
+    image.hidden=true;
+    delete stage.dataset.roomReview;
+    syncSelection();
+  };
+
+  presetBoxes.forEach(box=>{
+    const reviews=document.createElement('div');
+    reviews.className='house-reviews';
+    for(const {title:groupTitle,examples} of FIGJAM_REVIEWS){
+      const group=document.createElement('section');
+      const heading=document.createElement('h3');
+      heading.className='house-review-heading';
+      heading.textContent=groupTitle;
+      const options=document.createElement('div');
+      options.className='house-review-options';
+      options.setAttribute('role','group');
+      options.setAttribute('aria-label',groupTitle);
+      for(const [id,name] of examples){
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='pal-preset house-review-option';
+        button.dataset.review=id;
+        button.textContent=name;
+        button.addEventListener('click',()=>{
+          const fromDrawer=palettePop.contains(button);
+          if(UI.tab!==0){
+            UI.tab=0;
+            syncTabs();
+          }
+          selected=id;
+          const extension=id.startsWith('input-')?'svg':'png';
+          image.src='assets/reviews/house/'+id+'-room.'+extension;
+          image.alt=groupTitle+' · '+name;
+          image.hidden=false;
+          stage.dataset.roomReview=id;
+          syncSelection();
+          if(fromDrawer){
+            closePalette();
+            tabBtns[0].focus();
+          }
+        });
+        buttons.push(button);
+        options.append(button);
+      }
+      group.append(heading,options);
+      reviews.append(group);
+    }
+    box.closest('.pal-presets-wrap').after(reviews);
+  });
+  syncSelection();
+}
+function refreshSpacePreview(){
+  recolor();
+  drawBase(skyNow);
+  lastKey=null;
+  paintFrame(performance.now());
+  syncPresetChips();
+}
 function setPreset(id){
-  if(!PALETTE_PRESETS[id])return;
+  if(industrialMode){
+    if(!Object.hasOwn(SPACE_PRESETS,id))return;
+    closeFigjamReview();
+    activeSpace=id;
+    refreshSpacePreview();
+    return;
+  }
+  if(!Object.hasOwn(PALETTE_PRESETS,id))return;
   ART_OVERRIDE[PAL_MODE]={};
   PALETTE_ACTIVE=id;PAL_RANDOM=false;
   recolor();renderPalette();
@@ -2321,8 +2478,27 @@ bindPress(paletteClose,()=>{closePalette();addFab.focus()});
 palettePop.addEventListener('pointerup',e=>{if(e.target===palettePop)closePalette()});
 /* 开发钩子：?palette=1 直开调试台；?preset=morandi|monet 直套预设；?random=1 直出随机配色 */
 const _qs=new URLSearchParams(location.search);
-if(_qs.get('preset')&&PALETTE_PRESETS[_qs.get('preset')])setPreset(_qs.get('preset'));
-if(_qs.get('random')==='1')randomize();
+const requestedPreset=_qs.get('preset');
+if(industrialMode&&Object.hasOwn(SPACE_PRESETS,requestedPreset)){
+  activeSpace=requestedPreset;
+  recolor();
+}else if(!industrialMode&&requestedPreset)setPreset(requestedPreset);
+if(!industrialMode&&_qs.get('random')==='1')randomize();
+if(industrialMode){
+  document.getElementById('palette-title').textContent='review';
+  document.querySelector('.pal-side-title').textContent='review';
+  document.querySelector('.pal-side-sub').remove();
+  paletteClose.textContent='close';
+  sidePop.setAttribute('aria-label','House review');
+  presetBoxes.forEach(box=>{
+    box.setAttribute('aria-label','Palettes');
+    const heading=document.createElement('h3');
+    heading.className='house-review-heading house-palette-heading';
+    heading.textContent='palettes';
+    box.before(heading);
+  });
+  mountFigjamReviews();
+}
 renderPresets();
 renderPalette();
 if(_qs.get('palette')==='1')openPalette();

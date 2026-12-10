@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 26 222 454" width="376" height="768" preserveAspectRatio="none" shape-rendering="crispEdges"><rect x="0" y="420" width="222" height="60" fill="#f7f3ea" /><g id="Room" shape-rendering="crispEdges"><rect x="0" y="26" width="222" height="252" rx="0" fill="#dff0da" /><rect x="0" y="278" width="222" height="142" rx="0" fill="#f7f3ea" /><rect x="0" y="276" width="222" height="2" rx="0" fill="#e9ada6" /><g id="收藏墙" transform="translate(17 91) scale(1.507692)"><g clip-path="url(#clip0_886_973)">
+<path d="M64.1667 0H0V55H64.1667V0Z" fill="#907861" />
+<path d="M61.8743 2.2915H2.29102V52.7082H61.8743V2.2915Z" fill="#B7B1A0" />
+<path d="M27.5006 6.875H4.58398V20.625H27.5006V6.875Z" fill="#F7F1DF" />
+<path d="M7.44792 5.729H5.15625V6.87484H7.44792V5.729Z" fill="#B7B1A0" />
+<path d="M9.73893 5.729H7.44727V9.1665H9.73893V5.729Z" fill="#B7B1A0" />
+<path d="M12.0319 5.729H9.74023V11.4582H12.0319V5.729Z" fill="#B7B1A0" />
+<path d="M14.3229 5.729H12.0312V13.7498H14.3229V5.729Z" fill="#B7B1A0" />
+<path d="M16.6139 5.729H14.3223V11.4582H16.6139V5.729Z" fill="#B7B1A0" />
+<path d="M18.9069 5.729H16.6152V9.1665H18.9069V5.729Z" fill="#B7B1A0" />
+<path d="M21.1979 5.729H18.9062V6.87484H21.1979V5.729Z" fill="#B7B1A0" />
+<path d="M23.4889 5.729H21.1973V6.87484H23.4889V5.729Z" fill="#B7B1A0" />
+<path d="M18.3333 20.625H13.75V25.2083H18.3333V20.625Z" fill="#2B2E34" />
+<path d="M6.875 25.7812H5.15625V43.5417H6.875V25.7812Z" fill="#645E60" />
+<path d="M11.459 25.7812H9.74023V42.3958H11.459V25.7812Z" fill="#645E60" />
+<path d="M16.041 25.7812H14.3223V41.25H16.041V25.7812Z" fill="#645E60" />
+<path d="M20.625 25.7812H18.9062V40.1042H20.625V25.7812Z" fill="#645E60" />
+<path d="M50.4173 9.1665H38.959V25.2082H50.4173V9.1665Z" fill="#E9E3D3" />
+<path d="M49.2708 12.0312H39.5312V12.6042H49.2708V12.0312Z" fill="#645E60" />
+<path d="M49.2708 14.896H39.5312V15.4689H49.2708V14.896Z" fill="#645E60" />
+<path d="M49.2708 17.7603H39.5312V18.3332H49.2708V17.7603Z" fill="#645E60" />
+<path d="M49.2708 20.625H39.5312V21.1979H49.2708V20.625Z" fill="#645E60" />
+<path d="M59.5833 6.875H55V45.8333H59.5833V6.875Z" fill="#F7F1DF" />
+<path d="M34.3756 45.8335H4.58398V52.7085H34.3756V45.8335Z" fill="#2B2E34" />
+<path d="M6.87435 46.979H5.72852V49.8436H6.87435V46.979Z" fill="#E9E3D3" />
+<path d="M9.73958 46.979H8.59375V49.8436H9.73958V46.979Z" fill="#E9E3D3" />
+<path d="M12.6048 46.979H11.459V49.8436H12.6048V46.979Z" fill="#E9E3D3" />
+<path d="M15.4681 46.979H14.3223V49.8436H15.4681V46.979Z" fill="#E9E3D3" />
+<path d="M18.3333 46.979H17.1875V49.8436H18.3333V46.979Z" fill="#E9E3D3" />
+<path d="M21.1986 46.979H20.0527V49.8436H21.1986V46.979Z" fill="#E9E3D3" />
+<path d="M24.0618 46.979H22.916V49.8436H24.0618V46.979Z" fill="#E9E3D3" />
+<path d="M26.9271 46.979H25.7812V49.8436H26.9271V46.979Z" fill="#E9E3D3" />
+<path d="M29.7923 46.979H28.6465V49.8436H29.7923V46.979Z" fill="#E9E3D3" />
+</g>
+<defs>
+<clipPath id="clip0_886_973">
+<rect width="64.1667" height="55" fill="white" />
+</clipPath>
+</defs>
+</g><g id="书架" transform="translate(156 102) scale(1)"><rect x="0" y="0" width="40" height="168" fill="#25243d" /><rect x="3" y="4" width="34" height="159" fill="#39384f" /><rect x="2" y="1" width="36" height="2" fill="#d8c9ac" /><rect x="1" y="168" width="5" height="3" fill="#25243d" /><rect x="34" y="168" width="5" height="3" fill="#25243d" /><rect x="2" y="164" width="36" height="2" fill="#d8c9ac" /><rect x="2" y="47" width="36" height="1" fill="#d8c9ac" /><rect x="5" y="24" width="4" height="23" fill="#c67094" /><rect x="10" y="32" width="5" height="15" fill="#91b9a1" /><rect x="11" y="35" width="3" height="1" fill="#f5e8cd" /><rect x="16" y="21" width="4" height="26" fill="#83a5d0" /><rect x="25" y="28" width="5" height="19" fill="#dba75e" /><rect x="2" y="91" width="36" height="1" fill="#d8c9ac" /><rect x="5" y="76" width="4" height="15" fill="#91b9a1" /><rect x="10" y="65" width="5" height="26" fill="#83a5d0" /><rect x="11" y="68" width="3" height="1" fill="#f5e8cd" /><rect x="16" y="72" width="4" height="19" fill="#dba75e" /><rect x="2" y="127" width="36" height="1" fill="#d8c9ac" /><rect x="5" y="101" width="4" height="26" fill="#83a5d0" /><rect x="10" y="108" width="5" height="19" fill="#dba75e" /><rect x="11" y="111" width="3" height="1" fill="#f5e8cd" /><rect x="25" y="112" width="5" height="15" fill="#91b9a1" /><rect x="3" y="130" width="16" height="32" fill="#d8c9ac" /><rect x="4" y="131" width="14" height="30" fill="#baaa92" /><rect x="21" y="130" width="16" height="32" fill="#d8c9ac" /><rect x="22" y="131" width="14" height="30" fill="#baaa92" /><rect x="15" y="143" width="2" height="4" fill="#25243d" /><rect x="23" y="143" width="2" height="4" fill="#25243d" /></g><g id="盆栽" transform="translate(53 284) scale(1.384615)"><path fill="#a1d487" d="M9 1h4v1H9ZM8 2h5v1H8ZM7 3h6v1H7ZM7 4h2v1H7ZM10 4h3v1H10ZM7 5h6v1H7ZM7 6h5v1H7ZM7 7h4v1H7ZM7 8h3v1H7Z" /><path fill="#78ad68" d="M1 4h4v1H1ZM1 5h5v1H1ZM1 6h6v1H1ZM1 7h6v1H1ZM2 8h5v1H2ZM3 9h4v1H3Z" /><path fill="#d7ebaa" d="M9 4h1v1H9Z" /><path fill="#90c979" d="M6 5h1v1H6ZM6 10h1v1H6ZM6 11h1v1H6ZM6 12h1v1H6Z" /><path fill="#e4a653" d="M1 13h11v1H1ZM1 14h11v1H1ZM1 15h3v1H1ZM11 15h1v1H11Z" /><path fill="#885537" d="M4 15h7v1H4Z" /><path fill="#b77443" d="M3 16h8v1H3ZM3 17h8v1H3ZM3 18h8v1H3ZM3 19h8v1H3Z" /></g><g id="矮桌"><rect x="17" y="312" width="128" height="4" rx="0" fill="#e7dac5" /><rect x="17" y="316" width="128" height="3" rx="0" fill="#343047" /><rect x="20" y="319" width="3" height="30" rx="0" fill="#343047" /><rect x="139" y="319" width="3" height="30" rx="0" fill="#343047" /></g><g id="书" transform="translate(29 304) scale(1)"><path fill="#88bd94" d="M0 0h22v1H0ZM0 1h1v1H0ZM2 1h20v1H2Z" /><path fill="#252445" d="M1 1h1v1H1ZM1 2h1v1H1ZM1 3h1v1H1ZM1 4h1v1H1ZM1 5h1v1H1ZM1 6h1v1H1Z" /><path fill="#635495" d="M0 2h1v1H0ZM21 2h1v1H21ZM0 3h1v1H0ZM21 3h1v1H21ZM0 4h1v1H0ZM21 4h1v1H21ZM0 5h1v1H0ZM21 5h1v1H21ZM0 6h1v1H0ZM2 6h20v1H2ZM0 7h22v1H0Z" /><path fill="#f5eada" d="M2 2h19v1H2ZM2 3h19v1H2ZM2 4h19v1H2ZM2 5h19v1H2Z" /></g><g id="有柄杯" transform="translate(73 296) scale(1)"><path fill="#252445" d="M0 1h14v1H0ZM0 2h2v1H0ZM12 2h2v1H12ZM0 3h2v1H0ZM12 3h8v1H12ZM0 4h2v1H0ZM12 4h8v1H12ZM0 5h2v1H0ZM12 5h2v1H12ZM18 5h2v1H18ZM0 6h2v1H0ZM12 6h2v1H12ZM18 6h2v1H18ZM0 7h2v1H0ZM12 7h2v1H12ZM18 7h2v1H18ZM0 8h2v1H0ZM12 8h2v1H12ZM18 8h2v1H18ZM0 9h2v1H0ZM12 9h2v1H12ZM18 9h2v1H18ZM0 10h2v1H0ZM12 10h2v1H12ZM18 10h2v1H18ZM0 11h2v1H0ZM12 11h8v1H12ZM0 12h2v1H0ZM12 12h8v1H12ZM0 13h2v1H0ZM12 13h2v1H12ZM2 14h10v1H2ZM2 15h10v1H2Z" /><path fill="#9dcadf" d="M2 2h10v1H2ZM2 4h10v1H2ZM2 5h10v1H2ZM2 6h10v1H2ZM2 7h10v1H2ZM2 8h10v1H2ZM2 9h10v1H2ZM2 10h10v1H2ZM2 11h10v1H2ZM2 12h10v1H2ZM2 13h10v1H2Z" /><path fill="#f5eada" d="M2 3h10v1H2Z" /></g><g id="相机" transform="translate(110 295) scale(1)"><path fill="#252445" d="M12 1h8v1H12ZM12 2h8v1H12ZM12 3h8v1H12ZM0 4h26v1H0ZM0 5h2v1H0ZM12 5h8v1H12ZM24 5h2v1H24ZM0 6h2v1H0ZM11 6h10v1H11ZM24 6h2v1H24ZM0 7h2v1H0ZM11 7h4v1H11ZM17 7h4v1H17ZM24 7h2v1H24ZM0 8h2v1H0ZM10 8h4v1H10ZM18 8h4v1H18ZM24 8h2v1H24ZM0 9h2v1H0ZM10 9h3v1H10ZM19 9h3v1H19ZM24 9h2v1H24ZM0 10h2v1H0ZM10 10h3v1H10ZM19 10h3v1H19ZM24 10h2v1H24ZM0 11h2v1H0ZM10 11h4v1H10ZM18 11h4v1H18ZM24 11h2v1H24ZM0 12h2v1H0ZM11 12h4v1H11ZM17 12h4v1H17ZM24 12h2v1H24ZM0 13h2v1H0ZM11 13h10v1H11ZM24 13h2v1H24ZM0 14h2v1H0ZM12 14h8v1H12ZM24 14h2v1H24ZM0 15h26v1H0ZM0 16h26v1H0Z" /><path fill="#dc639f" d="M3 2h6v1H3ZM3 3h6v1H3Z" /><path fill="#635495" d="M2 5h10v1H2ZM20 5h4v1H20ZM2 6h1v1H2ZM7 6h4v1H7ZM21 6h3v1H21ZM2 7h1v1H2ZM7 7h4v1H7ZM21 7h3v1H21ZM2 8h8v1H2ZM22 8h2v1H22ZM2 9h8v1H2ZM22 9h2v1H22ZM2 10h8v1H2ZM22 10h2v1H22ZM2 11h8v1H2ZM22 11h2v1H22ZM2 12h9v1H2ZM21 12h3v1H21ZM2 13h9v1H2ZM21 13h3v1H21ZM2 14h10v1H2ZM20 14h4v1H20Z" /><path fill="#f5eada" d="M3 6h4v1H3ZM3 7h4v1H3ZM14 8h2v1H14ZM14 9h2v1H14Z" /><path fill="#9dcadf" d="M15 7h2v1H15ZM16 8h2v1H16ZM13 9h1v1H13ZM16 9h3v1H16ZM13 10h6v1H13ZM14 11h4v1H14ZM15 12h2v1H15Z" /></g></g></svg>
