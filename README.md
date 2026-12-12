@@ -87,7 +87,8 @@ node tools/changelog.mjs "改了什么"       # 文件 hash diff + 门禁结果�
 - 线上入口：`https://fractal-space.github.io/memory-design-system/`
 - Storybook：`https://fractal-space.github.io/memory-design-system/storybook-ui.html`
 - House：`https://fractal-space.github.io/memory-design-system/tweaks.html`
-- `main` 放源码；线上由 `gh-pages` 分支发布。改完源码后需要重新生成并推 `gh-pages`，Pages 不会自动跟进 `main`。
+- GitHub Pages 从 `main` 的根目录发布，推送后会自动部署。
+- 站点根目录直接显示 Storybook。修改 `storybook-ui.html` 后，运行 `node tools/sync-storybook-entry.mjs` 同步生成 `index.html`。
 - `preview/` 与 `reference/` 是本地工作资料，已在 `.gitignore` 排除；截图与来源图不随仓库发布。
 - `design-system/` 可单独作为外部引用包；`archive/site-2026-11-30/` 只保留旧站归档。
 
