@@ -164,10 +164,11 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 
 取值链：**override → preset → ART 基线**。
 
-**容器形态（B：宽屏外屏侧栏 + 窄屏抽屉回退）**
+**容器形态（C：House APP 无侧栏；review/board 态宽屏侧栏 + 抽屉回退）**
 
-- **宽视口（≥760px）**：调试台作为 body 直挂的右侧常驻 aside `#palette-side`，280 宽、高对齐舞台，与舞台并排；无需唤起，打开原型即在。
-- **窄视口（<760px）**：aside 隐藏，回退现有底部抽屉 `#palette-popup`，仍走 `?palette=1` 开发钩子唤起。
+- **House APP（默认）**：不带右侧调试台，舞台在视口居中；宽窄视口都只用底部抽屉 `#palette-popup`（开发钩子 `?palette=1` 唤起）。R99 起产品界面不挂常驻 aside。
+- **review / board 态（`?tweak=industrial`）**：宽视口（≥760px）才把 `#palette-side` 作为 body 直挂的右侧 aside 露出，280 宽、高对齐舞台，与舞台并排；这是 index 画板的控件面板，不是产品界面。
+- **窄视口（<760px）**：aside 一律隐藏，回退底部抽屉。
 - **一套状态双容器共享**：`PAL_MODE / PAL_SEL / ART_OVERRIDE / PALETTE_ACTIVE` 单一数据源；两组控件同构，渲染、写回、预设 / random / reset 同步到两个容器。
 - aside 材质（§CHROME 浮起件）：一层 `surface-overlay` 按 `--alpha-chrome-raised` 混入透明底，叠 `--tex-glass` 2px 网格；模糊走 `--blur-chrome-raised` + `--sat-chrome`；`@supports` 不支持时退 88% 实底去网格，`prefers-reduced-transparency` 关模糊、抬到 92% 实底；底色 / 线 / 字体只引外壳 token，不新造 CSS 变量。
 
@@ -203,7 +204,7 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 | plant | `g` `M` | 叶绿暗 / 亮 |
 | light | `Y` | 灯、月亮旁、黄铜、高光 |
 
-**待定项**（接口已留，未拍板）：持久化（内存 + URL hash vs localStorage）；分组表内联 vs 抽独立 `art-palette.js`；覆盖 JSON 导出片段。入口形态已按 B 落地（宽屏常驻侧栏 / 窄屏抽屉 + 钩子）。
+**待定项**（接口已留，未拍板）：持久化（内存 + URL hash vs localStorage）；分组表内联 vs 抽独立 `art-palette.js`；覆盖 JSON 导出片段。入口形态已按 C 落地（House APP 无侧栏、只留抽屉 + 钩子；review/board 态宽屏才出右侧栏）。
 
 ## 4. 图标
 

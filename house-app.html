@@ -182,26 +182,28 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .pal-export-hint{margin:var(--space-8) var(--space-16) 0;padding:var(--space-8);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary);white-space:pre-wrap;word-break:break-all;border:var(--line-w1) solid var(--line-2)}
 .pal-export-hint[hidden]{display:none}
 
-/* Tweaks 外屏侧栏：宽视口常驻在舞台右边（调试态，不进产品界面）；窄视口隐藏，回退底部抽屉 #palette-popup。
+/* Tweaks 外屏侧栏：House APP 本体不带它（R99：产品界面右边不再常驻调试台）。
+   只有 review / board 态（?tweak=industrial，由 index 的画板拉起）才在舞台右边出现；
+   其余视口一律隐藏，调试仍走底部抽屉 #palette-popup（?palette=1）。
    §CHROME 浮起件：一层底 + 一层模糊；R85 口径——UI chrome 不做像素化，2px 网格会把模糊输出量化成网点，
    与工具条同步去掉（R93 B6 复核后确认实现与注释一致）；@supports 降级、prefers-reduced-transparency 关模糊照旧。 */
 #palette-side{display:none}
 @media (min-width:760px){
-  html,body{gap:var(--space-16)}
-  #palette-side{
+  html[data-house-tweak="industrial"] body{gap:var(--space-16)}
+  html[data-house-tweak="industrial"] #palette-side{
     display:flex;flex-direction:column;flex:none;
     width:var(--size-aside);height:var(--size-stage-height);overflow-y:auto;overscroll-behavior:contain;
     background-color:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-chrome-raised) * 100% / 255), transparent);
     color:var(--color-text-primary);
   }
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-    #palette-side{backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));-webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome))}
+    html[data-house-tweak="industrial"] #palette-side{backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));-webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome))}
   }
   @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-    #palette-side{background-color:color-mix(in srgb, var(--color-surface-overlay) 88%, transparent);background-image:none}
+    html[data-house-tweak="industrial"] #palette-side{background-color:color-mix(in srgb, var(--color-surface-overlay) 88%, transparent);background-image:none}
   }
   @media (prefers-reduced-transparency:reduce){
-    #palette-side{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+    html[data-house-tweak="industrial"] #palette-side{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   }
   .pal-side-head{padding:var(--space-16) var(--space-16) 0}
   .pal-side-title{margin:0;font-family:var(--font-display);font-size:var(--type-heading);line-height:1;font-weight:700;color:var(--color-text-primary)}
@@ -951,7 +953,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
   <div class="page-scrim" aria-hidden="true"></div>
 </main>
 
-<!-- Tweaks 外屏侧栏：宽视口常驻调试台；窄屏隐藏，回退底部抽屉 #palette-popup。控件与抽屉共享同一套 JS 状态。 -->
+<!-- Tweaks 外屏侧栏：只在 review/board 态（?tweak=industrial）出现，House APP 不挂载显示；调试走底部抽屉 #palette-popup。控件与抽屉共享同一套 JS 状态。 -->
 <aside id="palette-side" role="dialog" aria-label="Tweaks debug panel">
   <div class="pal-side-head">
     <p class="pal-side-title">tweaks</p>
@@ -2863,7 +2865,7 @@ function applyOverride(ch,hex){
   recolor();renderPalette();
 }
 function openPalette(){
-  if(PAL_WIDE.matches)return; /* 宽屏侧栏常驻，不开抽屉 */
+  if(industrialMode&&PAL_WIDE.matches)return; /* 只有 review/board 态把控件交给右侧栏；House APP 一律用抽屉 */
   UI.opener=addFab;PAL_MODE=artOn();PAL_SEL=null;renderPalette();
   palettePop.dataset.open='false';palettePop.hidden=false;palettePop.tabIndex=-1;
   palettePop.focus({preventScroll:true});
