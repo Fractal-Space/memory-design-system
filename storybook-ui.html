@@ -521,13 +521,12 @@ section .lead{margin-top:16px;color:var(--color-text-secondary);font-size:var(--
 /* R132 · 折叠行按行语法走：无底色、无紫方块、无 OPEN 字样，只有一个 caret。
    31 张卡上最重的一件家具原来是「灰条 + 24px 紫方块 + OPEN」。 */
 .fold{margin-top:16px}
-.fold > summary{display:flex;align-items:center;gap:8px;width:100%;padding:6px 0;border-radius:0;background:none;list-style:none;cursor:pointer;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none;text-transform:lowercase;transition:color var(--motion-state)}
+.fold > summary{display:flex;align-items:center;gap:8px;width:100%;padding:8px 0;border-radius:0;background:none;list-style:none;cursor:pointer;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none;text-transform:lowercase;transition:color var(--motion-state)}
 .fold > summary::-webkit-details-marker{display:none}
 .fold > summary .fold-mark{display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border-radius:0;background:none;color:inherit;transition:rotate var(--motion-state)}
 /* R121：UI chrome 不做像素化（R85），24 网格图标 1:1 渲染本来就锐，不需要 image-rendering */
 .fold > summary .fold-mark svg{width:16px;height:16px}
 .fold[open] > summary .fold-mark{rotate:90deg}
-.fold > summary::after{content:none}
 .fold > summary:hover{background:none;color:var(--color-text-primary)}
 .fold > summary:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:2px}
 .fold > summary em{margin-left:8px;font-style:normal;color:var(--color-text-secondary)}
@@ -584,7 +583,8 @@ canvas.card-art{border:0}
 /* R132 · token lists read as one line of text, not a row of chips (19 boxes) */
 .edge-tags{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:14px}
 .edge-tags span{padding:0;border-radius:0;background:none;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);font-synthesis:none}
-.edge-tags span + span::before{content:"·";margin-right:6px;color:var(--color-text-disabled)}
+/* 分隔点跟在词尾：换行时不会以「·」开头 */
+.edge-tags span:not(:last-child)::after{content:"·";margin-left:6px;color:var(--color-text-disabled)}
 /* Light: 七个受光角色。白/黑 alpha 只做受光与暗边，不围合。 */
 .light-demo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8);margin-top:18px}
 .light-cell{display:flex;flex-direction:column;gap:var(--space-8);min-width:0}
@@ -595,7 +595,8 @@ canvas.card-art{border:0}
 .light-face--action{background:var(--sheen-face-action),var(--color-action-primary);color:var(--color-text-on-action);box-shadow:var(--edge-inner)}
 .light-tags{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:14px}
 .light-tags span{padding:0;border-radius:0;background:none;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);font-synthesis:none}
-.light-tags span + span::before{content:"·";margin-right:6px;color:var(--color-text-disabled)}
+/* 分隔点跟在词尾：换行时不会以「·」开头 */
+.light-tags span:not(:last-child)::after{content:"·";margin-left:6px;color:var(--color-text-disabled)}
 /* Material: 四档 surface + glass 与不支持模糊时的降级面。 */
 .material-demo{display:flex;flex-direction:column;gap:var(--space-8);margin-top:18px}
 .material-surfaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-8)}
