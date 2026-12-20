@@ -7,7 +7,10 @@ const ROOT = process.cwd();
 const errors = [];
 const notes = [];
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const FONTS = ['var(--font-display)', 'var(--font-text)', 'var(--font-mono)', 'var(--font-system)'];
+// v2 六角色（tokens.css L2）：display / mono / body / label / numeric；
+// text 是 body 的兼容别名，system 是系统字族（status/chapter 用），一并放行。
+// pixel 仍禁：它是别名，§7 不许外壳正文消费。
+const FONTS = ['var(--font-display)', 'var(--font-mono)', 'var(--font-text)', 'var(--font-system)', 'var(--font-body)', 'var(--font-label)', 'var(--font-numeric)'];
 const DS = 'design-system/';
 const TOKENS = `${DS}tokens.css`;
 const COMPONENTS = `${DS}components.css`;
@@ -20,7 +23,7 @@ const ICON_LIBS = /(lucide|heroicons|fontawesome|font-awesome|feather-icons|mate
 const SKIP_DIRS = new Set(['archive', 'reference', 'node_modules', '.git', 'preview', 'daily', 'docs', 'site']);
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP_DIRS.has(e.name) || e.name.startsWith('.')) continue;
+    if (SKIP_DIRS.has(e.name) || e.name.startsWith('.') || e.name.startsWith('_')) continue; /* R117：`_probe*.html` 是临时探针，不进验收 */
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out);
     else out.push(p);

@@ -55,8 +55,8 @@ roomful/
 design-system/tokens.css → design-system/components.css
 ```
 
-- 颜色只来自 `design-system/tokens.css`（22 个 L2 语义键）；字号只 7 档 + 正文/行高 token；字族四个；图标只 `design-system/icons.js`。
-- 材质只来自 `design-system/tokens.css`：底板 `--alpha-chrome*` / `--blur-chrome*` / `--sat-chrome`，表面 `--sheen-face` / `--edge-inner` / `--shadow-rest` / `--shadow-raised`；`--tex-glass` 与旧 rim / bevel / sheen 边缘件已弃用（定义保留，清完消费后删）。用法见 `design-system/spec/material-spec.md`。
+- 颜色只来自 `design-system/tokens.css`（L2 语义层，7 类：surface / text / border / brand / action / feedback / chrome）；字号只 7 档 + 正文/行高 token；字族四个；图标只 `design-system/icons.js`。
+- 材质只来自 `design-system/tokens.css`：底板 `--alpha-chrome*` / `--blur-chrome*` / `--sat-chrome`，表面 `--sheen-face` / `--edge-inner` / `--shadow-rest` / `--shadow-raised`；`--tex-glass` 已按 D3 定案删除（消费方 0，注释改为下线说明），旧 rim / bevel / sheen 边缘件已弃用。用法见 `design-system/spec/material-spec.md`。
 - 页面不写裸字族、不写 `px` 字号、不新建 `--color-*`。
 - 根目录不再保留 `tokens.css` / `components.css` / `tokens-ui.css` / `components-ui.css` / `icons-ui.js` / `pill-tab.js` / `fonts/` 副本。
 
@@ -66,11 +66,11 @@ design-system/tokens.css → design-system/components.css
 
 ```bash
 node tools/status.mjs                    # 先看：门禁 + 指纹 + 当天最后两条播报
-node tools/preflight.mjs                 # 7 项聚合，必须 PASS
+node tools/preflight.mjs                 # 9 项聚合，必须 PASS
 node tools/changelog.mjs "改了什么"       # 文件 hash diff + 门禁结果写进当天日报
 ```
 
-单项：`check` / `check-house` / `check-fonts` / `check-doc` / `check-ui` / `check-contrast` / `check-conformance`。
+单项：`check` / `check-house` / `check-fonts` / `check-doc` / `check-ui` / `check-contrast` / `check-conformance` / `check-radius`（UI-27 圆角）/ `check-source`（SS-1 单一来源）/ `check-elevation`（UI-28 线影，warn 级）。
 `check-hero` 只管 v1 存档，默认不跑。
 
 ## 角色与寿命

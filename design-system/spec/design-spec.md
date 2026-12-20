@@ -29,9 +29,11 @@
 
 ### 0.2 三条总原则
 
+> 全局底线（唯一值来源、红线、交付自检）见根目录 `DESIGN-RULES.md`；本节是外壳细则。
+
 1. **只读 L2**：组件只读语义层（`--color-*` / `--type-*` / `--line-*` / `--motion-*`），不直接读 primitive，不写裸 hex / px / 字族。
 2. **先角色，后样式**：新增控件先选语义角色；选不到才提案新角色，不在组件 CSS 里造第三套值。
-3. **像素件不靠圆角**：控件形状由切角台阶 + 受光/暗边 + 硬投影表达；圆角只保留给 §4.4 列出的硬件示意与 Loading 环。
+3. **圆角是形状的唯一来源**（R112 覆盖 11-29 版）：控件与容器按 §4.4 的高度档取 `--radius-*`，`r ≤ h/3`；切角台阶、四向 bevel、硬投影全部退出。只有插画画布内的像素件保留直角。
 
 ## 目录
 
@@ -95,6 +97,7 @@ L3 固定映射：`h1` → `display-xl`；章节 `h2` → `display-l`；区块 `
 
 - **正文不许超过 14**：16 档已取消，正文、控件、标签统一 DM Mono 14；不再引入第三个正文字族。
 - **Doto 只做标题，最低 20**：20/30/40/60 可用；18 的 h4 走 DM Mono 18/1，因为 Doto 18 在 Chrome 关闭平滑后点阵会塌成横线。Doto 最长一行不超过 24 个字符；正文、说明、表格不进 Doto。
+- **字体只有三个用途角色（R114）**：`--font-body`（段落、说明、卡片/弹窗正文）、`--font-label`（按钮、字段、列表行、菜单、tab、微标）、`--font-numeric`（色值、计数、ID、代码、标本注记）。三者都指回 L1 primitive：换字族只改 `--font-primitive-text` / `--font-primitive-mono` 两行，组件与页面只写 `var(--font-*)`。
 - **DM Sans 在 v2 停用**：`--font-text` 指向 DM Mono；任何 v2 文件出现 DM Sans 声明都算错，由 `check-ui` UI-20 拦。
 - **字族只剩 3 个**：`--font-display`（Doto）、`--font-text` / `--font-mono`（DM Mono，同源）均指向 L1；`--font-system` 只给状态栏样例，保留系统字原始链。
 - **中文**：Doto 与 DM Mono 都没有 CJK，标题与正文中文一律落系统字（PingFang SC / Noto Sans SC），字号与行高不变。**Fusion Pixel / FPF10 不再作为 v2 回退**；`--font-pixel` 在 `tokens.css` 里单向映射到 DM Mono，防止 v1 组件把像素中文带回来。
@@ -256,21 +259,26 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 - Pill tab 图标：`sofa-sharp` / `images-sharp` / `smile-sharp`，以 `[data-icon]` 注入，不复制路径。
 - 旧 `play` / `card-text` / `grid` / `home` / `user` / `chart-bar` 全部下线，不保留别名按钮。
 
-### 4.0 Button 两级（2026-11-29 定）
+### 4.0 Button 四级 · 一套材质（R109，2026-12-20 定）
 
-同一个 `.btn` 面，只换 `--btn-face`；受光 1px、暗边 2px、按下位移、48 hit area 全部共用。新代码必须显式写级别，不靠默认值猜。
+**材质只有三通道，四档共用同一条公式**：面（`--face` + 顶光渐变 `--sheen`）、1px 内光（`--edge-inner`）、外框与柔影（`::before` 的 1px `border` + `box-shadow`）。
+禁止四向 bevel、双色 edge（上亮下暗各 2–4px）、`2px 2px 0` 硬投影、6px 硬停 sheen —— 这四样是 2026-11-29 的旧材质，已废；页面不许再给按钮写 `::before` 覆盖。
 
-| 级别 | class | 面 | 字 | 边 | 用在哪 |
+| 级别 | class | 面 | 字 | 外框 / 影 | 用在哪 |
 | --- | --- | --- | --- | --- | --- |
-| Primary | `.btn--primary` | `action-primary` | `text-on-action` | **无外轮廓**：上/左受光 2、下暗边 4、右 3、硬投影 3 | 每个界面只留一个 commit，例如 Open room / Unplug |
-| Secondary | `.btn--secondary` | `surface-overlay 88% + surface-default` | `text-primary` | **无外轮廓**：上/左受光 1、下/右暗边 2、硬投影 2 | 常用中性键：Export / Cancel / Undo / Replay |
+| Primary | `.btn--primary` | `action-primary` + `sheen-face-action` | `text-on-action` | 无框（transparent）+ `shadow-raised` | 一屏一个 commit：Open room / Unplug / Let in |
+| Secondary | `.btn--secondary` | `surface-overlay` + `sheen-face` | `text-primary` | 1px `line-2` + `shadow-rest` | 常态键：Cancel / Keep / Export / Later |
+| Tertiary | `.btn--tertiary` | 全透明，hover/pressed 落 `surface-sunken` | `text-secondary` → hover `text-primary` | 无框无影 | 安静键：Not now / Skip / 行内文字动作 |
+| Danger | `.btn--danger` | `action-danger`（rose-600）+ `sheen-face-action` | `text-on-danger`（sand-50） | 无框 + `shadow-raised` | 破坏提交：Delete / Remove |
 
-- 选中的 secondary toggle 用 `action-secondary`（violet-700/300），不跳成 primary；只换面，不加边。
-- **按钮不画外轮廓线**（2026-11-29 定）：形状由 bevel 受光/暗边 + 2px 硬投影给出，不再用 1px 描边围合。切角形状上的矩形描边会被台阶在四角切断，读成“线没接上”，这也是取消按钮外框的直接原因。
-- **线两轴**：颜色档 `--line-1…5`（§5.1）× 厚度 `--line-w1`（1）/ `--line-w2`（2）/ `--line-w4`（4）；受光 `--rim-*`、暗边 `--bevel-*` 随 Night/Day 走。`--line-w1` 给轨道和凹槽，`--line-w2` 给常用控件，`--line-w4` 给唯一 commit 或大件外框。
-- 旧 `.btn` 默认面保留为兼容，但文档和新组件不再把它当二级；二级必须写 `.btn--secondary`。
-- Disabled 面统一回中性灰，不保留 primary 的彩度。
+- **等级只看语义，不看视觉重量**：同一屏允许 primary 一颗 + secondary 任意 + tertiary 任意；Danger 只在破坏性动作上出现，不许拿它当"红色 primary"装饰。
+- **危险色不靠容器染**：`.alert-dialog--danger` 只染 badge，主键自己写 `.btn--danger`。容器改按钮 `--face` 的写法一律视为越权（曾把 primary 打成 sunken 面 = 1.04:1）。
+- **选中态**：primary → `action-primary-pressed`；secondary → `action-secondary`（violet-700/300）+ `sheen-face-action`；tertiary 不吃 `[aria-pressed]`，选中改用 `.btn--secondary`。
+- **按下**：只换 `--face-press` + 去掉顶光 + 子元素 1px 下沉；不叠第二道环、不改圆角。
+- **Disabled**：面退 `surface-sunken` + 1px `line-1`，字 `text-disabled`，去掉影；tertiary 禁用保持透明面（无边可退）。
+- **尺寸正交**：`sm 32 / md 48 / lg 56`，圆角 10 / 12 / 14（`r ≤ h/3`）；`.btn--icon` 仍是同一个 `.btn`，不许另起一套。
 
+对比实测（2 位小数）：primary 8.10（夜 6.53）、danger 5.47（按下 8.80）、secondary 15.72、tertiary 7.10、disabled 3.33（禁用豁免）。
 #### 4.0.1 图标 · 尺寸与位置（2026-11-29 定）
 
 按钮里的图标只有三档，全是整数、全部会被设备像素整除：
@@ -287,13 +295,14 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 
 #### 4.0.2 状态与配色 · 六态一张表
 
-| 态 | primary 面 / 字 | secondary 面 / 字 | 信号 |
-| --- | --- | --- | --- |
-| Default | `action-primary` / `text-on-action` | overlay 88% / `text-primary` | 面即层级 |
-| Pressed | 面下沉 + 顶部暗 1、底部暗 2 | 同左 | 面位移 1px + 字/图标同移 |
+| 态 | primary / danger 面 · 字 | secondary 面 · 字 | tertiary 面 · 字 | 信号 |
+| --- | --- | --- | --- | --- |
+| Default | `action-primary` · `text-on-action`；danger 换 `action-danger` | `surface-overlay` · `text-primary` | 透明 · `text-secondary` | 面即层级 |
+| Hover | 面混 8% `text-primary` | 同左 | 落 `surface-sunken`、字升 `text-primary` | 只有面动 |
+| Pressed | `--face-press` + 去顶光 | 同左 | `surface-sunken` | 面换 + 子元素 1px 下沉 |
 | Selected | `action-primary-pressed`（同紫深一档）/ 字不变 | `action-secondary` / `text-primary` | **只换面，不叠第二道环** |
 | Focus | 面不变 + 外环 3px `focus-color`、偏移 2（`--focus-width` / `--space-focus-offset`） | 同左 | 只有环在说话 |
-| Disabled | `surface-sunken` + 1px `line-1` 轮廓 / `text-disabled` | 同左 | 面退成死键，不像默认那样只剩一条底边 |
+| Disabled | `surface-sunken` + 1px `line-1` / `text-disabled` | 同左 | 保持透明面 / `text-disabled` | 面退成死键，影去掉 |
 | Loading | 面不变 + 像素环三档，每档一套原生格：16 / 20 用 2×2 块（band 5.4–7.6），24 用 2×2 块（band 7.4–9.4）；每帧按角度**定量切 3 块**，8 帧、110ms | 同左 | 缺口按块数切，不按角度窗口——窗口会导致某几帧缺口突然变大 |
 
 - 夜：primary 字 `#0E0B14` 对 `#9B82FF` = **6.53:1**；日：`#FBF8EF` 对 `#5036A9` = **8.10:1**；夜 secondary 字 `#F1EBDD` 对 `#5036A9` = **7.24:1**。都过 4.5，不需要为对比度另开一档面。
@@ -304,9 +313,26 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 
 #### 4.0.3 边与光 · 见 §5
 
-按钮与开关只用两样东西：**线**（颜色档 `--line-1…5` + 厚度 `--line-w1/w2/w4`）和**光**（`--rim-*` / `--bevel-*` / `--sheen-*`）。两张表都在 §5.1 / §5.2 维护，本节不再写第二份，避免旧口径回流。
+按钮只剩三通道：**面 + 顶光**（`--face` / `--sheen-face(-action)`）、**1px 内光**（`--edge-inner`）、**外框 + 柔影**（`line-2` 或 transparent / `--shadow-rest|raised`）。
 
-- Day 的外框仍取 `neutral-400`（对比 4.97），不因立体感加深成黑；L2-L3 的暗边只压 14%，避免浅底读成脏边。
+- `--rim-*` / `--bevel-*` / `--sheen-strong` 仅存于非按钮的示意件（房间、标本对照），按钮不再引用；Day 外框取 `neutral-400`。
+- 页面文件不得为按钮写 `::before` 覆盖：材质只有一个来源（`components.css` 的 `.btn`）。
+
+#### 4.0.4 布局三型 · 一套槽位（R111，2026-12-20 定）
+
+按钮的「长什么样」= **级别 × 尺寸 × 布局**，三者正交。规范里能查到的只有前两维时，页面就会自己长出第三维（顶栏 `Export` 就是这么长出来的）。
+
+| 布局 | 结构 | sm 32 | md 48 | 用在哪 |
+| --- | --- | --- | --- | --- |
+| 纯文字 | `.label` | 文字、内距 12、字号 12 | 文字、内距 16、字号 14 | 弹窗键、sheet 行、表单提交 |
+| 前置图标 | `.glyph` + `.label`，图标 16/20/24、图标-字距 4/8/8 | 图标 16 | 图标 20 | Dream / Invite / Open room |
+| 前置图标 + 尾随提示 | `.glyph` + `.label` + `.btn__hint` | hint 16、不占内距、`opacity .66`（hover 1） | — | 顶栏 `Export`（hint 指向 `aria-describedby` 的说明卡） |
+| 图标按钮 | `.btn--icon`，方宽 = 高度、`padding:0` | 32×32 | 48×48 | 更多、关闭、工具键 |
+
+- **hint 不是第二颗按钮**：`.btn__hint` 只是说明锚点（`aria-hidden="true"` + 按钮自身的 `aria-describedby`），不许挂 `onclick`、不许单独 `tabindex`、不许自带边框或面。按钮里出现「第二个带框的东西」时，读起来就是两个控件。
+- **标签字号只有一个旋钮**：`--btn-label`，`md` 默认 `--type-ui`、`sm` 默认 `--type-micro`、`lg` 默认 `--type-body-size`。页面要改字重/字阶只能改这个 token；直接写 `.label{font-size:…}` 视为越权（曾被顶栏覆写成 14，sm 键于是长得不像 sm）。
+- **chrome 密度**：顶栏 56 高、键高 32，`sm` 的 12px 标签在条里失重，所以 `.topnav` 把 `--btn-label` 提到 `--type-ui`——这是唯一的密度例外，写在此处，不许再散落到 `.nav-open`/`.nav-export` 各自的 class 上。
+- **布局不新增 class**：三型都还是 `.btn` + 级别 class，禁止 `.btn--with-icon` / `.nav-export` 之类另起一套。
 
 ### 4.1 底栏（v2 权威）
 
@@ -421,32 +447,95 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 5. **正文不写句子**：超过 3 个词改用 `.type-label` 或正文。
 6. 角标不承担交互：不可点击、不加 hover/active；要能点就换成 `.btn--sm`。
 
-### 4.4 角部 · 只有台阶（2026-11-29 定）
+### 4.4 角部 · 圆角档（R112，2026-12-20 重写）
 
-这一节的「圆角」在本系统里不是半径，是四个角各切掉的一块像素台阶。台阶只沿水平与垂直走，所以放大看是楼梯，不是圆弧。
+**角部只有一个来源：`border-radius`，按高度取档。** 2026-11-29 的「四角切像素台阶 + 两层裁剪」整套已废——切角是切出来的假圆，放大是楼梯，且每加一个容器就要补一层 `::before` 内缩面。
 
-| 档 | 参数 | 用在哪 | 实际切 |
-| --- | --- | --- | --- |
-| 0 步 | 不切 | 线、8 × 8 方块、文字、1px 边框本身 | 直角 |
-| 1 步 | `--cut-step` 2px → `--cut-corner-sm` | 高 ≤ 24 的小标记：Badge、`.ramp-tag`、`.meta-label` 组 | 每角 2 × 2 |
-| 2 步 | `--cut-button` 4px → `--cut-corner` | 高 32–56 的控件：Button、Pill tab 两条轨、Toggle 座、输入框 | 每角 4 × 4（2 级台阶） |
+| token | 值 | 用在哪 | 高 | r / h |
+| --- | --- | --- | --- | --- |
+| `--radius-6` | 6 | tag(20)、`.meta-label` / `.rule-label` 标签块 | 20 | 0.30 |
+| `--radius-8` | 8 | Badge(24)、Choice 框(24) | 24 | 0.33（上限） |
+| `--radius-10` | 10 | Button sm(32)、list / menu 行(40–48)、Tab 滑块(40) | 32–48 | ≤0.31 |
+| `--radius-12` | 12 | Button md(48)、Field(48)、工具栏键(48)、Notice(56) | 48–56 | ≤0.25 |
+| `--radius-14` | 14 | Button lg(56)、tab-add(48)、Tab 轨(48)、sheet 取消条(56)、顶栏提示卡 | 48–56 | ≤0.29 |
+| `--radius-16` | 16 | **Card / item-card、plate、list--boxed、Menu 面板、Hint** | 自由 | — |
+| `--radius-20` | 20 | **Sheet 面板（只上两角）、Dialog** | 自由 | — |
+| `--radius-pill` | 999 | Toggle 轨/拇、Slider 轨/拇、状态圆点 | 24 | 圆件例外 |
 
 **硬规则**
 
-1. **档位只看高度**，不看场合：16 / 24 → 1 步，32 / 48 / 56 → 2 步。同一个高度不许出现两种角，也不许给 40 高的件各切一半。
-2. **能按的东西一律不给半径**：`border-radius` 出现在控件上即违规。8px 圆角、胶囊（`999px`）、圆形（`50%`）三种是最常见的越界形态，它们会被读成另一套系统。
-3. **120 度以上转角只能切角，不能叠圆**：`clip-path` 切完的角上再补 `border-radius` 会得到锯齿，两者不可叠加。
-4. **带 1px 轮廓的台阶件必须用内缩面画轮廓**（外层铺轮廓色 + `::before` 用 `--cut-corner-inset` / `--cut-corner-sm-inset` 压 1px 面）。`inset` 阴影在台阶处会被切断，描边会漏。
-5. **只有两类东西保留真半径**：① 硬件示意——手机外框 `--radius-island`（18.33）、home 指示条 `--radius-home`（100）、状态栏电池格 4px；② 瞬态的 Loading 环（见 §4.0.2）。控件（按钮、字段、角标、tab）一律不给圆。
+1. **`r ≤ h / 3`**：超过就自动读成胶囊。胶囊只允许出现在「圆件」一行（轨道、拇指、圆点），按钮、卡片、面板一律方形大圆角。
+2. **同心**：内层 = 外层 − 内缩。容器给 16 时，行**不单独给圆角**——行是容器的一部分，hover / 选中面靠容器 `overflow:hidden` 裁到弧内；只有脱离容器的独立块才自己给圆角。
+3. **边就是 `border`**：有圆角之后 1px 线会沿弧走完，删掉「外层铺轮廓色 + `::before` 内缩面」的第二层。`inset` 阴影同理，不再需要。
+4. **容器二选一**：静态卡片只给影（`--shadow-card`，R110）；需要围合的容器给 1px `--line-3` + 影（plate、list--boxed、Menu、Notice）。
+5. **尾巴跟着圆走**：Hint / 菜单尾巴用 8×8 旋转 45° 方块（r2），不再是三级像素台阶。
+6. **禁止**：容器上出现 `clip-path` 台阶；同一个件同时有切角和圆角；给卡片补 `4px 4px 0` 硬投影。
 
-**本轮对齐**（把这套规范落到代码）
+**保留直角的只有两类**：① 线、分隔条、1px 边框本身；② 像素画布内的插画件（房间、记忆画）——它们是「画」，不是「壳」。
 
-- `tokens.css` 新增 `--cut-mark: 2px`、`--cut-corner-sm`、`--cut-corner-sm-inset`（1 步，同 12 点 polygon）。
-- `.badge` 由 2 步改 1 步（24 高，4px 切角偏圆）；轮廓同步换 `--cut-corner-sm-inset`。
-- `.meta-label / .rule-label / .tag-pill` 原为 `border-radius:999px` 胶囊，改 1 步台阶（`storybook-ui.html` 与 `archive/samples/hero-bg-a.html` 两处）。
-- `.ramp-tag` 原 `border-radius:1px`（既不是台阶也不是直角），改 1 步台阶。
+**自检四问**：这个件多高 → 落在哪一档；`r ≤ h/3` 吗；容器里的行有没有多余的圆角；四角在 2× 屏上是否连续无锯齿。
 
-**自检四问**：这个件多高 → 该几步；角上有没有 `border-radius` 残留；1px 轮廓是否走内缩面；夜间放大 4 倍看四角是否都是水平竖直的阶梯。
+### 4.5 Meter / Stat · 读数与进度（R116 定形，R127 收小，R128 定规则）
+
+一个数据、两种形态。**形态由「读数怎么用」决定，不由版面剩多少空间决定。**
+
+**形态选择三问（依次问，第一个 yes 就停）**
+
+| 问 | yes → | 理由 |
+| --- | --- | --- |
+| 用户会去**数**还剩几个（≤40 个离散单位，且「一个」有现实含义：1 天、1 次、1 个额度） | 点阵 | 点阵读的是格数，不是比例；数得清才有意义 |
+| 读数要**跨行比长短**（同屏两条以上、看谁多） | 条形 | 条形共享基线，长度可比；点阵列宽随容器变，不可比 |
+| 都不满足（百分比、下载、上传、消耗比例） | 条形 | 比例用连续长度表达，点阵会诱导去数、数出来又是错的 |
+
+**几何（数值不许各页自定）**
+
+| 项 | 值 | 推导 |
+| --- | --- | --- |
+| 条形高 | 8（`--space-8`） | 与 1px 线同屏时仍是「面」，不是「线」 |
+| 点径 d | 8（`--space-8`） | 取 `--space` 已有档；**不许插 6 / 10 / 12**，插档等于开第二个密度 |
+| 行数 | 3 | 3 行在 28 高内仍能看出「整列亮」，2 行读成斑马、4 行超过一行文字高 |
+| 行距 | 2 | 行距=2 时 3 行总高 = 3d+2×2 = **28**；行距大于 3 会散成三个独立圆点 |
+| 列 | `data-n` 列，`grid-auto-columns:minmax(0,1fr)` | 列数=单位数，**列宽由容器等分**，不写死像素 |
+| 列距 | 容器宽/n − d（最小 6） | 列距不设固定值，否则窄屏会把点挤成椭圆 |
+
+**硬规则**
+
+1. **粒度只认 `data-n`**：条形 1 格 = 1 单位；点阵 1 列 = 1 单位（3 点同亮同灭）。换形态不换精度；`data-on` 永远 ≤ `data-n`。
+2. **点亮从左往右、整列推进**：不做中间亮、不做两端向内；点亮顺序就是「已用掉」的顺序。
+3. **只有两档面**：亮 = `--color-action-primary`；空 = 主色 16% 调和 `--color-surface-overlay`。不用 `surface-sunken`（白卡上只差 1 L\*），不给空格描边。
+4. **形状**：点阵是圆件（`--radius-pill`），归 §4.4 圆件例外；条形保持直角像素格，不加圆角、不加胶囊端。
+5. **读数在 head，不在 meter 上**：标题左、数值右，数值取 `action-primary`；meter 只表达量，不叠百分比。
+6. **组合节奏**：head 14 / head→meter 8 / 两条 stat 之间 16 / 卡内上边距 20。同屏只允许一种 meter 形态。
+7. **低态**：`.stat[data-state="low"]` 数值加粗、亮格压到主色 30% 调和；不换 `feedback-warning`（夜里 2.62:1 读不出）。
+8. **禁止**：圆头/渐变条、条纹动画、自带百分比、点阵当百分比用、第二种点阵密度、点数 ≠ 单位×3。
+
+**断言（可测，写单时照抄）**
+
+- `getComputedStyle(meter).height === '28px'`（点阵）/ `'8px'`（条形）
+- `getComputedStyle(cell,'::before').width === '8px'`（点阵）
+- `meter.querySelectorAll('.meter__cell').length === data-n × 3`
+- 亮列数 `=== data-on`；同一屏 `document.querySelectorAll('.meter[data-rows]').length` 与 `.meter:not([data-rows])` 不同时 > 0
+
+### 4.6 Row · 列表 / 菜单 / 目录（R124–R126 定）
+
+三处都是「行」，只允许一套语法、两档密度。**语法定行为，密度定触达。**
+
+| 档 | 行高 | 用在哪 | 为什么 |
+| --- | --- | --- | --- |
+| dense | 32 | 目录、设置组、菜单项（`.worktoc__item` / `.menu__item`） | 一屏要放 20–30 行，48 会翻三屏 |
+| comfortable | 48（`--size-target`） | 可点列表、列表页（`.list__row`） | 手指目标 ≥44，且每行常带图标 + 值 + 箭头 |
+
+**共用（两档完全一致，改一处三处生效）**
+
+1. **内距**：左 `--space-icon-pad` 12（dense 目录另加 20 缩进为一级），右 12；行内 gap 8。
+2. **状态面**：hover = `ink 8%`；active = `ink 14%`；selected = `action 12%` + 文字升 primary + 编号转 `action-primary`。
+3. **不画左条**：选中不再用 4px 左竖条（线与行圆角冲突，R126 删）；几何信号只留 focus ring。
+4. **圆角**：行 r8；容器 r16 + `overflow:hidden`（行不单独成卡）。
+5. **组头**：32 高、`--type-micro`、lowercase、字距 .04、`--color-text-secondary`；章级（目录一级）允许 uppercase，用来分章。
+6. **编号列**：定宽 20、tabular-nums、右对齐；数字与标签 gap 6。
+7. **右值 / 箭头**：`list__value` micro secondary；可跳转才有 16px chevron，纯切换不留箭头（菜单项 hover 不再加下划线）。
+
+**断言**：`dense` 行高 32±0.5、`comfortable` 48±0.5；三处 hover 背景取色都等于 `ink 8%`；`[aria-selected]::before` 宽度为 0；行圆角 8、容器 16。
 
 ## 5. 线 · 单一规范（2026-11-29 合并 edge / line）
 
@@ -527,9 +616,19 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 - 允许：`tabbar`、`toolbox`、`hint`/`bubble`、`item-card`、`popup`/`popup-panel`。
 - 只许 alpha 不加模糊：`tabscrim`、`scrim`。
 - 不适用：房间、家具、插画、图标、空气层；状态栏与 Home Indicator 属系统层。
-- 硬约束：底色不在 30–42% 不许开模糊；必须 `@supports` 降级；`prefers-reduced-transparency` 关模糊、抬不透明度；必须叠 `--tex-glass` 2px 网格；只一层、只采自身背后、不嵌套。
+- 硬约束：底色不在 30–42% 不许开模糊；必须 `@supports` 降级；`prefers-reduced-transparency` 关模糊、抬不透明度；禁铺 `--tex-glass` 2px 网格（R85：网格把模糊量化成网点）；只一层、只采自身背后、不嵌套。
 
 **唯一参数来源**：`material-spec.md`，本节不复制数值。组件只引 `--alpha-chrome` / `--alpha-chrome-raised` / `--blur-chrome` / `--blur-chrome-raised` / `--sat-chrome` / `--tex-glass`；禁止另写 `rgba()`、`blur(6px)`，禁止新建 `--alpha-*` / `--blur-*`。新界面件先落 token 再写样式。
+
+### 6.1 Tool rail（右侧竖条 · R117）
+
+| 项 | 规格 |
+| --- | --- |
+| 板 | 宽 `--tool-size + 8`（默认 56；≤380 时 52）、`r14`、padding 4、gap 2、1px `line-3`（夜 `chrome-line`）+ `--shadow-rest` |
+| 把手 | 48×32、六点 grip（2 列 × 3 行、点 2px、间距 3），下沿 1px `line-1` |
+| 格 | `--tool-size` 方块（48 / ≤380 时 44）、`r10`、图标 24（≤380 时 20） |
+| 态 | rest 透明 ／ hover `chrome-hover` ／ 选中 `chrome-selected` 面 + 1px `line-accent` + `action-primary` 图标 ／ 按下 `scale(.96)` |
+| 禁止 | 第二个把手样式、0 间距（选中面会粘成一块）、每格独立白卡、像素字形图标、圆角不按高度取档 |
 
 **现状（2026-11-28 23:xx）**：6 个 token 已落进 `tokens.css`（夜昼成对），`.toolbox` 已切到 §CHROME：夜 42% / `blur(6px)`、拖动 32% / `blur(10px)`，昼 38% / 30%；带 `@supports` 与 `prefers-reduced-transparency` 降级。实测 `color(srgb … / 0.4196)` + `blur(6px) saturate(0.9)`。
 
@@ -633,6 +732,8 @@ L1 只留四档时间、一条 UI 曲线，外加一条只给插画逐格用的�
 | 日期 | 版本 | 改动 |
 | --- | --- | --- |
 | 2026-11-30 | v2.1 | 补速查表与目录；修正标签块为 1 步切角（不再写 999px）；图标清单按注册表改为 28 个、页面在用 23 个；补 `4.0.3` 编号；`--line-3` 明确卡片默认无外框；工作台三栏改回 `200 / 1fr / 424`（≥1360、max 1600）；导航当前两章与 `Open room` 口径；补当前验收基线 |
+| 2026-12-20 | v2.3 | §6 撤掉「必须叠 `--tex-glass` 网格」（R85 已下线，改禁铺）；新增 §6.1 Tool rail 几何与状态（R117） |
+| 2026-12-20 | v2.2 | 新增 §4.5 Meter / Stat：条形 8 / 点阵 3×20 两形态共用 `data-n` 粒度、两档面、圆件例外；R115 撤掉 `scroll-padding-top` 误加，锚点仍走 JS `navOffset` |
 | 2026-11-29 | v2.0 | Button 两级、线单一规范、Tab 三级、Toggle、Badge、角部台阶、动效槽位与工作台入场 |
 | 2026-11-28 | — | 标题大小写、字体 3 层 / 7 档 / 8 角色、颜色 49 阶 / 21 键、顶部导航 v2 |
 

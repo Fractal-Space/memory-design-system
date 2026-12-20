@@ -1,5 +1,7 @@
 # R102 · P2 原子组件施工单（只含已决策 · 可直接交接）
 
+> 编号：R102 ｜ 状态：**部分落码** ｜ 日期：2026-12-20 ｜ 分支：`design-tweaks`
+
 > 接手方式：读本文件 + `notes/R101-p2-atoms.md` §2–§4 + §9，然后按 W0→W6 顺序做，每批一次收工。
 > 本单**只包含已决策项**；`R101 §10` 的 OPEN-1…OPEN-6 一律不动，遇到就跳过并在回执里写「等 OPEN-x」。
 > 分支：`design-tweaks`。改动集中在两个文件：`design-system/tokens.css`、`design-system/components.css`，外加四个页面根节点的默认模式。

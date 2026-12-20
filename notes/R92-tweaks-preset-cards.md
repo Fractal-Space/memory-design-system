@@ -1,5 +1,7 @@
 # R92 · tweaks 预设色卡（验收 + 待修）
 
+> 编号：R92 ｜ 状态：**历史 · 已验收** ｜ 日期：2026-12-20 ｜ 分支：`design-tweaks`
+
 验收对象：`house-ui.html` 预设区已从 `pillbar` Tab 改为两栏色卡（`house-ui.html:139–145`、`:402`、`:509`、渲染 `presetBoxes` ~`:2015`）。
 依据：`DESIGN-UI.md §3.5`（插画色板 tweaks）。
 

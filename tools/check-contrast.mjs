@@ -42,6 +42,8 @@ const hard = [
   ['text-secondary', 'surface-overlay', 4.5, '浮层上的说明'],
   ['text-on-action', 'action-primary', 4.5, '按钮字'],
   ['text-on-action', 'action-primary-pressed', 4.5, '按压态字'],
+  ['text-on-danger', 'action-danger', 4.5, '破坏键字'],
+  ['text-on-danger', 'action-danger-pressed', 4.5, '破坏键按压字'],
   ['text-primary', 'action-secondary', 4.5, '次级选中字'],
   ['text-on-inverse', 'surface-inverse', 4.5, '奶油卡字'],
   ['text-disabled', 'surface-default', 2.5, '禁用（不上正文）'],
@@ -71,7 +73,7 @@ for (const [mode, m] of [['夜', night], ['昼', day]]) {
 }
 
 const count = Object.keys(night).length;
-if (count > 22) errs.push(`语义色键 ${count} 个，超过 22 键封顶`);
+if (count > 26) errs.push(`语义色键 ${count} 个，超过 26 键封顶`);  // 2026-12-20 R109：+danger 面/按压两对
 for (const k of Object.keys(day)) if (!night[k]) errs.push(`昼有 ${k} 但夜没有，夜昼角色必须成对`);
 
 for (const n of notes) console.log('· ' + n);

@@ -6,14 +6,17 @@
 
 | 脚本 | 作用 |
 | --- | --- |
-| `preflight.mjs` | 7 项聚合交前检查（doc / fonts / base / ui-runtime 等） |
-| `check.mjs` | 基础静态检查 |
+| `preflight.mjs` | 9 项聚合交前检查（conformance / ui / contrast / doc / house / fonts / radius / source / elevation） |
+| ~~`check.mjs`~~ | v1 遗留检查器，2026-12-20 由 R113 退役 → `archive/v1/tools/check.mjs` |
 | `check-ui.mjs` | 文档站 UI 规范校验 |
 | `check-house.mjs` | House App 外壳校验 + 工单进度表核对 |
 | `check-contrast.mjs` | 夜昼语义键对比度成对校验 |
 | `check-conformance.mjs` | token / 规范一致性校验 |
 | `check-doc.mjs` | 文档结构与内容校验 |
 | `check-fonts.mjs` | 字体族 / 字号 / 字重校验 |
+| `check-surface-radius.mjs` | UI-27 页面状元素圆角漏挂校验 |
+| `check-single-source.mjs` | SS-1 单一来源：页面不许重写组件 face / 自造第二份实现 |
+| `check-elevation.mjs` | UI-28 线影校验（warn 级，永远 exit 0） |
 | `check-hero.mjs` | v1 存档 hero 校验（默认不跑） |
 | `status.mjs` | 一条命令看门禁、指纹、当天最后几条播报 |
 | `patrol.mjs` | 只读巡检：跑默认检查、比上次快照，有变化才报 |

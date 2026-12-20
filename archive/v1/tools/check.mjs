@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* v1 遗留检查器，2026-12-20 由 R113 退役；口径见 design-system/spec/。 */
 /* 规范与实现的对照检查。只读，不改任何文件。
    用法：node tools/check.mjs
    退出码：有 error 时 1，只有 warn 时 0。

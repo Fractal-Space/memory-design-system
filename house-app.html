@@ -41,10 +41,16 @@ body[data-walk="1"] .stage{cursor:pointer}
 .bubble{
   /* 104 = --space-8 × 13：气泡压在 hint 槽下方 13 格，留出 8 格给槽自身的高度回弹 */
   position:absolute;z-index:4;left:50%;top:calc(var(--hint-top) + var(--space-32) * 3 + var(--space-8));transform:translateX(-50%);
-  padding:var(--space-8) var(--space-icon-pad);color:var(--color-text-primary);text-align:center;white-space:nowrap;
-  background:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-hint) * 100% / 255), transparent);
-  border:var(--space-edge) solid var(--color-action-primary);
-  font-family:var(--font-mono);font-size:var(--type-micro);font-weight:var(--type-hint-weight);
+  padding:var(--space-8) var(--space-icon-pad);text-align:center;
+  /* R110 H3：气泡是覆盖件，跟底栏同一套暗玻璃（r12 / 1px chrome 线 / rest 影）。
+     紫描边退掉——它跟加号抢同一支品牌色。320 上限 + 换行，长句不再被 nowrap 撑出屏。 */
+  max-width:min(320px,calc(100% - var(--space-32) * 2));white-space:normal;
+  background:var(--color-chrome-surface);
+  border:var(--line-w1) solid var(--color-chrome-line);
+  border-radius:var(--radius-12);
+  box-shadow:var(--shadow-rest);
+  color:var(--color-chrome-text);
+  font-family:var(--font-label);font-size:var(--type-micro);font-weight:var(--type-hint-weight);
   font-synthesis:none;line-height:1.5;letter-spacing:0;-webkit-font-smoothing:none;font-smooth:never;
 }
 .bubble[hidden]{display:none}
@@ -52,7 +58,7 @@ body[data-walk="1"] .stage{cursor:pointer}
 #air{position:absolute;left:0;top:0;width:var(--size-stage-width);height:var(--size-stage-height);z-index:1;pointer-events:none}
 /* 暗角不再用 CSS 渐变，改由空气层点阵画（§AIR 3） */
 /* Tool box：一条竖列，只有工具格；整条可上下拖动（默认停在右侧中段）。
-   高度 = 把手 24 + 工具格 48×3 = 168。
+   高度 = 4 + 把手 32 + 48×3 + 间隔 2×3 + 4 = 190（R117：把手 24→32、格间隔 0→2）。
    R83：默认位压书架右缘。玻璃的模糊是把背后像素求平均，竖条停在空墙 n/N 两片纯色上时
    R84b 定位口径：右缘跟底栏同一条线——tabbar 的 padding 是 --space-page，加号右缘 352，
    所以工具条也走 --space-page（24），右缘 352，不再贴书架右缘 368。
@@ -60,19 +66,24 @@ body[data-walk="1"] .stage{cursor:pointer}
    加号已移到底栏，竖条里不再放 Plus。R80 起由面板开关 data-dock 控制显隐。 */
 .toolbox{
   top:var(--toolbox-top);right:var(--space-page);z-index:5;
-  flex-direction:column;gap:0;
-  width:var(--size-target);
+  flex-direction:column;gap:2px;
+  /* R110 H4：外框收进 chrome 体系——宽由内容撑（4 + 48 + 4 = 56），r14 外框、内钮 r10、
+     padding 4，命中区仍是 48。深底改成不随 data-mode 翻的 chrome raised，
+     Day 下不再被页面表面色洗成一块浅板。 */
+  width:calc(var(--tool-size) + var(--space-8));padding:var(--space-4);
+  border-radius:var(--radius-14);
   /* §CHROME：毛玻璃。一层底、一层模糊。R85 去网格：UI chrome 不做像素化，
      2px --tex-glass 网格会把模糊输出量化成网点，把真实的柔和过渡打碎成一堆点。 */
   /* R83：玻璃读不出来。工具栏九成时间压在纯色地板/地毯上，模糊的输入就是纯色，输出还是纯色；
      42% 的深底再把背后颜色压死，整条就读成一块实心深板 + 一层网点。底改浮起档（夜 32%），
      背后的毯粉、地蓝透上来，模糊与 2px 网格才有东西可依。 */
-  background-color:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-chrome-raised) * 100% / 255), transparent);
+  background-color:var(--color-chrome-surface);
 
   backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
   -webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
-  box-shadow:inset 0 0 0 var(--space-edge) var(--color-border-subtle),
-            inset 0 var(--line-w1) 0 color-mix(in srgb, var(--color-text-primary) 30%, transparent);
+  /* R128：外线用 inset 环，不占布局（真 border 会从 56 里吃掉 2px，48 命中区被压成 46）。
+     昼的 line-3 覆盖在页面层 :root[data-mode="day"] .toolbox 里。 */
+  box-shadow:inset 0 0 0 var(--line-w1) var(--color-chrome-line),var(--shadow-rest);
 }
 .toolbox.is-drag{
   background-color:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-chrome-raised) * 100% / 255), transparent);
@@ -90,32 +101,60 @@ body[data-walk="1"] .stage{cursor:pointer}
   .toolbox.is-drag{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent)}
 }
 .tb-grip{
-  height:var(--size-24);display:grid;place-items:center;cursor:grab;touch-action:none;
-  box-shadow:none;
+  height:var(--size-32);display:grid;place-items:center;cursor:grab;touch-action:none;
+  /* R117：把手与工具之间一条 1px 线，静止也读得出「这里是把手、下面才是格」。 */
+  box-shadow:inset 0 -1px 0 var(--line-1);
 }
 .tb-grip:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:calc(var(--focus-width) * -1)}
-.tb-grip .dots{display:flex;flex-direction:column;align-items:center;gap:calc(var(--space-edge) * 2)}
-.tb-grip .dots i{display:block;width:calc(var(--space-edge) * 7);height:var(--space-edge);background:var(--color-text-secondary)}
-.tb-grip:hover .dots i,.toolbox.is-drag .dots i{background:var(--color-action-primary)}
+.tb-grip .dots{display:grid;grid-template-columns:repeat(2,calc(var(--space-edge) * 2));gap:calc(var(--space-edge) * 3)}
+.tb-grip .dots i{display:block;width:calc(var(--space-edge) * 2);height:calc(var(--space-edge) * 2);border-radius:var(--radius-pill);background:var(--color-chrome-text);opacity:.58}
+.tb-grip:hover .dots i,.toolbox.is-drag .dots i{background:var(--color-action-primary);opacity:1}
 .toolbox.is-drag .tb-grip{cursor:grabbing}
 /* 线规：工具列不是一个格子一张卡片。组件层给每颗 `button:not(.btn)` 都铺了独立底板
    （88% 不透明 + 2px 紫投影 + 切角），竖排时读成四张白卡叠着；这里把格子底板让成透明，
    只留整条 .toolbox 的外框，选中/按下态才各自出底。 */
-.tools.toolbox>button::before{box-shadow:none;filter:none;background:transparent;clip-path:none}
+.tools.toolbox>button::before{box-shadow:none;filter:none;background:transparent}
 .tools.toolbox>button[aria-pressed="true"]::before{background:color-mix(in srgb, var(--color-action-primary) 16%, transparent)}
 .tools.toolbox>button:active::before{background:color-mix(in srgb, var(--color-chrome-island) 26%, transparent)}
 #toolbox>button{width:100%}
+/* R110 H4：内钮 r10、字走 chrome-text；选中态换 action-primary（R112 起与加号同一支紫）。
+   面一律关掉 background-image，否则 --sheen-face 会在暗玻璃上留一层白雾。 */
+.tools.toolbox>button:not(.btn){color:var(--color-chrome-text);border-radius:var(--radius-10)}
+.tools.toolbox>button:not(.btn):hover::before{
+  background-color:var(--color-chrome-hover);
+  background-image:none;box-shadow:none;
+}
+.tools.toolbox>button:not(.btn)[aria-pressed="true"]{color:var(--color-action-primary)}
+.tools.toolbox>button:not(.btn)[aria-pressed="true"]::before{
+  background-color:var(--color-chrome-selected);
+  border-color:var(--line-accent);background-image:none;box-shadow:none;
+}
+.toolbox .tb-grip .dots i{background:var(--color-chrome-text);opacity:.58}
+/* R117：竖条里只有图标，没有文字基线——1px 下移会把 24 字形推糊，改 0.96 缩放。 */
+.tools.toolbox>button:not(.btn):active>*{transform:scale(.96)}
+/* R117：白玻璃上 chrome-line 只有 1.34:1，日间外框换 line-3（3.37:1）。 */
+:root[data-mode="day"] .toolbox{box-shadow:inset 0 0 0 var(--line-w1) var(--line-3),var(--shadow-rest)}
+@media (max-width:380px){
+  .toolbox{--tool-size:44px}
+  .toolbox .glyph svg{width:20px;height:20px}
+}
 
 
 /* ---------- v2 收口：底栏与工具面板 ----------
    页面级覆盖，不写进共享 CSS（那三份与 storybook 共用）。
    底栏按 DESIGN-UI §2 的控件档走 14；像素字在本页不再新增。 */
 /* 底栏结构/尺寸/选中色走 components.css 的权威定义；本页只保留页面级差异。 */
-.tabscrim{background:linear-gradient(to top,
-  var(--color-surface-overlay) 0,
-  color-mix(in srgb,var(--color-surface-overlay) 96%,transparent) var(--size-home-area),
-  color-mix(in srgb,var(--color-surface-overlay) 72%,transparent) calc(var(--size-home-area) + var(--size-target)),
-  transparent 100%)}
+/* R112 §4.2：衬底只在夜态出现。Day 的底栏是白玻璃，底下再压一层墨色幕会读成黑条；
+   撤幕后地毯原色直接透上来，.home 指示条（ink-800）本来就压得住粉毯。 */
+.tabscrim{display:none}
+:root[data-mode='night'] .tabscrim{
+  display:block;
+  background:linear-gradient(to top,
+    color-mix(in srgb,var(--color-ink-950) 86%,transparent) 0,
+    color-mix(in srgb,var(--color-ink-950) 62%,transparent) var(--size-home-area),
+    color-mix(in srgb,var(--color-ink-950) 34%,transparent) calc(var(--size-home-area) + var(--size-tab)),
+    transparent 100%);
+}
 
 /* 工具箱收进面板：常驻那根竖条默认不出现，由加号面板里的 Keep tools on screen 开关放出来 */
 html:not([data-dock="on"]) .tools.toolbox{display:none}
@@ -146,7 +185,7 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 /* 底部不再铺渐隐色带：容器底是半透明 + 模糊，铺纯 overlay 色会压出一条更白的带；改用「整行限高 + 下方独立 more 行」，
    卡片不被遮挡色和按钮叠字，滚到底由 JS 收起提示行。 */
 /* 下滑提示钮：透明底纯文字小按钮，无 plate 面 / 切角 / 投影；一行次级灰小字 + 小箭头，仅作“还有内容”提示。 */
-.pal-more{position:static;align-self:center;height:var(--space-24);display:inline-flex;align-items:center;gap:var(--space-8);background:none;border:0;padding:0;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;letter-spacing:.02em}
+.pal-more{position:static;align-self:center;height:var(--space-24);display:inline-flex;align-items:center;gap:var(--space-8);background:none;border:0;padding:0;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-label);font-size:var(--type-micro);line-height:1;letter-spacing:.02em}
 .pal-more .glyph{width:12px;height:12px}
 .pal-more .glyph svg{width:100%;height:100%}
 .pal-more .label{font-size:var(--type-micro)}
@@ -155,7 +194,7 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .pal-preset{position:relative;display:flex;flex-direction:column;gap:calc(var(--space-1) * 2);align-items:stretch;padding:var(--space-8);border:0;background:transparent;cursor:pointer;font:inherit;text-align:left}
 .pal-preset__swatches{display:flex;gap:calc(var(--space-1) * 2)}
 .pal-preset__swatches i{display:block;width:var(--size-icon-sm);height:var(--size-icon-sm)}
-.pal-preset__name{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--color-text-primary)}
+.pal-preset__name{font-family:var(--font-label);font-size:var(--type-micro);line-height:1.33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--color-text-primary)}
 .pal-preset[aria-pressed="true"]{box-shadow:inset 0 0 0 var(--line-w2) var(--line-accent)}
 /* 动作钮行：randomize / export 等分伸长，同名 `.btn--secondary.btn--sm`；reset 是纯图标钮 32×32 置第三位，主操作靠位置不靠 primary。 */
 .pal-ctas{display:flex;gap:var(--space-8);padding:var(--space-8) var(--space-16) 0}
@@ -169,17 +208,17 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .pal-group .menu__group{margin-top:var(--space-16)}
 .pal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-8)}
 .pal-swatch i{display:block;height:var(--space-32);box-sizing:border-box}
-.pal-swatch b,.pal-swatch span{display:block;margin-top:calc(var(--space-1) * 2);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;font-weight:500;font-synthesis:none;-webkit-font-smoothing:none}
+.pal-swatch b,.pal-swatch span{display:block;margin-top:calc(var(--space-1) * 2);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1.33;font-weight:500;font-synthesis:none;-webkit-font-smoothing:none}
 .pal-swatch span{color:var(--color-text-secondary)}
-.pal-use{margin:calc(var(--space-1) * 2) 0 0;font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary)}
+.pal-use{margin:calc(var(--space-1) * 2) 0 0;font-family:var(--font-label);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary)}
 .pal-swatch.is-sel i{box-shadow:inset 0 0 0 var(--line-w2) var(--color-action-primary)}
 /* editor：常驻面板底部（不随色组滚动）；hex 输入套标准 .field，容器只留 flex 与缩进。 */
 .pal-editor{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-8) var(--space-16);border-top:var(--line-w1) solid var(--line-1);margin-top:var(--space-8);position:sticky;bottom:0;z-index:2;background:var(--color-surface-overlay)}
-.pal-editor-key{flex:0 0 var(--space-24);font-family:var(--font-mono);font-size:var(--type-micro);color:var(--color-text-primary)}
+.pal-editor-key{flex:0 0 var(--space-24);font-family:var(--font-label);font-size:var(--type-micro);color:var(--color-text-primary)}
 .pal-editor .field{flex:1 1 auto;width:100%}
-.pal-editor input[type="color"]{width:var(--size-target);height:var(--size-target);padding:0;border:var(--space-edge) solid var(--line-2);background:none;cursor:default}
+.pal-editor input[type="color"]{width:var(--size-target);height:var(--size-target);padding:0;border:var(--line-w1) solid var(--line-2);background:none;cursor:default}
 .pal-readout{padding:0 var(--space-16) var(--space-8)}
-.pal-export-hint{margin:var(--space-8) var(--space-16) 0;padding:var(--space-8);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary);white-space:pre-wrap;word-break:break-all;border:var(--line-w1) solid var(--line-2)}
+.pal-export-hint{margin:var(--space-8) var(--space-16) 0;padding:var(--space-8);font-family:var(--font-label);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary);white-space:pre-wrap;word-break:break-all;border:var(--line-w1) solid var(--line-2)}
 .pal-export-hint[hidden]{display:none}
 
 /* Tweaks 外屏侧栏：House APP 本体不带它（R99：产品界面右边不再常驻调试台）。
@@ -217,13 +256,13 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .memory{
   position:absolute;inset:var(--size-status) 0 0;z-index:3;display:flex;flex-direction:column;gap:var(--space-8);
   padding:0 var(--space-page) calc(var(--size-tab) + var(--size-home-area));
-  background:var(--color-surface-overlay);overflow-y:auto;overscroll-behavior:contain;
+  background:var(--color-surface-default);overflow-y:auto;overscroll-behavior:contain;
 }
 .memory[hidden]{display:none}
-.memory__nav{flex:0 0 auto;position:sticky;top:0;z-index:3;margin:0 calc(var(--space-page) * -1);background:var(--color-surface-overlay)}
+.memory__nav{flex:0 0 auto;position:sticky;top:0;z-index:3;margin:0 calc(var(--space-page) * -1);background:var(--color-surface-default)}
 .memory__filters{
   position:sticky;top:var(--size-nav);z-index:2;margin:var(--space-8) 0 0;
-  padding:0;background:var(--color-surface-overlay);
+  padding:0;background:var(--color-surface-default);
 }
 .memory__grid{display:grid;grid-template-columns:1fr;gap:var(--space-16)}
 /* 卡片只选组件 variant（components.css `.item-card[data-layout="row"]`），
@@ -286,13 +325,13 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .me__id{display:flex;align-items:center;gap:var(--space-icon-pad);padding:var(--space-8) 0}
 .me__avatar{display:block;width:var(--size-avatar);height:var(--size-avatar);flex:none;box-shadow:0 0 0 var(--size-hairline) var(--line-1)}
 .me__who{display:flex;flex-direction:column;gap:var(--space-edge);min-width:0}
-.me__name{font-family:var(--font-mono);font-size:var(--type-ui);line-height:1;color:var(--color-text-primary)}
+.me__name{font-family:var(--font-label);font-size:var(--type-ui);line-height:1;color:var(--color-text-primary)}
 :root[data-mode='day'] .me__tod--night{display:none}
 :root:not([data-mode='day']) .me__tod--day{display:none}
-.me__join{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;color:var(--color-text-secondary)}
+.me__join{font-family:var(--font-label);font-size:var(--type-micro);line-height:1;color:var(--color-text-secondary)}
 .me__foot{
   margin:var(--space-8) 0 0;padding:0;text-align:center;
-  font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.5;color:var(--color-text-secondary);
+  font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1.5;color:var(--color-text-secondary);
 }
 
 /* tab 三态：只改呈现层（缩放 + 去饱和），不动绘制数据、漫游与命中区。
@@ -789,9 +828,9 @@ body.is-scene-ref .dot-out{visibility:hidden}
   </div>
   <div class="tools toolbox" id="toolbox">
     <div class="tb-grip" role="button" tabindex="0" aria-label="Drag the tool box up or down" title="Drag to move">
-      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </div>
-    <button type="button" id="placeBtn" data-icon="flag" aria-label="Place an object" title="Place an object"></button>
+    <button type="button" id="placeBtn" data-icon="flag" aria-label="Walk mode" title="Walk mode" aria-pressed="false"></button>
     <button type="button" id="infoBtn" data-icon="info-box-sharp" aria-label="Recall mode off" title="Recall mode off" aria-pressed="false"></button>
     <button type="button" id="modeBtn" data-icon="sun" aria-label="Switch to day mode" title="Switch to day mode"></button>
   </div>
@@ -809,7 +848,8 @@ body.is-scene-ref .dot-out{visibility:hidden}
         <p class="alert-dialog__text">One photo, one object. Pick a picture, choose the crop, and it becomes a pixel piece in this room.</p>
       </div>
       <div class="alert-dialog__actions">
-        <button type="button" class="btn" disabled><span class="label mono-heading">Choose a photo</span></button>
+        <button type="button" class="btn btn--secondary" data-close><span class="label mono-heading">Cancel</span></button>
+        <button type="button" class="btn btn--primary"><span class="label mono-heading">Choose a photo</span></button>
       </div>
       <button type="button" class="alert-dialog__close" data-icon="close" aria-label="Close"></button>
     </div>
@@ -884,7 +924,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
   <div class="tabscrim" aria-hidden="true"></div>
   <nav class="tabbar" aria-label="Main">
     <div class="tab-group">
-    <div class="pillbar" data-size="md" data-tone="secondary" role="tablist" aria-label="Rooms">
+    <div class="pillbar" data-size="md" data-tone="secondary" data-surface="chrome" role="tablist" aria-label="Rooms">
       <div class="pillbar__scroll">
         <span class="pillbar__thumb" aria-hidden="true"></span>
         <button type="button" class="pillbar__item" role="tab" data-icon="sofa-sharp" aria-selected="true" tabindex="0"><span class="pillbar__label">home</span></button>
@@ -921,11 +961,11 @@ body.is-scene-ref .dot-out{visibility:hidden}
         <p class="list__group" id="me-account">account</p>
         <div class="stat" data-days="6">
           <div class="stat__head"><span>trial</span><span>6 days left</span></div>
-          <div class="meter" data-n="20" data-on="6" role="img" aria-label="6 of 20 trial days left"></div>
+          <div class="meter" data-rows="3" data-n="20" data-on="6" role="img" aria-label="6 of 20 trial days left"></div>
         </div>
         <div class="stat">
           <div class="stat__head"><span>AI credits</span><span>130 / 200</span></div>
-          <div class="meter" data-n="20" data-on="13" role="img" aria-label="130 of 200 credits"></div>
+          <div class="meter" data-rows="3" data-n="20" data-on="13" role="img" aria-label="130 of 200 credits"></div>
         </div>
         <button type="button" class="list__row"><span class="glyph" data-icon="plus"></span><span class="list__label">Recharge</span><span class="list__value">top up</span><span class="list__chevron" data-icon="chevron-right"></span></button>
         <button type="button" class="list__row"><span class="glyph" data-icon="arrow-down"></span><span class="list__label">Restore purchase</span><span class="list__chevron" data-icon="chevron-right"></span></button>
@@ -980,6 +1020,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
   <pre class="pal-export-hint" hidden></pre>
 </aside>
 <script src="design-system/icons.js"></script>
+<script src="design-system/meter.js"></script>
 <script src="portrait.js"></script>
 <script src="design-system/pill-tab.js"></script>
 <script>
@@ -1227,6 +1268,10 @@ addEventListener('message',event=>{
   if(data.mode==='day'||data.mode==='night')document.documentElement.dataset.mode=data.mode;
   if(data.primary)document.documentElement.style.setProperty('--color-action-primary',data.primary);
   if(data.pressed)document.documentElement.style.setProperty('--color-action-primary-pressed',data.pressed);
+  /* 外屏 tweaks 面板（tweaks.html）下发的场景配色预设；本页 UI 不挂面板（R99）。 */
+  if(data.palette)setPreset(data.palette);
+  /* 整表配色（来自 tweaks.html 的方案换算，20 色），直接落 ART_OVERRIDE，不走预设表。 */
+  if(data.colors){const o=ART_OVERRIDE[PAL_MODE];Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,data.colors);PAL_RANDOM=false;recolor();renderPalette();}
 });
 
 const base=new Uint8Array(W*H),fr=new Uint8Array(W*H);
@@ -1299,7 +1344,10 @@ function drawBase(t){
   /* if(curtainF<2)beam(b,16,242,64,0.30,34,isDay()?0.34:0.50); */
   /* R76：地面光池——窗正下方、桌面挡不住的那段地板（275–305），cx 46 对齐窗心。
      ry 15 = 俯视压扁；gain 夜 .95 / 昼 .85（R77 昼 .62 会让芯掉到 74% 网、2× 下是棋盘，故抬到实心档）。 */
-  if(curtainF<2)pool(b,46,292,44,11,isDay()?0.85:0.95,false);
+  /* R111：撤掉地板 pool。这段地板只有 26 行，88×22 的椭圆裙边在 2× 下读成撒盐。
+     窗光落地交给窗本体与桌面那条冷光缝交代，地板回纯色。
+     连带：bounce() 靠"被照亮过的列"算掩膜，这里撤掉后掩膜为空，墙下 1/3 反照一起消失（OPEN-16）。 */
+  /* if(curtainF<2)pool(b,46,292,44,11,isDay()?0.85:0.95,false); */
   /* 窗光落在桌面上那一段：窗 14–78 正对桌 30–142，桌面 254–260 是唯一"光撞到东西"的落点。
      只用冷光轻提 0.45，不铺实色；桌灯是暖的，这一段冷光负责把窗和地面光斑连起来。 */
   if(curtainF<2)dith(b,22,254,52,1,'C','A',isDay()?0.30:0.42);
@@ -2561,7 +2609,18 @@ function setMode(m){
   syncLampAria();
   drawBase();                /* 再重画底图：窗内景与影键都跟模式走 */
   lastKey=null;paintFrame(performance.now());drawAir(0);
+  syncSceneAria(m);          /* R110 H5：画面语义随模式，别让读屏在白昼里念 at night */
 }
+/* R110 H5：canvas 的 aria 是场景描述，不是装饰；Day 下必须换成 daylight。
+   页面 aria 里给的是"房间 + 桌上音乐盒"，颜色/灯光不进描述。 */
+function syncSceneAria(m){
+  const el=document.getElementById('scene');
+  if(!el)return;
+  el.setAttribute('aria-label',m==='day'
+    ? 'A room in daylight, with a music box on the table'
+    : 'A room at night, with a music box on the table');
+}
+syncSceneAria(document.documentElement.dataset.mode);
 syncModeBtn();
 const tabBtns=[...document.querySelectorAll('.tabbar .pillbar__item')];
 /* 选中态交给 pill tab 的 aria-selected 一套，不再混用 aria-current */
@@ -2644,16 +2703,7 @@ document.querySelectorAll('.memory__filters .pillbar__item').forEach(b=>{
     });
   });
 });
-/* 像素格条：按 data-n 铺格子，data-on 决定亮几格 */
-document.querySelectorAll('.meter').forEach(m=>{
-  const n=Number(m.dataset.n||0), on=Number(m.dataset.on||0);
-  for(let i=0;i<n;i++){
-    const c=document.createElement('i');
-    c.className='meter__cell';
-    if(i<on)c.dataset.on='1';
-    m.append(c);
-  }
-});
+/* 像素格条：实现统一在 design-system/meter.js（SS-1）；本页只声明 data-n / data-on / data-rows。 */
 
 /* 开发钩子：?tab=memory|me 直接给选中态，用于出图与核对 */
 const TQ=new URLSearchParams(location.search).get('tab');
@@ -2666,7 +2716,12 @@ const hit=parseFloat(token('--size-target'));
 const addPopup=document.getElementById('add-popup');
 const addClose=addPopup.querySelector('.alert-dialog__close');
 const addFab=document.querySelector('.tab-add');
-function openAdd(){UI.opener=addFab;addPopup.hidden=false;addClose.focus()}
+function openAdd(){
+  UI.opener=addFab;addPopup.hidden=false;
+  /* 焦点先到次键：破坏性场景绝不让焦点落在危险键；次键不可用时退回关闭键 */
+  const next=addPopup.querySelector('.btn--secondary:not(:disabled)');
+  (next||addClose).focus();
+}
 
 /* 工具面板：加号 → 贴底面板，承载原工具箱的两个动作（Place / Mode）。
    常驻那根竖条已由样式收起，DOM 与脚本状态照旧，开关的真值仍写在原按钮上。 */
@@ -3233,18 +3288,40 @@ deskHit.style.top=(242*unit-hit/2)+'px';
 wireObject('desk',deskHit,toggleDesk);
 syncLampAria();
 
-/* 弹窗共用的关闭：按钮、遮罩、Esc。Sheet 单独走，收回要等动画 */
+/* 弹窗共用的关闭：按钮、遮罩、Esc。三条路径都走 closeDialog，
+   先播 120ms 退场再写 hidden；is-closing 挡住连点导致的二次动画。Sheet 单独走。 */
+function closeDialog(popup,back){
+  if(popup.hidden||popup.classList.contains('is-closing'))return;
+  popup.classList.add('is-closing');
+  setTimeout(()=>{
+    popup.classList.remove('is-closing');
+    popup.hidden=true;
+    if(back)back();
+  },120);
+}
 [[addPopup,addClose,()=>addFab],[boxPopup,boxClose,()=>infoBtn]].forEach(([popup,close,back])=>{
-  const closeIt=()=>{popup.hidden=true;back().focus()};
+  const closeIt=()=>closeDialog(popup,()=>back().focus());
   bindPress(close,closeIt);
+  /* 动作区里的 data-close（如 Cancel）同样走 closeDialog，不再各自复写关闭逻辑 */
+  popup.querySelectorAll('[data-close]').forEach(b=>bindPress(b,closeIt));
   popup.addEventListener('pointerup',e=>{if(e.target===popup)closeIt()});
+  /* Tab 闭环：焦点不许跑出弹窗 */
+  popup.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    const f=[...popup.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex]:not([tabindex="-1"])')];
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  });
 });
 bindPress(toolsClose,()=>{closeTools();addFab.focus()});
 toolsPop.addEventListener('pointerup',e=>{if(e.target===toolsPop){closeTools();addFab.focus()}});
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   const wasOpen=![addPopup,boxPopup,toolsPop].every(p=>p.hidden);
-  addPopup.hidden=true;boxPopup.hidden=true;
+  const back=()=>{if(UI.opener)UI.opener.focus()};
+  closeDialog(addPopup,back);closeDialog(boxPopup,back);
   if(!toolsPop.hidden)closeTools();
   if(wasOpen&&UI.opener)UI.opener.focus();
 });

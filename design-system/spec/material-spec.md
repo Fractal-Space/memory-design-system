@@ -1,55 +1,159 @@
-# 界面件材质 · Material Spec
+# 界面件材质与投影 · Material & Elevation
 
-本文件是 `tokens.css` 中 `--alpha-chrome*` / `--blur-chrome*` / `--sat-chrome` / `--tex-glass` 的说明与用法，面向外部 APP。数值以 `tokens.css` 为准。
+v4 · 2026-12-20（R130：影的**可读性**与**大面降级为线**；线阶改 30/60/90 乘法；新增 §2.2 线语义 + UI-28 门禁）。数值一律以 `design-system/tokens.css` 为准，本文件不写第二份 hex。
 
-## 界面层材质 · §CHROME
+> v3 → v4 改两处**真错**：① 夜 `--shadow-card` 已只剩 `0 0 0 1px` line-2 45% 的环、**不再挂影**，而 E2 行还写着「环 + rest」；② 大面（hero 1392×720）挂 `shadow-card` 时，昼 40px 5% 雾影托不住卡边、夜页面近黑影本不可见，实测删线留影后卡读不出来（`/tmp/r129/corner.png`）——大面属于「二选一」的**线**那一侧，新增 E2′。同时线阶从 28/62/90 改成 30/60/90（乘法），并把 `.palette-ramp-step i` 硬写的 42% 收进 `--line-1`。
+>
+> v2（R120 重写）→ v3 只改「线」的口径：v2 的 E1/E3 要求「影 + 1px `line-2`」双挂，与代码不符（`nav-help` 已 `border:0`，只挂影；`.say--hard` / `.chapter-subhead` / `.card-copy button` 均无边）。v3 把结构线降为**例外**，并给线定预算。视觉零改动。
 
-> 本文件只覆盖界面件（UI chrome）。房间插画/画面件的 §PIXEL 规则不在本包，外部 APP 不需要。界面件是另一套：它们压在房间上面，必须让用户看见"下面是房间"，所以允许一层半透明和一层模糊。这条界线不按组件名画，按图层画——**画进房间网格的算画面件，压在房间上面的算界面件**。
+## 0. 这份文件管什么
 
-| | 画面件 | 界面件 |
+界面件（压在房间上的壳）的**面**和**影**：卡、浮层、凹槽、玻璃、反相岛，以及它们各自允许的投影层级。房间插画/像素画布**不在**本包——它们有自己的冻结色板（`house-app.html` 的 `ART` / `PAL`）。
+
+## 1. 一条界线：画面件 / 界面件
+
+| | 画面件（房间里画出来的） | 界面件（压在房间上的壳） |
 | --- | --- | --- |
-| 是什么 | 房间、家具、插画、图标、空气层 | 工具栏、底栏、提示、卡片、弹窗、遮罩 |
-| 半透明底板 | 禁 | 允许，限一层 |
-| 模糊 | 禁 | 允许一层 `backdrop-filter`，只采自身背后 |
-| 渐变 | 禁 | 禁 |
-| 圆角 | 禁，走 `clip-path` 阶梯切角 | 同上，禁 `border-radius` |
-| 柔和投影 | 禁 | 禁，只许 1px 内描边 |
-| 半透明遮角 | 禁 | 禁 |
+| 半透明底板 | 禁 | 只允许「玻璃」三种外壳用（见 §3） |
+| 模糊 | 禁 | 同玻璃，一层 `backdrop-filter`，只采自身背后 |
+| 渐变 | 禁 | 只允许 `--sheen-*` 顶光；玻璃上禁 |
+| 圆角 | 走像素格，不用 `border-radius` | 按 `design-spec.md` §4.4 高度档取 `--radius-*` |
+| 投影 | 只作画内影（角色脚下 `0 6px 0` 是画的一部分） | 按 §2 阶梯，一层 |
 
-界面件的材质只有一种，叫**像素化毛玻璃**。四条约束少一条就不成立：
+## 2. 投影阶梯（elevation）
 
-1. **只一层**。不叠加、不嵌套、不做位移和缩放，一个界面件只有一层模糊。
-2. **只采自身背后**。背后若还有界面件，不许自己再参与模糊链。
-3. **必须像素化**。模糊输出是连续渐变，会和像素语言打架，所以底板必须平铺 `--tex-glass`（2×2 px，一格 alpha 10%），把模糊压成 1 逻辑像素台阶。不叠网格的裸 `backdrop-filter` 算违规。
-4. **必须降级**。`@supports` 不支持时退回不透明底；`prefers-reduced-transparency` 时关模糊、抬不透明度，不靠降低对比度糊过去。
+**影回答一个问题：这个东西浮在页面上多少。** 一层只用一级，不叠。层级号用 **E**（elevation），别和 token 分层的 L1/L2/L3 混。
 
-底色不透明度是观感的主变量，模糊半径是配角。78% 的底加模糊等于没加——背后被压成暗块，模糊没有可观察对象。**底色落到 30%–42% 才允许开模糊**，低于 30% 文字对比度不够。
+影由两个参数决定，不是三个：**offset + blur 说明离地多高，alpha 说明多重**。同一级里昼夜的 offset/blur 可以不同（夜底更黑、要更短），但**顺序不能反**——高一级的 blur 不小于低一级的，否则「更近的东西投了更散的影」。
 
-| token | 夜 | 昼 | 用途 |
+| 级 | 写法 | 昼 | 夜 | 用在哪 |
+| --- | --- | --- | --- | --- |
+| E0 平面 | 无影 | — | — | 页面底、章节、裸行；凹槽改用 `sunken + inset 1px`（那是线，不是影） |
+| E0′ 围合 | 1px `--line-3`，**无外影** | 同 | 同 | plate、list--boxed——容器只是画框，不浮；浮起来的名单见 R112「容器只走 1px 边 + 圆角」 |
+| E1 贴地 | `--shadow-rest`，**不描结构轮廓** | `0 1px 2px` 10% | `0 1px 2px` 8% | Notice、气泡（玻璃面走 `chrome-line`）、`menu__cancel`、次级按钮 |
+| E2 卡 | `--shadow-card` | `0 1px 2px` 6% + `0 10px 40px` 5%（近层给边、远层给体积） | `0 0 0 1px` line-2 45%（**环替影**，不叠影） | Card、item-card |
+| E2′ 框 | 1px `--line-2`，**无外影** | 同 | 同 | 大面媒体/画布：`hero`（R130 从「线 + shadow-card」降到这一档，见下） |
+| E3 浮起 | `--shadow-raised`，**不描结构轮廓**；只有 Hint 额外挂 1px `--line-accent`（那是**语义标记**，不是轮廓） | `0 8px 24px` 10% | `0 2px 8px` 12% | Hint、nav-help、menu 面板、popover、评审条、色板检查器、提交级按钮/加号 |
+| E4 弹层 | 同 E3 + scrim，**不再加第二层影** | 同 | 同 | Alert Dialog、Sheet、抽屉；深底上影不可靠，靠 1px 线 + `ink-950 40%` 幕 |
+
+**为什么大面要降到线（E2′）**：影的可读性 ≈ alpha × 边界占有的视野比例。1392×720 的 hero，昼 40px 5% 只有在四周留白够宽时才是「浮着」，一旦上方紧贴顶栏（24 留白），雾影被页面底色吃掉，卡边完全读不出来（实测：删掉 1px 线后昼 hero 顶边与页面同值，`/tmp/r129/corner.png`）；夜更彻底——页面 `ink-950`，影不可见。所以**宽 ≥600px 的面不用雾影，用 1px 线**；反过来，宽 ≤120px 的件不能用 5% 影，看不出体积，必须抬到 E3 的 10–12%。中间地带才用 E2。
+
+**硬规则**
+
+1. **一次一层**：卡片里再放浮层，浮层自己带 E3，卡片不改。
+2. **影不上行、图标、文字**；按钮只在**提交级**挂外影：`primary` / `danger` / 加号 / `edge-btn` 演示用 `--shadow-raised`（按下降到 `--shadow-rest`），`secondary` 用 `--shadow-rest`，`tertiary` 无影。其余按钮层级一律靠「面 + `--sheen-face` + `--edge-inner`」表达，不许抬到 `raised`。
+   - 本条只约束**按钮自身**。popover / tooltip **面板层**按 E3 看，与触发元素是什么无关（`.nav-help` 是 `<div role="tooltip">`，由 `<a class="nav-export">` 触发，两者都不挂线）。
+3. **影不带色**：投影只有黑（透明度），不许紫影、不许品牌色投影；焦点环是 `--focus-color`，不算影。
+4. **禁硬影**：`2px 2px 0`、`4px 4px 0`、`drop-shadow(2px 2px 0 …)` 全部退出（R109 起）；`.hint` 的 2px 紫影已于 R120 改为 `--shadow-raised`。
+5. **禁双描边**：有影的容器不再叠同色 `inset 0 0 0 1px` 同款线；需要线时用 `border`（§4.4 规则 3）。
+6. **夜态优先线**：深底上 1px `line-2` 比影更可靠。`--shadow-card` 夜值就是「`0 0 0 1px` line-2 45% 的环，**不叠影**」（R130 对齐 token：旧文案「环 + `--shadow-rest`」在代码里从来不存在）。
+7. **线与影二选一**（R125 / R130 补第 ⑤ 条）：同一个面不要既描一圈结构线又挂影。能挂线的只有五种情况——① 影在深底/幕上读不出来（夜态、E4 幕上）；② 玻璃（`chrome-line`，§3）；③ 围合件 E0′（`line-3`，且明确不浮）；④ 语义标记（`.hint` 的 `line-accent`）；⑤ **大面媒体框 E2′**（宽 ≥600px，影托不住，见 §2 末段）。其余一律只挂影。
+8. **影不自编、环不借影**（R130）：影值只能取 `--shadow-rest` / `--shadow-raised` / `--shadow-card`，单元素非 inset 层 ≤2；`0 0 0 Npx`（非 inset）只有两种合法身份——**夜态环**（颜色是 `line-2` 派生的 45%）与**晕 halo**（颜色是**面底色**，把图形从底上切出来，如 `.nav-dot` 的 `0 0 0 2px surface-overlay`）。其它一律不许，尤其不许拿线色在昼态外描一圈——那和影共用 `box-shadow` 一个属性槽，读起来分不清哪层是边哪层是影。
+
+### 2.1 线预算（R125 新增）
+
+线是稀缺资源：它只回答「这两个面不是同一个东西」，不用来描边。分两类，各算各的预算。
+
+| 类 | 定义 | 规矩 |
+| --- | --- | --- |
+| **轮廓线** | 绕着一个面的 1px 边（`border` 四边或 `inset` 环） | 一个面 ≤1 圈；**有影不描轮廓**；<32px 高的控件不描（32px 以下没有地方放线：`.card-copy button` 32 高，`border:0`） |
+| **分界缝** | 贯穿一个条状件的 1px（`border-top` / `-bottom`） | 只出现在「两个不同层级的条状件交界」；同一屏 ≤6 条；不用它给卡片分组，也不用它隔章节（章节靠 32 留白 + 标题层级） |
+
+**当前实测**（1440 昼，口径：可见盒 ≥4×4 且任一 `border-width>0`，跑 `index.html`）
+
+| 类 | 条数 | 明细 |
+| --- | --- | --- |
+| 分界缝 | 6 | `nav.topnav` 底 / `worktoc__head` 底 / `workpreview__bar` 底 / `tabs-variant` 顶 ×2 / `menu-variant` 顶 |
+| 轮廓线 | 3 | `header.hero` 1px 四边（E2′，R130 去影留线）/ `div.plate` 1px 四边（E0′）/ `input.field` 2px 四边（输入框口径） |
+| 合计 | **9** | R130 复测：条数不变（hero 的线留下了、影去掉了），但**每一圈现在只有一种身份**——「有线又带影」的节点从 1 降到 0。`section.chapter` 顶没有通栏缝（`.workbench main .chapter{border-top:0!important}` 生效）。旧账「97 → 58」含隐藏节点与无尺寸节点，不作验收依据 |
+
+### 2.1b 线套线：三种典型与拆法（R131 新增）
+
+「线套线」不是审美问题，是**同一个视觉信号被画了两遍**。判定方法很机械：一个元素到它最近的「已画边」祖先之间，如果两条边读起来是同一句话（都在说「这是一个框」），就有一条是多余的。
+
+| 典型 | 长得像 | 为什么错 | 拆法 |
 | --- | --- | --- | --- |
-| `--alpha-chrome` | 107（42%） | 97（38%） | 静止态底板 |
-| `--alpha-chrome-raised` | 82（32%） | 76（30%） | 拖动、浮起态 |
-| `--blur-chrome` | 6px | 6px | 静止态 |
-| `--blur-chrome-raised` | 10px | 10px | 浮起态 |
-| `--sat-chrome` | .9 | .88 | 压饱和，防背后艳色穿透 |
-| `--tex-glass` | 2×2 data-URI，一格 `rgba(255,255,255,.10)` | 同 | 像素网格 |
+| **白框套白框**<br>`.menu__cancel` | 菜单 1px `line-2` 里再放一颗 1px `line-2` 的键 | 两层都只是「边界」，读不出「里面那颗是另一种东西」 | 内层去掉线，改**面差**：`--color-surface-sunken` + `--radius-14`，无影。面低一档，键自己就站出来了 |
+| **线影同体**<br>`.menu` / `.notice` | 同一颗件既描 1px 又挂影 | 线和影在回答同一个问题，属性槽还打架（影层与环都在 `box-shadow`） | **二选一**：浅底留线删影（`.notice`，白叠近白，影读不出来）；浮层留影删线（`.menu` 昼，raised 已足够）。夜态反过来回线（例外①） |
+| **小件描边**<br>`.badge` | 24 高胶囊描 1px | <32px 没有放线的空间，线会把字挤成「格子」 | 改 §3 **凸起面**：`surface-sunken` + `--edge-inner`，无边框。语义档（status / solid）的上色边保留，那是标记不是轮廓 |
 
-数值是屏幕像素，不走房间格。底板写法固定成这一组，任何界面件都引 token，不许自写 `rgba()`：
+**三条配套规矩**
 
-```
-background-color: color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-chrome) * 100% / 255), transparent);
-background-image: var(--tex-glass); background-size: 2px 2px; background-repeat: repeat;
-backdrop-filter: blur(var(--blur-chrome)) saturate(var(--sat-chrome));
--webkit-backdrop-filter: blur(var(--blur-chrome)) saturate(var(--sat-chrome));
-box-shadow: inset 0 0 0 var(--space-edge) var(--color-border-subtle),
-            inset 0 1px 0 color-mix(in srgb, var(--color-text-primary) 30%, transparent);
-```
+1. **边界信号只留一种**：同一条边上，「线 / 影 / 面差 / 留白」四选一。允许两两配合的唯一组合是「面差 + 1px 内光」（凸起面），因为它们回答的不是同一个问题（面差答「这是什么」，内光答「光从哪来」）。
+2. **容器已有轮廓时，内部元素优先用面差与留白**，不到万不得已不再描边。判断口诀：**外面有框，里面的东西靠「灰一档 / 空一格 / 小一档」区分**。
+3. **同色件例外**：件面与父面几乎同色（白叠近白，ΔL < 2）时，线是唯一可读边界，此时**线必须留、影必须删**——这是 §2 硬规则 7 的第 ⑥ 种例外。
 
-浮起态（拖动、聚焦）只换两个值：底色切 `--alpha-chrome-raised`，模糊切 `--blur-chrome-raised`，其余不动。切得瞬时，不加过渡曲线（见 `design-spec.md` §7）。
+### 2.2 线的语义与实现（R130 新增）
 
-`clip-path` 裁角与 `backdrop-filter` 共存：Chromium 正常；Safari 上会丢模糊，此时用 `mask-image` 保裁角，不许为了模糊放弃裁角。
+**线回答两件事：这两个面不是同一个东西（缝）；这个面的边界在哪（框）。** 不做第三种解释，也不用它表达层级（层级是影和留白的事）。
 
-界面件仍然不做：渐变、`border-radius`、柔和投影、多层模糊、模糊位移、给文字和图标加模糊——文字永远实底，图标永远走 pixelarticons。
+**三个语义档**（`tokens.css` 的 `--line-*`）：
 
-验收：1 倍看背后物件是否还认得出轮廓（认不出就是底色太重）、4 倍看网格是否落在 2px 上（出现 1px 交错就是 background-size 写错）、`getComputedStyle` 读出的 `backdrop-filter` 必须含 `blur(6px)`。
+| 键 | 值 | 语义 | 典型位置 |
+| --- | --- | --- | --- |
+| `--line-1` | border-subtle **30%** | 场缝；白底浅色面的最小可读边 | 条状件交界的 `border-top/-bottom`；色阶 chip 内环 |
+| `--line-2` | border-subtle **60%** | 弱框：面的边界 | 凹槽内环、E2′ 媒体框、次要容器 |
+| `--line-3` | border-subtle **90% + 10% 紫** | 标准框：要明确站出来的圈 | E0′ 围合、选中/激活容器、焦点前的「当前项」 |
 
+**三个角色键**（不是档，不能当边界用）：`--line-4` 强调（`line-3` 78% + 文字色 22%，嵌套容器）、`--line-5` 座圈（`violet-900` 78% + `ink-950` 22%，填色面上）、`--line-accent` ＝ `action-primary`（2px 侧条 / 1px 教练框，语义标记）。
+
+三条纪律：
+
+1. **阶梯是乘法**：30 / 60 / 90 ＝ 1× / 2× / 3×。只有这三档能做面的边界；中间值（旧 `.palette-ramp-step i` 的 42%）一律不许硬写，白底 chip 就用 `--line-1`。
+2. **三种实现，按用途固定**：① 面的外轮廓 → `border`（占位、参与布局，`box-sizing: border-box`）；② 凹槽 / 色阶 / 图形内环 → `inset 0 0 0 1px`（不占位，不参与布局）；③ 选中、教练 → `--line-accent`，1–2px。**不用 `outline` 画常态边**（`outline` 只给 `:focus-visible`），也不用 `box-shadow: 0 0 0 1px`（非 inset）画轮廓——见硬规则 8。
+3. **邻近只出一种**：两个面相邻，只允许「影 / 线 / 留白」之一说明它们的关系。三种同时出现就是噪音；同一屏的外描框上限看 §2.1。
+
+## 3. 面材质：五种，各管一块
+
+| 材质 | 写法 | 用在哪 | 禁止 |
+| --- | --- | --- | --- |
+| **实面** | `--color-surface-default` / `overlay` | 页面、卡、菜单面 | 加渐变（除 sheen）、加噪点 |
+| **凸起面** | `--sheen-face` 顶光 + `--edge-inner` 1px 内光 | Button 各级、Badge、Toggle 轨/拇、加号 | 外投影、四向 rim、双向 bevel |
+| **凹槽** | `--color-surface-sunken` + `inset 0 0 0 1px var(--line-2/3)` | 舞台、Tab 轨、Meter 空格（**Field 不在这一档**，见下） | 外影、渐变 |
+| **玻璃** | `alpha-chrome(‑raised)` 底 + `blur-chrome(‑raised)` + `sat-chrome` + 1px `chrome-line` + `--shadow-rest` | 只有三处：**底栏、工具条、气泡** | 铺 `--tex-glass` 网格、叠 sheen、渐变底、二层模糊 |
+| **反相岛** | `--color-chrome-island` / `chrome-status`（夜昼同值） | 状态栏、底栏开孔、抽屉条 | 跟主题翻色 |
+
+**输入框是第六种，但不算「面材质」**（R125）：`.field` = `surface-overlay`（`--alpha-tool`）半透明底 + **2px** `--line-2` 轮廓 + `--radius-12`，**无影**。2px 是线重档里唯一的选择——1px 在浅底上读不出「这里能输入」，3px 以上变成选中态。符合 §2.1（无影 → 允许 1 圈轮廓，且它是全页唯一 2px 轮廓）。
+
+玻璃的四条硬约束沿用 R85：只一层、只采自身背后、必须降级（`@supports` / `prefers-reduced-transparency`）、底色 30%–42% 才开模糊。
+
+**文档站顶栏不是玻璃**：`storybook-ui.html` 的 `.topnav` 是 `surface-overlay 78% + chrome-surround` 的实面混合、无 `backdrop-filter`——它盖的内容本来就是浅底，模糊看不出来，56 高也不需要。产品里 house 没有顶栏，别照抄。
+
+## 4. 数值（现行）
+
+| 项 | 夜 | 昼 |
+| --- | --- | --- |
+| `--sheen-face` | 白 6% → 0 @55% | 白 50% → 0 @40% |
+| `--sheen-face-action` | 白 14% → 0 @50% | 白 20% → 0 @50% |
+| `--edge-inner` | `inset 0 1px 0` 白 10% | `inset 0 1px 0` 白 55% |
+| `--shadow-rest` | `0 1px 2px` 8% | `0 1px 2px` 10% |
+| `--shadow-raised` | `0 2px 8px` 12% | `0 8px 24px` 10%（昼抬到 24px：白底上 8px 的影在按钮下沿看不出来） |
+| `--shadow-card` | `0 0 0 1px` `line-2` 45%（环，无影） | `0 1px 2px` 6% + `0 10px 40px` 5%（R128 影减重 A2：保留贴地影，把 18px 的体积影改成 40px 5% 的雾） |
+| `--alpha-chrome` / `-raised` | 42% / 32% | 38% / 30% |
+| `--blur-chrome` / `-raised` | 6 / 10 | 6 / 10 |
+
+## 5. 已下线（不要再引用）
+
+| 项 | 下线轮次 | 原因 |
+| --- | --- | --- |
+| `--tex-glass` 2px 网格 | R85 | 把模糊量化成网点，柔和过渡被打碎 |
+| `--rim-*` / `--bevel-*` 四向受光 | R109 → R120 组件层清零 | 与「一条顶光 + 1px 内光」重复，且方向打架 |
+| 4px 切角台阶 / 四向 bevel / 2px 硬投影 | R109 / R112 | 切角是假圆，放大是楼梯 |
+| `.hint` 的 `drop-shadow(2px 2px 0)` | R120 | 硬影，已换 `--shadow-raised` |
+| `--sheen-strong` 半分亮硬台阶（Toggle 轨/拇、menu 取消键、badge 实心） | R120 归一 | 45/55% 处留一条横边，读成折角；面只留一条软顶光 `--sheen-face` / `-action` |
+| Notice 昼态的两条 inset 暗边 | R120 | 是 bevel 口径，E1 只认 `--shadow-rest` |
+| E1 / E3 的 1px `line-2` 结构轮廓 | R125 | 与影重复；改为「线与影二选一」（§2 硬规则 7），线只留四种例外 |
+| `hero` 的 `shadow-card` + 1px 边同体 | R130 | 大面雾影读不出来（昼被页面底色吃掉、夜不可见），降 E2′：只留 1px `line-2` |
+| `.palette-ramp-step i` 硬写的 `42%` 环 | R130 | 不在 30/60/90 三档里；收进 `--line-1` |
+| 线阶 28 / 62 / 90 | R130 | 不是等比，视觉上 28 与 62 差一半、62 与 90 差不到三成；改 30 / 60 / 90 |
+| 菜单 / 通知件的「1px 线 + 影」双挂 | R131 | 同一句边界画两遍；改为浅底留线删影（notice）／留影删线（menu 昼，夜回线） |
+| `.badge` 的 1px 描边 | R131 | 24 高 <32 不放线；改 `surface-sunken` + `--edge-inner` 凸起面，status/solid 的上色边保留 |
+
+token 仍留在 `tokens.css` 只为历史页面可回放，**新组件禁止引用**。
+
+## 6. 自检四问
+
+1. 这个件浮起多少？→ 取 E0 / E1 / E2 / E3 / E4 哪一级。
+2. 它的「面」是实面、凸起面、凹槽还是玻璃？→ 只能选一种，不能混。
+3. 有没有第二层影、第二层模糊、第二个渐变？
+4. 夜态把影关掉，这个件还站得住吗？（靠 1px 线能不能读出来）

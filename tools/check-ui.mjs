@@ -36,16 +36,33 @@ if (!only || only === 'doc') {
     if (doc.includes(`src="${s}"`)) E('UI-03', `仍加载 ${s}，对应章节已删`);
   }
 
-  // 章节数与编号
+  // 章节 tab：R116 起 topnav 是「章名 + 条目数」，不再用 01/02/03 编号（spec §658 定两章）
+  const navChaps = [...doc.matchAll(/<button[^>]*data-chapter="([\w-]+)"[\s\S]{0,320}?<\/button>/g)]
+    .map((m) => ({ id: m[1], count: (/<em>(\d+)<\/em>/.exec(m[0]) || [])[1] }));
   {
-    const chapters = [...doc.matchAll(/<button[^>]*class="[^"]*nav-toggle[^"]*"[^>]*>[\s\S]{0,200}?<span class="no">(\d+)<\/span>/g)].map((m) => m[1]);
-    if (chapters.join(',') !== '01,02,03') E('UI-04', `章节编号应为 01/02/03，实测 ${chapters.join('/') || '无'}`);
+    if (navChaps.map((c) => c.id).join(',') !== 'foundations,components') {
+      E('UI-04', `章节 tab 应依次为 foundations / components，实测 ${navChaps.map((c) => c.id).join('/') || '无'}`);
+    }
+    const noCount = navChaps.filter((c) => !c.count);
+    if (noCount.length) E('UI-04', `章节 tab 缺条目数：${noCount.map((c) => c.id).join(', ')}`);
+  }
+
+  // 页面 chapter 区数量：nav 与正文必须自洽（不再硬编码 3 章）
+  const docChapters = (doc.match(/<section id="[^"]+" class="chapter"/g) || []).length;
+  if (navChaps.length !== docChapters) {
+    E('UI-09', `导航章节 ${navChaps.length} 与正文 chapter 区 ${docChapters} 不一致`);
   }
 
   // 统计数字自洽
   if (/13 Semantic|13 SEMANTIC/.test(doc)) E('UI-05', '仍有 13 Semantic，与 21 角色行矛盾');
-  if (!/49 primitives\. 21 roles/.test(doc)) E('UI-05', 'Foundations 统计行缺「49 primitives. 21 roles.」');
-  if (!/3 Chapters/i.test(doc)) E('UI-05', '首屏统计缺 3 Chapters');
+  // 2026-12-20 R113：文案已改为「8 families / N steps / 21 roles」，判据跟真实文案走
+  if (!/8 families \/ 50 steps \/ 21 roles/.test(doc)) E('UI-05', 'Foundations 统计行缺「8 families / 50 steps / 21 roles.」');
+  // 首屏统计：chapters 数必须与 nav 章节数一致（旧文案 3 Chapters 已随两章制下线）
+  {
+    const heroChap = /<a class="hero-chapters"[\s\S]{0,200}?<b>(\d+)<\/b>/.exec(doc);
+    if (heroChap && +heroChap[1] !== navChaps.length) E('UI-05', `首屏 chapters 写 ${heroChap[1]}，nav 实有 ${navChaps.length} 章`);
+    if (!heroChap) notes.push('[NOTE] 首屏无 chapters 统计（.hero-foot 在 workbench 布局被 display:none，见 R116/R120）');
+  }
 
   // 已删章节的词典条目
   {
@@ -59,7 +76,8 @@ if (!only || only === 'doc') {
     const ui = read('design-system/tokens.css');
     const keys = (ui.match(/--color-(?:surface|text|border|brand|action|feedback|chrome)-[a-z-]+:/g) || []).map((k) => k.replace(':',''));
     const uniq = new Set(keys);
-    if (uniq.size !== 22) E('UI-10', `tokens-ui.css 语义色应有 22 键（21 色卡 + action-secondary），实测 ${uniq.size}`);
+    // 2026-12-20 R113：R105/R109/R110/R112 增键后实测 30（R109 的 25 → +neutral 用到的 chrome 5 键）
+    if (uniq.size !== 30) E('UI-10', `tokens-ui.css 语义色应有 30 键，实测 ${uniq.size}`);
   }
 
   // 标题层级大小写 + 大标题只用英文
@@ -91,7 +109,7 @@ if (!only || only === 'doc') {
     for (const f of ['storybook-ui.html','house-app.html']) {
       const h = read(f);
       const fams = [...h.matchAll(/font-family:([^;}"']+)/g)].map(m => m[1].trim());
-      const bad = fams.filter(x => !['var(--font-display)','var(--font-text)','var(--font-mono)','var(--font-system)'].includes(x));
+      const bad = fams.filter(x => !['var(--font-display)','var(--font-text)','var(--font-mono)','var(--font-system)','var(--font-body)','var(--font-label)','var(--font-numeric)'].includes(x));
       if (bad.length) E('UI-13', `${f} 出现字族白名单外的声明：${[...new Set(bad)].join(', ')}`);
       const sizes = [...h.matchAll(/font-size:([^;}"']+)/g)].map(m => m[1].trim());
       const raw = sizes.filter(x => /^\d/.test(x));
@@ -107,7 +125,7 @@ if (!only || only === 'doc') {
   {
     const c = read('design-system/components.css');
     const fams = [...c.matchAll(/font-family:([^;}"']+)/g)].map(m => m[1].trim());
-    const bad = fams.filter(x => !['var(--font-display)','var(--font-text)','var(--font-mono)','var(--font-system)'].includes(x));
+    const bad = fams.filter(x => !['var(--font-display)','var(--font-text)','var(--font-mono)','var(--font-system)','var(--font-body)','var(--font-label)','var(--font-numeric)'].includes(x));
     if (bad.length) E('UI-14', `components-ui.css 字族越界：${[...new Set(bad)].join(', ')}`);
     if (/font-family:var\(--font-pixel\)|var\(--type-pixel-/.test(c)) E('UI-14','components-ui.css 仍引像素字或 v1 字号');
     if (!/button,input,select,textarea,[\s\S]*?font-size:var\(--type-ui\)/.test(c)) E('UI-14','components-ui.css 控件未指向 --type-ui');
@@ -126,7 +144,7 @@ if (!only || only === 'doc') {
     for (const f of ['storybook-ui.html','house-app.html']) {
       const h = read(f);
       if (!/<script src="design-system\/icons\.js"><\/script>/.test(h)) E('UI-15',`${f} 未加载 icons-ui.js`);
-      if (/icons\.js/.test(h)) E('UI-15',`${f} 仍加载旧 icons.js`);
+      if (/src="[^"]*icons-(?:ui|v1)\.js"/.test(h)) E('UI-15',`${f} 仍加载旧图标脚本（应只有 design-system/icons.js）`);
       const used = [...h.matchAll(/data-icon="([a-z0-9-]+)"/g)].map(m=>m[1]);
       const bad = used.filter(n=>!allowed.includes(n));
       if (bad.length) E('UI-15',`${f} data-icon 越界：${[...new Set(bad)].join(', ')}`);
@@ -187,7 +205,8 @@ if (!only || only === 'doc') {
   {
     const ui = read('design-system/tokens.css');
     const prim = (ui.match(/--color-(?:neutral|violet|ink|sand|green|amber|rose|blue)-[0-9]+:/g) || []).length;
-    if (prim !== 49) E('UI-25', `颜色 primitive 应有 49 阶，实测 ${prim}`);
+    // 2026-12-20 R113：R105 增 --color-neutral-450（昼禁用字）→ 50
+    if (prim !== 50) E('UI-25', `颜色 primitive 应有 50 阶，实测 ${prim}`);
     for (const fam of ['neutral','violet','ink','sand','green','amber','rose','blue']) {
       if (!ui.includes(`--color-${fam}-`)) E('UI-25', `颜色 primitive 缺 ${fam} 族`);
     }
@@ -215,15 +234,15 @@ if (!only || only === 'doc') {
     }
   }
 
-  // 标题不翻译：h2/h3/h4 与 type-title 的静态文案不得出现在词典键里
+  // 标题不翻译：h2/h3/h4 与 type-title 的静态文案不得出现在数据表 en 词条里
   {
     const doc = read('storybook-ui.html');
-    const mapStart = doc.indexOf('const MAP={');
-    const mapEnd = doc.indexOf('};', mapStart);
-    const map = mapStart > -1 ? doc.slice(mapStart, mapEnd) : '';
+    const tableSrc = read('i18n/messages.js');
+    const entries = new Function(tableSrc.replace('const I18N =', 'return'))();
+    const enSet = new Set(Object.values(entries).map((e) => e.en));
     const heads = [...doc.matchAll(/<h([2-4])\b[^>]*>([^<]{1,40})<\/h\1>/g)].map((m) => m[2].trim());
     for (const h of heads) {
-      if (h && map.includes(`"${h}":`)) E('UI-23', `标题「${h}」仍进翻译词典，切中文会变标题`);
+      if (h && enSet.has(h)) E('UI-23', `标题「${h}」仍进翻译数据表，切中文会变标题`);
     }
   }
 
@@ -275,7 +294,7 @@ window.addEventListener('load', () => {
   else {
     if (r.error) E('UI-07', `探针异常：${r.error}`);
     if (r.families !== 8) E('UI-08', `Primitive 应有 8 族，实测 ${r.families}`);
-    if (r.ramps !== 49) E('UI-08', `Primitive ramp 应有 49 阶，实测 ${r.ramps}`);
+    if (r.ramps !== 50) E('UI-08', `Primitive ramp 应有 50 阶，实测 ${r.ramps}`);
     if (r.rooms !== 20) E('UI-08', `Room art 应有 20 格，实测 ${r.rooms}`);
     if (r.pixelNodes) E('UI-17', `仍有 ${r.pixelNodes} 个文本节点落在像素字（Silkscreen / Fusion Pixel）`);
     if (r.monoBig) E('UI-17', `DM Mono 有 ${r.monoBig} 个节点超过 14px（mono 只到 14）：${r.monoBigList || ''}`);
@@ -285,7 +304,8 @@ window.addEventListener('load', () => {
     if (r.roleGroups !== 6) E('UI-08', `语义角色应分 6 组，实测 ${r.roleGroups}`);
     if (r.typeRoles !== 8) E('UI-08', `字体角色应有 8 行，实测 ${r.typeRoles}`);
     if (r.typeMap !== 8) E('UI-08', `组件映射应有 8 条，实测 ${r.typeMap}`);
-    if (r.chapters !== 3) E('UI-09', `导航应有 3 章，实测 ${r.chapters}`);
+    // R116：期望值取自 storybook 正文的 chapter 区数量，不再硬编码 3
+    if (r.chapters !== docChapters) E('UI-09', `导航章节 ${r.chapters} 与正文 chapter 区 ${docChapters} 不一致`);
     notes.push(`ramp ${r.ramps} 阶 / room ${r.rooms} 格 / 语义 ${r.roles} 行 ${r.roleGroups} 组 / 字体 ${r.typeRoles} 角色 ${r.typeMap} 映射 / 章 ${r.chapters} 个 / h2 ${r.h2} 个`);
   }
 }

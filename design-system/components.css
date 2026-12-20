@@ -34,7 +34,7 @@
 }
 .status .levels svg{display:block;flex:none}
 .status .cell{display:flex;align-items:flex-end;gap:2.333px;height:15px;padding-top:1.333px;box-sizing:border-box}
-.status .cell i{display:block;width:3.333px;border-radius:4px;background:var(--color-chrome-status)}
+.status .cell i{display:block;width:3.333px;border-radius:var(--radius-pill);background:var(--color-chrome-status)}
 .status .cell i:nth-child(1){height:6.333px}
 .status .cell i:nth-child(2){height:8.67px}
 .status .cell i:nth-child(3){height:11px}
@@ -49,187 +49,158 @@
 }
 
 .tools{position:absolute;z-index:4;top:var(--space-tool-top);right:var(--space-tool-inset);display:flex;gap:var(--tool-gap)}
+/* 工具栏按钮（R102 W1）：48 方块、圆角 12；静默态无底板，面只在 hover / 选中 / 按下出现。
+   面 = 面渐变 + 1px 上沿内光，不再有裁切层、四向暗边与 2px 硬投影。 */
 .tools button:not(.btn),
 .demo-tool{
   position:relative;
   width:var(--tool-size);height:var(--tool-size);
   display:grid;place-items:center;color:var(--color-text-primary);
-  background:none;border:0;padding:0;
+  background:none;border:0;padding:0;border-radius:var(--radius-12);
+  transition:color var(--motion-feedback);
 }
-/* The plate is a clipped layer, never the button box: the hit area below
-   has to survive the notch. */
 .tools button:not(.btn)::before,
 .demo-tool::before{
-  content:"";position:absolute;inset:0;
-  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
-  box-shadow:
-    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 92%, var(--color-border-subtle)),
-    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle));
-  clip-path:var(--cut-corner);filter:drop-shadow(2px 2px 0 var(--color-action-primary-pressed));
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  border:var(--line-w1) solid transparent;box-sizing:border-box;background:none;
+  transition:background-color var(--motion-feedback),border-color var(--motion-feedback);
+}
+.tools button:not(.btn):hover::before,
+.demo-tool:hover::before{
+  background-color:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
+  background-image:var(--sheen-face);
+  box-shadow:var(--edge-inner);
 }
 .tools button:not(.btn)[aria-pressed="true"],
-.demo-tool[aria-pressed="true"]{
-  color:var(--color-action-primary);
-}
+.demo-tool[aria-pressed="true"]{color:var(--color-action-primary)}
 .tools button:not(.btn)[aria-pressed="true"]::before,
 .demo-tool[aria-pressed="true"]::before{
-  box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary);
+  background-color:color-mix(in srgb, var(--color-action-primary) 14%, var(--color-surface-overlay));
+  background-image:var(--sheen-face);
+  border-color:var(--line-accent);box-shadow:var(--edge-inner);
 }
-/* Pressed: the plate moves down and loses 2px at the bottom; the glyph and
-   label move with it. The button box does not move. */
 .tools button:not(.btn):active::before,
 .demo-tool:active::before,
 .demo-tool.is-pressed::before{
-  inset:0;
-  background:color-mix(in srgb, var(--color-chrome-island) 30%, var(--color-surface-default));
-  box-shadow:
-    inset 0 var(--space-edge) 0 color-mix(in srgb, var(--color-chrome-island) 72%, var(--color-border-subtle)),
-    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 92%, var(--color-border-subtle)),
-    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle));
+  background-color:var(--color-surface-sunken);background-image:none;
+  border-color:transparent;box-shadow:var(--edge-inner);
 }
-.tools button:not(.btn):active > *,
-.demo-tool:active > *,
-.demo-tool.is-pressed > *,
-.btn:active > *,
-.btn.is-pressed > *{transform:translateY(var(--space-edge))}
-/* Hover lifts the face by 8% toward the current text tone: cream warms Night,
-   ink deepens Day. The sheen and contour stay, so only one attribute moves. */
-.btn:not(:disabled):not(.is-pressed):not(:active):hover::before{
-  background:
-    linear-gradient(180deg, var(--sheen) 0%, var(--sheen) 6px, transparent 6px),
-    var(--btn-hover);
-}
-/* The selected face keeps its hue when pressed: it sinks, it does not turn grey. */
-.btn:active::before,
-.btn.is-pressed::before{
-  inset:0;
-  /* The face keeps its hue and only sinks: a semantic dark wash over the plate,
-     a 2px shade at the top and less at the bottom, so it reads as pushed in. */
-  box-shadow:
-    inset 0 var(--space-edge) 0 var(--rim-shade),
-    inset 0 calc(var(--space-edge) * -1) 0 var(--bevel-shade),
-    inset 0 0 0 200px color-mix(in srgb, var(--color-chrome-island) 30%, transparent);
-}
-.demo-tool.is-focus,
-.btn.is-focus{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
-
-.btn{
-  position:relative;border:0;background:none;
-  height:var(--tool-size);display:inline-flex;align-items:center;gap:var(--space-label-gap);
-  padding:0 calc(var(--space-8) * 2) var(--space-edge);color:var(--color-text-primary);
-  font-family:var(--font-mono);font-size:var(--type-ui);font-weight:400;
-  font-synthesis:none;line-height:1;letter-spacing:0;
-  -webkit-font-smoothing:none;font-smooth:never;
-}
-/* Button：不画外轮廓线。形状只由 bevel 受光/暗边和 2px 硬投影给出。 */
-.btn::after{
-  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:max(100%,var(--size-target));height:max(100%,var(--size-target));
-}
-.btn::before{
-  content:"";position:absolute;inset:0;
-  /* Face is the only thing a variant changes. Light and edge derive from it,
-     so a violet face gets a violet highlight and a violet shadow instead of
-     a grey one borrowed from the island. */
-  --btn-face:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
-  /* Edge tier: thickness is a variant decision, colour stays mode-aware. */
-  --b-top:var(--line-w1);
-  --b-left:var(--line-w1);
-  --b-bottom:var(--line-w2);
-  --b-right:var(--line-w2);
-  --btn-hover:color-mix(in srgb, var(--btn-face) 92%, var(--color-text-primary) 8%);
-  background:
-    linear-gradient(180deg, var(--sheen) 0%, var(--sheen) 6px, transparent 6px),
-    var(--btn-face);
-  /* Shape with alpha, not with palette mixes: white on top, black below and
-     right. Any face colour gets the same light without a nested colour mix. */
-  box-shadow:
-    inset 0 var(--b-top) 0 var(--rim-light),
-    inset var(--b-left) 0 0 var(--bevel-light),
-    inset 0 calc(var(--b-bottom) * -1) 0 var(--rim-shade),
-    inset calc(var(--b-right) * -1) 0 0 var(--bevel-shade);
-  clip-path:var(--cut-corner);
-}
-/* Default mode: no line on a button (the user's call). When the OS asks for
-   more contrast, add one 1px --line-3 ring as a layer so it still follows the
-   stepped notch instead of breaking at the four corners. Accessible fallback,
-   not decoration. */
-@media (prefers-contrast: more){
-  .btn{background:var(--line-3)}
-  .btn::before{clip-path:var(--cut-corner-inset);--cut-inset:var(--line-w1)}
-}
-/* The wrapper is the size; the svg must follow it, or the 24px default
-   overflows a 16px box and reads as "icon bigger than the label". */
-/* Glyphs sit on the 16 / 20 / 24 integer ladder: 1.125× gave 18px and softened
-   the pixel edges on a 2× screen. */
-.btn>.glyph{width:20px;height:20px}
-.btn .glyph svg{width:100%;height:100%}
-
-/* Hit area. Never below --size-target, and it stays outside the clipped face. */
-.btn::after,
+.tools button:not(.btn):active>*,
+.demo-tool:active>*,
+.demo-tool.is-pressed>*,
+.btn:active>*,
+.btn.is-pressed>*{transform:translateY(1px)}
+/* R128 · R117 §9：竖条里只有图标，1px 位移会让 24 图标糊；改缩放，读数仍是「按下去了」。 */
+.tools button:not(.btn):active>*{transform:scale(.96)}
+.tools button:not(.btn)::after,
 .demo-tool::after{
   content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:max(100%,var(--size-target));height:max(100%,var(--size-target));
 }
-/* The face is positioned, so its children must be too, or the 78% plate
-   would paint over the glyph and the label. */
-.btn>*,
-.demo-tool>*,
-.tools button:not(.btn)>*{position:relative}
-.btn[aria-pressed="true"]{color:var(--color-text-on-action)}
-/* Feedback: one slot for face and label, so press never snaps ahead of the face. */
-.btn::before{transition:background-color var(--motion-feedback),box-shadow var(--motion-feedback)}
-.btn>*{transition:transform var(--motion-feedback)}
-@media (prefers-reduced-motion:reduce){.btn::before,.btn>*{transition:none}}
-:root[data-mode='day'] .btn.is-pressed::before{
-  background:var(--color-surface-sunken);
-  box-shadow:
-    inset 0 var(--space-edge) 0 color-mix(in srgb, var(--color-border-subtle) 55%, var(--color-surface-sunken)),
-    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-surface-default) 55%, var(--color-surface-sunken));
-}
-/* Day: violet-400 reads washed on white, so the selected face drops to brand-deep. */
-/* Day: violet-400 reads washed on white, so the primary-level selected face drops to brand-deep.
-   secondary 必须排除：它自己那条 [aria-pressed] 面只有 0,2,1 特异性，会被这里的 0,3,1 吃掉，
-   变成深底 + text-primary 深字（昼 1.4:1 不可读）。 */
-:root[data-mode='day'] .btn:not(.btn--secondary)[aria-pressed='true']::before{--btn-face:var(--color-brand-deep)}
 
-/* Hard 2px drop, no blur: the block sits on the page instead of underlining. */
-.btn{--b-drop:var(--space-edge)}
-.btn:not(:disabled):not(.is-pressed){filter:drop-shadow(var(--b-drop) var(--b-drop) 0 color-mix(in srgb, var(--color-chrome-surround) 88%, transparent))}
-/* Selected swaps the face only: lit and edge recompute from it. */
-.btn[aria-pressed="true"]::before{
-  --btn-face:var(--color-action-primary);
+/* ── Button（R102 W1）─────────────────────────────────────────
+   形状：偏大圆角方形，r = sm 10 / md 12 / lg 14（按高度取档，r ≤ h/3）。
+   材质：面渐变 --sheen-face + 上沿 1px 内光 --edge-inner；一级再挂 --shadow-raised。
+   层级只由「面 + 投影」区分。六态只换一个槽 --face，面层不重画。
+   变量名不用 --btn-face：页面里有历史补丁直接写在 ::before 上，会把态改吃掉。 */
+.btn{
+  --sheen:var(--sheen-face);
+  --face-base:var(--color-surface-overlay);
+  --face:var(--face-base);
+  --face-press:var(--color-surface-sunken);
+  --btn-radius:var(--radius-12);
+  position:relative;border:0;background:none;
+  height:var(--size-target);display:inline-flex;align-items:center;gap:var(--space-8);
+  padding:0 var(--space-16);color:var(--color-text-primary);
+  font-family:var(--font-label);font-size:var(--type-ui);font-weight:400;
+  font-synthesis:none;line-height:1;letter-spacing:0;
+  -webkit-font-smoothing:none;font-smooth:never;
+  border-radius:var(--btn-radius);
 }
+.btn::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background-color:var(--face);background-image:var(--sheen);
+  border:var(--line-w1) solid transparent;box-sizing:border-box;
+  box-shadow:var(--edge-inner);
+  transition:background-color var(--motion-feedback),border-color var(--motion-feedback),box-shadow var(--motion-feedback);
+}
+/* 命中区：不随视觉高度缩。 */
+.btn::after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(100%,var(--size-target));height:max(100%,var(--size-target));
+}
+/* 面在位，子元素必须一起提到面之上。 */
+.btn>*{position:relative;transition:transform var(--motion-feedback)}
+.btn>.glyph{width:20px;height:20px}
+.btn .glyph svg{width:100%;height:100%}
+.btn .label{font-size:inherit;line-height:1}
+:root[data-mode='day'] .btn .label{color:inherit}
 
-/* Button levels. Primary commits; secondary is the common neutral key.
-   Both keep the same light/shade formula: the variant changes the face only. */
-.btn--primary{color:var(--color-text-on-action)}
-.btn--primary::before{
-  --btn-face:var(--color-action-primary);
-  --b-top:var(--line-w2);--b-left:var(--line-w2);
-  --b-bottom:var(--line-w4);--b-right:calc(var(--line-w2) * 1.5);
+/* 六态 */
+.btn:not(:disabled):not(:active):not(.is-pressed):not([aria-pressed="true"]):hover{
+  --face:color-mix(in srgb, var(--face-base) 92%, var(--color-text-primary) 8%);
 }
-.btn--primary{--b-drop:calc(var(--line-w2) * 1.5)}
+.btn:active,.btn.is-pressed{--face:var(--face-press);--sheen:none}   /* 按下只下沉，不再打顶光 */
+.btn:focus-visible,.btn.is-focus,
+.demo-tool:focus-visible,.demo-tool.is-focus{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
+.btn:disabled{
+  --face:var(--color-surface-sunken);--sheen:none;
+  color:var(--color-text-disabled);box-shadow:none;cursor:not-allowed;
+}
+.btn:disabled::before{border-color:var(--line-1);box-shadow:none}
+
+/* 级别：四档，共用同一套材质三通道（顶光渐变 / 1px 内光 / 外框+柔影）。
+   primary   一级提交，一面一屏一件事
+   secondary 常态键，中性面 + line-2 外框
+   tertiary  安静键，无面无边无影，hover 才出面
+   danger    破坏提交，面换 rose，字走 sand
+   材质只许来自这三通道；禁止四向 bevel、双色 edge、2px 2px 0 硬投影、6px sheen。 */
+.btn--primary{
+  --sheen:var(--sheen-face-action);
+  --face-base:var(--color-action-primary);
+  --face-press:var(--color-action-primary-pressed);
+  color:var(--color-text-on-action);
+  box-shadow:var(--shadow-raised);   /* OPEN-3 取 A；若否决，删本行 */
+}
+.btn--primary:active,.btn--primary.is-pressed{box-shadow:var(--shadow-rest)}
 .btn--secondary{color:var(--color-text-primary)}
-.btn--secondary::before{
-  /* 凹面：昼版 overlay(0)+default(50) 混出 ≈#FCFBFE，与页面底 neutral-50 只差 1–2 阶，
-     面等于消失、只剩一条底描边，读成「小方块」。改用 sunken（昼 200 / 夜 975），凹进去才可见。 */
-  --btn-face:var(--color-surface-sunken);
-  --b-top:var(--line-w1);--b-left:var(--line-w1);
-  --b-bottom:var(--line-w2);--b-right:var(--line-w2);
+.btn--secondary::before{border-color:var(--line-2)}
+/* tertiary：面留在面上但全透明，hover/pressed 才落 sunken；不参与 shadow。 */
+.btn--tertiary{
+  --face:transparent;--face-base:transparent;--face-press:var(--color-surface-sunken);
+  --sheen:none;color:var(--color-text-secondary);box-shadow:none;
 }
-.btn--secondary{--b-drop:var(--line-w2)}
-/* A selected secondary toggle darkens inside its own level, never jumps to primary. */
-.btn--secondary[aria-pressed="true"]{color:var(--color-text-primary)}
-.btn--secondary[aria-pressed="true"]::before{
-  --btn-face:var(--color-action-secondary);
-  --b-top:var(--line-w2);--b-left:var(--line-w2);
-  --b-bottom:var(--line-w4);--b-right:calc(var(--line-w2) * 1.5);
+.btn--tertiary::before{border-color:transparent;box-shadow:none}
+.btn--tertiary:not(:disabled):not(:active):not(.is-pressed):not([aria-pressed="true"]):hover{
+  --face:var(--color-surface-sunken);--sheen:none;color:var(--color-text-primary);
 }
-.btn--secondary[aria-pressed="true"]{--b-drop:calc(var(--line-w2) * 1.5)}
+.btn--tertiary:disabled{--face:transparent;color:var(--color-text-disabled)}
+.btn--tertiary:disabled::before{box-shadow:none}
+/* danger：只换面与字，形状/内光/影与 primary 完全同一条公式。 */
+.btn--danger{
+  --sheen:var(--sheen-face-action);
+  --face-base:var(--color-action-danger);
+  --face-press:var(--color-action-danger-pressed);
+  color:var(--color-text-on-danger);
+  box-shadow:var(--shadow-raised);
+}
+.btn--danger:active,.btn--danger.is-pressed{box-shadow:var(--shadow-rest)}
+/* 选中只换面，不叠第二道环；一级走 pressed 面色，次级走 action-secondary。 */
+.btn[aria-pressed="true"]{color:var(--color-text-on-action)}
+.btn--primary[aria-pressed="true"]{--face:var(--color-action-primary-pressed)}
+.btn--secondary[aria-pressed="true"]{--face:var(--color-action-secondary);--sheen:var(--sheen-face-action);color:var(--color-text-primary)}
+/* 系统要求更高对比时补 1px 描边，替掉旧版用裁切层兜的那条线。 */
+@media (prefers-contrast: more){
+  .btn::before{border-color:var(--line-3)}
+}
+@media (prefers-contrast: more){
+  .item-card{box-shadow:0 0 0 var(--line-w1) var(--line-card), var(--shadow-card)}
+}
+/* Feedback 只有一格：面换色与子元素 1px 下沉同时发生。 */
+.btn>*{transition:transform var(--motion-feedback)}
+@media (prefers-reduced-motion:reduce){.btn::before,.btn>*,.demo-tool::before,.demo-tool>*{transition:none}}
 
-/* Icon-only button: same faces as its level, square, glyph on the 16/20/24
-   ladder. It is a .btn with no label, not a second component. */
+/* Icon-only：仍是一个 .btn，只是方宽、正居中。 */
 .btn--icon{width:var(--tool-size);height:var(--tool-size);padding:0;justify-content:center;gap:0}
 .btn--icon.btn--sm{width:var(--size-button-sm);height:var(--size-button-sm)}
 .btn--icon.btn--lg{width:var(--size-button-lg);height:var(--size-button-lg)}
@@ -237,33 +208,38 @@
 .btn--icon.btn--sm .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm)}
 .btn--icon.btn--lg .glyph{width:24px;height:24px}
 .btn--icon .glyph svg{width:100%;height:100%}
-/* Selected keeps its own level: primary stays violet, secondary darkens to
-   action-secondary. The face is the signal, so no second ring on top. */
 .btn--icon.btn--secondary[aria-pressed="true"]{color:var(--color-text-primary)}
-.btn--icon.btn--secondary[aria-pressed="true"]::before{--btn-face:var(--color-action-secondary)}
+.btn--icon.btn--secondary[aria-pressed="true"]::before{--face:var(--color-action-secondary)}
 
-/* Button sizes. A smaller visual height keeps a 48 hit area. */
+/* 尺寸：视觉高度缩，48 命中区不缩；内距 12/16/20，图标 16/20/24，图标-字距 4/8/8。 */
 .btn--sm,
 .demo-tool.btn--sm{
+  --btn-radius:var(--radius-10);
   height:var(--size-button-sm);
-  padding:0 var(--space-button-pad-sm) var(--space-edge);
+  padding:0 var(--space-12);
+  gap:var(--space-4);
   font-size:var(--type-micro);
-  gap:calc(var(--space-label-gap) / 2);
 }
 .demo-tool.btn--sm{width:var(--size-button-sm)}
-/* A 32px face still needs 48px of hit area; +2 clears the half-open edge
-   so the 8px-outside probe lands inside on both sides. */
+/* 32px 面仍要 48 命中区；+2 让半开边界探针落在里面。 */
 .demo-tool.btn--sm::after{width:calc(var(--size-target) + 2px);height:calc(var(--size-target) + 2px)}
 .btn--sm::after{height:calc(var(--size-target) + 2px)}
 .btn--sm .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm)}
-.btn .label{font-size:var(--type-ui)}
-.btn--sm .label{font-size:var(--type-micro)}
-.btn--lg .label{font-size:var(--type-body-size)}
+/* R111：标签字号由 --btn-label 一档决定，页面只许改这个 token，不许再直接写 .label 的 font-size。 */
+.btn{--btn-label:var(--type-ui)}
+.btn .label{font-size:var(--btn-label)}
+.btn--sm{--btn-label:var(--type-micro)}
+.btn--lg{--btn-label:var(--type-body-size)}
+/* R111：尾随提示位（hint）——按钮里唯一的第二符号，只做说明锚点，不做第二个可点对象。 */
+.btn__hint{width:var(--size-icon-sm);height:var(--size-icon-sm);display:grid;place-items:center;flex:none;color:currentColor;opacity:.66}
+.btn__hint svg{width:100%;height:100%}
+.btn:hover .btn__hint{opacity:1}
 .btn--lg,
 .demo-tool.btn--lg{
+  --btn-radius:var(--radius-14);
   height:var(--size-button-lg);
-  padding:0 calc(var(--space-icon-pad) + var(--space-8)) var(--space-edge);
-  gap:calc(var(--space-icon-pad) - var(--space-edge));
+  padding:0 var(--space-20);
+  gap:var(--space-8);
 }
 .demo-tool.btn--lg{width:var(--size-button-lg)}
 .btn--lg .glyph{width:24px;height:24px}
@@ -273,17 +249,17 @@
   box-sizing:border-box;max-width:min(320px,calc(100% - var(--space-32)));
   padding:var(--space-8) var(--space-16);color:var(--color-text-primary);text-align:center;white-space:normal;
   background:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-hint) * 100% / 255), transparent);
-  border:var(--space-edge) solid var(--color-action-primary);
-  filter:drop-shadow(2px 2px 0 var(--color-action-primary-pressed));
-  font-family:var(--font-pixel);font-size:var(--type-hint-size);font-weight:var(--type-hint-weight);
+  border:var(--line-w1) solid var(--line-accent);
+  box-shadow:var(--shadow-raised);
+  font-family:var(--font-label);font-size:var(--type-micro);font-weight:var(--weight-regular);
   font-synthesis:none;line-height:1.5;letter-spacing:0;
   -webkit-font-smoothing:none;font-smooth:never;
   pointer-events:none;
 }
 .hint::after{
-  content:"";position:absolute;left:50%;top:100%;width:12px;height:6px;transform:translateX(-50%);
+  content:"";position:absolute;left:50%;top:calc(100% - var(--space-4));width:var(--space-8);height:var(--space-8);
+  transform:translateX(-50%) rotate(45deg);border-radius:var(--radius-2);
   background:var(--color-action-primary);
-  clip-path:polygon(0 0,100% 0,100% 2px,75% 2px,75% 4px,50% 4px,50% 6px,25% 4px,25% 2px,0 2px);
 }
 .hint[hidden]{display:none}
 
@@ -303,7 +279,6 @@
 /* 底栏结构权威：tab-group 只做布局包裹，底板与描边全部撤掉 */
 .tab-group{flex:1 1 auto;min-width:0;display:flex;background:none;box-shadow:none}
 .tabbar .pillbar{flex:1 1 auto;min-width:0;height:48px}
-.tabbar .pillbar__thumb{background:var(--color-action-secondary)}
 .tabbar .pillbar[data-size="md"] .pillbar__item{min-width:0;flex:1 1 0}
 .tabbar .pillbar__item{
   flex:1 1 0;min-width:0;height:40px;padding:0 var(--space-icon-pad);
@@ -314,43 +289,79 @@
 .tabbar .pillbar__item .glyph{display:block;line-height:0}
 .tabbar .pillbar__item .glyph svg{width:var(--size-icon-sm);height:var(--size-icon-sm);display:block}
 .tabbar .pillbar__item .pillbar__label{line-height:1}
-/* 加号是动作不是状态：48 方块、4px 切角、无 2px 底沿；用硬投影而不是 inset */
+/* 加号是动作不是状态：48 方块、圆角 14、无 2px 底沿；投影用 --shadow-raised，按下 1px。 */
 .tabbar .tab-add{
   flex:0 0 var(--size-tab-add);width:var(--size-tab-add);height:var(--size-tab-add);
-  display:grid;place-items:center;
-  background:linear-gradient(180deg,var(--sheen-strong) 0%,var(--sheen-strong) 6px,transparent 6px),var(--color-action-primary);
+  display:grid;place-items:center;border-radius:var(--radius-14);
+  background-color:var(--color-action-primary);background-image:var(--sheen-face-action);
   color:var(--color-text-on-action);
-  clip-path:var(--cut-corner);
-  box-shadow:
-    inset 0 var(--line-w2) 0 var(--rim-light),
-    inset var(--line-w2) 0 0 var(--bevel-light),
-    inset 0 calc(var(--line-w4) * -1) 0 var(--rim-shade),
-    inset calc(var(--line-w2) * -1.5) 0 0 var(--bevel-shade);
-  filter:drop-shadow(calc(var(--line-w2) * 1.5) calc(var(--line-w2) * 1.5) 0 var(--color-action-primary-pressed));
-  transition:filter var(--motion-feedback),transform var(--motion-feedback);
+  box-shadow:var(--edge-inner),var(--shadow-raised);
+  transition:background-color var(--motion-feedback),transform var(--motion-feedback),box-shadow var(--motion-feedback);
 }
 .tabbar .tab-add .glyph svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
-.tabbar .tab-add:hover{background:color-mix(in srgb, var(--color-action-primary) 82%, var(--color-surface-inverse))}
-.tabbar .tab-add:active{background:var(--color-action-primary-pressed);filter:none;transform:translate(2px,2px)}
-.tabbar .tab-add.is-pressed{background:var(--color-action-primary-pressed);filter:none;transform:translate(2px,2px)}
+.tabbar .tab-add:hover{background-color:color-mix(in srgb, var(--color-action-primary) 88%, var(--color-text-on-action))}
+.tabbar .tab-add:active,.tabbar .tab-add.is-pressed{background-color:var(--color-action-primary-pressed);background-image:none;box-shadow:var(--edge-inner),var(--shadow-rest);transform:translateY(1px)}
+
+/* Tab 覆盖件面 · chrome（R110 H2 / OPEN-6=A）：底栏压在插画上时用恒暗玻璃，
+   夜昼同值。不写进 .pillbar 默认——页面壳、卡片、storybook 的 pill 仍读 surface 系，
+   只有 house 底栏显式标 data-surface="chrome" 才换面。
+   外框走 inset 1px，不给 border：滑块的 left 基准与轨的 border-box 对齐才不会歪 1px。 */
+.tabbar .pillbar[data-surface="chrome"]{
+  background:var(--color-chrome-surface);
+  box-shadow:inset 0 0 0 var(--line-w1) var(--color-chrome-line);
+  -webkit-backdrop-filter:blur(var(--blur-chrome)) saturate(var(--sat-chrome));
+  backdrop-filter:blur(var(--blur-chrome)) saturate(var(--sat-chrome));
+}
+.tabbar .pillbar[data-surface="chrome"] .pillbar__thumb{background:var(--color-action-primary)}
+/* 未选字不换色值、只降不透明：色值保持 L2 全值（Day 用 text-primary），
+   74% 由 opacity 表达——写成 color-mix 会把混合散进消费处，混色只归 tokens。 */
+.tabbar .pillbar[data-surface="chrome"] .pillbar__item{color:var(--color-chrome-text);opacity:.74}
+/* 选中字走 text-on-action：thumb 已是 action-primary（夜间同值，昼间 violet-700），
+   白字压深紫 8.6:1；与加号共用同一支紫，不再有第二种紫。 */
+.tabbar .pillbar[data-surface="chrome"] .pillbar__item[aria-selected="true"]{color:var(--color-text-on-action);opacity:1}
 
 /* Empty state. One icon, one title, one line; no button stack. */
-.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-8);padding:var(--space-16) var(--space-page);background:var(--color-surface-sunken)}
-.empty-state .glyph{color:var(--color-action-primary)}
-.empty-state .glyph svg{width:24px;height:24px}
-.empty-state h4{font-family:var(--font-display);font-size:var(--type-display-m);font-weight:700;line-height:1.1;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
-.empty-state p{max-width:34em;margin:0;color:var(--color-text-secondary);font-size:var(--type-body-size);line-height:var(--type-body-leading)}
+/* Empty state（R106 §3）：默认透明底 + 48 图标座，块感交给父容器；
+   inline 变体才带 16 圆角和 sunken 底（卡片/列表内空）。 */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  gap:var(--space-12);padding:var(--space-32) var(--space-24);min-height:240px;background:none;
+}
+.empty-state .glyph{
+  display:grid;place-items:center;flex:0 0 auto;
+  width:48px;height:48px;border-radius:var(--radius-12);
+  background:color-mix(in srgb, var(--color-action-primary) 10%, transparent);
+  color:var(--color-action-primary);
+}
+.empty-state .glyph svg{width:22px;height:22px}
+.empty-state h4{font-family:var(--font-display);font-size:var(--type-heading-s);font-weight:700;line-height:1.15;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
+.empty-state p{max-width:30em;margin:0;color:var(--color-text-secondary);font-size:var(--type-ui);line-height:1.5}
+/* inline：卡片/列表内空，40 图标座、16/r10、灰底 */
+.empty-state--inline{
+  gap:var(--space-8);padding:var(--space-24) var(--space-16);min-height:160px;
+  border-radius:var(--radius-16);background:var(--color-surface-sunken);
+}
+.empty-state--inline .glyph{width:40px;height:40px;border-radius:var(--radius-10)}
+.empty-state--inline .glyph svg{width:20px;height:20px}
+.empty-state--inline h4{font-size:var(--type-ui)}
+.empty-state--inline p{font-size:var(--type-micro)}
+/* 只允许一个次级动作，文案是动词短语 */
+.empty-state .btn{margin-top:var(--space-4)}
 
 .item-card{
   width:var(--size-card);box-sizing:border-box;
   display:flex;flex-direction:column;gap:var(--space-16);
-  padding:var(--space-page);background:var(--color-surface-default);
+  padding:var(--space-page);background:var(--color-surface-overlay);
+  border-radius:var(--radius-16);
+  /* 材质 A（R105 §2.4）：白卡上「面渐变 + 上沿内光」是白压白，物理上不成立，
+     卡片材质只由 1px line-2 边 + --shadow-rest 承担，不加 --sheen-face / --edge-inner。 */
+  box-shadow:var(--shadow-card);
   color:var(--color-text-primary);
 }
 .item-card .card-head,
 .item-card .card-foot{
   display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);
-  font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;line-height:1;
+  font-family:var(--font-label);font-size:var(--type-micro);font-weight:400;line-height:1;
   font-synthesis:none;-webkit-font-smoothing:none;
 }
 .item-card .card-head{margin:0;padding:0;background:none}
@@ -366,7 +377,7 @@
 .item-card .card-memory{
   background:var(--color-surface-inverse);color:var(--color-text-on-inverse);
   padding:var(--space-8) var(--space-icon-pad);
-  font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;line-height:1.5;
+  font-family:var(--font-label);font-size:var(--type-micro);font-weight:400;line-height:1.5;
   font-synthesis:none;-webkit-font-smoothing:none;
 }
 .item-card .card-memory b{
@@ -394,7 +405,7 @@
 .item-card[data-layout="row"] .tag{
   display:inline-flex;align-items:center;height:var(--size-tag);padding:0 calc(var(--space-1) * 2);
   background:var(--color-surface-sunken);color:var(--color-text-secondary);
-  font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;
+  font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1;
   text-transform:lowercase;white-space:nowrap;
 }
 .item-card[data-layout="row"] .card-badge{
@@ -423,23 +434,19 @@
 .type-title,
 .type-label,
 .type-secondary{
-  font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;
+  font-family:var(--font-label);font-size:var(--type-micro);font-weight:400;
   font-synthesis:none;line-height:1;letter-spacing:0;
   -webkit-font-smoothing:none;font-smooth:never;
 }
-.type-display{font-size:var(--type-pixel-lg);color:var(--color-text-primary)}
-.type-title{font-size:var(--type-pixel-md);color:var(--color-text-primary)}
-.type-label{font-size:var(--type-pixel-sm);color:var(--color-text-primary)}
-.type-secondary{font-size:var(--type-pixel-sm);color:var(--color-text-secondary)}
+.type-display{font-size:var(--type-display-l);color:var(--color-text-primary)}
+.type-title{font-size:var(--type-display-m);color:var(--color-text-primary)}
+.type-label{font-size:var(--type-micro);color:var(--color-text-primary)}
+.type-secondary{font-size:var(--type-micro);color:var(--color-text-secondary)}
 
 /* Button, disabled and loading. Selected stays for toggles. */
 .tools button:disabled,
 .demo-tool:disabled,
 .btn:disabled{color:var(--color-text-disabled);cursor:default}
-.btn:disabled::before{
-  background:color-mix(in srgb, var(--color-surface-overlay) 18%, var(--color-surface-default));
-  box-shadow:inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 70%, var(--color-border-subtle));
-}
 /* Loading: a seven-block pixel ring on the 24 grid, one slot left open.
    It is drawn as a component, not pushed into the icon registry: pixelarticons
    ships no loader, and the registry only accepts that one source. Blocks are
@@ -454,14 +461,14 @@
 .btn--lg .loader{width:24px;height:24px}
 
 
-/* Input. 48 tall, Ink glass, a 2px Edge stroke, Silkscreen 16. */
+/* Input. 48 tall、圆角 12（D5）、1px line-2 边。 */
 .field{
   width:var(--size-card);height:var(--size-field);box-sizing:border-box;
-  padding:0 var(--space-field-pad);border-radius:0;
+  padding:0 var(--space-field-pad);border-radius:var(--radius-12);
   color:var(--color-text-primary);caret-color:var(--color-action-primary);
   background:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-tool) * 100% / 255), transparent);
   border:var(--line-w2) solid var(--line-2);
-  font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;
+  font-family:var(--font-label);font-size:var(--type-micro);font-weight:400;
   font-synthesis:none;line-height:1;letter-spacing:0;
   -webkit-font-smoothing:none;font-smooth:never;
 }
@@ -472,7 +479,7 @@
 .field:disabled{color:var(--color-text-secondary);cursor:not-allowed}
 .field-note{
   width:var(--size-card);margin-top:var(--space-8);color:var(--color-feedback-danger);
-  font-family:var(--font-pixel);font-size:var(--type-pixel-sm);font-weight:400;
+  font-family:var(--font-label);font-size:var(--type-micro);font-weight:400;
   font-synthesis:none;line-height:1.3;letter-spacing:0;
   -webkit-font-smoothing:none;font-smooth:never;
 }
@@ -481,7 +488,7 @@
 .choice{
   position:relative;display:inline-flex;align-items:center;gap:var(--space-8);
   min-height:var(--size-target);cursor:pointer;
-  color:var(--color-text-primary);font-family:var(--font-pixel);font-size:var(--type-pixel-sm);
+  color:var(--color-text-primary);font-family:var(--font-label);font-size:var(--type-ui);
   font-weight:400;font-synthesis:none;line-height:1;letter-spacing:0;
   -webkit-font-smoothing:none;font-smooth:never;
 }
@@ -489,24 +496,25 @@
 .mark{
   width:var(--size-mark);height:var(--size-mark);flex:none;
   display:grid;place-items:center;box-sizing:border-box;
+  border-radius:var(--radius-8);   /* R121-8 · Choice 框(24) 依 tokens 注释取 r8，此前漏写 */
   background:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-tool) * 100% / 255), transparent);
-  box-shadow:inset 0 0 0 var(--space-edge) var(--color-border-subtle);
+  box-shadow:inset 0 0 0 var(--line-w1) var(--line-3);
   color:var(--color-action-primary);
 }
 .mark svg{display:none;width:var(--size-mark);height:var(--size-mark);shape-rendering:crispEdges}
 .mark .dot{display:none;width:var(--size-mark-dot);height:var(--size-mark-dot);background:var(--color-action-primary)}
 .choice .mark .checkmark{display:none;width:var(--size-mark-dot);height:var(--size-mark-dot);background:var(--color-action-primary)}
-.choice input:checked + .mark{box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary)}
+.choice input:checked + .mark{box-shadow:inset 0 0 0 var(--line-w1) var(--line-accent)}
 .choice input:checked + .mark svg{display:block}
 .choice input:checked + .mark .dot{display:block}
 .choice input:checked + .mark .checkmark{display:block}
-.choice input:indeterminate + .mark{box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary)}
+.choice input:indeterminate + .mark{box-shadow:inset 0 0 0 var(--line-w1) var(--line-accent)}
 .choice input:indeterminate + .mark svg{display:none}
 .choice .mark .dash{display:none;width:var(--size-mark-dot);height:calc(var(--unit) * 1px);background:var(--color-action-primary)}
 .choice input:indeterminate + .mark .dash{display:block}
 .choice input:focus-visible + .mark,
 .choice.is-focus .mark{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
-.choice input:disabled + .mark{box-shadow:inset 0 0 0 var(--space-edge) var(--color-text-secondary);color:var(--color-text-secondary)}
+.choice input:disabled + .mark{box-shadow:inset 0 0 0 var(--line-w1) var(--line-2);color:var(--color-text-secondary)}
 .choice input:disabled + .mark .dot{background:var(--color-text-secondary)}
 .choice input:disabled + .mark .checkmark{background:var(--color-text-secondary)}
 .choice input:disabled ~ .choice-text{color:var(--color-text-secondary)}
@@ -523,7 +531,7 @@
 .toggle{
   position:relative;display:inline-flex;align-items:center;gap:var(--space-8);
   min-height:var(--size-target);cursor:pointer;
-  color:var(--color-text-primary);font-family:var(--font-pixel);font-size:var(--type-pixel-sm);
+  color:var(--color-text-primary);font-family:var(--font-label);font-size:var(--type-ui);
   font-weight:400;font-synthesis:none;line-height:1;letter-spacing:0;
   -webkit-font-smoothing:none;font-smooth:never;
 }
@@ -533,14 +541,16 @@
   width:calc(var(--size-mark) * 2);height:var(--size-mark);
   --cut-inset:1px;
   background:var(--line-3);
-  clip-path:var(--cut-corner);
+  border-radius:var(--radius-pill);
   transition:background var(--motion-state);
 }
+/* R112：圆角轨道用「inset = 轮廓厚度 + 继承圆角」代替两层裁剪，
+   --cut-inset 同时兼任 focus 环厚度（focus 时 3px），行为与原切角版一致。 */
 .toggle__track::before{
-  content:'';position:absolute;inset:0;
-  clip-path:var(--cut-corner-inset);
+  content:'';position:absolute;inset:var(--cut-inset,1px);
+  border-radius:inherit;
   background:linear-gradient(180deg,var(--sheen-soft) 0 45%,transparent 45% 100%),var(--color-chrome-island);
-  box-shadow:inset 0 var(--line-w1) 0 var(--bevel-light),inset 0 calc(var(--line-w2) * -1) 0 var(--bevel-shade);
+  box-shadow:var(--edge-inner);
   transition:background var(--motion-state),box-shadow var(--motion-state);
 }
 .toggle__thumb{
@@ -549,22 +559,22 @@
   top:50%;
   width:var(--size-icon-sm);height:var(--size-icon-sm);
   transform:translateY(-50%);
-  background:linear-gradient(180deg,var(--sheen-strong) 0 55%,transparent 55% 100%),var(--color-sand-200);
-  clip-path:var(--cut-corner);
-  box-shadow:inset 0 var(--line-w1) 0 var(--rim-light),inset 0 calc(var(--line-w2) * -1) 0 var(--rim-shade);
+  background:var(--sheen-face),var(--color-sand-200);
+  border-radius:var(--radius-pill);
+  box-shadow:var(--edge-inner);
   transition:transform var(--motion-slide),background var(--motion-state),box-shadow var(--motion-state);
 }
 .toggle input:checked + .toggle__track{
   background:var(--line-5);
 }
 .toggle input:checked + .toggle__track::before{
-  background:linear-gradient(180deg,var(--sheen-strong) 0 45%,transparent 45% 100%),color-mix(in srgb,var(--color-action-primary) 60%,var(--color-violet-700));
-  box-shadow:inset 0 var(--line-w1) 0 var(--rim-light),inset 0 calc(var(--line-w2) * -1) 0 var(--rim-shade);
+  background:var(--sheen-face-action),color-mix(in srgb,var(--color-action-primary) 60%,var(--color-violet-700));
+  box-shadow:var(--edge-inner);
 }
 .toggle input:checked + .toggle__track .toggle__thumb{
   transform:translate(var(--size-mark),-50%);
-  background:linear-gradient(180deg,var(--sheen-strong) 0 55%,transparent 55% 100%),var(--color-sand-200);
-  box-shadow:inset 0 var(--line-w1) 0 var(--rim-light),inset 0 calc(var(--line-w2) * -1) 0 var(--rim-shade);
+  background:var(--sheen-face),var(--color-sand-200);
+  box-shadow:var(--edge-inner);
 }
 .toggle input:focus-visible + .toggle__track,
 .toggle.is-focus .toggle__track{background:var(--focus-color);--cut-inset:var(--focus-width)}
@@ -580,7 +590,7 @@
   width:100%;height:var(--size-target);margin:0;background:transparent;cursor:pointer;
 }
 .slider input[type="range"]::-webkit-slider-runnable-track{
-  height:var(--size-track);
+  height:var(--size-track);border-radius:var(--radius-pill);
   background:linear-gradient(to right,
     var(--color-action-primary) 0 var(--pct, 40%),
     var(--color-border-subtle) var(--pct, 40%) 100%);
@@ -588,20 +598,20 @@
 .slider input[type="range"]::-webkit-slider-thumb{
   -webkit-appearance:none;width:var(--size-thumb);height:var(--size-thumb);box-sizing:border-box;
   margin-top:calc((var(--size-track) - var(--size-thumb)) / 2);
-  background:var(--color-surface-overlay);border:var(--space-edge) solid var(--color-action-primary);border-radius:0;
+  background:var(--color-surface-overlay);border:var(--line-w1) solid var(--line-accent);border-radius:var(--radius-pill);
 }
-.slider input[type="range"]::-moz-range-track{height:var(--size-track);background:var(--color-border-subtle)}
-.slider input[type="range"]::-moz-range-progress{height:var(--size-track);background:var(--color-action-primary)}
+.slider input[type="range"]::-moz-range-track{height:var(--size-track);border-radius:var(--radius-pill);background:var(--color-border-subtle)}
+.slider input[type="range"]::-moz-range-progress{height:var(--size-track);border-radius:var(--radius-pill);background:var(--color-action-primary)}
 .slider input[type="range"]::-moz-range-thumb{
-  width:var(--size-thumb);height:var(--size-thumb);box-sizing:border-box;border-radius:0;
-  background:var(--color-surface-overlay);border:var(--space-edge) solid var(--color-action-primary);
+  width:var(--size-thumb);height:var(--size-thumb);box-sizing:border-box;border-radius:var(--radius-pill);
+  background:var(--color-surface-overlay);border:var(--line-w1) solid var(--line-accent);
 }
 .slider.is-focus{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
 .slider.is-dragging input[type="range"]::-webkit-slider-thumb{
-  background:var(--color-action-primary);box-shadow:inset 0 0 0 var(--space-edge) var(--color-surface-overlay);
+  background:var(--color-action-primary);box-shadow:inset 0 0 0 var(--line-w1) var(--color-surface-overlay); /* R116 例外：填色面内高光环，--line-* 无对应键（OPEN-31） */
 }
 .slider.is-dragging input[type="range"]::-moz-range-thumb{
-  background:var(--color-action-primary);box-shadow:inset 0 0 0 var(--space-edge) var(--color-surface-overlay);
+  background:var(--color-action-primary);box-shadow:inset 0 0 0 var(--line-w1) var(--color-surface-overlay); /* R116 例外：填色面内高光环，--line-* 无对应键（OPEN-31） */
 }
 .slider input[type="range"]:disabled{pointer-events:none;cursor:default}
 .slider input[type="range"]:disabled::-webkit-slider-runnable-track{background:var(--color-text-secondary)}
@@ -615,15 +625,11 @@
 .plate{
   position:relative;width:var(--size-card);box-sizing:border-box;
   padding:calc(var(--space-icon-pad) + var(--size-hairline));
-  /* The edge is a filled layer, not a border: a border gets clipped square at
-     the notch, so the four corners lose their edge. One hairline, cut 4. */
-  background:var(--color-border-subtle);
-  clip-path:var(--cut-corner);
-}
-.plate::before{
-  content:"";position:absolute;inset:var(--size-hairline);
+  /* R112：容器只走「1px 边 + 圆角 16」。原来的本色铺底 + 切角夹层是切角的补偿，
+     有了 border-radius 之后 border 会跟着圆角走，不再需要第二层。 */
   background:var(--color-surface-overlay);
-  clip-path:var(--cut-corner);
+  border:var(--line-w1) solid var(--line-3);
+  border-radius:var(--radius-16);
 }
 .plate > *{position:relative;z-index:1}
 .rule{width:100%;height:var(--size-hairline);background:var(--line-3);margin:var(--space-8) 0}
@@ -633,40 +639,42 @@
    value 12, group 32. The group line is the same strong rule as §Line. */
 .list{display:flex;flex-direction:column;width:100%;box-sizing:border-box}
 /* Boxed: give a list its own hairline when two lists share one page.
-   Same layer trick as the plate — the edge is a filled backing, cut 4. */
+   R112：1px 边 + 圆角 16 + overflow:hidden —— 行仍是通栏，hover/选中面由容器裁到圆角内，
+   行本身不再单独给圆角（行是容器的一部分，不是卡片）。 */
 .list--boxed{
-  position:relative;
-  background:var(--line-3);
-  clip-path:var(--cut-corner);
-  padding:var(--size-hairline);
-}
-.list--boxed[data-outline="1"]{background:var(--line-2)}
-.list--boxed[data-outline="3"]{background:var(--line-4)}
-.list--boxed:has(.list__row[aria-selected="true"]){background:var(--line-4)}
-.list--boxed::before{
-  content:"";position:absolute;inset:var(--size-hairline);
+  position:relative;overflow:hidden;
   background:var(--color-surface-overlay);
-  clip-path:var(--cut-corner);
+  border:var(--size-hairline) solid var(--line-3);
+  border-radius:var(--radius-16);
 }
+.list--boxed[data-outline="1"]{border-color:var(--line-2)}
+.list--boxed[data-outline="3"]{border-color:var(--line-4)}
+.list--boxed:has(.list__row[aria-selected="true"]){border-color:var(--line-4)}
 .list--boxed > *{position:relative;z-index:1}
 .list__group{
   display:flex;align-items:center;height:calc(var(--space-8) * 4);
   padding:0 var(--space-icon-pad);
-  font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;
-  letter-spacing:.08em;text-transform:lowercase;color:var(--color-text-secondary);
+  font-family:var(--font-label);font-size:var(--type-micro);line-height:1;
+  letter-spacing:.04em;text-transform:lowercase;color:var(--color-text-secondary);
   font-synthesis:none;
 }
 .list__row{
-  position:relative;display:flex;align-items:center;gap:var(--space-icon-pad);
+  position:relative;display:flex;align-items:center;gap:var(--space-8);
   height:var(--size-target);width:100%;box-sizing:border-box;
-  padding:0 var(--space-icon-pad);border:0;background:none;cursor:pointer;text-align:left;
-  font-family:var(--font-mono);font-size:var(--type-ui);font-weight:400;
+  padding:0 var(--space-icon-pad);border:0;border-radius:var(--radius-8);
+  background:none;cursor:pointer;text-align:left;
+  font-family:var(--font-label);font-size:var(--type-ui);font-weight:400;
   font-synthesis:none;color:var(--color-text-primary);
 }
 .list__row:disabled{color:var(--color-text-disabled);cursor:default}
 .list__row .glyph{flex:0 0 var(--size-mark);width:var(--size-mark);height:var(--size-mark)}
 .list__row .glyph svg{width:100%;height:100%}
 .list__value{margin-left:auto;font-size:var(--type-micro);color:var(--color-text-secondary)}
+/* R126：编号列页面级共用口径 —— 定宽 20、tabular 右对齐，随后两行同族用 */
+.list__row .idx,.menu__item .idx,.worktoc__item .idx{
+  flex:0 0 var(--row-num);color:var(--color-text-secondary);
+  font-variant-numeric:tabular-nums;letter-spacing:0;text-align:right;
+}
 /* The chevron is the only thing that says "this row goes somewhere".
    No chevron = not pressable. 16px, sits after the value. */
 .list__chevron{
@@ -675,14 +683,13 @@
 }
 .list__value ~ .list__chevron{margin-left:var(--space-8)}
 .list__chevron svg{width:100%;height:100%}
-.list__row:not(:disabled):hover{background:color-mix(in srgb, var(--color-text-primary) 12%, transparent)}
-.list__row:not(:disabled):active{background:color-mix(in srgb, var(--color-text-primary) 20%, transparent)}
+.list__row:not(:disabled):hover{background:color-mix(in srgb, var(--color-text-primary) 8%, transparent)}
+.list__row:not(:disabled):active{background:color-mix(in srgb, var(--color-text-primary) 14%, transparent)}
 .list__row:disabled .list__chevron{color:var(--color-text-disabled)}
-.list__row[aria-selected="true"]{background:color-mix(in srgb, var(--color-action-primary) 14%, transparent)}
-.list__row[aria-selected="true"]::before{
-  content:"";position:absolute;left:0;top:0;bottom:0;
-  width:var(--space-edge);background:var(--color-action-primary);
-}
+.list__row[aria-selected="true"]{background:color-mix(in srgb, var(--color-action-primary) 12%, transparent);color:var(--color-text-primary)}
+.list__row[aria-selected="true"] .idx{color:var(--color-action-primary)}
+/* R126 · OPEN-10 定案：删 4px 左条。选中由「12% 面 + 文字 primary + 编号转紫」三重表达，
+   几何信号与 r8 圆角冲突（R124 已在目录删过同一条），剩余一个几何信号留给 focus ring。 */
 .list__row--danger{color:var(--color-feedback-danger)}
 /* The rule keeps the content width: 12 of padding on both sides, no bleed. */
 .list .rule{margin:var(--space-8) var(--space-icon-pad)}
@@ -692,23 +699,29 @@
 .menu{
   width:calc(var(--space-8) * 28);
   padding:var(--space-8) 0;
-  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
-  clip-path:var(--cut-corner);
-  filter:drop-shadow(var(--space-edge) var(--space-edge) 0 color-mix(in srgb, var(--color-chrome-surround) 88%, transparent));
-  box-shadow:
-    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle)),
-    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 55%, var(--color-border-subtle));
+  background:color-mix(in srgb, var(--color-surface-overlay) 92%, var(--color-surface-default));
+  /* R131：线与影二选一。菜单在浅底上已有 raised 影，不再描 1px 轮廓（原先「线 + 影」同体，
+     白面叠白卡时读成双层边）。1px 占位留着，夜态在深底上要线不要影。 */
+  border:var(--size-hairline) solid transparent;
+  border-radius:var(--radius-16);
+  box-shadow:var(--shadow-raised);
 }
+/* R131：夜态深底上影不可靠，菜单回 1px 线（§2 例外①）。昼已由 :root[data-mode="day"] 归零。 */
+:root:not([data-mode="day"]) .menu,
+:root:not([data-mode="day"]) .menu--context{border-color:var(--line-2)}
 .menu__group{
   display:block;height:calc(var(--space-8) * 4);line-height:calc(var(--space-8) * 4);
   padding:0 var(--space-icon-pad);
-  color:var(--color-text-secondary);font-family:var(--font-mono);font-size:var(--type-micro);
+  color:var(--color-text-secondary);font-family:var(--font-label);font-size:var(--type-micro);
 }
 .menu__item{
   position:relative;display:flex;align-items:center;gap:var(--space-8);
+  /* R126：菜单不降到 dense 32。32 面 + 48 命中会让相邻行的命中区重叠 8px，
+     落在 A 行可见面上的点击会被后画的 B 行接走（伪元素后绘制者优先），实测级误触。
+     32 只给鼠标驱动的目录；触摸行留 44（--size-row），命中区只外扩 2px。 */
   width:100%;height:var(--size-row);padding:0 var(--space-icon-pad);
-  border:0;background:none;text-align:left;cursor:default;
-  color:var(--color-text-primary);font-family:var(--font-mono);font-size:var(--type-ui);line-height:1;
+  border:0;border-radius:var(--radius-8);background:none;text-align:left;cursor:default;
+  color:var(--color-text-primary);font-family:var(--font-label);font-size:var(--type-ui);line-height:1;
   font-synthesis:none;-webkit-font-smoothing:none;
 }
 /* 40 face, 48 hit: the probe is invisible, same as the buttons. */
@@ -716,15 +729,13 @@
 .menu__item .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm);flex:none}
 .menu__item .glyph svg{width:100%;height:100%}
 .menu__item .menu__label{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.menu__item:active{background:var(--color-surface-sunken)}
+.menu__item:not(:disabled):active{background:color-mix(in srgb, var(--color-text-primary) 14%, transparent)}
 .menu__item:focus-visible{outline:var(--space-edge) solid var(--color-action-primary);outline-offset:calc(var(--space-edge) * -1)}
 .menu__item .menu__hint{padding-left:var(--space-label-gap);color:var(--color-text-secondary);white-space:nowrap}
-@media (hover:hover){.menu__item:not(:disabled):hover{background:var(--color-surface-sunken)}}
-@media (hover:hover){.menu__item:not(:disabled):hover .menu__label{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}}
-.menu__item[aria-checked="true"] .menu__label{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+@media (hover:hover){.menu__item:not(:disabled):hover{background:color-mix(in srgb, var(--color-text-primary) 8%, transparent)}}
 .menu__item.is-focus{outline:var(--focus-width) solid var(--focus-color);outline-offset:calc(var(--focus-width) * -1)}
-.menu__item[aria-checked="true"]{background:color-mix(in srgb, var(--color-action-primary) 14%, transparent)}
-.menu__item[aria-checked="true"]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--space-edge);background:var(--color-action-primary)}
+.menu__item[aria-checked="true"]{background:color-mix(in srgb, var(--color-action-primary) 12%, transparent);color:var(--color-text-primary)}
+.menu__item[aria-checked="true"] .idx{color:var(--color-action-primary)}
 .menu__item--danger{color:var(--color-feedback-danger)}
 .menu__item:disabled{color:var(--color-text-disabled);cursor:default}
 .menu__sep{height:var(--size-hairline);margin:var(--space-8) 0;background:var(--line-2)}
@@ -734,7 +745,7 @@
   position:relative;display:flex;align-items:center;gap:var(--space-8);
   width:100%;min-height:var(--size-target);padding:0 var(--space-icon-pad);
   cursor:pointer;user-select:none;
-  color:var(--color-text-primary);font-family:var(--font-mono);font-size:var(--type-ui);line-height:1;
+  color:var(--color-text-primary);font-family:var(--font-label);font-size:var(--type-ui);line-height:1;
   font-synthesis:none;-webkit-font-smoothing:none;
 }
 .menu__row .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm);flex:none}
@@ -774,7 +785,7 @@
   --cut-inset:calc(var(--line-w1) * 2);
 }
 html[data-mode="day"] .menu__row .toggle input:checked + .toggle__track .toggle__thumb{
-  background:linear-gradient(180deg,var(--sheen-strong) 0 55%,transparent 55% 100%),var(--color-sand-200);
+  background:var(--sheen-face),var(--color-sand-200);
 }
 .menu--sheet .menu__group{
   display:flex;align-items:center;justify-content:flex-start;
@@ -784,22 +795,15 @@ html[data-mode="day"] .menu__row .toggle input:checked + .toggle__track .toggle_
 }
 .menu--sheet .menu__item:not(:disabled):active{background:color-mix(in srgb, var(--color-surface-overlay) 58%, var(--color-surface-default))}
 .menu__cancel{
-  width:100%;height:calc(var(--space-8) * 7);
-  border:0;cursor:default;
+  width:100%;height:calc(var(--space-8) * 7);cursor:default;
   color:var(--color-text-primary);
-  font-family:var(--font-mono);font-size:calc(var(--type-ui) + var(--space-edge));
-  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
-  clip-path:var(--cut-corner);
-  filter:drop-shadow(var(--space-edge) var(--space-edge) 0 color-mix(in srgb, var(--color-chrome-surround) 88%, transparent));
-  box-shadow:
-    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle)),
-    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 55%, var(--color-border-subtle));
-}
-/* Day: the sunken edge drops to a soft ink line — pure chrome-island reads as a black bar on cream. */
-:root[data-mode='day'] .menu__cancel{
-  box-shadow:
-    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-border-subtle) 62%, transparent),
-    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-border-subtle) 40%, transparent);
+  font-family:var(--font-label);font-size:calc(var(--type-ui) + var(--space-edge));
+  /* R131：菜单里再画一圈线 = 线套线（白框套白框）。改「凹槽面」：sunken 比菜单面低一档，
+     靠面差读出「这是一颗独立的键」，不再描边、不再挂影。 */
+  background:var(--color-surface-sunken);
+  border:var(--size-hairline) solid transparent;
+  border-radius:var(--radius-14);
+  box-shadow:none;
 }
 
 /* Menu — long-press. Sits next to the finger, points at what was held,
@@ -817,13 +821,13 @@ html[data-mode="day"] .menu__row .toggle input:checked + .toggle__track .toggle_
 .menu--context .menu__item::after{display:none}
 .menu--context .menu__item .glyph{width:calc(var(--size-icon-sm) * 1.25);height:calc(var(--size-icon-sm) * 1.25)}
 .menu--context .menu__item:not(:disabled):active{background:color-mix(in srgb, var(--color-surface-overlay) 58%, var(--color-surface-default))}
-/* Pixel tip: three 2px steps, same plate colour, outside the card's clip. */
+/* R112：尾巴改成 8×8 旋转 45° 的方块（r2），不再用三级像素台阶。 */
 .ctx-tip{
-  position:absolute;left:50%;bottom:calc(var(--space-1) * -4.5);
-  width:calc(var(--space-8) * 1.5);height:calc(var(--space-1) * 4.5);
-  transform:translateX(-50%);
-  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
-  clip-path:polygon(0 0,100% 0,100% 33%,67% 33%,67% 67%,33% 67%,33% 100%,0 100%);
+  position:absolute;left:50%;bottom:calc(var(--space-8) * -0.5);
+  width:var(--space-8);height:var(--space-8);
+  transform:translateX(-50%) rotate(45deg);
+  border-radius:var(--radius-2);
+  background:color-mix(in srgb, var(--color-surface-overlay) 92%, var(--color-surface-default));
 }
 .ctx{position:relative;display:inline-block}
 .ctx--up .ctx-tip{top:calc(var(--space-1) * -4.5);bottom:auto;transform:translateX(-50%) rotate(180deg)}
@@ -838,12 +842,13 @@ html[data-mode="day"] .menu__row .toggle input:checked + .toggle__track .toggle_
   position:relative;display:flex;gap:var(--space-icon-pad);align-items:flex-start;
   width:100%;max-width:calc(var(--space-8) * 60);
   box-sizing:border-box;padding:var(--space-icon-pad);
-  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
-  clip-path:var(--cut-corner);
-  filter:drop-shadow(var(--space-edge) var(--space-edge) 0 color-mix(in srgb, var(--color-chrome-surround) 88%, transparent));
-  box-shadow:
-    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle)),
-    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 55%, var(--color-border-subtle));
+  background:color-mix(in srgb, var(--color-surface-overlay) 92%, var(--color-surface-default));
+  /* R131：E1 只认一种边界。notice 在卡里（白叠近白），影读不出来，线必须留 → 删 rest 影。
+     内部按钮的 1px 是该有的层级，不删。 */
+  border:var(--size-hairline) solid var(--line-2);
+  border-radius:var(--radius-12);
+  overflow:hidden;
+  box-shadow:none;
 }
 .notice::before{
   content:"";position:absolute;left:0;top:0;bottom:0;
@@ -859,20 +864,24 @@ html[data-mode="day"] .menu__row .toggle input:checked + .toggle__track .toggle_
   flex:0 0 auto;display:grid;place-items:center;overflow:hidden;
   width:calc(var(--space-8) * 8);height:calc(var(--space-8) * 8);
   background:var(--color-surface-sunken);
-  box-shadow:inset 0 0 0 var(--size-hairline) var(--color-border-subtle);
+  box-shadow:inset 0 0 0 var(--line-w1) var(--line-3);
 }
 .notice__media img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 .notice__media .glyph{width:var(--size-icon);height:var(--size-icon);color:var(--notice-accent, var(--color-text-secondary))}
 
 .notice__body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:var(--space-1)}
 .notice__title{
-  margin:0;font-family:var(--font-mono);text-transform:none;
+  margin:0;font-family:var(--font-label);text-transform:none;
   font-size:calc(var(--type-ui) + var(--space-edge));line-height:1.3;
   color:var(--color-text-primary);
 }
 .notice__text{margin:0;font-size:var(--type-ui);line-height:1.6;color:var(--color-text-secondary)}
 .notice__actions{display:flex;flex-wrap:wrap;gap:var(--space-label-gap);margin-top:var(--space-8)}
-.notice__actions .btn:not([aria-pressed="true"])::before{background:var(--color-surface-sunken)}
+/* 次键走语义类（.btn--secondary），不再改 --face：那条 hack 会把 .btn--primary 的面
+   也拉回 sunken，字仍是 cream → 1.14:1。主键保持 action-primary。 */
+.notice__actions .btn{min-width:0;justify-content:center}
+/* 只在窄屏把两个键等分撑满（375 上手势区好点）；桌面保持按内容宽，不动原有排布 */
+@media (max-width:480px){.notice__actions .btn{flex:1 1 0}}
 
 .notice__close{
   position:relative;flex:0 0 auto;display:grid;place-items:center;
@@ -911,11 +920,7 @@ html[data-mode="day"] .menu__row .toggle input:checked + .toggle__track .toggle_
 :root[data-mode='day'] .notice--banner .notice__close{
   background:color-mix(in srgb, var(--color-border-subtle) 34%, transparent);
 }
-:root[data-mode='day'] .notice{
-  box-shadow:
-    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-border-subtle) 78%, var(--color-surface-sunken)),
-    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-border-subtle) 55%, var(--color-surface-sunken));
-}
+/* R120：昼态不再用两条 inset 暗边（那是 bevel 口径，E1 只认 1px line-2 + shadow-rest）。 */
 
 
 /* ---------------------------------------------------------
@@ -923,107 +928,111 @@ html[data-mode="day"] .menu__row .toggle input:checked + .toggle__track .toggle_
    400 plate / media 120 banner / badge 40
    Accent maps to feedback-*, same as .notice
    --------------------------------------------------------- */
+/* Alert dialog（R106 §2）：L3 面 + 20 圆角 + 1px 边 + 柔影。
+   切角、四向 inset 边、`filter:drop-shadow` 全部删除（D1/D3）。
+   tone 只染 badge 与 danger 的主按钮面，不染面、边、标题、正文。 */
 .alert-dialog__scrim[hidden]{display:none}
 .alert-dialog__scrim{
   position:fixed;inset:0;display:grid;place-items:center;
-  padding:var(--space-icon-pad);
-  background:color-mix(in srgb, var(--color-chrome-island) 66%, transparent);
+  padding:var(--space-24);
+  /* 只能用 ink 系：overlay×alpha 在亮底上会起白雾 */
+  background:color-mix(in srgb, var(--color-ink-950) 40%, transparent);
 }
 .alert-dialog{
   position:relative;display:flex;flex-direction:column;
-  width:100%;max-width:calc(var(--space-8) * 50);
+  width:100%;max-width:320px;max-height:min(90vh, 640px);
   box-sizing:border-box;overflow:hidden;
-  background:color-mix(in srgb, var(--color-surface-overlay) 88%, var(--color-surface-default));
-  clip-path:var(--cut-corner);
-  filter:drop-shadow(var(--space-edge) var(--space-edge) 0 color-mix(in srgb, var(--color-chrome-surround) 88%, transparent));
-  box-shadow:
-    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 78%, var(--color-border-subtle)),
-    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-chrome-island) 55%, var(--color-border-subtle));
+  border-radius:var(--radius-20);
+  background:var(--color-surface-overlay);
+  box-shadow:0 0 0 var(--line-w1) var(--line-2), var(--shadow-raised);
 }
+@keyframes alert-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.alert-dialog__scrim:not([hidden]) .alert-dialog{animation:alert-in var(--motion-state) cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.alert-dialog__scrim:not([hidden]) .alert-dialog{animation:none}}
+/* 退场：120ms 只淡 + 4px 下移，与进场对称；JS 在动画结束后才写 hidden */
+@keyframes alert-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(4px)}}
+.alert-dialog__scrim.is-closing .alert-dialog{animation:alert-out var(--motion-feedback) cubic-bezier(.4,0,1,1) forwards}
+@media (prefers-reduced-motion:reduce){.alert-dialog__scrim.is-closing .alert-dialog{animation:none}}
+
 .alert-dialog--info{--notice-accent:var(--color-feedback-info)}
 .alert-dialog--success{--notice-accent:var(--color-feedback-success)}
 .alert-dialog--warning{--notice-accent:var(--color-feedback-warning)}
 .alert-dialog--danger{--notice-accent:var(--color-feedback-danger)}
 
 .alert-dialog__media{
-  flex:0 0 auto;width:100%;height:calc(var(--space-8) * 15);
+  flex:0 0 auto;width:100%;height:120px;
   background:var(--color-surface-sunken);
-  box-shadow:inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-chrome-island) 72%, var(--color-border-subtle));
+  border-bottom:var(--line-w1) solid var(--line-2);
 }
 .alert-dialog__media img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 
 .alert-dialog__body{
-  display:flex;flex-direction:column;gap:var(--space-label-gap);
-  padding:calc(var(--space-8) * 2.5) calc(var(--space-8) * 2.5) calc(var(--space-8) * 1.5);
-  min-width:0;
+  display:flex;flex-direction:column;gap:calc(var(--unit) * 5px);
+  padding:var(--space-20) var(--space-20) var(--space-12);
+  min-width:0;min-height:0;overflow-y:auto;
 }
 .alert-dialog__badge{
-  display:grid;place-items:center;
-  width:calc(var(--space-8) * 5);height:calc(var(--space-8) * 5);
-  background:color-mix(in srgb, var(--notice-accent, var(--color-feedback-info)) 16%, var(--color-surface-default));
-  box-shadow:inset 0 0 0 var(--space-edge) var(--notice-accent, var(--color-feedback-info));
+  display:grid;place-items:center;flex:0 0 auto;
+  width:40px;height:40px;border-radius:var(--radius-12);
+  background:color-mix(in srgb, var(--notice-accent, var(--color-feedback-info)) 12%, transparent);
 }
-.alert-dialog__badge .glyph{width:calc(var(--size-icon-sm) * 1.25);height:calc(var(--size-icon-sm) * 1.25);color:var(--notice-accent, var(--color-text-primary))}
+.alert-dialog__badge .glyph{
+  width:calc(var(--size-icon-sm) + var(--unit) * 3px);height:calc(var(--size-icon-sm) + var(--unit) * 3px);
+  color:var(--notice-accent, var(--color-feedback-info));
+}
+.alert-dialog__badge .glyph svg{width:100%;height:100%}
 
 .alert-dialog__close{
-  position:absolute;top:var(--space-8);right:var(--space-8);display:grid;place-items:center;
-  width:calc(var(--space-8) * 3);height:calc(var(--space-8) * 3);
-  border:0;background:none;color:var(--color-text-secondary);cursor:default;z-index:2;
+  position:absolute;top:calc(var(--space-8) + var(--unit) * 3px);right:calc(var(--space-8) + var(--unit) * 3px);
+  display:grid;place-items:center;
+  width:var(--size-32);height:var(--size-32);
+  border:0;border-radius:var(--radius-10);background:none;
+  color:var(--color-text-secondary);cursor:pointer;z-index:2;
+  transition:background-color var(--motion-feedback),color var(--motion-feedback);
 }
-.alert-dialog__close::after{content:"";position:absolute;inset:calc(var(--space-8) * -1 - var(--space-1))}
+.alert-dialog__close:hover{background:var(--color-surface-sunken);color:var(--color-text-primary)}
+/* 视觉 32，命中区 44 */
+.alert-dialog__close::after{content:"";position:absolute;inset:-6px}
 .alert-dialog__close .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm)}
 .alert-dialog__meta{
   display:flex;justify-content:space-between;gap:var(--space-8);
-  margin:0;font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.4;
+  margin:0;font-family:var(--font-label);font-size:var(--type-micro);line-height:1.4;
   color:var(--color-text-secondary);text-transform:none;
 }
 .alert-dialog__title{
-  margin:0;font-family:var(--font-mono);font-weight:400;font-synthesis:none;text-transform:none;
-  font-size:var(--type-heading-s);line-height:1.25;
+  margin:0;font-family:var(--font-display);font-weight:700;font-synthesis:none;text-transform:none;
+  font-size:var(--type-heading);line-height:1.2;
   color:var(--color-text-primary);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
-.alert-dialog__text{margin:0;font-size:var(--type-ui);line-height:1.55;color:var(--color-text-secondary)}
+.alert-dialog__text{
+  margin:0;font-size:var(--type-ui);line-height:1.55;color:var(--color-text-secondary);
+  /* 3 行上限交给文案约束（≤3 行）；CSS 不硬切，硬切会出现半行残句。
+     超长时由 .alert-dialog__body 整块滚动，弹窗高封顶 min(90vh,640px)。 */
+}
 
 .alert-dialog__actions{
-  display:flex;gap:var(--space-8);
-  padding:0 calc(var(--space-8) * 2.5) calc(var(--space-8) * 2.5);
+  display:flex;gap:var(--space-12);
+  padding:var(--space-8) var(--space-20) var(--space-20);
 }
 .alert-dialog__actions .btn{flex:1 1 0;min-width:0;justify-content:center;padding:0}
-/* Secondary keys sit on the plate: drop one step to sunken so the face reads. */
-.alert-dialog__actions .btn:not([aria-pressed="true"])::before{background:var(--color-surface-sunken)}
-.alert-dialog--danger .alert-dialog__actions .btn[aria-pressed="true"]::before{
-  background:var(--color-feedback-danger);
-}
+/* 破坏性主键：面换 feedback-danger。字不能写死 sand-50 —— 该 token 夜=rose-400（浅）、
+   昼=rose-600（深），只有 text-on-action 会跟着翻（昼 sand-50 5.47:1 / 夜 ink-900）。
+   也不打顶光：20% 白压饱和红会糊成砖色。 */
+/* danger 弹窗只染 badge；主键自己写 .btn--danger，不再由容器改按钮的 --face。 */
 
-/* 390 phone: same plate, tighter padding, actions stack */
+/* 窄屏：按钮竖排，主键在上（OPEN-18），全宽 */
 @media (max-width: 480px){
-  .alert-dialog{max-width:none}
-  .alert-dialog__body{padding:var(--space-icon-pad) var(--space-icon-pad) var(--space-8)}
-  .alert-dialog__actions{padding:0 var(--space-icon-pad) var(--space-icon-pad);flex-direction:column-reverse}
+  .alert-dialog__actions{flex-direction:column}
+  .alert-dialog__actions .btn--primary{order:-1}
   .alert-dialog__actions .btn{flex:0 0 auto}
-}
-
-:root[data-mode='day'] .alert-dialog__scrim{
-  background:color-mix(in srgb, var(--color-chrome-island) 40%, transparent);
-}
-:root[data-mode='day'] .alert-dialog{
-  box-shadow:
-    inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-border-subtle) 78%, var(--color-surface-sunken)),
-    inset calc(var(--space-edge) * -1) 0 0 color-mix(in srgb, var(--color-border-subtle) 55%, var(--color-surface-sunken));
-}
-:root[data-mode='day'] .alert-dialog__media{
-  box-shadow:inset 0 calc(var(--space-edge) * -1) 0 color-mix(in srgb, var(--color-border-subtle) 62%, var(--color-surface-sunken));
 }
 
 /* Icon-only, refinements that must outrank the shared button rules.
    Selected primary sinks one step of the same violet instead of drawing a
    second ring; disabled stays a key: sunken plate plus a 1px contour. */
-.btn--icon.btn--primary[aria-pressed="true"]::before{--btn-face:var(--color-action-primary-pressed)}
-.btn--icon:disabled::before{
-  background:var(--color-surface-sunken);
-  box-shadow:inset 0 0 0 var(--line-w1) var(--line-1);
-  filter:none;
-}
+.btn--icon.btn--primary[aria-pressed="true"]{--face:var(--color-action-primary-pressed)}
+
 
 /* ===== v2 title / casing (merged from tokens-ui.css) ===== */
 /* ---------- 大小写规则 ---------- */
@@ -1067,12 +1076,12 @@ nav .nav-label,
 /* 大标题只写英文：h1 的中文词条在页面词典里已删除，切 zh 时保持英文。 */
 
 /* ===== v2 component overrides (merged from components-ui.css) ===== */
-body{font-family:var(--font-text)} /* --font-text = DM Mono 14/20 */
+body{font-family:var(--font-body)} /* --font-text = DM Mono 14/20 */
 
 /* 1. 标签族：DM Mono，12，不参与像素字 */
 .type-label,
 .type-secondary{
-  font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;letter-spacing:.02em;font-weight:400;
+  font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1;letter-spacing:.02em;font-weight:400;
   text-transform:none;font-synthesis:none;
 }
 
@@ -1080,12 +1089,12 @@ body{font-family:var(--font-text)} /* --font-text = DM Mono 14/20 */
 button,input,select,textarea,
 .btn,.button,.tools button,.demo-tool,
 .field,.choice,.choice span,.field-note{
-  font-family:var(--font-mono);font-size:var(--type-ui);line-height:1;letter-spacing:.02em;font-weight:400;
+  font-family:var(--font-numeric);font-size:var(--type-ui);line-height:1;letter-spacing:.02em;font-weight:400;
   text-transform:none;font-synthesis:none;
 }
 
 /* 3. 底栏 tab：标签压到 12，图标不动 */
-.tabbar button,.tabbar .label{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;letter-spacing:.02em;font-weight:400}
+.tabbar button,.tabbar .label{font-family:var(--font-label);font-size:var(--type-micro);line-height:1;letter-spacing:.02em;font-weight:400}
 
 /* 4. 标题级组件走 Doto；20px 及以下不进来 */
 .type-title{font-family:var(--font-display);font-size:var(--type-display-m);font-weight:700;line-height:1;letter-spacing:.01em}
@@ -1094,34 +1103,34 @@ button,input,select,textarea,
 /* 5. v1 遗留变量补口：hover 已收回 tokens-ui，组件只负责引用 */
 
 /* 6. 提示气泡：v1 用像素字，v2 收成 12 mono，行高 1 保住胶囊高度 */
-.hint{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;letter-spacing:.02em;text-transform:none}
+.hint{font-family:var(--font-label);font-size:var(--type-micro);line-height:1;letter-spacing:.02em;text-transform:none}
 
 /* 7. 说明性的 em：一律 12 mono / 16，不再掉到 12px 正文 */
-em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;font-style:normal;letter-spacing:.02em}
+em{font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;font-style:normal;letter-spacing:.02em}
 
 /* 8. 墙面上的组件：父层还挂着像素字，v2 一律改等宽，标题回 Doto */
-.on-wall{font-family:var(--font-mono)}
-.field-note{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;text-transform:none}
-.sample .spec.body{font-family:var(--font-text);font-size:var(--type-body-size);line-height:var(--type-body-leading)}
+.on-wall{font-family:var(--font-label)}
+.field-note{font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;text-transform:none}
+.sample .spec.body{font-family:var(--font-body);font-size:var(--type-body-size);line-height:var(--type-body-leading)}
 
 /* 9. 物品卡与弹层（house）：v1 卡片整体像素化，v2 标题 Doto，其余 12 mono */
-.item-card{font-family:var(--font-mono)}
+.item-card{font-family:var(--font-label)}
 .item-card h3{font-family:var(--font-display);font-size:var(--type-heading);font-weight:700;line-height:1;letter-spacing:.01em;text-transform:lowercase}
-.item-card .card-head span,.item-card .card-state,#card-state,.item-card .no{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;letter-spacing:.02em;text-transform:none}
+.item-card .card-head span,.item-card .card-state,#card-state,.item-card .no{font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;letter-spacing:.02em;text-transform:none}
 /* §1：卡片头内的标签（kept 等）全小写 */
 .item-card .card-head span{text-transform:lowercase}
-.item-card p,.item-card .card-text{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;letter-spacing:.02em;text-transform:none}
-.item-card b,.item-card .card-memory b{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;font-weight:400;letter-spacing:.02em}
+.item-card p,.item-card .card-text{font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;letter-spacing:.02em;text-transform:none}
+.item-card b,.item-card .card-memory b{font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;font-weight:400;letter-spacing:.02em}
 
 /* 10. id 级补口（house 卡片头） */
 #box-title,.item-card #box-title{text-transform:none}
-#card-state,#card-place,#card-no,#card-text{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;letter-spacing:.02em;text-transform:none}
+#card-state,#card-place,#card-no,#card-text{font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;letter-spacing:.02em;text-transform:none}
 
 /* 11. 收口：微字行高统一 16；样张注释与语言切换不再掉 12px 正文 */
 .note,figcaption,.sample b,.brand,.zh,.sample .meta,.sample .meta span{line-height:16px}
-.note{font-family:var(--font-mono);font-size:var(--type-micro);letter-spacing:.02em;text-transform:none}
+.note{font-family:var(--font-numeric);font-size:var(--type-micro);letter-spacing:.02em;text-transform:none}
 .zh{line-height:16px}
-.sample .spec.body.mute{font-family:var(--font-text);font-size:var(--type-body-size);line-height:var(--type-body-leading)}
+.sample .spec.body.mute{font-family:var(--font-body);font-size:var(--type-body-size);line-height:var(--type-body-leading)}
 
 /* 12. 选中态方块：不是图标，8×8 currentColor，避免引入第六种字形 */
 .checkmark{display:inline-block;width:8px;height:8px;background:currentColor;image-rendering:pixelated}
@@ -1147,11 +1156,11 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
 @keyframes specSwap{from{transform:translateY(2px)}to{transform:translateY(0)}}
 .spec-rail{display:flex;align-items:center;gap:4px;width:100%;min-width:0;height:32px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
 .spec-rail::-webkit-scrollbar{display:none}
-.spec-chip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:28px;padding:0 10px;border:0;background:transparent;color:var(--color-text-secondary);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;letter-spacing:0;white-space:nowrap;cursor:pointer}
+.spec-chip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:28px;padding:0 10px;border:0;background:transparent;color:var(--color-text-secondary);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1;letter-spacing:0;white-space:nowrap;cursor:pointer}
 .spec-chip:hover{color:var(--color-text-primary)}
 .spec-chip[aria-selected="true"]{background:var(--color-surface-overlay);box-shadow:inset 0 -2px 0 var(--color-action-primary);color:var(--color-text-primary);transform:translateY(-2px);transition:transform var(--motion-state),background var(--motion-state),color var(--motion-state),box-shadow var(--motion-state)}
 .spec-chip:focus,.spec-chip:focus-visible{outline:2px solid var(--focus-color);outline-offset:1px}
-.spec-matrix-toggle{flex:0 0 auto;align-self:flex-start;height:32px;padding:0 10px;border:var(--line-w1) solid var(--line-2);background:var(--color-surface-sunken);color:var(--color-text-secondary);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;letter-spacing:0;cursor:pointer}
+.spec-matrix-toggle{flex:0 0 auto;align-self:flex-start;height:32px;padding:0 10px;border:var(--line-w1) solid var(--line-2);background:var(--color-surface-sunken);color:var(--color-text-secondary);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1;letter-spacing:0;cursor:pointer}
 .spec-matrix-toggle:hover,.spec-matrix-toggle[aria-expanded="true"]{color:var(--color-text-primary)}
 .spec-matrix-toggle:focus,.spec-matrix-toggle:focus-visible{outline:2px solid var(--focus-color);outline-offset:1px}
 .spec-matrix{width:100%;min-width:0}
@@ -1169,11 +1178,11 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
 #button-states .spec-matrix .matrix-wall .button-tier-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:start}
 .spec-matrix .on-wall{padding:8px}
 .spec-select{display:flex;align-items:center;gap:4px;width:100%;min-width:0;height:32px}
-.spec-step{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;height:32px;border:var(--line-w1) solid var(--line-2);background:var(--color-surface-sunken);color:var(--color-text-secondary);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;cursor:pointer}
+.spec-step{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;height:32px;border:var(--line-w1) solid var(--line-2);background:var(--color-surface-sunken);color:var(--color-text-secondary);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1;cursor:pointer}
 .spec-step svg{display:block;width:24px;height:24px}
 .spec-step:hover{color:var(--color-text-primary)}
 .spec-step:focus,.spec-step:focus-visible{outline:2px solid var(--focus-color);outline-offset:1px}
-.spec-select select{flex:1 1 auto;min-width:0;height:32px;padding:0 8px;border:var(--line-w1) solid var(--line-2);border-radius:0;background:var(--color-surface-sunken);color:var(--color-text-primary);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;letter-spacing:0}
+.spec-select select{flex:1 1 auto;min-width:0;height:32px;padding:0 8px;border:var(--line-w1) solid var(--line-2);border-radius:var(--radius-8);background:var(--color-surface-sunken);color:var(--color-text-primary);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1;letter-spacing:0}
 .spec-select select:focus,.spec-select select:focus-visible{outline:2px solid var(--focus-color);outline-offset:1px}
 .spec-inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:16px;width:100%;min-width:0;align-items:start}
 .spec-inline--slider{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1181,7 +1190,7 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
 .spec-item{display:flex;flex-direction:column;gap:8px;min-width:0;align-items:stretch}
 .spec-item .slider{width:100%}
 .spec-inline--tab .phone{width:100%;max-width:var(--size-stage-width);margin-top:0}
-.spec-caption{margin:0;font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary)}
+.spec-caption{margin:0;font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary)}
 @media(max-width:719px){
   .spec-rail{height:40px}
   .spec-chip{height:40px}
@@ -1190,50 +1199,57 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
   #button-states .spec-matrix .matrix-wall .button-tier-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
-/* L3 · Pill tab — compact text tabs / md icon tabs.
-   两层裁切：轨道（surface-overlay）+ 滑动选中块。无圆角、无外轮廓。
-   唯一样式源：storybook-ui.html 与 preview/* 都不要再各写一份。 */
-.pillbar{position:relative;display:inline-flex;flex-wrap:nowrap;align-items:center;gap:calc(var(--space-1) * 2);width:max-content;max-width:100%;height:40px;padding:calc(var(--space-1) * 2);box-sizing:border-box;isolation:isolate}
-.pillbar[data-size="md"]{height:48px}
-/* xs：32 高，和 .btn--sm 同高，供顶栏语言切换等紧排位置使用 */
-.pillbar[data-size="xs"]{height:var(--size-32);padding:0;gap:0}
-.pillbar[data-size="xs"] .pillbar__scroll{height:var(--size-32);margin:0;padding:0;gap:0;overflow:visible}
-.pillbar[data-size="xs"] .pillbar__item{width:calc(var(--size-32) + var(--space-1) * 2);min-width:calc(var(--size-32) + var(--space-1) * 2);height:var(--size-32);padding:0}
-.pillbar[data-size="xs"] .pillbar__thumb{height:var(--size-32)}
-/* 轮廓是独立一层（--cut-corner 整块），面缩 1px 压上去：
-   inset 矩形描边会被切角在四角切断，读成“线没接上”。 */
-.pillbar::before{
-  content:"";position:absolute;inset:0;z-index:0;
-  background:var(--line-2);
-  clip-path:var(--cut-corner);
+/* L3 · Pill tab（R102 · Tab）—— 一条轨 + 一块滑块。
+   轨：1px line-2 + overlay 面 + 圆角（md 14 / 默认 12 / xs 8），四周内缩 4。
+   滑块：轨高 − 8（40 / 32），圆角 = 轨 − 4（10 / 8）。
+   选中只换面：不加描边、不加投影。外框走 inset 阴影而不是 border，
+   这样滑块的 left/top 基准仍与轨的 border-box 对齐（差 1px 就会歪）。
+   xs 是纯按钮组：无轨、无滑块，选中靠一块 overlay 面 + 1px 轮廓。 */
+.pillbar{
+  --track-radius:var(--radius-12);
+  --thumb-radius:var(--radius-8);
+  position:relative;display:inline-flex;flex-wrap:nowrap;align-items:center;gap:var(--space-4);
+  width:max-content;max-width:100%;height:40px;padding:var(--space-tab-inset);
+  box-sizing:border-box;isolation:isolate;
+  border-radius:var(--track-radius);
+  background:var(--color-surface-overlay);
+  box-shadow:inset 0 0 0 var(--line-w1) var(--line-2);
 }
-.pillbar::after{
-  content:"";position:absolute;inset:0;z-index:0;
-  background:linear-gradient(180deg,var(--sheen-soft) 0%,transparent 45%),var(--color-chrome-island);
-  clip-path:var(--cut-corner-inset);
-  box-shadow:
-    inset 0 var(--line-w1) 0 var(--bevel-light),
-    inset 0 calc(var(--line-w2) * -1) 0 var(--bevel-shade);
+.pillbar[data-size="md"]{height:48px;--track-radius:var(--radius-14);--thumb-radius:var(--radius-10)}
+/* xs：32 高，和 .btn--sm 同高，供顶栏语言切换等紧排位置使用 */
+.pillbar[data-size="xs"]{
+  height:var(--size-32);--track-radius:var(--radius-8);
+  padding:0;gap:0;background:none;box-shadow:none;
+}
+.pillbar[data-size="xs"] .pillbar__scroll{height:var(--size-32);margin:0;padding:0;gap:0;overflow:visible}
+.pillbar[data-size="xs"] .pillbar__item{
+  width:calc(var(--size-32) + var(--space-4));min-width:calc(var(--size-32) + var(--space-4));
+  height:var(--size-32);padding:0;border-radius:var(--radius-8);
+}
+.pillbar[data-size="xs"] .pillbar__thumb{display:none}
+/* xs 选中项没有滑块托底，面=overlay 会吃掉「深字压亮面」这条通用规则：
+   这里把字色拉回 text-primary，并补 1px line-2（否则白底上的白面看不见）。 */
+.pillbar[data-size="xs"] .pillbar__item[aria-selected="true"]{color:var(--color-text-primary)}
+.pillbar[data-size="xs"] .pillbar__item[aria-selected="true"]::before{
+  background:var(--color-surface-overlay);
+  box-shadow:inset 0 0 0 var(--line-w1) var(--line-2);
+  border-radius:inherit;
 }
 .pillbar__thumb{
   position:absolute;left:0;top:0;z-index:1;width:0;height:32px;
-  background:linear-gradient(180deg,var(--sheen-strong) 0%,transparent 55%),var(--color-action-primary);
-  clip-path:var(--cut-corner);pointer-events:none;
-  box-shadow:
-    inset 0 var(--line-w1) 0 var(--rim-light),
-    inset var(--line-w1) 0 0 var(--bevel-light),
-    inset 0 calc(var(--line-w2) * -1) 0 var(--rim-shade),
-    inset calc(var(--line-w2) * -1) 0 0 var(--bevel-shade);
+  background:var(--color-action-primary);
+  border-radius:var(--thumb-radius);pointer-events:none;
 }
 .pillbar[data-size="md"] .pillbar__thumb{height:40px}
 .pillbar.is-ready .pillbar__thumb{transition:transform var(--motion-slide),width var(--motion-slide)}
 @media (prefers-reduced-motion: reduce){.pillbar.is-ready .pillbar__thumb{transition:none}}
-.pillbar.is-ready .pillbar__item[aria-selected="true"]::before{background:transparent}
-.pillbar__scroll{display:flex;flex-wrap:nowrap;align-items:center;gap:calc(var(--space-1) * 2);width:100%;height:calc(100% + 16px);margin:-8px 0;padding:8px 0;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+/* 滑块在场时选中项不再自己画一块面（xs 没有滑块，不受这条影响） */
+.pillbar.is-ready:not([data-size="xs"]) .pillbar__item[aria-selected="true"]::before{background:transparent}
+.pillbar__scroll{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-4);width:100%;height:calc(100% + 16px);margin:-8px 0;padding:8px 0;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
 .pillbar__scroll::-webkit-scrollbar{display:none}
-.pillbar__item{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--space-1) * 4);min-width:88px;height:32px;padding:0 var(--space-button-pad-sm);border:0;background:transparent;color:var(--color-text-primary);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;letter-spacing:0;text-transform:none;cursor:pointer;font-synthesis:none;-webkit-font-smoothing:none;transition:color var(--motion-state)}
+.pillbar__item{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-4);min-width:88px;height:32px;padding:0 var(--space-button-pad-sm);border:0;background:transparent;color:var(--color-text-primary);font-family:var(--font-label);font-size:var(--type-micro);line-height:1;letter-spacing:0;text-transform:none;cursor:pointer;font-synthesis:none;-webkit-font-smoothing:none;transition:color var(--motion-state);border-radius:var(--thumb-radius)}
 .pillbar[data-size="md"] .pillbar__item{min-width:112px;height:40px;padding:0 var(--space-icon-pad)}
-.pillbar__item::before{content:"";position:absolute;inset:0;z-index:0;background:transparent;clip-path:var(--cut-corner)}
+.pillbar__item::before{content:"";position:absolute;inset:0;z-index:0;background:transparent;border-radius:inherit}
 .pillbar__item::after{content:"";position:absolute;left:0;top:50%;width:100%;height:max(100%,var(--size-target));transform:translateY(-50%)}
 .pillbar__item[aria-selected="true"]::before{background:var(--color-action-primary)}
 .pillbar__item[aria-selected="true"]{color:var(--color-text-on-action)}
@@ -1249,17 +1265,6 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
 .pillbar--icon-only .pillbar__icon{width:16px;height:16px}
 .pillbar--icon-only[data-size="md"] .pillbar__icon{width:24px;height:24px}
 .pillbar--icon-only[data-size="md"] .pillbar__icon svg{width:24px;height:24px}
-
-/* Pill 轨：夜间 ink-900 是「槽」，昼间同一块纯黑压在浅底上读成一条黑条。
-   昼换 sunken（neutral-200），随模式走；夜间保持 chrome-island 不动。 */
-:root[data-mode='day'] .pillbar::after{background:var(--color-surface-sunken)}
-:root[data-mode='day'] /* line 变体是一排纯文字 tab：没有轨道、没有外框，只有一条 1px 基线 + 选中项
-   2px 底线。轨道和外框会被读成"一个装 tab 的盒子"，在卡片里格外笨重。 */
-.pillbar[data-variant="line"]::before{
-  content:"";inset:auto 0 0;height:var(--line-w1);
-  background:var(--line-1);clip-path:none;
-}
-.pillbar[data-variant="line"]::after{background:none;box-shadow:none}
 
 /* Sheet（DESIGN.md §Sheet）
    全宽贴底、直角、实底 Ink，上沿 2px。遮罩是 Ink + --alpha-popup，从状态栏下盖到屏底。
@@ -1280,6 +1285,8 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
 .sheet__panel{
   width:100%;box-sizing:border-box;background:var(--color-surface-overlay);color:var(--color-text-primary);
   border-top:var(--size-hairline) solid var(--line-1);
+  border-radius:var(--radius-20) var(--radius-20) 0 0;
+  overflow:hidden;
   padding:0;
 }
 .sheet__body{
@@ -1302,14 +1309,14 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
 /* Pill 变体 line：页面内筛选，不承担主导航。
    无轨、无 thumb；选中靠文字转 primary + 2px 底线，未选用 secondary——
    和底栏「块状选中」拉开层级，避免两处看起来是同一个控件。 */
-.pillbar[data-variant="line"]{height:var(--size-32);padding:0;gap:0;margin-bottom:var(--space-8)}
+/* 有意为 0：line 变体只要线、不要底轨（border-radius 没有 none 值，写 0 是唯一的「无圆角」表达）。 */
+.pillbar[data-variant="line"]{height:var(--size-32);padding:0;gap:0;margin-bottom:var(--space-8);background:none;box-shadow:none;border-radius:0}
 /* line 变体是一排纯文字 tab：没有轨道、没有外框，只有一条 1px 基线 + 选中项
    2px 底线。轨道和外框会被读成"一个装 tab 的盒子"，在卡片里格外笨重。 */
 .pillbar[data-variant="line"]::before{
   content:"";inset:auto 0 0;height:var(--line-w1);
   background:var(--line-1);clip-path:none;
 }
-.pillbar[data-variant="line"]::after{background:none;box-shadow:none}
 .pillbar[data-variant="line"] .pillbar__scroll{height:var(--size-32);margin:0;padding:0;gap:0;overflow-x:auto;overflow-y:visible;scrollbar-width:none}
 .pillbar[data-variant="line"] .pillbar__scroll::-webkit-scrollbar{display:none}
 .pillbar[data-variant="line"] .pillbar__thumb{display:none}
@@ -1344,19 +1351,35 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
 .nav{
   display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);
   height:var(--size-nav);padding:0 var(--space-page);
-  border-bottom:var(--space-edge) solid var(--line-1);
+  border-bottom:var(--line-w1) solid var(--line-1);
 }
 .nav__title{
   margin:0;font-family:var(--font-display);font-size:var(--type-heading);font-weight:700;line-height:1;
   text-transform:uppercase;color:var(--color-text-primary);
 }
-.nav__meta{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;color:var(--color-text-secondary);white-space:nowrap}
+.nav__meta{font-family:var(--font-label);font-size:var(--type-micro);line-height:1;color:var(--color-text-secondary);white-space:nowrap}
 
 /* Meter · 像素格进度条。格子用 2px 缝，亮格走 action-primary。
    用法：<div class="meter" data-n="20" data-on="13">，由脚本铺格子。 */
 .meter{display:flex;gap:2px;height:8px}
 .meter__cell{flex:1 1 0;background:var(--color-surface-sunken)}
 .meter__cell[data-on="1"]{background:var(--color-action-primary)}
+
+/* R116 · Meter 点阵变体（data-rows="3"）：同一 20 单位铺成 3 行圆点，整列亮/灭。
+   R127：点径 12 → 8（行距 2），总高 40 → 28；点变小、列仍铺满，读成细密点阵而不是大圆点。
+   空格 = 主色 16% 调和面，亮格 = action-primary。
+   data-n 仍是单位数（每单位 3 点），与条形 meter 同粒度，读数不会因为换形态而变精度。 */
+.meter[data-rows]{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  grid-template-rows:repeat(3,var(--space-8));gap:2px;height:auto;
+}
+.meter[data-rows] .meter__cell{display:flex;align-items:center;justify-content:center;background:none}
+.meter[data-rows] .meter__cell::before{
+  content:"";display:block;width:var(--space-8);height:var(--space-8);max-width:100%;aspect-ratio:1;
+  border-radius:var(--radius-pill);
+  background:color-mix(in srgb,var(--color-action-primary) 16%,var(--color-surface-overlay));
+}
+.meter[data-rows] .meter__cell[data-on="1"]::before{background:var(--color-action-primary)}
 
 /* Component · Stat row（R98 R5）：一行读数（左标题 / 右数值）+ 一条内嵌 meter。
    Me 页 trial 与 AI credits 两处同形，故提到组件层；low 态只换读数描色与亮格降压。
@@ -1366,39 +1389,41 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
 .stat + .stat{gap:var(--space-8);margin-top:var(--space-8)}
 .stat__head{
   display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-8);
-  font-family:var(--font-mono);font-size:var(--type-ui);line-height:1;
+  font-family:var(--font-numeric);font-size:var(--type-ui);line-height:1;
 }
 .stat__head span:first-child{color:var(--color-text-primary)}
 .stat__head span:last-child{color:var(--color-action-primary)}
 .stat[data-state="low"] .stat__head span:last-child{font-weight:700}
 .stat[data-state="low"] .meter__cell[data-on="1"]{background:color-mix(in srgb,var(--color-action-primary) 30%,var(--color-surface-overlay))}
+/* 点阵的低态只压亮点的面：格块本身必须保持透明，否则亮点外面会多一个方底 */
+.stat[data-state="low"] .meter[data-rows] .meter__cell[data-on="1"]{background:none}
+.stat[data-state="low"] .meter[data-rows] .meter__cell[data-on="1"]::before{background:color-mix(in srgb,var(--color-action-primary) 30%,var(--color-surface-overlay))}
 
-/* Badge · 角标/状态标签。24 高、单档、2 级台阶切角与全站同一套（--cut-corner）。
-   轮廓沿用「本色铺轮廓色 + ::before 内缩面」：inset 阴影在台阶处会被切断，
-   只有两层裁剪才能让 1px 线沿着台阶走完。 */
+/* Badge · 角标/状态标签。24 高、圆角 8（= h/3 上限）、1px 边。
+   R112：有圆角之后 1px 线自己会沿圆角走完，不再需要「本色铺轮廓 + ::before 内缩面」两层裁剪。 */
 .badge{
   position:relative;display:inline-flex;align-items:center;gap:calc(var(--space-1) * 3);
   height:var(--space-24);padding:0 calc(var(--space-1) * 3);box-sizing:border-box;
-  font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;letter-spacing:0;
+  font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1;letter-spacing:0;
   color:var(--color-text-secondary);white-space:nowrap;
-  background:var(--line-2);clip-path:var(--cut-corner-sm);isolation:isolate;
-}
-/* 面压在轮廓上、文字压在上面：面用 -1，正文字是行内匿名盒，用 0/auto 会被 z-index:0 的面盖住（已在故事书复现过半截空白）。 */
-.badge::before{
-  content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--cut-corner-sm-inset);
-  background:linear-gradient(180deg,var(--sheen-soft) 0%,transparent 46%),var(--color-surface-overlay);
+  /* R131：24 高（§2.1「<32 高的控件不描轮廓」）。描边改「面差 + 1px 内光」= §3 凸起面：
+     sunken 比卡面低一档，edge-inner 给上沿一道光，不再描边（描边是第 4 层信号）。
+     status / solid 档仍上色边——那是语义标记，等于 hint 的 accent，不受本条约束。 */
+  background:var(--color-surface-sunken);
+  border:var(--size-hairline) solid transparent;
+  border-radius:var(--radius-8);
+  box-shadow:var(--edge-inner);
 }
 .badge > *{position:relative;z-index:1}
 /* 实心：主操作角标（new / 12）。填色面配座圈，和 Toggle 的开态同一档线色。 */
-.badge--solid{background:var(--line-5);color:var(--color-text-on-action)}
-.badge--solid::before{background:linear-gradient(180deg,var(--sheen-strong) 0%,transparent 55%),var(--color-action-primary)}
+.badge--solid{background:var(--sheen-face-action),var(--color-action-primary);color:var(--color-text-on-action);border-color:var(--line-5);box-shadow:none}
 /* 状态：轮廓与字同取 feedback 色，面保持 overlay，12px 字实测对比 4.91–8.77 */
-.badge[data-status="success"]{background:var(--color-feedback-success);color:var(--color-feedback-success)}
-.badge[data-status="warning"]{background:var(--color-feedback-warning);color:var(--color-feedback-warning)}
-.badge[data-status="danger"]{background:var(--color-feedback-danger);color:var(--color-feedback-danger)}
-.badge[data-status="info"]{background:var(--color-feedback-info);color:var(--color-feedback-info)}
+.badge[data-status="success"]{border-color:var(--color-feedback-success);color:var(--color-feedback-success)}
+.badge[data-status="warning"]{border-color:var(--color-feedback-warning);color:var(--color-feedback-warning)}
+.badge[data-status="danger"]{border-color:var(--color-feedback-danger);color:var(--color-feedback-danger)}
+.badge[data-status="info"]{border-color:var(--color-feedback-info);color:var(--color-feedback-info)}
 /* 状态方块：8×8 像素块，不是圆点。 */
-.badge__dot{width:var(--space-8);height:var(--space-8);flex:0 0 auto;background:currentColor}
+.badge__dot{width:var(--space-8);height:var(--space-8);flex:0 0 auto;background:currentColor;border-radius:var(--radius-pill)}
 
 /* Optional minimal tab bar. */
 .tabbar[data-variant="minimal"] .pillbar::before,
@@ -1409,23 +1434,24 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
 }
 .tabbar[data-variant="minimal"] {
   --font-text: var(--font-primitive-mono);
-  --line-1: color-mix(in srgb, var(--color-border-subtle) 52%, transparent);
   left: var(--space-16);
   right: var(--space-16);
   padding: var(--space-8);
   gap: var(--space-8);
-  border: var(--line-w1) solid var(--line-1);
-  border-radius: var(--size-tab);
+  /* R131：玻璃按 §3 口径——1px chrome-line + --shadow-rest。原先自编「52% 线 + 8% 手写影」
+     既出了线阶（30/60/90）又自编影值，且线影同体。 */
+  border: var(--line-w1) solid var(--chrome-line);
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--color-surface-overlay) 82%, transparent);
   -webkit-backdrop-filter: blur(var(--space-16));
   backdrop-filter: blur(var(--space-16));
-  box-shadow: 0 var(--space-edge) var(--space-8) color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+  box-shadow: var(--shadow-rest);
 }
 .tabbar[data-variant="minimal"] .pillbar__thumb,
 .tabbar[data-variant="minimal"] .pillbar__item::before { display: none; }
 .tabbar[data-variant="minimal"] .pillbar__item {
-  border-radius: var(--size-target);
-  font-family: var(--font-text);
+  border-radius: var(--radius-10);
+  font-family: var(--font-label);
   font-size: var(--type-micro);
   letter-spacing: normal;
   color: var(--color-text-secondary);
@@ -1436,7 +1462,7 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
   font-weight: 600;
 }
 .tabbar[data-variant="minimal"] .tab-add {
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   border: var(--line-w1) solid var(--line-1);
   background: var(--color-violet-300);
   color: black;
@@ -1459,7 +1485,7 @@ em{font-family:var(--font-mono);font-size:var(--type-micro);line-height:16px;fon
   content: "";
   width: var(--line-w2);
   height: var(--line-w2);
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: currentColor;
   box-shadow: -7px 0, -3.5px 0, 3.5px 0, 7px 0, 0 -7px, 0 -3.5px, 0 3.5px, 0 7px;
 }

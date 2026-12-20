@@ -1,4 +1,8 @@
-# R101 · P2 原子组件重设计（提案 v1，本轮不动代码）
+# R101b · P2 原子组件重设计（提案 v1，本轮不动代码）
+
+> 编号：R101b ｜ 状态：**待决 · OPEN-1…6 未回** ｜ 日期：2026-12-20 ｜ 分支：`design-tweaks`
+
+> 编号唯一化：**R101b**（原始编号 R101 同日有 2 份；同组：R101a-depixel-shell.md）。索引见 `notes/INDEX.md`。
 
 > 状态：**提案，未落代码**。依据 `notes/R101-depixel-shell.md` 锁定决策 + `design-system/tokens.css` 已落地的 `--radius-*` / `--shadow-*`。
 > 范围：`design-system/components.css` 里的原子层。分子/容器（plate、list、menu、item-card、tabbar 底板）只在被原子引用处提口径。

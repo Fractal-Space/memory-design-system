@@ -14,6 +14,7 @@ design-system/
 ├── components.css           component styles only
 ├── icons.js                 icon registry, generated
 ├── pill-tab.js              tab thumb behavior
+├── meter.js                 shared meter / 点阵 component script (Meter.render)
 ├── fonts/                   self-hosted woff2 + OFL licenses
 ├── assets/logo/logo-mark-48.png
 ├── tweaks/                  preview skin overrides (loaded only by ?tweak=)
@@ -107,9 +108,11 @@ Self-hosted only; no CDN. See `fonts/README.md` for which faces v2 uses, which a
 - `tokens.css`: token values, `@font-face`, theme mode. No component selectors.
 - `components.css`: component rules, title/casing, v2 overrides. No color definitions.
 - `icons.js`: generated from `icons/pixelarticons` + `tools/build-icons.mjs`; do not hand-edit.
+- `meter.js`: shared component script; pages only declare `data-n / data-on / data-rows`, never re-implement the grid. Dynamic update via `Meter.render(el)`.
 - `spec/ui-contract.md`: public contract for an external APP. No project-page references.
 - `spec/design-spec.md`: full internal spec and implementation notes; §8–§9 refer to our own reference pages.
 - `spec/material-spec.md`: chrome material usage, keyed to the `--alpha-*` / `--blur-*` tokens.
+- `spec/single-source-spec.md`: **which layer owns what** (tokens / components / shared JS / page usage). Pages declare `data-*`; they never re-implement a component's face or its DOM building. Guarded by `tools/check-single-source.mjs` (SS-1).
 
 ## For an external AI
 

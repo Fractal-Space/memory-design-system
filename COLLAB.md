@@ -43,7 +43,7 @@
 ## 4. 写后（必须做）
 
 ```bash
-node tools/preflight.mjs          # 7 项，必须 PASS
+node tools/preflight.mjs          # 9 项，必须 PASS
 node tools/changelog.mjs "一句话说明改了什么"
 ```
 
@@ -52,7 +52,7 @@ node tools/changelog.mjs "一句话说明改了什么"
 ## 5. 红绿灯语义（关键）
 
 - 🔴 **in-flight**：文件正在被改，门禁红是过程态。播报里必须写「in-flight，预计 X 分钟收口」，不要对外说「坏了」。
-- ✅ **PASS**：`preflight` 7/7 PASS + 指纹。只有这个状态可以交付。
+- ✅ **PASS**：`preflight` 9/9 PASS + 指纹。只有这个状态可以交付。
 - ❌ **broken**：PASS 之后又变红，且没有任何人声明在改。这时才按 bug 处理，先查 `daily/` 与 `.changelog.json` 的 diff。
 
 看到红灯先查当天日报最后三条；没有播报的红灯才升级。
@@ -63,7 +63,7 @@ node tools/changelog.mjs "一句话说明改了什么"
 [收工] <时间>
 改了什么：<文件>，<一句话>
 影响：<页面/组件/token>
-门禁：preflight 7/7 PASS，check-ui 0 error
+门禁：preflight 9/9 PASS，check-ui 0 error
 指纹：design-system/tokens.css@xxxx  design-system/components.css@xxxx  design-system/icons.js@xxxx  storybook-ui.html@xxxx  tweaks.html@xxxx
 未做/待决：<无 或 列表>
 ```

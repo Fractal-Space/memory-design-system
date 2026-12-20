@@ -12,6 +12,8 @@
 | **v1 像素风外壳** | 2026-11-26 ~ 11-28 | **冻结只读** | `archive/v1/tokens-v1.css`、`archive/v1/components.css`、`archive/v1/icons-legacy.js` | `archive/v1/storybook.html`、`archive/v1/memory_house_base.html` | `DESIGN.md` §COMPONENT（v1 四段底栏） |
 | **旧静态站构建** | 2026-11-30 | **冻结归档** | 无独立 DS（引当时根目录件） | `archive/site-2026-11-30/` | 该目录 `README.md` |
 | **去像素化前基线快照** | 2026-12-20 | **冻结对照** | `archive/pre-depixel-2026-12-20/design-system/` | `archive/pre-depixel-2026-12-20/pages/` | `archive/pre-depixel-2026-12-20/docs/` |
+| **House-Dot 整套快照** | 2026-12-20（`a8391a6` 时点） | **探索中（继续探索）** | `archive/skin-dot-a8391a6/design-system/`（`tokens.css` 22,642 B） | `archive/skin-dot-a8391a6/house-app.html?tweak=dot` | 见 `tweaks.html` 竖栏 title |
+| **简单版 UI（industrial）整套快照** | 2026-12-10（`23197d9` 时点） | **已通过 review** | `archive/skin-industrial-23197d9/design-system/`（同名同指纹） | `archive/skin-industrial-23197d9/house-app.html?tweak=industrial` | 该提交 `daily/2026-12-10.md` |
 
 冻结含义：不再接新规则、不跟随当前 `design-system/` 更新；改动会打断旧检查脚本基线，动前先查本表。
 
@@ -27,7 +29,7 @@ design-system/
 ├── pill-tab.js         pill tab 滑块行为
 ├── fonts/              自托管 woff2 + OFL（Doto / DM Mono / DM Sans；Silkscreen、Fusion Pixel 为停用兜底字体，文件保留）
 ├── assets/logo/        品牌标 logo-mark-48.png
-├── tweaks/             industrial（ToReview 画板）主题覆盖
+├── tweaks/             industrial（简单版 UI 画板，已通过 review）主题覆盖
 └── spec/
     ├── design-spec.md  内部完整规范（根目录 `DESIGN-UI.md` 软链到这里）
     ├── material-spec.md 材质 token 与用法（外部 APP 契约子集）
@@ -42,7 +44,7 @@ design-system/
 | 文件 | 角色 | 备注 |
 | --- | --- | --- |
 | `storybook-ui.html` | 文档站 v2： Foundations / Colors / Components 目录与实时样张 | 站点根入口由 `tools/sync-storybook-entry.mjs` 同步生成 `index.html` |
-| `house-app.html` | App 主屏（375×812 舞台）；`ART` 表冻结画面 20 色，与 UI token 解耦 | 状态：`?tweak=dot` 点阵变体；`?tweak=industrial` ToReview 画板态；`?mode=night|day` |
+| `house-app.html` | App 主屏（375×812 舞台）；`ART` 表冻结画面 20 色，与 UI token 解耦 | 状态：`?tweak=dot` 点阵变体；`?tweak=industrial` 简单版 UI（已通过 review）画板态；`?mode=night|day` |
 | `tweaks.html` | 工作台：主题/预览轨 + 双 iframe 同步 | 调试态，不进产品界面 |
 | `index.html` | GitHub Pages 根入口（Storybook 直达） | 生成物，不手改；改 storybook 后跑同步脚本 |
 | `portrait.js` | 主屏角色调度 | 被 `house-app.html` 加载 |
