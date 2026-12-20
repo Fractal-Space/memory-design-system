@@ -82,9 +82,56 @@ node tools/changelog.mjs "一句话说明改了什么"
 
 ## 9. 分支规范（2026-12-20）
 
-- **基线 `main`**：只放已验收通过的内容；任何人不直接在 `main` 上提交。
-- **一条工作线一个分支**：从最新 `main` 拉出短期分支，命名 `feature/<短描述>` 或 `fix/<短描述>`，小写连字符（例：`feature/palette-r131`、`fix/tweaks-panel-cut`）；不两人共用同一分支。
-- **开工前对齐**：`git fetch origin` 后基于最新 `main` 建分支；工作中定期 `rebase main`（或 merge），小步提交，避免大 diff 撞车。
-- **冲突避让**：沿用 §1 文件所有权——共享 `tokens.css` / `components.css` / 交付页同一时间只一条线改；改前看当天日报有无他人在改同一文件；后到者只做增量 diff，禁止整文件覆盖。
-- **收口合并**：分支内跑 `preflight` 9/9 PASS → 推分支 → 合并回 `main`；合并后删掉已合分支。
-- **长期分支**：`design-tweaks` 这类跨迭代分支，每次收口前先对齐 `main`，不长期脱离基线。
+### 9.1 分支层级
+
+- **`main`**：验收基线，只放已通过的内容；任何人不直接在 `main` 上提交。
+- **工作分支**：一条工作线一个短期分支，从最新 `main` 拉出；两人不共用同一分支。
+- **跨迭代长期分支**（如 `design-tweaks`）：每次收口前先对齐 `main`，不长期脱离基线。
+
+### 9.2 命名规则
+
+格式：`<类型>/<短描述>`；全小写、连字符分隔，不用中文、空格或驼峰。
+
+| 类型前缀 | 用途 |
+| --- | --- |
+| `feature/` | 新功能、新组件、新页面 |
+| `fix/` | 修缺陷、修视觉还原、修裁切 |
+
+短描述 2–4 个词，能看出改什么；带工单号就带上（如 R131）。
+
+**示例分支名**
+
+| 分支名 | 对应工作 |
+| --- | --- |
+| `feature/palette-r131` | R131 目录收起、调色板调整 |
+| `feature/app-room-stage` | App 首页房间舞台对位 |
+| `fix/tweaks-panel-cut` | 工作台调参面板裁切修复 |
+| `fix/tweaks-window-height` | 工作台窗口变矮导致的裁切修复 |
+
+### 9.3 标准流程
+
+**开工**：拉最新 `main` 建分支
+
+```bash
+git fetch origin
+git switch -c feature/<短描述> origin/main
+```
+
+**工作中**：小步提交，定期对齐基线，避免大 diff 撞车
+
+```bash
+git rebase origin/main
+```
+
+**收口**：门禁通过后推分支，合并回 `main`，合并后删除已合分支
+
+```bash
+node tools/preflight.mjs   # 9/9 PASS
+git push origin feature/<短描述>
+```
+
+### 9.4 冲突避让
+
+- 共享 `tokens.css` / `components.css` / 交付页，同一时间只一条线改。
+- 改前看当天日报，确认没人在改同一文件。
+- 后到者只做增量 diff，禁止整文件覆盖。
