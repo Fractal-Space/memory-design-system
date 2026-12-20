@@ -90,23 +90,37 @@ node tools/changelog.mjs "一句话说明改了什么"
 
 ### 9.2 命名规则
 
-格式：`<类型>/<短描述>`；全小写、连字符分隔，不用中文、空格或驼峰。
+格式：`<类型>/<作用域>-<工单号>-<短描述>`；全小写、连字符分隔，不用中文、空格或驼峰；没有工单号就省略该段。
+
+**类型前缀**
 
 | 类型前缀 | 用途 |
 | --- | --- |
 | `feature/` | 新功能、新组件、新页面 |
 | `fix/` | 修缺陷、修视觉还原、修裁切 |
+| `chore/` | 杂项、配置、脚本、文档 |
 
-短描述 2–4 个词，能看出改什么；带工单号就带上（如 R131）。
+**作用域取值**
+
+| 作用域 | 范围 |
+| --- | --- |
+| `ds` | 设计系统源 / 文档站 / i18n / 共享 JS |
+| `app` | `house-app.html` 主屏 |
+| `tweaks` | 调参工作台 |
+| `tools` | 门禁 / 脚本 |
+| `docs` | 规范文档 |
+
+工单号 `R###` 有则必带，用于追溯工单与日报；短描述 2–4 个词，能看出改什么。版本号、日期不进日常分支名：版本留给 `release/` 分支，日期只在长期实验/归档分支备用。
 
 **示例分支名**
 
 | 分支名 | 对应工作 |
 | --- | --- |
-| `feature/palette-r131` | R131 目录收起、调色板调整 |
+| `feature/ds-r131-toc-collapse` | R131 目录三级收起 |
 | `feature/app-room-stage` | App 首页房间舞台对位 |
 | `fix/tweaks-panel-cut` | 工作台调参面板裁切修复 |
 | `fix/tweaks-window-height` | 工作台窗口变矮导致的裁切修复 |
+| `chore/docs-branch-guideline` | 补分支规范文档 |
 
 ### 9.3 标准流程
 
@@ -114,7 +128,7 @@ node tools/changelog.mjs "一句话说明改了什么"
 
 ```bash
 git fetch origin
-git switch -c feature/<短描述> origin/main
+git switch -c feature/<作用域>-<工单号>-<短描述> origin/main
 ```
 
 **工作中**：小步提交，定期对齐基线，避免大 diff 撞车
@@ -127,7 +141,7 @@ git rebase origin/main
 
 ```bash
 node tools/preflight.mjs   # 9/9 PASS
-git push origin feature/<短描述>
+git push origin feature/<作用域>-<工单号>-<短描述>
 ```
 
 ### 9.4 冲突避让
@@ -135,3 +149,9 @@ git push origin feature/<短描述>
 - 共享 `tokens.css` / `components.css` / 交付页，同一时间只一条线改。
 - 改前看当天日报，确认没人在改同一文件。
 - 后到者只做增量 diff，禁止整文件覆盖。
+
+### 9.5 版本维护分支（按需启用）
+
+- **触发**：需要并行维护旧版本、给旧版打补丁、按版本冻结发版时。
+- **命名**：`release/<版本>`；补丁分支可用 `patch/<版本>`。
+- 与日常 `feature/`、`fix/` 分开；具体合并方向与打 tag 时机，到时再补规则。
