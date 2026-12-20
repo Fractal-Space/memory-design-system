@@ -263,3 +263,69 @@
   clip-path: none;
   box-shadow: none;
 }
+
+/* Shared review layout for the sidebar and narrow-screen sheet. */
+:is(#palette-popup, #palette-side) :is(.pal-ctas, .pal-popup-body, .pal-side-body, .pal-editor, .pal-readout) {
+  display: none;
+}
+:is(#palette-popup, #palette-side) .pal-presets {
+  max-height: none;
+  overflow: visible;
+}
+:is(#palette-popup, #palette-side) .pal-preset {
+  color: var(--color-text-primary);
+}
+:is(#palette-popup, #palette-side) .pal-preset:focus-visible {
+  outline: var(--line-w2) solid var(--color-action-primary);
+  outline-offset: calc(-1 * var(--line-w2));
+}
+.house-review-heading {
+  font: 400 var(--type-heading-s)/1 var(--font-mono);
+  color: var(--color-text-primary);
+}
+.house-palette-heading {
+  margin: var(--space-8) var(--space-16) 0;
+}
+.house-reviews {
+  display: grid;
+  gap: var(--space-16);
+  margin: var(--space-16);
+}
+.house-reviews section {
+  display: grid;
+  gap: var(--space-8);
+  border-top: var(--line-w1) solid var(--line-1);
+  padding-top: var(--space-16);
+}
+.house-review-options {
+  display: flex;
+  gap: var(--space-8);
+}
+.house-review-option {
+  justify-content: center;
+  align-items: center;
+  min-height: var(--size-button-sm);
+  background: var(--color-surface-overlay);
+  font: 400 var(--type-ui)/1 var(--font-mono);
+  min-width: 0;
+  flex: 1;
+}
+.house-review-art[hidden] {
+  display: none;
+}
+
+/* The review art replaces only the original canvas, below the live chrome. */
+.house-review-art {
+  position: absolute;
+  inset: var(--size-status) 0 0;
+  width: 100%;
+  height: calc(100% - var(--size-status));
+  z-index: 2;
+  image-rendering: pixelated;
+}
+.stage[data-room-review] :is(#scene, #air, .scene-ref, .toolbox, .box-hit, .lamp-hit, .desk-hit, .curtain-hit, .obj-hit, .bubble) {
+  visibility: hidden;
+}
+.stage[data-room-review] .tabscrim {
+  height: calc(var(--size-home-area) + var(--size-tab));
+}
