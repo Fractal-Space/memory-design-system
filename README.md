@@ -9,7 +9,7 @@
 | 改外壳样式、字体、色板、图标、材质 | `DESIGN-UI.md`、`TYPE-RULES.md`、`COLLAB.md` | `DESIGN.md §COMPONENT` 是 v1 历史，不作 v2 依据 |
 | 改房间、家具、插画、空气层 | `DESIGN.md` §PIXEL / §GRID / §LIGHT / §AIR / §OBJECT | 外壳规则不在 `DESIGN.md` 里找 |
 | 派单、验收、交接 | `COLLAB.md`、`docs/process/PREFLIGHT.md` | `docs/briefs/*` 是委托书，不是规范 |
-| 查历史、旧稿、旧口径 | `docs/process/ARCHIVE.md`、`docs/spec/NAV-MODEL.md`、`archive/` | 历史文件不参与当前系统 |
+| 查历史、旧稿、旧口径 | `docs/process/VERSION-INDEX.md`（版本/目录索引）、`docs/process/ARCHIVE.md`（旧验收记录）、`archive/` | 历史文件不参与当前系统 |
 | 查某天发生了什么 | `daily/YYYY-MM-DD.md` | 日报是唯一播报口 |
 
 ## 根目录（只放正在跑的）
