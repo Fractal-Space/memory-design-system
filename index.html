@@ -270,7 +270,7 @@ section h3{font-size:var(--type-display-m);color:var(--color-text-primary)}
 .chapter-subhead h3{font-family:var(--font-display);font-size:var(--type-heading);font-weight:700;line-height:1;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none;margin:0}
 .chapter-subhead .count{font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
 .chapter-subhead + .bento{margin-top:24px}
-.bento[data-toc-group] + .bento{margin-top:40px}
+.bento[data-toc-group] + .bento{margin-top:56px}
 .chapter-title-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .chapter-title-row .chapter-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;align-self:center;color:var(--color-action-primary)}
 .chapter-title-row .chapter-icon svg{display:block;width:32px;height:32px;shape-rendering:crispEdges}
@@ -342,7 +342,9 @@ section .lead{margin-top:16px;color:var(--color-text-secondary);font-size:var(--
 .ramp-name b{display:flex;align-items:center;gap:6px;font-family:var(--font-numeric);font-size:var(--type-ui);font-weight:400;line-height:18px;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
 .ramp-count{color:var(--color-text-secondary);margin-left:auto;font-size:var(--type-micro);line-height:16px}
 .ramp-name em{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding-left:16px;margin-top:2px;font-style:normal;min-width:0}
-.ramp-tag{display:inline-flex;align-items:center;height:20px;padding:0 5px;background:color-mix(in srgb,var(--color-text-secondary) 12%,transparent);border:0;border-radius:var(--radius-6);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);white-space:nowrap;font-synthesis:none;-webkit-font-smoothing:none}
+.ramp-tag{display:inline-flex;align-items:center;height:auto;padding:0;background:none;border:0;border-radius:0;font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);white-space:nowrap;font-synthesis:none;-webkit-font-smoothing:none}
+/* R132 · 角色词是句子（surface · text · border），不是三个 chip */
+.ramp-tag + .ramp-tag::before{content:"·";margin-right:4px;color:var(--color-text-disabled)}
 .ramp-family{display:block;width:100%;height:calc(var(--space-8) * 5);padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
 .ramp-family i{display:block;width:100%;height:100%;border-radius:var(--radius-6);background:var(--ramp-color);translate:0 0;transition:translate var(--motion-feedback),box-shadow var(--motion-feedback)}
 .ramp-family:hover i,.ramp-family:focus-visible i{translate:0 -2px;box-shadow:var(--shadow-raised)}
@@ -490,6 +492,11 @@ section .lead{margin-top:16px;color:var(--color-text-secondary);font-size:var(--
 .kicker{margin-top:22px;font-family:var(--font-label);font-size:var(--type-micro);line-height:1;color:var(--color-action-primary);font-synthesis:none;-webkit-font-smoothing:none}
 .meta-label,.rule-label,.tag-pill{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:2px 8px;background:var(--color-surface-sunken);color:var(--color-action-primary);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;text-transform:uppercase;font-synthesis:none;-webkit-font-smoothing:none;border-radius:var(--radius-6)}
 .meta-label::before,.rule-label::before,.tag-pill::before{content:"";display:block;flex:0 0 4px;width:4px;height:4px;background:var(--color-action-primary)}
+/* R132 · quiet pass — card kicker is a label, not a pill.
+   31 cards × 1 violet pill = a wall of coloured boxes above the titles; the
+   level dot already carries the signal, the box adds nothing. Specimen pills
+   (.tag-pill / .rule-label) keep their look: they are documented objects. */
+.bento .card .meta-label{padding:0;border-radius:0;background:none;color:var(--color-text-secondary);letter-spacing:.04em}
 .motion-tiers{display:grid;gap:8px;margin-top:8px}
 .motion-tier{display:grid;grid-template-columns:24px minmax(92px,.7fr) minmax(160px,1fr) minmax(90px,1.2fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-8);background:var(--color-surface-sunken)}
 .tier-pill{display:grid;place-items:center;width:24px;height:20px;background:var(--color-action-primary);color:var(--color-text-on-action);font-family:var(--font-label);font-size:var(--type-micro);line-height:1;font-synthesis:none}
@@ -512,19 +519,20 @@ section .lead{margin-top:16px;color:var(--color-text-secondary);font-size:var(--
   .motion-tier em{grid-column:2/-1;text-align:left}
   .motion-demo{align-items:flex-start;flex-direction:column}
 }
-.fold{margin-top:14px}
-.fold > summary{display:flex;align-items:center;gap:8px;width:100%;padding:5px 10px;border-radius:var(--radius-8);background:var(--color-surface-sunken);list-style:none;cursor:pointer;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none;text-transform:lowercase}
+/* R132 · 折叠行按行语法走：无底色、无紫方块、无 OPEN 字样，只有一个 caret。
+   31 张卡上最重的一件家具原来是「灰条 + 24px 紫方块 + OPEN」。 */
+.fold{margin-top:16px}
+.fold > summary{display:flex;align-items:center;gap:8px;width:100%;padding:6px 0;border-radius:0;background:none;list-style:none;cursor:pointer;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none;text-transform:lowercase;transition:color var(--motion-state)}
 .fold > summary::-webkit-details-marker{display:none}
-.fold > summary .fold-mark{display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:var(--radius-6);background:var(--color-action-primary);color:var(--color-text-on-action)}
+.fold > summary .fold-mark{display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border-radius:0;background:none;color:inherit;transition:rotate var(--motion-state)}
 /* R121：UI chrome 不做像素化（R85），24 网格图标 1:1 渲染本来就锐，不需要 image-rendering */
-.fold > summary .fold-mark svg{width:24px;height:24px}
-.fold > summary::after{content:"OPEN";margin-left:auto;color:var(--color-action-primary);font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;text-transform:uppercase}
-.fold[open] > summary::after{content:"CLOSE"}
-html[data-lang="zh"] .fold > summary::after{content:"展开"}
-html[data-lang="zh"] .fold[open] > summary::after{content:"收起"}
-.fold > summary:hover{background:color-mix(in srgb, var(--color-surface-sunken) 82%, var(--color-surface-default))}
+.fold > summary .fold-mark svg{width:16px;height:16px}
+.fold[open] > summary .fold-mark{rotate:90deg}
+.fold > summary::after{content:none}
+.fold > summary:hover{background:none;color:var(--color-text-primary)}
 .fold > summary:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:2px}
 .fold > summary em{margin-left:8px;font-style:normal;color:var(--color-text-secondary)}
+.fold[open] > summary{padding-bottom:8px}
 .fold-body{padding-top:10px}
 .fold-body > .lead{margin-top:0}
 .fold-inline{margin-top:0}
@@ -574,8 +582,10 @@ canvas.card-art{border:0}
   background:linear-gradient(180deg,var(--sheen-strong) 0 45%,transparent 45% 100%);
   box-shadow:var(--edge-inner)}
 .edge-btn{height:72px;box-sizing:border-box;display:grid;place-items:center;border-radius:var(--radius-16);background:var(--sheen-face-action),var(--color-action-primary);color:var(--color-text-on-action);font-family:var(--font-label);font-size:var(--type-ui);line-height:1;font-synthesis:none;box-shadow:var(--edge-inner),var(--shadow-rest)}
-.edge-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.edge-tags span{padding:4px 6px;border-radius:var(--radius-6);background:var(--color-surface-sunken);font-family:var(--font-label);font-size:var(--type-micro);line-height:1;color:var(--color-text-secondary);font-synthesis:none}
+/* R132 · token lists read as one line of text, not a row of chips (19 boxes) */
+.edge-tags{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:14px}
+.edge-tags span{padding:0;border-radius:0;background:none;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);font-synthesis:none}
+.edge-tags span + span::before{content:"·";margin-right:6px;color:var(--color-text-disabled)}
 /* Light: 七个受光角色。白/黑 alpha 只做受光与暗边，不围合。 */
 .light-demo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8);margin-top:18px}
 .light-cell{display:flex;flex-direction:column;gap:var(--space-8);min-width:0}
@@ -584,8 +594,9 @@ canvas.card-art{border:0}
 .light-face--well{background:var(--color-surface-sunken);box-shadow:inset 0 0 0 var(--line-w1) var(--line-2)}
 .light-face--edge{background:var(--sheen-face),var(--color-surface-overlay);box-shadow:var(--edge-inner)}
 .light-face--action{background:var(--sheen-face-action),var(--color-action-primary);color:var(--color-text-on-action);box-shadow:var(--edge-inner)}
-.light-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.light-tags span{padding:4px 6px;border-radius:var(--radius-6);background:var(--color-surface-sunken);font-family:var(--font-label);font-size:var(--type-micro);line-height:1;color:var(--color-text-secondary);font-synthesis:none}
+.light-tags{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:14px}
+.light-tags span{padding:0;border-radius:0;background:none;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);font-synthesis:none}
+.light-tags span + span::before{content:"·";margin-right:6px;color:var(--color-text-disabled)}
 /* Material: 四档 surface + glass 与不支持模糊时的降级面。 */
 .material-demo{display:flex;flex-direction:column;gap:var(--space-8);margin-top:18px}
 .material-surfaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-8)}
@@ -1335,9 +1346,9 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 }
 .bento .card .say--hard{border-top:0;margin-top:var(--space-6);padding-top:0}
 .chapter-subhead{border-top:0;padding-top:0;margin-top:40px}
-.bento .card-copy > button{border:0;background:var(--color-surface-sunken);border-radius:var(--radius-10);box-shadow:none}
-.bento .card-copy > button:hover{background:var(--color-surface-overlay)}
-.bento .card-copy > button.is-copied{background:var(--color-surface-overlay);border:0}
+.bento .card-copy > button{border:0;background:none;border-radius:var(--radius-10);box-shadow:none;color:var(--color-text-secondary)}
+.bento .card-copy > button:hover{background:var(--color-surface-sunken);color:var(--color-text-primary)}
+.bento .card-copy > button.is-copied{background:var(--color-surface-sunken);border:0;color:var(--color-action-primary)}
 .topnav .nav-help{border:0}
 /* ── R124 列表 + 目录 ─────────────────────────────────
    目录：三级靠字号/大小写分开，不靠线；当前项只用一个 pill；
@@ -4213,7 +4224,8 @@ document.querySelectorAll('.pillbar__icon[data-icon], .hero-chapters [data-icon]
 document.querySelectorAll('details.fold').forEach(detail=>{
   const mark=detail.querySelector('[data-fold-mark]');
   if(!mark||typeof uiIcon!=='function')return;
-  const paintFold=()=>{mark.innerHTML=uiIcon(detail.open?'minus':'plus');};
+  // R132 · 一个 caret 顶替 plus/minus + OPEN 字样；展开态靠 CSS 转 90°
+  const paintFold=()=>{mark.innerHTML=uiIcon('chevron-right');};
   detail.addEventListener('toggle',paintFold);
   paintFold();
 });

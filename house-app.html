@@ -48,7 +48,9 @@ body[data-walk="1"] .stage{cursor:pointer}
   background:var(--color-chrome-surface);
   border:var(--line-w1) solid var(--color-chrome-line);
   border-radius:var(--radius-12);
-  box-shadow:var(--shadow-rest);
+  /* R131：不是玻璃（没有 blur），是「实面 + 线 + 影」三件套 → 线与影二选一。
+     气泡压在房间画面上（深底），影读不出来，留线删影。 */
+  box-shadow:none;
   color:var(--color-chrome-text);
   font-family:var(--font-label);font-size:var(--type-micro);font-weight:var(--type-hint-weight);
   font-synthesis:none;line-height:1.5;letter-spacing:0;-webkit-font-smoothing:none;font-smooth:never;

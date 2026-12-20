@@ -143,9 +143,10 @@ function staticScan(){
       const layers = sh.split(/,(?![^()]*\))/).map(s => s.trim()).filter(Boolean);
       const outer = layers.filter(l => !/inset/.test(l));
       if (!outer.length) continue;
-      // 三种合规例外：语义标记（.hint 的 line-accent）、E4 幕上的抽屉边（.app-drawer__panel）、
-      // 玻璃外壳（.bubble，§3 定义就是「chrome-line + rest」）。
-      if (/\.hint$|\.hint[\s,{]/.test(sel) || sel.includes('.app-drawer__panel') || sel.includes('.bubble')) continue;
+      // 合规例外：① 语义标记（.hint 的 line-accent）；② E4 幕上的抽屉边（.app-drawer__panel）；
+      // ③ 玻璃外壳——§3 定义就是「模糊 + chrome-line + rest」，body 里有 backdrop-filter 即判为玻璃。
+      if (/\.hint$|\.hint[\s,{]/.test(sel) || sel.includes('.app-drawer__panel')) continue;
+      if (/backdrop-filter/.test(body)) continue;
       hits.push({ rule: 'E5 规则级线影同体', el: sel.slice(0, 60), border: bd[0].slice(0, 34), shadow: outer[0].slice(0, 34) });
     }
   }

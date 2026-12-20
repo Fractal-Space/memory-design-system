@@ -1423,6 +1423,9 @@ em{font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;fo
 .badge[data-status="danger"]{border-color:var(--color-feedback-danger);color:var(--color-feedback-danger)}
 .badge[data-status="info"]{border-color:var(--color-feedback-info);color:var(--color-feedback-info)}
 /* 状态方块：8×8 像素块，不是圆点。 */
+/* R131：夜态深底上 sunken 面与页面底差不出边界，内光也弱 → 回 1px 线（例外①，同 .menu）。
+   status / solid 档自己带语义边，不受影响。 */
+:root:not([data-mode="day"]) .badge:not(.badge--solid):not([data-status]){border-color:var(--line-2)}
 .badge__dot{width:var(--space-8);height:var(--space-8);flex:0 0 auto;background:currentColor;border-radius:var(--radius-pill)}
 
 /* Optional minimal tab bar. */

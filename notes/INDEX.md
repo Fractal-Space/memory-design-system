@@ -20,6 +20,7 @@
   `R127 → 点阵 meter 收小（本线，已落码）`
   `R128 → 影 A2 + 章节去线 + §4.5/4.6 + R117 三项 + D1（本线，已落码）`
   `R129 → hero 对位 + 顶栏 1440/375（本线，待施工 · R129-hero-and-nav.md）`
+  `R131 → 线套线清理（本线，已落码）`
   `R130 → 线/影规范 v4 + check-elevation UI-28（本线，已落码 · R130-line-shadow-spec.md）`
   `R131 → 目录三级默认收起（本线，已落码 · R131-toc-collapse.md）`
 - 并行会话领号前在下一行登记：`R125 → 材质规范 v3（本线，已落码 · `R125-material-spec-v3.md`）
@@ -82,6 +83,7 @@ R126 → 行语法统一（本线，已落码 · `R126-row-syntax.md`）`。
 | R119 的 z-index 五档 + `60ms` | 已进 `tokens.css`（`--z-nav/popover/scrim/sheet/drawer`、`--motion-delay-1`），R118b §三-9/10 落的 |
 | R124 列表 + 目录 | 目录零截断（`over:[]`）、三级靠字号分层、当前项只留 pill、组头吸顶、菜单去 2px 下划线 |
 | R117 十项里的 §2–§5、§8 | 六点把手 48×32、`gap 2`、板 56×190、三钮 `aria-pressed`、选中 14% 紫 + 1px `line-accent` |
+| R131 线套线 6 处 | `.menu`（昼）与 `.notice` 不再挂影、`.menu__cancel` 改 sunken 面、`.badge` 改 sunken + `edge-inner`、`.tabbar[data-variant=minimal]` 影回 `--shadow-rest`、`.bubble` 删影、`nav-help` 删死 border；UI-28 新增 E5（静态扫同规则「实体边 + 非 inset 影」），0 warn |
 | P0 · 材质规范 E1/E3 与代码矛盾（M1 + M2） | R125 升 v3：E1/E3 不再要求 1px 结构线、新增 §2.1 线预算（轮廓 3 / 分界缝 7）；M2 前提本身错误——`nav-help` 是 `div role=tooltip` 不是按钮 |
 
 ## 现行工单（状态以此为准）
@@ -129,6 +131,7 @@ R126 → 行语法统一（本线，已落码 · `R126-row-syntax.md`）`。
 | R127 | — | 点阵 meter 收小（12/40 → 8/28） | **已落码** | 行高只有 `--space-8` 可用，`--space-6` 不存在 |
 | R128 | — | 影 A2 + 章节去通栏线 + §4.5/§4.6 + `--tex-glass` 删除 + R117 三项 + D1 | **已落码** | 门禁 `preflight` PASS 9/9（含 elevation UI-28 warn 级） |
 | R129 | `R129-hero-and-nav.md` | hero 物品对位 + 顶栏 1440/375 + §10 ≤380 阶梯 | **待执行** | W1 hero `oy=(h-dh)/2` 与 `object-position:100%` 不一致（差 112px） |
+| R131 | — | 线套线清理：menu / cancel / notice / badge / tabbar-minimal / bubble；UI-28 补 E5 规则级检查 | **已落码** | 线影同体归零；门禁 `preflight` 9/9 PASS |
 | R130 | `R130-line-shadow-spec.md` | 线/影规范 v4（判定 + 落码 + UI-28 门禁） | **已落码** | 门禁 preflight 9/9；UI-28 现 warn 级，稳定两轮后升 error；余项见该单 §五 |
 | R131 | `R131-toc-collapse.md` | 目录三级默认收起（章→组→条目，条目收进 `<details>`） | **已落码** | 首屏 9 组全收；滚动后当前项所在组自动展开；用户手动收起不被强开 |
 
