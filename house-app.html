@@ -319,6 +319,455 @@ if (new URLSearchParams(location.search).get('tweak') === 'industrial') {
   skin.href = 'design-system/tweaks/industrial.css';
   document.head.append(skin);
 }
+
+if (new URLSearchParams(location.search).get('tweak') === 'dot') {
+  /* House-Dot：只把画板改成点阵，外壳 UI 不动。
+     全幅统一颗粒：S 个源像素 = 一个圆点；人物另有专门按点阵网格重画的精灵（见 DOT_CH/DOT_BUD）。
+     ?dot=N  S 的取值，默认 3；?dotr=N 圆点直径占格子百分比，默认 88。 */
+  const q = new URLSearchParams(location.search);
+  const S = Math.min(6, Math.max(1, Number(q.get('dot')) || 3));
+  const P = Math.min(96, Math.max(40, Number(q.get('dotr')) || 89)) / 100;
+  document.documentElement.dataset.houseTweak = 'dot';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const scene = document.getElementById('scene');
+    const air = document.getElementById('air');
+    const stage = scene && scene.closest('.stage');
+    if (!stage) return;
+    const SW = scene.width, SH = scene.height;
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const cols = Math.ceil(SW / S), rows = Math.ceil(SH / S);
+
+    /* 采样：先把两张画布合成到 188×406 的离屏画布，再按 S×S 精确块平均。
+       用 drawImage 缩放降采样会因为 188/3 不是整数而错位、串色，人物就糊成一团。 */
+    const flat = mk(SW, SH);
+    const fctx = flat.getContext('2d', { willReadFrequently: true });
+    const small = mk(cols, rows);
+    const smc = small.getContext('2d', { willReadFrequently: true });
+    const smallImg = smc.createImageData(cols, rows);
+    const out = mk(1, 1);
+    const oc = out.getContext('2d');
+    /* 光效：?glow=N 外发光强度（默认 0.55，0 关闭）；?core=N 圆点内发光强度（默认 0.6）。
+       外发光 = 只取亮部（亮度阈值）做一张低分辨率辉光图，模糊后叠加到点阵之上，光会漫过点与点之间的缝；
+       内发光 = 同一张辉光图再和“缩小一圈的圆点遮罩”求交，得到每颗亮点心里的一小团高光。 */
+    const glowQ = q.get('glow'), coreQ = q.get('core');
+    const GLOW = glowQ === null ? 0.20 : Math.min(1.5, Math.max(0, Number(glowQ) || 0));
+    const CORE = coreQ === null ? 0.50 : Math.min(1.5, Math.max(0, Number(coreQ) || 0));
+    const glowA = mk(cols, rows);
+    const gac = glowA.getContext('2d', { willReadFrequently: true });
+    const glowImg = gac.createImageData(cols, rows);
+    const glowB = mk(cols, rows);
+    const gbc = glowB.getContext('2d');
+    const glowC = mk(cols, rows);
+    const gcc = glowC.getContext('2d');
+    const tmp = mk(1, 1);
+    const tc = tmp.getContext('2d');
+    /* 圆点自发光：把点层缩一半、模糊、再以 lighter 叠回原尺寸——
+       每颗点自己周围晕开一小圈，不依赖整幅泛光，点阵不会糊成一片。 */
+    const dotGlowQ = q.get('dotglow');
+    const wallQ = q.get('wall');
+    const beadQ = q.get('bead');
+    const expQ = q.get('exp');
+    const EXP = expQ === null ? 0.88 : Math.min(1.2, Math.max(0.6, Number(expQ) || 1));
+    const WALLD = wallQ === null ? 0.78 : Math.min(1, Math.max(0.5, Number(wallQ) || 0.88));
+    const DOTGLOW = dotGlowQ === null ? 0.26 : Math.min(1.5, Math.max(0, Number(dotGlowQ) || 0));
+    const blurA = mk(1, 1);
+    const bac = blurA.getContext('2d');
+    /* 调色：?soft=N 0~1，默认 0.6。做三件事——轻微去饱和、压缩对比、抬暗部；
+       另外给点阵铺一层“底光”（把画面模糊后压暗垫在圆点下面），点缝里透上来的是附近颜色，
+       不是死黑，整体就从“硬网格”变成“织物上的亮点”。 */
+    const softQ = q.get('soft');
+    const SOFT = softQ === null ? 0.35 : Math.min(1, Math.max(0, Number(softQ) || 0));
+    const BEAMK_DEFAULT = 0.45;
+    const BEAMK = (() => { const v = q.get('beam'); return v === null ? BEAMK_DEFAULT : Math.min(2.5, Math.max(0, Number(v) || 0)); })();
+    /* 光柱的打散图案：单用 8×8 Bayer 会排出可见的斜纹，掺一半随机噪声就散开了 */
+    const NOISE16 = (() => {
+      const a = new Float32Array(256);
+      let seed = 1234567;
+      for (let k = 0; k < 256; k++) {
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+        a[k] = (seed >>> 8) / 0x7fffff;
+      }
+      return a;
+    })();
+    const BAY8 = (() => {
+      const m = [[0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],
+                 [12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],
+                 [3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],
+                 [15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]];
+      const o = new Float32Array(64);
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) o[y * 8 + x] = m[y][x];
+      return o;
+    })();
+    const softA = mk(cols, rows);
+    const sac = softA.getContext('2d');
+    let W = 1, H = 1, mask = null, coreMask = null;
+    /* 珠光：每颗点当成一颗小珠子——上缘一点点内高光、下缘一点点压暗，
+       点就不再是“贴纸圆片”，而是有厚度的小光点。整张纹理只画一次。 */
+    let beadTex = null;
+    const BEAD = beadQ === null ? 0.38 : Math.max(0, Math.min(1, Number(beadQ) || 0));
+    const buildBead = () => {
+      beadTex = mk(W, H);
+      const bg = beadTex.getContext('2d');
+      const cw = W / cols, ch = H / rows;
+      const r = Math.min(cw, ch) / 2 * P;
+      /* 每颗点的亮面朝向离它最近的那盏灯：靠近窗口的一侧朝左上、靠壁灯的一侧朝右上、
+         桌面一带朝右下。所以同一屏里的点不是同一套高光，而是各自朝着自己的光。 */
+      const LAMPS = [{ x: 66, y: 63 }, { x: 160, y: 67 }, { x: 134, y: 237 }];
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          const sx = (i + .5) * S, sy = (j + .5) * S;
+          let best = LAMPS[0], bd = Infinity;
+          for (const L of LAMPS) {
+            const d = (sx - L.x) * (sx - L.x) + (sy - L.y) * (sy - L.y);
+            if (d < bd) { bd = d; best = L; }
+          }
+          const dx = best.x - sx, dy = best.y - sy;
+          const dl = Math.hypot(dx, dy) || 1;
+          const ux = dx / dl, uy = dy / dl;
+          const x = (i + .5) * cw, y = (j + .5) * ch;
+          const hx = x + ux * r * 0.34, hy = y + uy * r * 0.34;
+          const g = bg.createRadialGradient(hx, hy, r * 0.10, hx, hy, r * 1.55);
+          g.addColorStop(0, 'rgba(255,255,255,1)');
+          g.addColorStop(0.42, 'rgba(248,249,252,1)');
+          g.addColorStop(0.75, 'rgba(219,223,233,1)');
+          g.addColorStop(1, 'rgba(196,201,214,1)');
+          bg.fillStyle = g;
+          bg.beginPath(); bg.arc(x, y, r, 0, Math.PI * 2); bg.fill();
+        }
+      }
+    };
+
+    const dotMask = (w, h, ratio) => {
+      const cv = mk(w, h), g = cv.getContext('2d');
+      const cw = w / cols, ch = h / rows, r = Math.min(cw, ch) / 2 * (ratio === undefined ? P : ratio);
+      g.fillStyle = '#000';
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          g.beginPath();
+          g.arc((i + .5) * cw, (j + .5) * ch, r, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+      return cv;
+    };
+
+    const resize = () => {
+      const r = stage.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = Math.max(1, Math.round(r.width * dpr));
+      H = Math.max(1, Math.round(r.height * dpr));
+      out.width = W; out.height = H;
+      mask = dotMask(W, H);
+      coreMask = dotMask(W, H, P * 0.44);
+      tmp.width = W; tmp.height = H;
+      blurA.width = Math.max(1, Math.round(W / 2));
+      blurA.height = Math.max(1, Math.round(H / 2));
+      buildBead();
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const skin = document.createElement('style');
+    skin.id = 'house-dot-skin';
+    skin.textContent = `#scene,#air{visibility:hidden}
+body.is-scene-ref .dot-out{visibility:hidden}
+.dot-out{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}`;
+    document.head.append(skin);
+
+    const hexA = (hex, a) => {
+      const n = parseInt(hex, 16);
+      return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+    };
+    /* 只给“真的在发光的东西”加光：月牙、壁灯罩口、台灯罩口。
+       光画在 188×406 的源画面上，先被 S×S 平均成圆点、再参与合成，
+       所以光晕本身也是点阵，不是一层平滑的糊。 */
+    const paintLights = () => {
+      const list = window.__HOUSE_LIGHT;
+      if (!list || !list.length) return;
+      fctx.save();
+      fctx.globalCompositeOperation = 'lighter';
+      /* 光会“呼吸”：每盏灯两个频率很慢、幅度很小的正弦叠加（约 4~9 秒一轮），
+         相位各不相同，所以三处不会同时亮同时暗。幅度控制在 ±10% 以内，
+         远看是灯活着，近看才看得出在动。 */
+      const now = performance.now();
+      list.forEach((g, gi) => {
+        const ph = gi * 2.17;
+        const br = 1
+          + 0.070 * Math.sin(now * 0.00092 + ph)
+          + 0.032 * Math.sin(now * 0.00231 + ph * 1.7);
+        if (g.r1 > 40) return;   /* 大范围的光交给“每点受光”去算，这里只画灯本身那点晕 */
+        const a = g.a * br * 0.55;
+        const gr = fctx.createRadialGradient(g.x, g.y, g.r0, g.x, g.y, g.r1);
+        gr.addColorStop(0, hexA(g.c, a));
+        gr.addColorStop(0.22, hexA(g.c, a * 0.62));
+        gr.addColorStop(0.55, hexA(g.c, a * 0.22));
+        gr.addColorStop(1, hexA(g.c, 0));
+        fctx.fillStyle = gr;
+        fctx.fillRect(g.x - g.r1, g.y - g.r1, g.r1 * 2, g.r1 * 2);
+      });
+      fctx.restore();
+    };
+
+    /* 丁达尔光柱：从窗口斜下来的一道体积光。做成三层同向的梯形叠加再轻微模糊，
+       边缘才有“光在空气里散开”的软边；因为整层随后会被 S×S 平均成圆点，
+       柱子最后是“一串由亮到暗的点”，不会出现平滑的渐变带。 */
+    const paintBeam = () => {
+      const b = window.__HOUSE_BEAM;
+      if (!b) return;
+      const span = b.y1 - b.y0;
+      const lerp = (a, c, t) => a + (c - a) * t;
+      const tri = (pad, alpha, blur) => {
+        fctx.save();
+        fctx.globalCompositeOperation = 'lighter';
+        fctx.filter = 'blur(' + blur + 'px)';
+        const g = fctx.createLinearGradient(0, b.y0, 0, b.y1);
+        g.addColorStop(0, hexA(b.c, alpha));
+        g.addColorStop(0.45, hexA(b.c, alpha * 0.5));
+        g.addColorStop(1, hexA(b.c, 0));
+        fctx.fillStyle = g;
+        fctx.beginPath();
+        fctx.moveTo(b.x0 - pad, b.y0);
+        fctx.lineTo(b.x1 + pad, b.y0);
+        fctx.lineTo(b.b1 + pad * 1.6, b.y1);
+        fctx.lineTo(b.b0 - pad * 1.6, b.y1);
+        fctx.closePath();
+        fctx.fill();
+        fctx.restore();
+      };
+      tri(6, b.a * 0.20, 3.6);
+      tri(2, b.a * 0.26, 2.0);
+      tri(0.3, b.a * 0.22, 1.0);
+    };
+
+    const tick = () => {
+      fctx.clearRect(0, 0, SW, SH);
+      if (air) fctx.drawImage(air, 0, 0);
+      fctx.drawImage(scene, 0, 0);
+      paintLights();
+      const src = fctx.getImageData(0, 0, SW, SH).data;
+      /* 光柱也呼吸：亮度慢慢起伏，同时让抖动图案极缓地漂移，
+         亮起来的点会像空气里的尘一样挪，而不是一整片亮度在闪 */
+      const nowB = performance.now();
+      const beamBr = 0.90 + 0.13 * Math.sin(nowB * 0.00078) + 0.05 * Math.sin(nowB * 0.0019 + 1.3);
+      const driftX = Math.floor(nowB * 0.00055) & 7;
+      const driftY = Math.floor(nowB * 0.00031) & 7;
+      const dst = smallImg.data;
+      for (let j = 0; j < rows; j++) {
+        const y0 = j * S, y1 = Math.min(y0 + S, SH);
+        for (let i = 0; i < cols; i++) {
+          const x0 = i * S, x1 = Math.min(x0 + S, SW);
+          let r = 0, g = 0, b = 0, a = 0, n = 0;
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+              const p = (y * SW + x) * 4;
+              r += src[p]; g += src[p + 1]; b += src[p + 2]; a += src[p + 3];
+              n++;
+            }
+          }
+          const q = (j * cols + i) * 4;
+          let rr = r / n, gg = g / n, bb = b / n;
+          if (SOFT > 0) {
+            const y = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+            const sat = 1 - 0.06 * SOFT;          /* 去一点颜色浓度，粉地毯不再顶眼 */
+            rr = y + (rr - y) * sat;
+            gg = y + (gg - y) * sat;
+            bb = y + (bb - y) * sat;
+            const k = 1 - 0.02 * SOFT;            /* 压缩对比：亮部不刺、暗部不死 */
+            const lift = 2 * SOFT;                /* 抬暗部，夜里不糊成一团黑 */
+            rr = 116 + (rr - 116) * k + lift;
+            gg = 116 + (gg - 116) * k + lift;
+            bb = 116 + (bb - 116) * k + lift;
+            /* 纵深：上方（墙/窗）是远景——提一点亮度、降对比、偏冷；下方是近景——压一点、
+               加对比，东西更“实”。加轻微暗角，四角收进去，中间才立得住。 */
+            const yy0 = (j * S) / SH;
+            /* 墙面纵向明暗：顶棚附近压一点、贴地一段提一点，平面才不是一张纸 */
+            const wallK = 1 - 0.13 * Math.max(0, 1 - yy0 * 1.7) + 0.05 * Math.max(0, (yy0 - 0.55) / 0.45);
+            const farK = 0.22 * (1 - yy0);     /* 远景：降对比、偏冷 */
+            const nearK = 0.10 * yy0;          /* 近景：加一点对比，东西更实 */
+            const yv = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+            const kk = (1 + nearK - farK) * wallK;
+            rr = yv + (rr - yv) * kk - farK * 10;
+            gg = yv + (gg - yv) * kk - farK * 4;
+            bb = yv + (bb - yv) * kk + farK * 10;
+            /* 墙面压暗：夜里的墙不该和人物的脸一样亮，压下去人物和灯光才立得住 */
+            const wys = (j * S) / SH;
+            if (WALLD < 1 && wys < 0.615) {
+              const wf = WALLD + (1 - WALLD) * (wys / 0.615);
+              rr *= wf; gg *= wf; bb *= wf * 1.01;
+            }
+            const dx2 = ((i * S) / SW - 0.5) * 1.16, dy2 = (yy0 - 0.5) * 1.12;
+            const vig = 1 - 0.30 * Math.max(0, Math.min(1, Math.sqrt(dx2 * dx2 + dy2 * dy2) / 0.72 - 0.42));
+            rr *= vig; gg *= vig; bb *= vig;
+            rr = rr < 0 ? 0 : rr > 255 ? 255 : rr;
+            gg = gg < 0 ? 0 : gg > 255 ? 255 : gg;
+            bb = bb < 0 ? 0 : bb > 255 ? 255 : bb;
+          }
+          /* 丁达尔光柱：不做连续渐变，改成“按密度点亮一部分圆点”——
+             光在空气里才散得开，而点阵只认点：越靠近窗口越密，越往下越稀，两侧收边。 */
+          const BM = window.__HOUSE_BEAM;
+          if (BM) {
+            const yy = j * S + S / 2;
+            const tt = (yy - BM.y0) / (BM.y1 - BM.y0);
+            if (tt >= 0 && tt <= 1) {
+              const xl = BM.x0 + (BM.b0 - BM.x0) * tt;
+              const xr = BM.x1 + (BM.b1 - BM.x1) * tt;
+              const xx = i * S + S / 2;
+              if (xx >= xl - 5 && xx <= xr + 5) {
+                const cx = (xl + xr) / 2, half = Math.max(1, (xr - xl) / 2 + 5);
+                const edge = Math.max(0, 1 - Math.abs(xx - cx) / half);
+                const dens = 0.80 * BEAMK * beamBr * edge * edge * Math.pow(1 - tt, 2.4);
+                if (0.5 * BAY8[((j + driftY) & 7) * 8 + ((i + driftX) & 7)] / 64 + 0.5 * NOISE16[((j + driftY) & 15) * 16 + ((i + driftX) & 15)] < dens) {
+                  rr += (226 - rr) * 0.34; gg += (236 - gg) * 0.34; bb += (255 - bb) * 0.30;
+                }
+              }
+            }
+          }
+          /* 受光：把这颗点“该被什么光照、照多亮”直接算进这颗点的颜色里。
+             光只出现在圆点内部，点与点之间的缝保持暗，所以不会糊成一片光雾。 */
+          {
+            const px = i * S + S * 0.5, py = j * S + S * 0.5;
+            let wsum = 0, lr = 0, lg = 0, lb = 0;
+            const ls = window.__HOUSE_LIGHT;
+            if (ls) {
+              for (let li = 0; li < ls.length; li++) {
+                const g2 = ls[li];
+                const dx = px - g2.x, dy = py - g2.y;
+                const d = Math.sqrt(dx * dx + dy * dy);
+                if (d >= g2.r1) continue;
+                const t = 1 - d / g2.r1;
+                const w = g2.a * t * t * 3.6;
+                const cn = parseInt(g2.c, 16);
+                wsum += w; lr += w * (cn >> 16 & 255); lg += w * (cn >> 8 & 255); lb += w * (cn & 255);
+              }
+            }
+            if (wsum > 0.001) {
+              const k = Math.min(1, wsum) * 0.45;
+              const nr = lr / wsum, ng = lg / wsum, nb = lb / wsum;
+              rr += (nr - rr) * k; gg += (ng - gg) * k; bb += (nb - bb) * k;
+            }
+          }
+          if (EXP !== 1) { rr *= EXP; gg *= EXP; bb *= EXP; }
+          dst[q] = rr; dst[q + 1] = gg; dst[q + 2] = bb; dst[q + 3] = a / n;
+        }
+      }
+      smc.putImageData(smallImg, 0, 0);
+      oc.globalCompositeOperation = 'source-over';
+      oc.clearRect(0, 0, W, H);
+      if (SOFT > 0) {
+        /* 底光：整幅做一次轻微模糊 + 压暗，垫在圆点下面，点缝里透出的是环境色 */
+        sac.clearRect(0, 0, cols, rows);
+        sac.filter = 'blur(2.0px)';
+        sac.drawImage(small, 0, 0);
+        sac.filter = 'none';
+        oc.globalAlpha = 0.42 * SOFT;
+        oc.imageSmoothingEnabled = true;
+        oc.drawImage(softA, 0, 0, W, H);
+        oc.globalAlpha = 1;
+      }
+      oc.imageSmoothingEnabled = false;
+      oc.drawImage(small, 0, 0, W, H);
+      oc.globalCompositeOperation = 'destination-in';
+      oc.drawImage(mask, 0, 0);
+      oc.globalCompositeOperation = 'source-over';
+      if (BEAD > 0) {
+        /* 珠面明暗只做“背光面压暗”，不再给每颗点按一个白点 */
+        oc.globalCompositeOperation = 'multiply';
+        oc.imageSmoothingEnabled = true;
+        oc.globalAlpha = 0.55 * BEAD;
+        oc.drawImage(beadTex, 0, 0);
+        oc.globalAlpha = 1;
+        oc.imageSmoothingEnabled = false;
+        oc.globalCompositeOperation = 'source-over';
+      }
+      if (DOTGLOW > 0) {
+        bac.clearRect(0, 0, blurA.width, blurA.height);
+        bac.filter = 'blur(1.8px)';
+        bac.imageSmoothingEnabled = true;
+        bac.drawImage(out, 0, 0, blurA.width, blurA.height);
+        bac.filter = 'none';
+        oc.globalCompositeOperation = 'lighter';
+        oc.globalAlpha = Math.min(1, DOTGLOW * 0.85);
+        oc.imageSmoothingEnabled = true;
+        oc.drawImage(blurA, 0, 0, W, H);
+        oc.globalAlpha = 1;
+        oc.imageSmoothingEnabled = false;
+        oc.globalCompositeOperation = 'source-over';
+      }
+      if (GLOW > 0 || CORE > 0) {
+        /* 局部高光提取：把每格亮度和它周围 5×5 的平均亮度比。墙面这种“整片均匀的中亮度”差值接近 0，
+           不会发光；只有月亮、灯泡、金属高光这种“比邻居明显亮”的点才起晕，点阵的呼吸感不会被糊掉。 */
+        const gd = glowImg.data;
+        const nCell = cols * rows;
+        const L = new Float32Array(nCell);
+        for (let k = 0, i = 0; k < dst.length; k += 4, i++) {
+          const a = dst[k + 3] / 255;
+          L[i] = (0.299 * dst[k] + 0.587 * dst[k + 1] + 0.114 * dst[k + 2]) / 255 * a;
+        }
+        const RAD = 2;
+        for (let j = 0; j < rows; j++) {
+          for (let i = 0; i < cols; i++) {
+            let sum = 0, cnt = 0;
+            for (let y = Math.max(0, j - RAD); y <= Math.min(rows - 1, j + RAD); y++) {
+              for (let x = Math.max(0, i - RAD); x <= Math.min(cols - 1, i + RAD); x++) {
+                sum += L[y * cols + x]; cnt++;
+              }
+            }
+            const own = L[j * cols + i];
+            const avg = sum / cnt;
+            let t = (own - avg - 0.015) * 6;
+            t = t < 0 ? 0 : t > 1 ? 1 : t;
+            /* 只有“本身就亮”的点才发光（灯、月、高光），窗框这种比邻居亮但整体不亮的边不发光 */
+            if (own < 0.62) t = 0;
+            else if (own < 0.74) t *= (own - 0.62) / 0.12;
+            const p2 = (j * cols + i) * 4;
+            gd[p2] = dst[p2]; gd[p2 + 1] = dst[p2 + 1]; gd[p2 + 2] = dst[p2 + 2];
+            gd[p2 + 3] = t * t * 255;
+          }
+        }
+        gac.putImageData(glowImg, 0, 0);
+        /* 两张辉光图：紧的（blur 0.8）负责贴着圆点的一圈，散的（blur 2.4）负责漫进点缝的外晕 */
+        gbc.clearRect(0, 0, cols, rows);
+        gbc.filter = 'blur(0.8px) brightness(1.6)';
+        gbc.drawImage(glowA, 0, 0);
+        gbc.filter = 'none';
+        gcc.clearRect(0, 0, cols, rows);
+        gcc.filter = 'blur(2.4px) brightness(1.25)';
+        gcc.drawImage(glowA, 0, 0);
+        gcc.filter = 'none';
+        if (GLOW > 0) {
+          oc.globalCompositeOperation = 'lighter';
+          oc.imageSmoothingEnabled = true;
+          oc.globalAlpha = Math.min(1, GLOW * 0.8);
+          oc.drawImage(glowC, 0, 0, W, H);
+          oc.globalAlpha = Math.min(1, GLOW * 1.1);
+          oc.drawImage(glowB, 0, 0, W, H);
+          oc.globalAlpha = 1;
+        }
+        if (CORE > 0) {
+          tc.globalCompositeOperation = 'source-over';
+          tc.clearRect(0, 0, W, H);
+          tc.imageSmoothingEnabled = true;
+          tc.drawImage(glowB, 0, 0, W, H);
+          tc.globalCompositeOperation = 'destination-in';
+          tc.drawImage(coreMask, 0, 0);
+          tc.globalCompositeOperation = 'source-over';
+          oc.globalCompositeOperation = 'lighter';
+          oc.globalAlpha = Math.min(1, CORE * 0.6);
+          oc.drawImage(tmp, 0, 0);
+          oc.globalAlpha = 1;
+        }
+        oc.imageSmoothingEnabled = false;
+        oc.globalCompositeOperation = 'source-over';
+      }
+      requestAnimationFrame(tick);
+    };
+    out.className = 'dot-out';
+    out.setAttribute('aria-hidden', 'true');
+    stage.append(out);
+    tick();
+  });
+}
 </script>
 </head>
 <body>
@@ -1064,16 +1513,74 @@ function liftLeg(rows,c0,c1,n){
   return g.map(r=>r.join(''));
 }
 const CHAR_WALK=[liftLeg(SPR.character.frames[0],3,9,2),liftLeg(SPR.character.frames[0],11,18,2)];
-function drawRows(b,rows,x,y,map){
+/* 剪影填色的调色板键：默认 W（各主题里最亮档），可用 ?figc= 换键做对比测试 */
+const DOT_FIGC=(()=>{try{const v=new URLSearchParams(location.search).get('figc');
+  return v&&/^[knNmWrSsAaCcMgBbPpYq]$/.test(v)?v:'W'}catch(e){return 'W'}})();
+function drawRows(b,rows,x,y,map,s){
+  const sc=s||1;
   for(let j=0;j<rows.length;j++){
     const r=rows[j];
     for(let i=0;i<r.length;i++){
       const ch=r[i];
-      if(ch!=='.')px(b,x+i,y+j,map&&map[ch]!==undefined?map[ch]:ch);
+      if(ch==='.')continue;
+      /* 剪影稿用 # 当填充色，映射到 DOT_FIGC（默认最亮档，保证压在地毯上不糊） */
+      const k=map&&map[ch]!==undefined?map[ch]:(ch==='#'?DOT_FIGC:ch);
+      if(sc===1){px(b,x+i,y+j,k);continue}
+      /* 点阵模式：一格字符画成 sc×sc 的实心块，正好盖住一个圆点格 */
+      for(let dy=0;dy<sc;dy++){
+        for(let dx=0;dx<sc;dx++)px(b,x+i*sc+dx,y+j*sc+dy,k);
+      }
     }
   }
 }
-/* 降阶只走 LIT 的反向：同一族退一阶，不跨族换色 */
+/* 点阵精灵：头（正面 / 朝右）+ 身体 + 腿（4 帧步态）分开存，运行时按朝向与步态合成。
+   人：朝右不是靠“脸贴边”，而是整颗头右移 1 格 + 后脑（左）多发一格头发，
+   两只眼永远留在可见区内、间距两格，所以三个角度都数得清眼睛。
+   绿 buddy 保持正面对称脸，不转头——它一转头就会掉一只眼。
+   步态 4 帧：迈左腿 → 过腿（整个人抬 1 格）→ 迈右腿 → 过腿，抬腿帧的 1 格起伏就是走路的重量感。
+   站立另有一组 2 帧呼吸（抬 1 格 / 落下）。 */
+const DOT_MIR=rows=>rows.map(r=>r.split('').reverse().join(''));
+/* 朝向只改“眼睛在脸上的落点”，头型/头发/身体一律不动。
+   正面眼在 2/5（间距 2 格），朝右靠成 3/5，朝左靠成 2/4——像侧目看过去，而不是把头甩出去。 */
+const DOT_CH_HEAD_F=['........','..KKKK..','.KPPPPK.','.PKPPKP.','..PPPP..'];
+const DOT_CH_HEAD_R=['........','..KKKK..','.KPPPPK.','.PPKPKP.','..PPPP..'];
+const DOT_CH_HEAD_L=['........','..KKKK..','.KPPPPK.','.PKPKPP.','..PPPP..'];
+/* 身：脖子（2 格）→ 肩（6 格）→ 胸腹（6 格）→ 腰（4 格），上宽下窄才像人 */
+const DOT_CH_BODY=['...BB...','.BBBBBB.','.BBBBBB.','..BBBB..'];
+/* 脚永远接在腿下面：4 行的帧是“迈腿”（一只脚抬 1 行），3 行的帧是“落脚/呼吸”（腿压短 1 行）。
+   3 行的帧靠底部对齐，所以脚不离地、上身自然沉 1 行——原来那种“砍掉顶行”的抬升会让头顶少一排，已废弃。 */
+const DOT_CH_LEGS=[
+  ['..K..K..','..K..K..','.KK..K..','.....KK.'],   /* 0 迈左腿（左脚抬 1 行） */
+  ['..K..K..','..K..K..','.KK..KK.'],              /* 1 落脚（腿压短 1 行 = 沉 1 行） */
+  ['..K..K..','..K..K..','..K..KK.','.KK.....'],   /* 2 迈右腿（右脚抬 1 行） */
+  ['..K..K..','..K..K..','.KK..KK.']               /* 3 落脚 */
+];
+/* 绿 buddy：头做成整块 8 宽，不留缺口；脸区加宽、两只眼左右各一格粉底，一眼就能数出两只眼 */
+const DOT_BUD_HEAD_F=['.MMMMMM.','MMMMMMMM','MPPPPPPM','MPKPPKPM','MMPPPPMM'];
+const DOT_BUD_HEAD_R=['.MMMMMM.','MMMMMMMM','MPPPPPPM','MPPKPKPM','MMPPPPMM'];
+const DOT_BUD_HEAD_L=['.MMMMMM.','MMMMMMMM','MPPPPPPM','MPKPKPPM','MMPPPPMM'];
+const DOT_BUD_BODY=['..MMMM..','.MMMMMM.','.MMYYMM.','.MMMMMM.'];
+const DOT_BUD_LEGS=[
+  ['..M..M..','..M..M..','.MM..M..','.....MM.'],
+  ['..M..M..','..M..M..','.MM..MM.'],
+  ['..M..M..','..M..M..','..M..MM.','.MM.....'],
+  ['..M..M..','..M..M..','.MM..MM.']
+];
+/* 所有帧都补齐成 13 行、底部对齐：这样站立/行走时脚下基线不动，也不会丢任何一行像素 */
+const dotPad=rows=>{const o=rows.slice();while(o.length<13)o.push('........');return o.slice(0,13)};
+const dotBuild=(H,B,L)=>{
+  const walk=L.map(legs=>dotPad(H.concat(B,legs)));
+  const idle=[dotPad(H.concat(B,L[0])),dotPad(H.concat(B,L[1]))];
+  return {f:walk,r:walk,l:walk,idleF:idle,idleR:idle,idleL:idle,walkLen:walk.length,idleLen:idle.length};
+};
+const DOT_CH=(()=>{const w=dotBuild(DOT_CH_HEAD_F,DOT_CH_BODY,DOT_CH_LEGS);
+  const r=dotBuild(DOT_CH_HEAD_R,DOT_CH_BODY,DOT_CH_LEGS);
+  const l=dotBuild(DOT_CH_HEAD_L,DOT_CH_BODY,DOT_CH_LEGS);
+  return {walk:{f:w.f,r:r.f,l:l.f},idle:{f:w.idleF,r:r.idleF,l:l.idleL}};})();
+const DOT_BUD=(()=>{const w=dotBuild(DOT_BUD_HEAD_F,DOT_BUD_BODY,DOT_BUD_LEGS);
+  const r=dotBuild(DOT_BUD_HEAD_R,DOT_BUD_BODY,DOT_BUD_LEGS);
+  const l=dotBuild(DOT_BUD_HEAD_L,DOT_BUD_BODY,DOT_BUD_LEGS);
+  return {walk:{f:w.f,r:r.f,l:l.f},idle:{f:w.idleF,r:r.idleF,l:l.idleL}};})();
 const DIM=(()=>{
   const m=HEX.map((_,i)=>i);
   for(let i=0;i<LIT.length;i++){const l=LIT[i];if(l!==i&&m[l]===l)m[l]=i}
@@ -1232,6 +1739,7 @@ function conePix(b,gain){
   }
 }
 
+const HALO=(()=>{const v=new URLSearchParams(location.search).get('halo');return v===null?1:Math.max(0,Number(v)||0)})();
 function paintScene(st){
   OX=0;OY=0;fr.set(base);
   /* 灯体与书先落位，再叠光——顺序与它们原来在 base 里时一致 */
@@ -1269,23 +1777,47 @@ function paintScene(st){
   }
   if(st.desk)conePix(fr,GAIN);   /* 台灯光锥只在灯亮时叠一次，不进 base */
   /* B4：人、猫、植物统一按底边 y 排序——腿在桌前就压桌腿，在桌后就该被桌子挡住 */
+  /* 点阵模式：人物改用按网格重画的精灵，一格 = 一个圆点（S 源像素） */
+  const DOT=document.documentElement.dataset.houseTweak==='dot';
+  const DOT_S=Math.min(6,Math.max(1,Number(new URLSearchParams(location.search).get('dot'))||3));
+  const faceOf=t=>{const m=String(t).match(/f(-?\d+)/);return m?Number(m[1]):0};
+  const mirRows=rows=>rows.map(r=>r.split('').reverse().join(''));
+  /* 朝向：脸朝右用右套，朝左用镜像套，正脸用正面套；帧号走时间，不依赖漫游帧计数 */
+  const dotGait=who=>{
+    const tag=who==='h'?st.charTag:st.budTag;
+    const walking=/^[wb]/.test(String(tag));
+    const face=faceOf(tag);
+    const dir=face>0?'r':(face<0?'l':'f');
+    const set=who==='h'?DOT_CH:DOT_BUD;
+    const frames=walking?set.walk[dir]:set.idle[dir];
+    const per=walking?140:700;
+    const idx=Math.floor((st.t||0)/per)%frames.length;
+    return frames[idx];
+  };
+  const chRows=DOT?dotGait('h'):st.charRows;
+  const budRows=DOT?dotGait('b'):st.budRows;
+  const SC=DOT?DOT_S:1;
+  /* 点阵模式必须把人物对齐到 S 的整数倍，否则每格会同时采到两格颜色，必然糊 */
+  const snap=(v,size)=>DOT?Math.round(v/SC)*SC:v;
+  /* 点阵精灵是 8×13（比原来的 10×16 小一号）；脚底要对回原来的落地线，按少了多少行往下补 */
+  const footFix=rows=>DOT?(16-rows.length)*DOT_S:0;
   const props=[
-    {rows:st.charRows,x:st.charX,y:st.charY,cw:24,shadow:false,kind:'h'},
-    {rows:st.budRows,x:st.budX,y:st.budY,cw:24,shadow:false,kind:'b'},
-    {rows:SPR.plant.frames[0],x:SPR.plant.anchor.x,y:SPR.plant.anchor.y,cw:11,shadow:true},
-    {rows:SPR.plant.frames[0],x:172,y:348,cw:11,shadow:true},   /* R37 B7：右植物移到书架下 */
-    {rows:st.catRows,x:st.catX,y:st.catY,cw:16,dim:!st.desk,shadow:true,kind:'c'},
+    {rows:chRows,x:snap(st.charX),y:snap(st.charY)+footFix(chRows),cw:24,shadow:false,kind:'h',s:SC},
+    {rows:budRows,x:snap(st.budX),y:snap(st.budY)+footFix(budRows),cw:24,shadow:false,kind:'b',s:SC},
+    {rows:SPR.plant.frames[0],x:SPR.plant.anchor.x,y:SPR.plant.anchor.y,cw:11,shadow:true,s:1},
+    {rows:SPR.plant.frames[0],x:172,y:348,cw:11,shadow:true,s:1},   /* R37 B7：右植物移到书架下 */
+    {rows:st.catRows,x:st.catX,y:st.catY,cw:16,dim:!st.desk,shadow:true,kind:'c',s:1},
   ];
-  props.sort((a,b)=>(a.y+a.rows.length)-(b.y+b.rows.length));
+  props.sort((a,b)=>(a.y+a.rows.length*a.s)-(b.y+b.rows.length*b.s));
   let behind=false;
   for(const p of props){
-    drawRows(fr,p.rows,p.x,p.y,p.dim?DIMCH:null);
+    drawRows(fr,p.rows,p.x,p.y,p.dim?DIMCH:null,p.s);
     if(p.kind==='c'){
       /* R82-3：猫底同样改成 2 格断线 + 1 行 20%，跟人一致，不再是 5 个散点 */
-      const fy=p.y+p.rows.length-1,S=SHADOW();
+      const fy=p.y+p.rows.length*p.s-1,S=SHADOW();
       for(let i=1;i<p.cw-1;i+=4)rect(fr,p.x+i,fy,2,1,S);
       shade(fr,p.x+1,fy+1,p.cw-2,1,S,0.20);
-    }else if(p.shadow)contact(fr,p.x,p.y+p.rows.length-1,p.cw);
+    }else if(p.shadow)contact(fr,p.x,p.y+p.rows.length*p.s-1,p.cw);
     /* R82-3：这两行 42%/16% 原先补在脚底同一行上，把 drawCharacter 的实心断线的缝
        又用点填回去（等于还是芝麻）。改由 drawCharacter 自己一趟画完，这里不再叠。 */
     if(p.kind==='h'&&st.charFeet<280)behind=true;
@@ -1300,6 +1832,22 @@ function paintScene(st){
   const img=sctx.createImageData(W,H),u32=new Uint32Array(img.data.buffer);
   for(let i=0;i<W*H;i++)u32[i]=pal32[fr[i]];
   sctx.putImageData(img,0,0);
+  /* 点阵模式：把两个角色的位置交给点阵合成层做一圈“外发光的环”（圆环内径在角色外沿，
+     所以人本身不会被提亮，只有周围的地毯被烘出一圈光），人就从地毯里跳出来了 */
+  if(DOT){
+    /* 光源表：只列画面里真正在发光的三个面。r0 是光源自己的半径（光从这里开始），
+       r1 是光晕外沿；颜色统一取灯/月的暖白，强度按灯的 gain 走。 */
+    const light=[];
+    const LIT=Math.min(3,Math.max(0,Number(QS.get('lit'))||1.15));
+    if(!isDay())light.push({x:66,y:63,r0:4,r1:22,c:'E8EEFF',a:0.20*LIT});   /* 月牙：冷白，只照亮窗台附近一小圈 */
+    if(st.wall)light.push({x:160,y:67,r0:6,r1:30,c:'F5E3A8',a:0.17*LIT});   /* 壁灯罩口 */
+    if(st.desk)light.push({x:134,y:237,r0:5,r1:26,c:'F5E3A8',a:0.19*LIT});  /* 台灯罩口 */
+    window.__HOUSE_LIGHT=light;
+    /* 丁达尔光柱：夜里、帘子拉开时才有；从玻璃底边斜向地面，越往下越宽越淡 */
+    window.__HOUSE_BEAM=(!isDay()&&curtainF<2)
+      ?{y0:128,y1:322,x0:18,x1:74,b0:58,b1:118,c:'DCE7FF',a:0.055}
+      :null;
+  }
 }
 
 /* 单一 tick：像素层按各自帧长取整，空气层 100ms 一次；帧号 = 累计时间 / 帧长 */
@@ -1427,7 +1975,7 @@ const buddyTint=rows=>rows.map(r=>r.split('').map(c=>BUDDY_MAP[c]||c).join(''));
   const down1=rows=>{const g=rows.map(r=>r.split(''));for(let y=30;y>=0;y--)g[y+1]=g[y].slice();g[0]=Array(24).fill('.');return g.map(r=>r.join(''))};
   const liftH=(rows,c0,c1)=>{const g=rows.map(r=>r.split(''));for(let y=31;y<rows.length;y++)for(let x=c0;x<=c1;x++){g[y-2][x]=g[y][x];if(y>=rows.length-2)g[y][x]='.'}return g.map(r=>r.join(''))};
   const r1=down1(r0);
-  SPR.buddy={anchor:{x:100,y:300},frameLenMs:SPR.character.frameLenMs,
+  SPR.buddy={anchor:{x:128,y:300},frameLenMs:SPR.character.frameLenMs,
     frames:[r0,r1],walk:[liftH(r0,7,8),liftH(r0,15,16)],
     mFr:[mir(r0),mir(r1)],mWalk:[mir(liftH(r0,7,8)),mir(liftH(r0,15,16))]};
 })();
@@ -1669,9 +2217,12 @@ function roamAt(t){
 /* 两个人不叠在一起：间距 <12 且纵差 <16 时把后一个人推开 1px，推不动再推前一个人 */
 function separate(RB){
   const a=RB.h,b=RB.b,dx=b.fx-a.fx,dy=b.fy-a.fy;
-  if(Math.abs(dx)>=16||Math.abs(dy)>=20)return;
+  /* 点阵模式下两人各占 30 源像素宽，16 的阈值不够，压在一起就互相吃形 */
+  const isDot=document.documentElement.dataset.houseTweak==='dot';
+  const minX=isDot?34:16, minY=isDot?46:20, step=isDot?2:1;
+  if(Math.abs(dx)>=minX||Math.abs(dy)>=minY)return;
   const sx=dx>=0?1:-1;
-  if(!blockedC(b.fx+sx,b.fy,b.r))b.fx+=sx;   /* 只推第二个人：第一个人的轨迹必须与 R41 逐帧一致 */
+  if(!blockedC(b.fx+sx*step,b.fy,b.r))b.fx+=sx*step;   /* 只推第二个人：第一个人的轨迹必须与 R41 逐帧一致 */
 }
 /* C3：2 帧 × 80ms 的 1px 抖动，只抖 x */
 function roamJit(a,t){
@@ -1782,7 +2333,7 @@ function stateAt(t){
   const br=cBud?((cBud.walking||cBud.bumping)?(bf>0?BT.walk[cBud.frame]:(bf<0?BT.mWalk[cBud.frame]:SPR.buddy.walk[cBud.frame]))
                                              :(bf>0?BT.frames[bi]:(bf<0?BT.mFr[bi]:SPR.buddy.frames[bi])))
                :SPR.buddy.frames[0];
-  return {charX:hx, charY:hy, charFeet:cRoam?cRoam.feet:346, charRows:ch.rows, charTag:ch.tag,
+  return {t, charX:hx, charY:hy, charFeet:cRoam?cRoam.feet:346, charRows:ch.rows, charTag:ch.tag,
           budX:cBud?cBud.x:SPR.buddy.anchor.x, budY:cBud?cBud.y:SPR.buddy.anchor.y,
           budFeet:cBud?cBud.feet:338, budRows:br,
           budTag:cBud?(cBud.mode+cBud.frame+'f'+bf):'i0f-1',
