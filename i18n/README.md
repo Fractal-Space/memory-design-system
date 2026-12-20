@@ -1,0 +1,43 @@
+# i18n — 中/英翻译数据表与运行时
+
+所有中/英可见词条由本表统一收录，网页只引用本表，不在页面里另写一份词典。
+
+## 文件
+
+| 文件 | 作用 |
+| --- | --- |
+| `messages.js` | **数据表（唯一收录处）**：`id → { en, zh }`，157 条 |
+| `i18n.js` | 运行时：读表、按英文原文命中条目、`t(id, lang)` 按 id 取译文；不写词条 |
+
+页面通过 `<script src="i18n/messages.js">` + `<script src="i18n/i18n.js">` 引用；`index.html` 是生成物，由 `tools/sync-storybook-entry.mjs` 从 `storybook-ui.html` 带出，不手改。
+
+## 数据表结构
+
+```js
+const I18N = {
+  "nav_foundations": { en: "Foundations", zh: "基础" },
+  // ...
+};
+```
+
+- **key**：稳定 id，只含字母 / 数字 / 下划线；不以文案改动为转移。
+- `en`：默认英文文案（页面源文案）；`zh`：中文译文。
+- 运行时按 `en` 原文回填（`I18N.lookup(enText)`）；后续标记元素改挂 `data-i18n="id"` 后走 `I18N.t(id, lang)`。
+
+## 收录范围（v1）
+
+- **已收录**：原 `storybook-ui.html` 内联词典（机制 A：JS 按 `data-lang="zh"` 替换文本节点）157 条。
+- **第二批待迁**：页面里配对的 `.say--zh / deck--zh / lead--zh / stat-zh` 元素（机制 B：中文直接写在 HTML，靠 CSS `data-lang` 切显隐），其中文尚未进表；迁移时去掉配对元素、改挂 `data-i18n`。
+- `house-app.html`、`tweaks.html` 是英文外壳，v1 不接本表。
+
+## 规则
+
+- 标题（h1–h4、章节名）、代码、token 名、专有名词保持英文不译；数据表不保留标题词条。
+- 新增可见文案：先在 `messages.js` 登记 `id / en / zh`，再在页面引用；不许在页面硬写中文译文。
+- 切语言状态沿用既有实现：`localStorage` 键 `roomful.lang`，URL 参数 `?lang=zh|en`。
+- 改译文只改本表；改页面结构不改动词条归属。
+
+## 已知待修（另单，不在本轮改文案）
+
+- **OPEN-22 / UI-23**：`Mode / Accent / Foundations / Colors / Components` 五个标题词仍在表内（原内联词典遗留），切中文会误译标题；应从表中剔除，见 `notes/R113-gate-baseline.md` OPEN-22。
+- **词条缺陷 7 条**（`docs/proposals/PROPOSAL-doc-ui.md` §2.3）：角色数量与正文不符、语义相反、字体旧词条未同步、死词条（中文模式下永不命中）。迁移第二批前先逐条核对正文与译文。

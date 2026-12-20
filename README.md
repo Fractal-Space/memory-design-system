@@ -6,6 +6,7 @@
 
 | 你要做的事 | 先读 | 不要读错 |
 | --- | --- | --- |
+| 动手改任何外壳 UI 前 | `DESIGN-RULES.md`（全局铁律：唯一值来源 + 红线 + 自检） | 细则再查 `DESIGN-UI.md`，不要绕过铁律直接改 |
 | 改外壳样式、字体、色板、图标、材质 | `DESIGN-UI.md`、`TYPE-RULES.md`、`COLLAB.md` | `DESIGN.md §COMPONENT` 是 v1 历史，不作 v2 依据 |
 | 改房间、家具、插画、空气层 | `DESIGN.md` §PIXEL / §GRID / §LIGHT / §AIR / §OBJECT | 外壳规则不在 `DESIGN.md` 里找 |
 | 派单、验收、交接 | `COLLAB.md`、`docs/process/PREFLIGHT.md` | `docs/briefs/*` 是委托书，不是规范 |
@@ -19,6 +20,7 @@ roomful/
 ├── README.md            本页：地图与入口
 ├── .gitignore           仓库忽略规则
 ├── COLLAB.md            协作协议：写前播报、单写者、交接模板
+├── DESIGN-RULES.md      全局铁律：唯一值来源、红线、交付自检（动手前先读）
 ├── DESIGN.md            画面 + v1 组件规范（历史口径，§CHROME 除外）
 ├── DESIGN-UI.md         → design-system/spec/design-spec.md 的入口
 ├── TYPE-RULES.md        派单必读六条（可整段转发）
@@ -33,6 +35,8 @@ roomful/
 ├── tweaks.html        House 工作台入口
 ├── house-app.html       工作台内的原版与简约 UI 主屏
 ├── portrait.js          主屏角色调度（v2 在跑）
+├── copy-manifest.js     Storybook Token / Code 复制契约注册表
+├── i18n/                中/英翻译数据表 + 运行时（唯一收录处，见 i18n/README.md）
 ├── icons/pixelarticons/ 图标源 SVG（MIT）
 ├── tools/               检查、构建、截图、播报脚本
 ├── docs/                过程与派单（接卡板在 docs/process/QUEUE.md）
@@ -40,7 +44,7 @@ roomful/
 ├── daily/               每天一份施工与变更记录
 ├── exports/             Figma token 导出
 ├── preview/             截图证据（本地工作资料，不入库）
-├── assets/              插画与 sprites.json（画面资产）
+├── assets/              画面资产（插画 / logo / 评审 / 场景包 / 探针存档，索引见 assets/README.md）
 ├── archive/             v1 冻结与站点归档（只读）
 └── reference/           来源稿与灵感图（本地工作资料，不入库）
 ```

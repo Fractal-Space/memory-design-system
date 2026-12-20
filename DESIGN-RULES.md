@@ -1,0 +1,93 @@
+# DESIGN-RULES.md — 全局设计铁律（外壳）
+
+> 所有页面与执行者动手前先读这一份。细则在 `DESIGN-UI.md`、`TYPE-RULES.md`、`design-system/spec/ui-contract.md`；本文件只列**不可破的底线**。
+>
+> 适用范围：外壳——导航、控件、卡片、底栏、弹层、文档站。房间插画 / 画面层（ART 色板、sprites、角色、音效）见 `DESIGN.md`，不在本规范内。
+
+## 1. 唯一值来源（Single Source of Truth）
+
+外壳一切值只来自 `design-system/`：
+
+| 文件 | 提供什么 |
+| --- | --- |
+| `design-system/tokens.css` | 颜色、间距、尺寸、圆角、字号、字族、行高、动效、材质、投影 |
+| `design-system/components.css` | 组件样式 |
+| `design-system/icons.js` | 图标注册表（生成物，不手改） |
+| `design-system/pill-tab.js` | `.pillbar` 滑块行为 |
+| `i18n/messages.js` | 中/英词条数据表（唯一收录处，见 `i18n/README.md`） |
+
+- 交付页（`storybook-ui.html` / `house-app.html` / `tweaks.html`）只**组合**现有组件与 token，不自建第二套值。
+- 可见文案只来自 `i18n/messages.js`；页面不另写一份中文译文，标题 / 代码 / token 名保持英文不译。
+- 不把 CSS / token 复制进页面另写一套；不为单页面在 `tokens.css` 塞一次性值。
+- 加载顺序固定，不能反：`tokens.css` → `components.css` → `icons.js` → `pill-tab.js`。
+
+## 2. 颜色：只读 L2 语义层
+
+- 只用 L2 语义键：`--color-surface-*` / `--color-text-*` / `--color-border-*` / `--color-brand-*` / `--color-action-*` / `--color-feedback-*` / `--color-chrome-*`。
+- **禁止**直接用 L1 primitive（如 `--color-violet-400`）；L1 只在 `tokens.css` 内部定义 L2。
+- **禁止**裸 hex / `rgb()` / `rgba()` / 自配 `color-mix`。
+- 昼夜不写两套 class：只靠根节点 `data-mode` 换语义目标，不为同一组件维护 day / night 两套样式。
+- 新色键先走提案评审，不在页面或组件里临时加。
+
+## 3. 间距 / 尺寸 / 圆角 / 字号 / 动效：一律引 token
+
+- 间距 `--space-*`、尺寸 `--size-*`、圆角 `--radius-*`、字号 `--type-*` / 字族 `--font-*`、动效 `--motion-*`。
+- 页面不写裸 px 字号、不写裸字族、不写裸 `ms` 与第二套缓动曲线；不建第二套字号表 / 栅格。
+- 没有对应 token 时，**先停下报缺口**，不在页面临时写 `px` / `rem` / `rgba()` / hex 兜底。
+
+## 4. 组件：只用现有家族，不自攒控件
+
+- 可用家族（`components.css`）：Button、Field、Choice、Toggle、Pillbar、Item card、List、Menu、Tab bar、Hint、Badge、Stat、Loader、Empty state、Alert dialog。
+- 不改名、不重写、不建平行组件；页面不自攒控件。新组件先走提案，评审回填后落 `components.css`。
+- House 专用外壳（`.status` / `.tools` / `.homebar` / `.toolbox` / `.palette-side` / `.scene` / `.stage`）是 375×812 房间的绝对定位实现，**不是通用 APP 布局**，不许复制到普通页面。
+
+## 5. 图标：只走注册表
+
+- 只用 `uiIcon()` / `uiGlyph()` / `uiCheck()`；不自绘 SVG path，不混第二套图标集。
+- 注册表没有的图标就不加钮，或申请补录。
+- 不手改 `icons.js`：改源 SVG 后跑 `node tools/build-icons.mjs` 重新生成。
+
+## 6. 材质 / 圆角 / 投影 / 线
+
+- 底板：`--alpha-chrome*` / `--blur-chrome*` / `--sat-chrome`；表面：`--sheen-face` / `--edge-inner` / `--shadow-rest` / `--shadow-raised`。
+- 圆角用 `--radius-*` 数值档；线色只引 `--line-*`。
+- **弃用件（新控件不得消费）**：`--cut-*` 切角、`--rim-*` / `--bevel-*` / 旧 `--sheen*` 受光暗边、`--tex-glass` 网格毛玻璃。定义保留到消费清完后删，不在新样式里引用。
+
+## 7. 字体
+
+遵循 `TYPE-RULES.md` 四条 + 图标条：字族 / 字号 / 行高只引 `--type-*` / `--font-*`；像素字体只属插画层，不进外壳正文。
+
+## 8. 红线（出现即不合格）
+
+- 新 hex / 新调色板 / 第二套字号 / 第二套栅格 / 第二套图标集
+- 组件直接读 L1 primitive；裸字族、裸 px 字号、裸 `ms` 曲线
+- 手改 `icons.js`；把 CSS / token 复制进页面另建一套值
+- 用 `!important` 抢层级；为单页面往 `tokens.css` 塞一次性值
+- 为同一组件写 day / night 两套 class；把 House 外壳当通用布局
+- 自绘图标或混图标集
+
+## 9. 缺口与新增值流程
+
+1. 缺 token / 组件 / 图标 → 记提案（`notes/` 或 `docs/proposals/`），写清角色、数值依据与落点。
+2. 评审回填后，再落 `tokens.css` / `components.css`；页面不临时兜底。
+3. 共享 tokens / components 同一时间只一条线改（流程见 `COLLAB.md`）。
+
+## 10. 交付前自检
+
+- [ ] 两个 CSS 按顺序加载，`icons.js` / `pill-tab.js` 在位
+- [ ] 颜色全走 L2 语义键；无裸 hex / `rgb()` / `rgba()`
+- [ ] 间距 / 尺寸 / 圆角 / 字号 / 动效全引 token；无裸 px 字号、裸 `ms`
+- [ ] 组件用现有 class，无自攒控件；图标全来自注册表
+- [ ] 无 day / night 两套 class；`data-mode` 切换昼夜都正常
+- [ ] 375px 无横向溢出；focus 可见
+- [ ] 门禁：`check-conformance` / `check-house` / `check-contrast` 0 error；`check-ui` 不新增 error
+
+## 11. 细则导航
+
+| 主题 | 细则 |
+| --- | --- |
+| 组件 / 颜色 / 线 / 材质 / 动效 | `DESIGN-UI.md`（`design-system/spec/design-spec.md`） |
+| 字体与大小写 | `TYPE-RULES.md` |
+| 外部 APP 公共契约 | `design-system/spec/ui-contract.md` |
+| 协作流程 / 播报 / 写前写中纪律 | `COLLAB.md` |
+| 历史版本与归档对照 | `docs/process/VERSION-INDEX.md` |

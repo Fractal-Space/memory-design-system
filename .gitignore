@@ -11,6 +11,10 @@
 .shot-raw.png
 *.log
 
+# local probe copies (throwaway harness, do not publish)
+.tmp-*.html
+.tmp/
+
 # local-only design artifacts: keep on disk, do not publish
 preview/
 reference/

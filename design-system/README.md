@@ -16,6 +16,7 @@ design-system/
 ├── pill-tab.js              tab thumb behavior
 ├── fonts/                   self-hosted woff2 + OFL licenses
 ├── assets/logo/logo-mark-48.png
+├── tweaks/                  preview skin overrides (loaded only by ?tweak=)
 ├── spec/ui-contract.md      public contract for an external app
 ├── spec/design-spec.md      full internal spec and implementation notes
 ├── spec/material-spec.md    material tokens and usage
