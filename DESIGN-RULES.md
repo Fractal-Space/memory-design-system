@@ -4,6 +4,18 @@
 >
 > 适用范围：外壳——导航、控件、卡片、底栏、弹层、文档站。房间插画 / 画面层（ART 色板、sprites、角色、音效）见 `DESIGN.md`，不在本规范内。
 
+## 0. 改动优先级（排序原则）
+
+排期与改单先按两条主轴，**同为高优先**；两条冲突时，站点大效果先于单点组件打磨。
+
+1. **Storybook 站点层大效果优先**：整站观感、布局与信息密度、导航 / 底栏 / chrome、整体 polish 先改；先让站点整体变整，再抠单个组件细节。
+2. **House App 实际消费的组件优先**：先修被 `house-app.html` 引用的家族；App 未消费、仅文档站展示的组件靠后。
+
+- **App 已用通用家族（当前 `house-app.html` DOM 实测，随消费变化复扫）**：Button、List、Pillbar、Menu、Alert dialog、Sheet、Toggle、Stat、Field、Meter、Hint、Badge。
+- **App 未用（文档站展示，靠后）**：Choice、Loader、Empty state、Notice、Item card（以现场 DOM 复扫为准）。
+- `.tag` / `.bubble` / `.note` 是 House 本地类或排版类，不计入通用组件家族。
+- `tweaks.html` 配置台跟随 App 口径；House 专用外壳（`.tools` / `.toolbox` / `.pal-*` / `.scene` / `.stage`）是 375×812 房间实现，不在通用组件优先级内。
+
 ## 1. 唯一值来源（Single Source of Truth）
 
 外壳一切值、样式、行为、文案都只来自下表唯一来源；页面只写「用哪个、放哪里」，不写「长什么样、怎么长出来」。
@@ -42,6 +54,8 @@
 
 - 可用家族（`components.css`）：Button、Field、Choice、Toggle、Pillbar、Item card、List、Menu、Tab bar、Hint、Badge、Stat、Loader、Empty state、Alert dialog。
 - 不改名、不重写、不建平行组件；页面不自攒控件。新组件先走提案，评审回填后落 `components.css`。
+- **布局走 auto layout，不写死位置**：排列与尺寸只由 flex / grid 和结构索引（DOM 顺序、`--i` / `--n`、容器等分）算出；**不写死像素坐标**，不用「百分比 × 像素」定宽，也不用「块半宽 + 圆角补偿」这类补丁值贴边；间距 / 尺寸只引 `--space-*` / `--size-*`。
+- **独立件一律组件化**：每个独立交互 / 展示件都做成 `components.css` 注册家族，在文档站成独立标本（`article` + `id` + 分段 canvas）；页面只组合既有类，**不单写一份、不复制平行实现**。
 - House 专用外壳（`.status` / `.tools` / `.homebar` / `.toolbox` / `.palette-side` / `.scene` / `.stage`）是 375×812 房间的绝对定位实现，**不是通用 APP 布局**，不许复制到普通页面。
 
 ## 5. 图标：只走注册表
@@ -68,6 +82,7 @@
 - 手改 `icons.js`；把 CSS / token 复制进页面另建一套值
 - 用 `!important` 抢层级；为单页面往 `tokens.css` 塞一次性值
 - 为同一组件写 day / night 两套 class；把 House 外壳当通用布局
+- 写死像素坐标 / 百分比 × 像素定宽；用补丁值贴边；页面单写一份组件实现
 - 自绘图标或混图标集
 
 ## 9. 缺口与新增值流程
@@ -82,6 +97,7 @@
 - [ ] 颜色全走 L2 语义键；无裸 hex / `rgb()` / `rgba()`
 - [ ] 间距 / 尺寸 / 圆角 / 字号 / 动效全引 token；无裸 px 字号、裸 `ms`
 - [ ] 组件用现有 class，无自攒控件；图标全来自注册表；共享行为只调既有脚本 API，未本地重铺
+- [ ] 布局为 flex / grid auto layout，无写死像素坐标、无补丁贴边；独立件已组件化，页面无单写平行实现
 - [ ] 可见文案全来自 `messages.js`，页面无第二份译文
 - [ ] 无 day / night 两套 class；`data-mode` 切换昼夜都正常
 - [ ] 375px 无横向溢出；focus 可见
