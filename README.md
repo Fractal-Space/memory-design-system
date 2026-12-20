@@ -36,7 +36,7 @@ roomful/
 ├── icons/pixelarticons/ 图标源 SVG（MIT）
 ├── tools/               检查、构建、截图、播报脚本
 ├── docs/                过程与派单（接卡板在 docs/process/QUEUE.md）
-├── notes/               施工单与历史记录（house / storybook / R99 等）
+├── notes/               施工单、R101 主线提案与历史记录（索引见 notes/README.md）
 ├── daily/               每天一份施工与变更记录
 ├── exports/             Figma token 导出
 ├── preview/             截图证据（本地工作资料，不入库）
@@ -51,8 +51,8 @@ roomful/
 design-system/tokens.css → design-system/components.css
 ```
 
-- 颜色只来自 `design-system/tokens.css`（21 个 L2 语义键）；字号只 7 档 + 正文/行高 token；字族四个；图标只 `design-system/icons.js`。
-- 材质只来自 `design-system/tokens.css` 的 `--alpha-chrome*` / `--blur-chrome*` / `--sat-chrome` / `--tex-glass`，用法见 `design-system/spec/material-spec.md`。
+- 颜色只来自 `design-system/tokens.css`（22 个 L2 语义键）；字号只 7 档 + 正文/行高 token；字族四个；图标只 `design-system/icons.js`。
+- 材质只来自 `design-system/tokens.css`：底板 `--alpha-chrome*` / `--blur-chrome*` / `--sat-chrome`，表面 `--sheen-face` / `--edge-inner` / `--shadow-rest` / `--shadow-raised`；`--tex-glass` 与旧 rim / bevel / sheen 边缘件已弃用（定义保留，清完消费后删）。用法见 `design-system/spec/material-spec.md`。
 - 页面不写裸字族、不写 `px` 字号、不新建 `--color-*`。
 - 根目录不再保留 `tokens.css` / `components.css` / `tokens-ui.css` / `components-ui.css` / `icons-ui.js` / `pill-tab.js` / `fonts/` 副本。
 

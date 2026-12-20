@@ -1,4 +1,4 @@
-# PROPOSAL-doc-ui.md
+# PROPOSAL-doc-ui · D-doc 提案：App UI 的字与色
 
 D-doc 提案 · 交接「App UI 的字与色」 · 2026-11-28 · 只提案，不改 token 值、不改 DESIGN.md
 

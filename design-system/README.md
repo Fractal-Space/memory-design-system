@@ -38,11 +38,11 @@ Always in this order:
 
 ## Theme
 
-The default is night. Switch on the root element:
+`data-mode` swaps semantic token targets on the root element. The reference pages default to `day`; `night` is the secondary mode:
 
 ```html
-<html data-mode="night">
 <html data-mode="day">
+<html data-mode="night">
 ```
 
 `data-mode` only swaps semantic token targets; do not write a second set of component colors.
@@ -51,7 +51,7 @@ The default is night. Switch on the root element:
 
 - **L1 primitive** colors are for tokens only. Do not use `--color-violet-400` directly in an app.
 - **L2 semantic** colors are the public API: `--color-surface-*`, `--color-text-*`, `--color-border-subtle`, `--color-brand-*`, `--color-action-*`, `--color-feedback-*`, `--color-chrome-*`.
-- Spacing, sizes, cuts, materials, and motion are tokens in `tokens.css`.
+- Spacing, sizes, radii, materials, and motion are tokens in `tokens.css`.
 - A new component must first map to an existing semantic role. Do not add a new hex, a second palette, or a second grid.
 
 ## Components

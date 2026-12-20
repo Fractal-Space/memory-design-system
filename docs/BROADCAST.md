@@ -49,7 +49,7 @@
 
 ## 2h. Storybook Token / Code 复制（2026-11-29）
 
-> 先读 `docs/process/SB98-storybook-copy-and-deploy.md`。30 张卡页脚加 `Tokens`，20 张组件卡再加 `Code`；复制按当前主题从 live DOM + CSSOM 取 token、CSS、canonical markup 和真实状态机，不另存静态样张。`copy-manifest.js` 是 registry 与复制 UI 的唯一入口，`storybook-ui.html` 末尾已引。Code 全选择器 scoped，去掉 `#id` / `html` / `body` / `!important`；纯 CSS 组件不塞空 script。静态包在 `site/`，只带被引用资源；`index.html` 跳 `storybook-ui.html`，`house-ui.html` 作为 Secondary 保留。复制功能以 HTTP 打开为准，`file://` 下 CSSOM 可读性依浏览器而定。
+> 先读 `docs/process/SB98b-storybook-copy-and-deploy.md`。30 张卡页脚加 `Tokens`，20 张组件卡再加 `Code`；复制按当前主题从 live DOM + CSSOM 取 token、CSS、canonical markup 和真实状态机，不另存静态样张。`copy-manifest.js` 是 registry 与复制 UI 的唯一入口，`storybook-ui.html` 末尾已引。Code 全选择器 scoped，去掉 `#id` / `html` / `body` / `!important`；纯 CSS 组件不塞空 script。静态包在 `site/`，只带被引用资源；`index.html` 跳 `storybook-ui.html`，`house-ui.html` 作为 Secondary 保留。复制功能以 HTTP 打开为准，`file://` 下 CSSOM 可读性依浏览器而定。
 
 
 ## 2i. Storybook 动效与交互精修（2026-11-29）

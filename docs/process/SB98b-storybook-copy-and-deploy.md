@@ -1,4 +1,4 @@
-# SB98 · Storybook Token / Code 复制与静态包
+# SB98b · Storybook Token / Code 复制与静态包
 
 > 2026-11-29。不是规范；落地 `copy-manifest.schema.json` 的复制契约，并把 Storybook 收成可部署的静态包。
 
