@@ -79,3 +79,12 @@ node tools/changelog.mjs "一句话说明改了什么"
 - 开工：写「开工」一行。
 - 收工：跑 `preflight` → 跑 `changelog.mjs` → 交接模板。
 - 收工前自查四项：层级（标题/标签大小写）、padding、移动端 376、多语言（中英切换）。
+
+## 9. 分支规范（2026-12-20）
+
+- **基线 `main`**：只放已验收通过的内容；任何人不直接在 `main` 上提交。
+- **一条工作线一个分支**：从最新 `main` 拉出短期分支，命名 `feature/<短描述>` 或 `fix/<短描述>`，小写连字符（例：`feature/palette-r131`、`fix/tweaks-panel-cut`）；不两人共用同一分支。
+- **开工前对齐**：`git fetch origin` 后基于最新 `main` 建分支；工作中定期 `rebase main`（或 merge），小步提交，避免大 diff 撞车。
+- **冲突避让**：沿用 §1 文件所有权——共享 `tokens.css` / `components.css` / 交付页同一时间只一条线改；改前看当天日报有无他人在改同一文件；后到者只做增量 diff，禁止整文件覆盖。
+- **收口合并**：分支内跑 `preflight` 9/9 PASS → 推分支 → 合并回 `main`；合并后删掉已合分支。
+- **长期分支**：`design-tweaks` 这类跨迭代分支，每次收口前先对齐 `main`，不长期脱离基线。
