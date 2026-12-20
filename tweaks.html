@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="night">
+<html lang="en" data-mode="day">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -127,8 +127,8 @@ button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline
           <div class="pillbar theme-mode" id="tweak-mode" role="tablist" aria-label="Color mode">
             <div class="pillbar__scroll">
               <span class="pillbar__thumb" aria-hidden="true"></span>
-              <button class="pillbar__item" type="button" role="tab" data-mode-value="night" aria-selected="true"><span class="pillbar__label">Night</span></button>
-              <button class="pillbar__item" type="button" role="tab" data-mode-value="day" aria-selected="false"><span class="pillbar__label">Day</span></button>
+              <button class="pillbar__item" type="button" role="tab" data-mode-value="night" aria-selected="false"><span class="pillbar__label">Night</span></button>
+              <button class="pillbar__item" type="button" role="tab" data-mode-value="day" aria-selected="true"><span class="pillbar__label">Day</span></button>
             </div>
           </div>
         </div>
@@ -202,7 +202,7 @@ button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline
     blue:{night:{primary:'--color-blue-300',pressed:'--color-blue-400'},day:{primary:'--color-blue-600',pressed:'--color-blue-700'}},
     green:{night:{primary:'--color-green-300',pressed:'--color-green-400'},day:{primary:'--color-green-600',pressed:'--color-green-700'}}
   };
-  let mode='night';
+  let mode='day';   /* R102 W0：默认模式跟根节点 data-mode='day' */
   let accent='violet';
 
   function paintMode(){

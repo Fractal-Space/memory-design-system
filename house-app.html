@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-scope="ui-only">
+<html lang="en" data-scope="ui-only" data-mode="day">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1188,7 +1188,7 @@ const industrialMode=document.documentElement.dataset.houseTweak==='industrial';
 const modeStorageKey=industrialMode?'mh-industrial-mode':'mh-mode';
 let savedMode=null;
 try{savedMode=localStorage.getItem(modeStorageKey)}catch(e){}
-const MODE=[qMode,savedMode].find(mode=>mode==='day'||mode==='night')||(industrialMode?'day':'night');
+const MODE=[qMode,savedMode].find(mode=>mode==='day'||mode==='night')||'day';
 document.documentElement.dataset.mode=MODE;
 /* 载入时的模式；运行时以 dataset 为准，切模式要能重画底图 */
 const MODE_START=MODE==='day';

@@ -114,14 +114,22 @@
   --size-icon-lg: var(--size-32);
   --type-pixel-xs: 12px;
 
-  /* ── 圆角（R101 外壳去像素化）────────────────────────
-     标准控件圆角，替代切角台阶。硬件示意例外不在这一套档位内：
-     --radius-island（手机外框）、--radius-home（home 指示条）。 */
-  --radius-sm: 6px;    /* 小标记：Badge / 标签 / Choice 方框 */
-  --radius-md: 8px;    /* 标准控件：Button / Field / 普通 Pill */
-  --radius-lg: 12px;   /* 卡片 / Sheet / Dialog / 弹层 */
-  --radius-xl: 16px;   /* 大容器（备用） */
-  --radius-pill: 999px; /* Toggle 轨道与拇指、全圆角 pill */
+  /* ── 圆角（R101 外壳去像素化 · R102 追成数值档）──────────────
+     按高度取档，硬上限 r ≤ h/3（超过就读成 pill）。新代码只写数值档；
+     --radius-sm/md/lg/xl 保留为单向别名，避免已消费处断裂。
+     硬件示意例外不在这一套档位内：--radius-island（手机外框）、--radius-home（home 指示条）。 */
+  --radius-6: 6px;     /* tag(20) */
+  --radius-8: 8px;     /* Badge(24) / Choice 框(24) —— r = h/3 上限 */
+  --radius-10: 10px;   /* Button sm(32) / Menu 行(44) / Tab 滑块(40 档) */
+  --radius-12: 12px;   /* Button md(48) / Field(48) / 工具栏按钮(48) / Tab 滑块(48 档) */
+  --radius-14: 14px;   /* Button lg(56) / tab-add(48) / Tab 轨(48) */
+  --radius-16: 16px;   /* Card / plate / list / Menu 面板 / Hint */
+  --radius-20: 20px;   /* Sheet / Dialog */
+  --radius-sm: var(--radius-8);   /* 别名 → 8（旧口径 6 已淘汰） */
+  --radius-md: var(--radius-12);  /* 别名 → 12（旧口径 8 已淘汰） */
+  --radius-lg: var(--radius-16);  /* 别名 → 16（旧口径 12 已淘汰） */
+  --radius-xl: var(--radius-20);  /* 别名 → 20（旧口径 16 已淘汰） */
+  --radius-pill: 999px; /* Toggle 轨道与拇指、Slider、纯文字 tag */
 
   /* ── DEPRECATED（R101 P1）：切角台阶 polygon。待 P2 组件清完消费后删除，
      本轮只保留定义，新组件不得再引用。 ── */
@@ -444,8 +452,14 @@ html{
   --line-w2: calc(var(--size-hairline) * 2);
   --line-w4: calc(var(--size-hairline) * 4);
 
+  /* ── 材质（R102 细腻材质三通道）───────────────────────
+     全部“细腻”只来自这三样：面渐变、上沿 1px 内光、外框 + 柔影。
+     禁四向受光/暗边、双色 edge、2px 硬投影、6px sheen 高光条。 */
+  --sheen-face: linear-gradient(180deg, rgb(255 255 255 / .06), rgb(255 255 255 / 0) 55%);
+  --edge-inner: inset 0 1px 0 rgb(255 255 255 / .10);
+
   /* ── 投影（R101 外壳去像素化）────────────────────────────
-     平面柔和投影，替代四向受光/暗边与硬 drop-shadow。 */
+     平面柔和投影，替代四向受光/暗边与硬 drop-shadow。两档：rest 静态件 / raised 浮起件。 */
   --shadow-rest: 0 1px 2px rgb(0 0 0 / .08);
   --shadow-raised: 0 2px 8px rgb(0 0 0 / .12);
 
@@ -502,6 +516,13 @@ html{
 
   --color-border-subtle:var(--color-neutral-400);
   /* 线阶梯（--line-1…5 / --line-w*）不在此重定义：全部由昼版 --color-border-subtle 派生。 */
+
+  /* 昼版材质重给：夜值（6% 白）在亮底上不成立，只压顶部 40%。 */
+  --sheen-face: linear-gradient(180deg, rgb(255 255 255 / .50), rgb(255 255 255 / 0) 40%);
+  --edge-inner: inset 0 1px 0 rgb(255 255 255 / .55);
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / .10);
+  --shadow-raised: 0 2px 6px rgb(0 0 0 / .14);
+
   /* DEPRECATED（R101 P1）：昼版受光/暗边/高光 alpha，随夜版同批下线。 */
   --rim-light:rgb(255 255 255 / 0.35);
   --rim-shade:rgb(0 0 0 / 0.26);
