@@ -64,7 +64,8 @@ docs/
 | `BRIEF-objects.md` | 物件 |
 | `BRIEF-token-hygiene.md` | token 卫生 |
 | `BRIEF-type-tiers.md` | 字号层级 |
-| `BRIEF-design-split.md` | 设计与执行分工 |
+| `BRIEF-design-split.md` | 设计与执行分工（2026-11-28 两设计师旧版） |
+| `BRIEF-r101-four-lines.md` | R101 四线分工：Storybook 设计/执行 + House App 设计/执行 |
 | `BRIEF-chrome-material.md` | 界面件材质分界（§CHROME 同步） |
 | `BRIEF-scene-morandi.md` / `-v2.md` | 莫兰迪场景资产包两轮 |
 
