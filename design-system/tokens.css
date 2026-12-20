@@ -64,6 +64,7 @@
   --blur-chrome: 6px;
   --blur-chrome-raised: 10px;
   --sat-chrome: .9;
+  /* DEPRECATED（R101 P1）：2×2 像素网格毛玻璃。P2 清完消费后删除，材质只留一层 backdrop blur。 */
   --tex-glass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='1' height='1' fill='%23fff' fill-opacity='.1'/%3E%3C/svg%3E");
 
   /* Room grid, then screen-pixel sizes for components and system chrome. */
@@ -113,8 +114,17 @@
   --size-icon-lg: var(--size-32);
   --type-pixel-xs: 12px;
 
-  /* Interface corners. Every control corner is a stepped notch, never a
-     radius: 2 steps of 2px, so every edge stays axis-aligned at any zoom. */
+  /* ── 圆角（R101 外壳去像素化）────────────────────────
+     标准控件圆角，替代切角台阶。硬件示意例外不在这一套档位内：
+     --radius-island（手机外框）、--radius-home（home 指示条）。 */
+  --radius-sm: 6px;    /* 小标记：Badge / 标签 / Choice 方框 */
+  --radius-md: 8px;    /* 标准控件：Button / Field / 普通 Pill */
+  --radius-lg: 12px;   /* 卡片 / Sheet / Dialog / 弹层 */
+  --radius-xl: 16px;   /* 大容器（备用） */
+  --radius-pill: 999px; /* Toggle 轨道与拇指、全圆角 pill */
+
+  /* ── DEPRECATED（R101 P1）：切角台阶 polygon。待 P2 组件清完消费后删除，
+     本轮只保留定义，新组件不得再引用。 ── */
   --cut-step: 2px;
   --cut-button: calc(var(--cut-step) * 2);
   --cut-corner: polygon(
@@ -434,8 +444,13 @@ html{
   --line-w2: calc(var(--size-hairline) * 2);
   --line-w4: calc(var(--size-hairline) * 4);
 
-  /* ── 光 · 材质（不是线） ─────────────────────────────────────
-     面上的受光与暗边。只有 alpha 白/黑，Night/Day 换值，组件不自己写颜色。 */
+  /* ── 投影（R101 外壳去像素化）────────────────────────────
+     平面柔和投影，替代四向受光/暗边与硬 drop-shadow。 */
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / .08);
+  --shadow-raised: 0 2px 8px rgb(0 0 0 / .12);
+
+  /* ── DEPRECATED（R101 P1）：四向受光/暗边/高光 alpha。待 P2 清完消费后删除，
+     组件不得再新增引用。Night/Day 换值只在本层。 ── */
   --rim-light:rgb(255 255 255 / 0.30);
   --rim-shade:rgb(0 0 0 / 0.40);
   --bevel-light:rgb(255 255 255 / 0.16);
@@ -487,7 +502,7 @@ html{
 
   --color-border-subtle:var(--color-neutral-400);
   /* 线阶梯（--line-1…5 / --line-w*）不在此重定义：全部由昼版 --color-border-subtle 派生。 */
-  /* 光 · 材质：昼面更亮，受光略强、暗边略弱。 */
+  /* DEPRECATED（R101 P1）：昼版受光/暗边/高光 alpha，随夜版同批下线。 */
   --rim-light:rgb(255 255 255 / 0.35);
   --rim-shade:rgb(0 0 0 / 0.26);
   --bevel-light:rgb(255 255 255 / 0.18);

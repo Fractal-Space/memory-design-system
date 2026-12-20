@@ -1,6 +1,6 @@
 # R101 · 外壳去像素化迁移规划（UI 组件层，画面层不动）
 
-> 状态：**方案待确认，本轮未改任何组件 / token / 规范 / 门禁**。基线快照见 `archive/pre-depixel-2026-12-20/`。
+> 状态：**P1 tokens 已落地（2026-12-20）**；P2 组件 / P3 页面 / P4 规范门禁待开工。基线快照见 `archive/pre-depixel-2026-12-20/`。
 > 日期：2026-12-20。
 
 ## 1. 背景
@@ -102,7 +102,7 @@
 
 | 阶段 | 内容 | 验收 |
 | --- | --- | --- |
-| P1 | tokens.css：新增 `--radius-*` / `--shadow-*`；弃用 cut/光/网格 token 的消费映射 | token 不出现裸值；contrast 复跑 |
+| P1 | tokens.css：新增 `--radius-*` / `--shadow-*`；弃用 cut/光/网格 token 的消费映射 | ✅ 已落地：contrast/conformance/house 0 error，check-ui 17 error 同基线 |
 | P2 | components.css：逐组件换圆角/平面化/常规图形；清 clip-path 台阶与硬投影 | 375 无横向溢出；焦点可见；夜昼对比 |
 | P3 | 三页面残留规则、文案标签、minimal 变体收口 | check-ui / check-house 0 error |
 | P4 | 规范文档 + 门禁脚本同步改写 | preflight 7 项口径更新 |
