@@ -21,7 +21,8 @@ docs/
 | --- | --- | --- |
 | `process/PREFLIGHT.md` | 交前手动自检：命令、指纹、群发文案 | 不是规范，不改判定 |
 | `process/TYPE-AUDIT.md` | 2026-11-28 字体实测盘点（DOM computed style） | 不是字体规范；规范在 `DESIGN-UI.md §2` |
-| `process/ARCHIVE.md` | 四份 HTML 与软链的存档索引 | 不是当前交付页 |
+| `process/VERSION-INDEX.md` | 设计系统/页面版本、目录与改名对照索引 | 不是当前交付页；历史验收记录看 ARCHIVE.md |
+| `process/ARCHIVE.md` | 四份 HTML 与软链的存档索引（2026-11-28 历史记录） | 不是当前交付页；版本导航以 VERSION-INDEX.md 为准 |
 | `process/QUEUE.md` | 自动接卡板（`next-task --publish` 写） | 不是施工单，勿手改 |
 | `process/SB85-storybook-card-interactions.md` | Storybook 卡片与交互交接（2026-11-29） | 不是规范；给 Storybook/设计线交接用 |
 | `process/SB86-storybook-preview-follow.md` | Storybook Preview 跟手与无选中态交接（2026-11-29） | 不是规范；SB85 的后续修正 |
