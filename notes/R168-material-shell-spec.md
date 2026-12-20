@@ -1,0 +1,104 @@
+# R168 · 材质规范 v6：补「壳」、裁决 <32px、同色大面判据
+
+**状态**：已落码（本轮只改 `design-system/spec/material-spec.md`，零视觉改动）
+**触发**：用户问「我发现所有地方的材质好像有些是不统一的，是没有刷上规范，还是说规范本身这个材质制定的就不够好？」
+
+## 0. 先回答那个二选一
+
+**两者都有，但主因是「没刷上」。** 三条是规范写了、实现没做；两条是规范自己缺档或自相矛盾。
+
+全页审计口径：`index.html`，1440×900，`deviceScaleFactor=1`，昼夜各跑一遍，取 72 个可见节点的 `background / box-shadow / border(四边分开) / border-radius`，按 zone 分组（topnav / menu / toc / preview / card / hero / foot / drawer / other）。
+
+## 1. 实测（昼夜，改前）
+
+| 件 | 尺寸 / 圆角 | 面（昼 / 夜） | 边（四边分开） | 影 |
+| --- | --- | --- | --- | --- |
+| `body` | — | `#FCFCFD` / `#181222` | — | — |
+| `article.card` | 720×829 / **r16** | `#FCFCFD` / `#181222` **与 body 同值** | 四边 **0** | E2（昼 1px 6% + 40px 5% / 夜 1px 环 27%） |
+| `.panel--trail` | 424×812 / **r0** | `#FCFCFD` / `#181222` | 仅 左 1px `line-1` 30% | 无 |
+| `.panel--lead` | 200×812 / **r0** | **`transparent`** | **四边 0** | 无 |
+| `.topnav` | 1440×57 / r0 | `color-mix(overlay 78%, surround)` = `0.9888` / `0.1078` | 仅 下 1px `line-1` 30% | 无 |
+| `header.hero` | 1392×560 / r20 | `sunken` `#F2F1F5` | **四边 1px `line-2` 60%** | 无 |
+| `.menu` ×3 | — / r16 | `0.9991`≈255 / `0.1266` | 1px transparent（夜回 `line-2`） | E3 |
+| `.rule-label` / `.meta-label` / `.tag-pill` | 51×20 / r6 | `sunken` `#F4F3F7` | 无 | **`box-shadow: none`** |
+| `.btn-layouts` | ?×120 / r12 | `sunken` | 无 | **`box-shadow: none`** |
+
+两条初版审计的虚警已排除：`.topnav` 的线是 `border-bottom`（只取 `borderTopWidth` 会误判为 0）；`.panel--trail` 的线在**左侧**（同理）。
+
+## 2. 三条「没刷上」
+
+1. **卡与页面同色却只留影不留线。** 实测 ΔL\* = **0**（昼 98.99 对 98.99；夜 6.71 对 6.71）。`material-spec` §2.1b 规矩 3 原文是「同色件 ΔL<2 时，线必须留、影必须删」，实现正好反着做——**留影、删线**。后果可复现：昼夜两态截图里卡边都读不出来。
+2. **并列壳一根有面一根没面。** `.panel--trail` 有 `surface-default` + 左缝，`.panel--lead` 面是 `transparent`、四边 0。R167 里这是被当作「两变体的三处差异」之一保留的，但它同时缺面缺缝，左栏整片只剩选中项那块紫 12% 撑着。
+3. **凹槽面无内环。** `.tag-pill` / `.meta-label` / `.rule-label`（高 20）与 `.btn-layouts`（高 120+）都是 `surface-sunken`，`box-shadow` 实测 `none`，既没内环也没顶光，处在「有面、零边界修饰」的空档。
+
+## 3. 两条「规范本身不够好」
+
+4. **没有「壳」这一档。** `topnav`（78% overlay + 底线）、`.panel--trail`（default + 左缝）、`.panel--lead`（全透明）三个常驻容器，§3 的五种面里一个都对不上，只能各自拍脑袋。这是缺口，不是实现错。
+5. **§2.1「<32px 不描线」与 §3「凹槽必须内环」互斥。** 标签件高 20，两条硬规则同时命中，任选一条都违反另一条。
+
+## 4. 改了哪五处（全部在 `material-spec.md`）
+
+| 位置 | 改动 |
+| --- | --- |
+| 版本头 | v5 → **v6**，补 v5→v6 段（写清三处冲突各自的原文与实测） |
+| §0 判定表 | 加第五行「是不是贴着边常驻 → 壳：单边 `line-1`，无影无圆角」；「四条只许选一条」→ **五条** |
+| §2 硬规则 7 | 「能挂线的五种情况」→ **六种**，补 ⑥ 同色件。此前 §2.1b 规矩 3 已经引用了「第 ⑥ 种例外」但硬规则 7 只列到 ⑤，引用一直悬空 |
+| §2.1 | 新增裁决：**<32px 只管外轮廓（`border`，占位），不管内环（`inset`，不占位）**；内环补小面档 **高 ≤24px 用 `line-1`、>24px 用 `line-2`** |
+| §2.1c（新） | **同色大面判据**：CIELAB ΔL\* < 2 即同色；附实测表与三条路取舍 |
+| §3 | 凹槽行补「≤24px 用 `line-1`」；标题注明另有输入框、壳两种专用 |
+| §3.7（新） | **壳**：E0 无影 / 面 `surface-default` / 只出一条 1px `line-1` / r0 / 不挂 sheen 与 edge-inner / **并列壳的面必须一致**；附实测三行与「不是壳的三种」 |
+| §5 下线 | 补三条：卡同色只挂影、并列壳一有一无、`<32px` 一刀切连内环一起免 |
+| §6 | 自检四问 → **五问**，新增「和父面同色吗 / 是并列壳之一吗」 |
+
+## 5. 同色大面：三条路的实测 ΔL\*（这是本轮最硬的数字）
+
+| 走法 | 昼 | 夜 | 判定 |
+| --- | --- | --- | --- |
+| A 只抬卡（`default`→`overlay`） | 98.99 → 100.00 = **1.01** | 6.71 → 11.42 = 4.71 | ✗ **淘汰**：昼不过阈值，白改 |
+| B 降影（`shadow-card`→`border 1px line-1`） | 不依赖 ΔL | 同 | ✓ 可落，但轮廓线 9 → 41 圈，阵列显硬 |
+| C 降页面（页面→`sunken`，卡→`overlay`） | 96.02 → 100.00 = **3.98** | 3.60 → 11.42 = **7.82** | ✓ 最佳观感，代价是整站底色降一档 |
+
+夜三档面已实测互不相同：`default #181222` / `sunken #0F0B16` / `overlay #211B30`，所以 C 在夜态同样成立（此前担心夜 `overlay` 与 `default` 同值，实测不是）。
+
+**落码建议**：先按 **B** 落——不依赖全局变量，改一张卡就是一张卡。C 需要用户先拍板是否接受整站底色变灰。
+
+## 6. 落码（同轮已完成）
+
+先试 **B**（卡加 `border:1px line-1`、删影），被 `check-ui` 的 **UI-21**「`.card{…}` 不得出现 `border:` 非 0」直接判 error。这条机检规则不是失误，它在表达一个既定设计决定——**卡不用框**。于是规范让步、改走 **C**：
+
+| 改动 | 位置 | 前 → 后 | 实测 |
+| --- | --- | --- | --- |
+| 页底降一档（二次调浅） | `storybook-ui.html:78` | `html,body` 背景 `surface-default` → 先 `sunken`、再定稿 `sunken 40% + default 60%` = `#F9F8FB`；卡与两壳 → `surface-overlay` 纯白 | 页面 `#F9F8FB`（L\* 97.73）/ 卡 `#FFFFFF`（100），ΔL\* = **2.27**（夜 `#140F1D` → `#211B30`，5.2）；卡**仍无框**、保留 `--shadow-card`，UI-21 满足 |
+| 目录栏补面补缝 | 新增 `.panel--lead{--panel-surface:surface-default;border-right:1px line-1}` | 改前 `transparent` + 四边 0 | 200×812 / `rgb(252,252,253)` / 右边 1px `line-1`；与 `--trail`（424 / 同面 / 左边 1px）完全对称 |
+| 凹槽补内环（大） | `.btn-layouts` / `.hint-stage` / `.motion-tier` | `box-shadow:none` | `inset 0 0 0 1px line-2`（60%） |
+| 凹槽补内环（小） | `.meta-label,.rule-label,.tag-pill` | `box-shadow:none` | `inset 0 0 0 1px line-1`（30%）；`.bento .card .meta-label` 补 `box-shadow:none`（卡内 kicker 无底，不该有环） |
+| 预览舞台去框 | `.workpreview__stage.card` | 只有 `background/box-shadow/border-radius` 归零 | 补 `border:0`，避免吃 `.card` 的新规则 |
+
+**没走 B 的收益**：轮廓线仍 3 圈（未涨到 41），32 张卡不加边；`docH` **12,259 不变**；七断点（1440/1360/1280/1024/900/768/390）`scrollWidth == innerWidth` 全部 0 横溢。
+
+**副作用（需知情）**：页底从 `#FCFCFD` 变成 `#F9F8FB`——只降了 3 个色阶，肉眼几乎不脏，但足够把白面上的边界托出来。层级变成「页底 97.73 → 壳/卡 100 → 浮层 100 + 影」。`header.hero` 是 `#F2F1F5`，比页底暗 1.71，靠自身 1px `line-2` 站住（E2′，合规）。
+
+**二次调浅的原因**：第一版把页底直接降到 `sunken`（`#F4F3F7`，ΔL\* 2.97），用户看后反馈「太深、有点脏」。记录一条刻度：**ΔL\* 2.0–2.5 是「看得见但不脏」的极限区间**，超过 2.5 就开始显灰。要再浅就跌破 2，等价回到「同色 + 只影」的老问题。
+
+**顺带改的一处**：`.card:hover` 原来靠 `background: overlay` 变亮表达 hover，卡面提到 overlay 后这条失效，改挂 `--shadow-raised`（E3）——卡基础是 E2，hover 抬一级，仍是一次一层影。
+
+**按钮与 Tab（同轮补规范 §3.8 / §3.9）**：用户指出「按钮材质根本没写进规范」「Tab bar 材质全部不对」。实测后发现**实现其实是对的**——按钮四级共用「顶光 + 1px 内光 + 外框占位」，Tab 是凹槽轨 + 凸起滑块——但规范里只有一句「凸起面用于 Button 各级」，四级分别什么面、Tab 三种形态各长什么样，一个字都没有，所以读规范根本判不出对错。补了两节：
+
+- **§3.8 按钮**：primary（紫面 + `raised`）/ secondary（白面 + 顶光 + 内光 + 1px `line-2` 框 + 无影）/ tertiary（全透明，hover 落 sunken）/ danger（同 primary 公式换 rose）/ icon（同 tertiary + 48 命中区）；圆角按高度 r ≤ h/3。并在 §2.1b 规矩 1 补了例外：**secondary 是全规范唯一允许「面差 + 内光 + 框」三件套的件**，理由是按钮要在 32 高时明确「能点」，边界是功能信号。
+- **§3.9 Tab**：三形态（默认/md 凹槽轨 + 紫滑块；`xs` 无轨 + 12%/18% 紫轻块；`chrome` 底栏 chrome 面）+ 三条硬规则（轨只有凹槽一种、滑块是唯一挂影的件、`is-ready` 后选中 `::before` 必须转透明否则双层紫）。
+
+**一个实测坑**：`.btn` 的背景全在 `::before` 上，`getComputedStyle(el).backgroundColor` 恒为 `rgba(0,0,0,0)`——量按钮材质必须量 `::before`，量元素本身会把四级全判成「无面」。这条已写进 §3.8。
+
+## 7. 仍未动（留待拍板）
+
+- `span.mark` 选中态用 `inset 0 0 0 1px var(--line-accent)`（纯品牌紫环）——属于 §2.2 允许的「选中」用法，但 §0 又写「不做紫边」，这条口径仍待裁。
+- `.docfoot__notice`（`storybook-ui.html:1577`，`sunken` + r14、无环）——页脚整块已在 R166e 删掉，这条 CSS 现为死代码，是否清掉未定。
+- `.row i`（28×28 `sunken` 色块）按「图形块不是槽」豁免，未加环；如果希望色阶 chip 也统一，需另说。
+
+## 8. 门禁
+
+`node tools/preflight.mjs` → **PASS 11/11**（`conformance` / `ui` / `contrast` / `doc` / `house` / `fonts` / `radius` / `source` / `elevation` / `sync` 全绿）。`check-ui` 0 error（UI-21 卡无框仍满足）、`check-elevation` 0 error（无线影同体、影层 ≤2）。
+
+施工中遇到一次 `UI-21 [.card 不得有外框]` —— 由 B 路触发，是门禁在替设计意图说话，不是误报；改走 C 后消失。另有一次 `conformance 3 error` / `sync 落后` 属并行线写 `storybook-ui.html` 的瞬时态，单跑与复跑均 0。
+
+指纹：`tokens.css@5e43c4d9` `components.css@b794f43f` `icons.js@5f3e83c7` `storybook-ui.html@16ebe681`。

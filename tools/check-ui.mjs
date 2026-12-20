@@ -138,8 +138,8 @@ if (!only || only === 'doc') {
     if (!/自动生成，勿手改/.test(iconsUi)) E('UI-15','icons-ui.js 不是生成文件');
     const block = iconsUi.slice(iconsUi.indexOf('UI_ICON_PATHS = {'), iconsUi.indexOf('UI_ICON_REGISTRY'));
     const allowed = [...block.matchAll(/^\s{2}"([a-z0-9-]+)":/gm)].map(m=>m[1]);
-    if (allowed.length !== 28) E('UI-15',`icons-ui.js 图标数应为 28，实测 ${allowed.length}`);
-    for (const must of ['sofa-sharp','images-sharp','smile-sharp','info-box-sharp','plus','minus','close','flag','moon','sun','arrow-down','arrow-up','chevron-right','check','home'])
+    if (allowed.length !== 31) E('UI-15',`icons-ui.js 图标数应为 31，实测 ${allowed.length}`);
+    for (const must of ['sofa','images','smile','info-box','undo','plus','minus','close','flag','moon','sun','arrow-down','arrow-up','chevron-right','check','home','archive','languages','download','circle-info'])
       if (!allowed.includes(must)) E('UI-15',`icons-ui.js 缺登记图标 ${must}`);
     for (const f of ['storybook-ui.html','house-app.html']) {
       const h = read(f);
@@ -153,7 +153,7 @@ if (!only || only === 'doc') {
     const tab = (house.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)||[''])[0];
     const group = (tab.match(/<div class="tab-group">[\s\S]*?<\/div>/)||[''])[0];
     const order = [...group.matchAll(/data-icon="([a-z0-9-]+)"/g)].map(m=>m[1]);
-    if (order.join('|') !== 'sofa-sharp|images-sharp|smile-sharp') E('UI-16',`底栏三个 tab 应为 sofa-sharp / images-sharp / smile-sharp，实测 ${order.join(' / ')}`);
+    if (order.join('|') !== 'sofa|images|smile') E('UI-16',`底栏三个 tab 应为 sofa / images / smile，实测 ${order.join(' / ')}`);
     if (!/class="tab-add"[^>]*data-icon="plus"|data-icon="plus"[^>]*class="tab-add"/.test(tab) && !/data-icon="plus"/.test(house))
       E('UI-16','缺独立加号 plus');
     if (/data-icon="plus"/.test(group)) E('UI-16','加号混进了 tab-group，应为独立按钮');
@@ -238,7 +238,8 @@ if (!only || only === 'doc') {
   {
     const doc = read('storybook-ui.html');
     const tableSrc = read('i18n/messages.js');
-    const entries = new Function(tableSrc.replace('const I18N =', 'return'))();
+    // 数据表已改名 I18N_TABLE（避免词法绑定遮住 window.I18N 的 API），两种名字都认
+    const entries = new Function(tableSrc.replace(/const I18N(_TABLE)? =/, 'return'))();
     const enSet = new Set(Object.values(entries).map((e) => e.en));
     const heads = [...doc.matchAll(/<h([2-4])\b[^>]*>([^<]{1,40})<\/h\1>/g)].map((m) => m[2].trim());
     for (const h of heads) {

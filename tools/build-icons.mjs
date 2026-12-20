@@ -1,9 +1,9 @@
-// 从 icons/pixelarticons/*.svg 生成 design-system/icons.js。只允许规范名单，缺 sharp 版的退回 base 并登记。
+// 从 icons/pixelarticons/*.svg 生成 design-system/icons.js。只允许规范名单；默认 base，仅源无 base 版登记 sharp。
 // 运行：node tools/build-icons.mjs
 import fs from 'node:fs';
 
-const SHARP = ['sofa-sharp', 'images-sharp', 'smile-sharp', 'info-box-sharp', 'calendar-sharp', 'undo-sharp'];
-const BASE_FALLBACK = ['plus', 'minus', 'close', 'flag', 'moon', 'sun', 'arrow-down', 'arrow-up', 'chevron-right', 'check', 'home', 'gallery-thumbnails', 'table', 'box', 'frame', 'book', 'image', 'package', 'archive', 'monitor', 'grid', 'copy'];
+const SHARP = ['calendar-sharp'];
+const BASE_FALLBACK = ['sofa', 'images', 'smile', 'info-box', 'undo', 'plus', 'minus', 'close', 'flag', 'moon', 'sun', 'arrow-down', 'arrow-up', 'chevron-right', 'check', 'home', 'gallery-thumbnails', 'table', 'box', 'frame', 'book', 'image', 'package', 'archive', 'monitor', 'grid', 'copy', 'languages', 'download', 'circle-info'];
 const ALLOWED = [...SHARP, ...BASE_FALLBACK];
 const registry = Object.fromEntries([...SHARP, ...BASE_FALLBACK].map((n) => [n,
   n.endsWith('-sharp') ? { variant: 'sharp', fallback: false } : { variant: 'base', fallback: true }]));
@@ -21,7 +21,7 @@ const map = Object.fromEntries(ALLOWED.map((n) => [n, pathsOf(n)]));
 const js = `/* icons.js — 自动生成，勿手改。运行 node tools/build-icons.mjs 重建。
    Source: pixelarticons (MIT, Gerrit Halfmann) — https://github.com/halfmage/pixelarticons
    Grid: 24 × 24, 2px blocks, one block = one screen pixel at 2×.
-   规则：一律 -sharp 方角变体；无 sharp 版的仅 ${BASE_FALLBACK.join(' / ')} 退回 base 并在此登记。
+   规则：默认 base 变体；仅 ${SHARP.join(' / ')} 为源无 base 版的例外并在此登记。
    禁止自绘、禁止混入其他图标集、找不到就不加那颗钮。 */
 const UI_ICON_PATHS = ${JSON.stringify(map, null, 2)};
 const UI_ICON_REGISTRY = ${JSON.stringify(registry, null, 2)};

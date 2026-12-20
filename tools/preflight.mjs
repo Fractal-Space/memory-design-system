@@ -1,4 +1,4 @@
-// 交前自检：一条命令，六项全跑，只输出 PASS / FAIL。
+// 交前自检：一条命令，全部跑完，只输出 PASS / FAIL。（R150 起 10 项含生成物最新性；R174 起 11 项，并入工作台结构门禁）
 // 用法：node tools/preflight.mjs        正常
 //       node tools/preflight.mjs --full 连全页基线也重出（慢）
 import { execFileSync } from 'node:child_process';
@@ -15,12 +15,17 @@ const CHECKS = [
   ['radius', 'check-surface-radius.mjs'],
   ['source', 'check-single-source.mjs'],
   ['elevation', 'check-elevation.mjs'],   // R130 · UI-28，warn 级（永远 exit 0）
+  ['sync', 'sync-storybook-entry.mjs', ['--check']], // R150 · 生成物是否最新（只读，不写盘）
+  ['workbench', 'check-workbench.mjs'],              // R174 · W1–W4 结构断言（原本要单独跑，最容易漏）
 ];
+/* R174：每个检查器都有硬超时。此前 execFileSync 不设 timeout，Chrome 起不来时
+   preflight 会永久挂住，并留下 headless 僵尸进程（曾堆到 26 个把盘写满）。 */
+const CHECK_TIMEOUT = 300_000;
 const rows = [];
 let failed = 0;
-for (const [name, file] of CHECKS) {
+for (const [name, file, args = []] of CHECKS) {
   try {
-    const out = execFileSync('node', [`tools/${file}`], { encoding: 'utf8' });
+    const out = execFileSync('node', [`tools/${file}`, ...args], { encoding: 'utf8', timeout: CHECK_TIMEOUT, killSignal: 'SIGKILL' });
     const last = (out.trim().split('\n').pop() || '').trim();
     // 自检（R113）：既无 PASS 也无 FAIL 字样、或整段空输出，按 FAIL 记，不再显示成空行。
     if (!last || !/(PASS|FAIL|error|warn|PASS|NOTE)/i.test(out.trim())) {

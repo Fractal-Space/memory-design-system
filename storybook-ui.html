@@ -75,7 +75,7 @@ document.title = {original:'House 原版设计系统', minimal:'House 简约设�
 
 /* 字体层级 v2（2026-11-28）：h1/h2/h3 = Doto 20+；h4 = DM Mono 18（Doto 18 会塌）；正文 DM Mono 14/20；≤14px 与控件 = DM Mono。像素字在此页停用。 */
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{min-height:100%;background:var(--color-surface-default);color:var(--color-text-primary)}  /* R110：文档页底走页底，不再用外壳围场灰 */
+html,body{min-height:100%;background:var(--color-surface-overlay);color:var(--color-text-primary)}  /* R168：页底直接给纯白（= surface-overlay），与卡同色；分界不再靠面差，改由卡自身 1px inset 环出线（见 .card 的 box-shadow），走 §2.1b 规矩 3「同色必须留线」 */
 body{font-family:var(--font-body);font-size:var(--type-body-size);line-height:1.5;font-weight:var(--type-body-weight);font-synthesis:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 a.btn{text-decoration:none}
@@ -90,7 +90,8 @@ html{scroll-padding-top:0}
 .topnav{position:sticky;top:0;z-index:var(--z-nav);background:color-mix(in srgb,var(--color-surface-overlay) 78%,var(--color-chrome-surround));border-bottom:var(--line-w1) solid var(--line-1)}
 .topnav__bar{display:flex;align-items:center;gap:24px;height:56px;padding:0 40px}
 .topnav .brand{display:flex;align-items:center;gap:10px;flex:none;margin:0;padding-right:8px;color:var(--color-text-primary);text-decoration:none;white-space:nowrap;font-synthesis:none;-webkit-font-smoothing:none}
-.brand__mark{display:block;flex:none;width:24px;height:24px;image-rendering:pixelated}
+/* R166c：品牌 mark 补圆角，与顶栏 32 高图标钮（r10）同一收边语汇；28 尺寸用 r8。 */
+.brand__mark{display:block;flex:none;width:24px;height:24px;image-rendering:pixelated;border-radius:var(--radius-8)}
 .brand__type{display:inline-flex;align-items:baseline;gap:8px;line-height:1}
 .brand__name{font-family:var(--font-display);font-size:var(--type-ui);font-weight:800;line-height:1;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none;transition:color var(--motion-state)}
 /* R128 · D1：品牌只留 `Memory House`。meta「design system」删显示、DOM 与 i18n 保留，回滚只删这一行。 */
@@ -102,12 +103,10 @@ html{scroll-padding-top:0}
 .brand-short{display:none}
 .topnav__chapters{position:relative;display:flex;align-items:stretch;gap:2px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:none}
 .topnav__chapters::-webkit-scrollbar{display:none}
-.topnav .nav-ink{position:absolute;left:0;bottom:0;z-index:0;height:2px;width:0;background:var(--color-action-primary);opacity:0;transform:translateX(0);transition:transform var(--motion-state),width var(--motion-state),opacity var(--motion-feedback);pointer-events:none;will-change:transform,width}
 .topnav .nav-toggle{position:relative;display:inline-flex;align-items:center;gap:8px;height:56px;padding:0 12px;background:none;border:0;color:var(--color-text-secondary);text-align:left;white-space:nowrap;font-family:var(--font-label);font-size:var(--type-ui);line-height:1;letter-spacing:0;text-transform:lowercase;font-synthesis:none;-webkit-font-smoothing:none;cursor:pointer;transition:color var(--motion-state),background var(--motion-state)}
 .topnav .nav-toggle::after{display:none}
-.topnav .nav-toggle:hover{color:var(--color-action-primary);background:color-mix(in srgb,var(--color-surface-overlay) 74%,transparent)}
+.topnav .nav-toggle:hover{color:var(--color-action-primary)}
 .topnav .nav-toggle[aria-current="page"]{color:var(--color-action-primary)}
-.topnav .nav-toggle[aria-current="page"]{background:color-mix(in srgb,var(--color-action-primary) 7%,transparent)}
 .topnav .nav-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 14px;width:14px;height:14px;color:var(--color-text-secondary);transition:color var(--motion-state)}
 .topnav .nav-icon svg{display:block;width:14px;height:14px;shape-rendering:crispEdges}
 .topnav .nav-toggle[aria-current="page"] .nav-icon{color:var(--color-action-primary)}
@@ -115,74 +114,71 @@ html{scroll-padding-top:0}
 .topnav .nav-toggle[aria-current="page"] .no{color:var(--color-action-primary)}
 .topnav .nav-toggle em{display:none}  /* R118-2：11/18 与章节头 entries 重复，先从顶栏退场（DOM 保留可回滚） */
 
-.nav-notifications{flex:none}
-/* R118-2：flag 在 16 读成字母 F → 18；未读点用子元素（.btn::after 是命中区，不能被占） */
-.topnav .nav-notifications>.glyph{flex:none;width:var(--size-24);height:var(--size-24)}
-.topnav .nav-notifications>.glyph svg{width:100%;height:100%}
-.topnav .nav-notifications .nav-dot{position:absolute;z-index:2;right:6px;bottom:6px;width:6px;height:6px;
-  border-radius:var(--radius-pill);background:var(--color-action-primary);
-  box-shadow:0 0 0 2px var(--color-surface-overlay)}
-#review-notifications{
-  position:fixed;inset:calc(var(--size-nav) + var(--space-8)) var(--space-24) auto auto;
-  margin:0;box-sizing:border-box;width:min(24rem,calc(100% - var(--space-32)));
-  max-height:calc(100dvh - var(--size-nav) - var(--space-24));overflow:auto;
-  padding:var(--space-16);border:var(--line-w1) solid var(--color-border-subtle);
-  background:var(--color-surface-overlay);color:var(--color-text-primary);
-}
-#review-notifications h2{margin:0 0 var(--space-8);font-size:var(--type-ui);color:var(--color-text-secondary)}
-#review-notifications article{border-top:var(--line-w1) solid var(--color-border-subtle);padding-top:var(--space-8)}
-#review-notifications h3{margin:0;font-size:var(--type-heading)}
-#review-notifications p{margin:var(--space-8) 0 var(--space-16);color:var(--color-text-secondary)}
-@media(max-width:700px){
-  #review-notifications{inset-inline:var(--space-16);width:auto}
-}
+/* R147 T1+T2：通知退出一级导航（落到文末 .docfoot），设置收进一枚 ⋯。
+   菜单直接用 .menu 组件（不另造壳、不画线、不加组标题），这里只负责挂载与定位。 */
+.topnav .nav-more{position:relative;flex:none;display:grid;place-items:center;width:var(--size-32);height:var(--size-32);padding:0;border:0;background:none;border-radius:var(--radius-10);color:var(--color-text-secondary);font-family:var(--font-label);font-size:var(--type-ui);line-height:1;cursor:pointer;transition:color var(--motion-state),background var(--motion-state)}
+.topnav .nav-more:hover,.topnav .nav-more[aria-expanded="true"]{color:var(--color-text-primary);background:color-mix(in srgb,var(--color-text-primary) 8%,transparent)}
+.topnav .nav-more:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:2px}
+/* R166d：命中区不随视觉尺寸缩——nav-more 32、version 28，视觉照旧，可点区域撑到 --size-target（同 .btn::after 口径）。 */
+.topnav .nav-more::after,.topnav .nav-version__btn::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,var(--size-target));height:max(100%,var(--size-target));border-radius:inherit}
+/* R166e：评审通知回到导航（覆盖 R147-T1「通知退出一级导航」）。原 R147 把整张 4 边框通知卡
+   塞进顶栏才显得重；这里只放一枚 32 的入口 + 8×8 待办点，内容进 popover。 */
+.topnav .nav-review{position:relative;flex:none;display:flex}
+.topnav .nav-review__btn{position:relative;display:grid;place-items:center;width:var(--size-32);height:var(--size-32);padding:0;border:0;background:none;border-radius:var(--radius-10);color:var(--color-text-secondary);cursor:pointer;transition:color var(--motion-state),background var(--motion-state)}
+.topnav .nav-review__btn:hover,.topnav .nav-review__btn[aria-expanded="true"]{color:var(--color-text-primary);background:color-mix(in srgb,var(--color-text-primary) 8%,transparent)}
+.topnav .nav-review__btn:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:2px}
+.topnav .nav-review__btn::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,var(--size-target));height:max(100%,var(--size-target));border-radius:inherit}
+.topnav .nav-review__btn .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm);color:currentColor}
+.topnav .nav-review__btn .glyph svg{width:100%;height:100%}
+/* 待办点放按钮外角（凸进命中区的留白），不压在 flag 图形上，也不加描边圈。 */
+.topnav .nav-review__dot{position:absolute;right:1px;top:1px;width:var(--space-8);height:var(--space-8);border-radius:var(--radius-2);background:var(--color-action-primary)}
+.topnav .nav-review__menu{position:absolute;right:0;top:calc(100% + var(--space-16));z-index:var(--z-popover);width:300px;padding:var(--space-16)}
+.topnav .nav-review__menu[hidden]{display:none}
+.topnav .nav-review__menu .meta-label{color:var(--color-text-secondary)}
+.topnav .nav-review__title{margin:var(--space-8) 0 0;font-family:var(--font-body);font-size:var(--type-ui);font-weight:500;line-height:1.4;color:var(--color-text-primary)}
+.topnav .nav-review__desc{margin:var(--space-8) 0 var(--space-16);font-family:var(--font-body);font-size:var(--type-ui);line-height:1.55;color:var(--color-text-secondary)}
+.topnav .nav-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:var(--z-popover);width:230px}
+.topnav .nav-menu .menu__item{text-decoration:none}
+.topnav .nav-menu[hidden]{display:none}
 
 .topnav .nav-open{flex:none;color:var(--color-text-on-action)}
-.topnav .nav-export{flex:none;color:var(--color-text-secondary)}
-.topnav .nav-export:hover{color:var(--color-text-primary)}
-.topnav .nav-export-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
-/* R111：尾随提示位已进 .btn__hint（components.css），页面不再自带一套 .nav-info。 */
-.topnav .nav-help{position:absolute;right:0;top:calc(100% + 20px);z-index:var(--z-popover);width:300px;padding:var(--space-12);color:var(--color-text-primary);background:var(--color-surface-overlay);border-radius:var(--radius-14);box-shadow:var(--shadow-raised);visibility:hidden;opacity:0;transform:translateY(-2px);transition:opacity var(--motion-feedback),transform var(--motion-feedback),visibility 0s linear var(--duration-120);pointer-events:none}
-.topnav .nav-help b{display:block;margin-bottom:6px;font-family:var(--font-label);font-size:var(--type-micro);font-weight:400;color:var(--color-action-primary);letter-spacing:0}
-.topnav .nav-help p{margin:0;font-family:var(--font-body);font-size:var(--type-micro);line-height:1.55;color:var(--color-text-secondary)}
-.topnav .nav-help em{font-style:normal;color:var(--color-text-primary)}
-.topnav .nav-help code{font-family:var(--font-numeric);font-size:inherit;color:var(--color-text-primary)}
-.topnav .nav-export-wrap:hover .nav-help,.topnav .nav-export:focus-visible ~ .nav-help{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:opacity var(--motion-feedback),transform var(--motion-feedback),visibility 0s}
+/* R147 T4：顶栏内不再有任何自绘边框/分隔线，分区只靠间距。 */
 /* nav-open 不再自带材质：四向 bevel 已废（R109），面/内光/影全部回到 .btn--primary。 */
-.topnav .nav-version{display:inline-flex;align-items:center;gap:6px;flex:none;font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1;color:var(--color-text-disabled);font-synthesis:none;-webkit-font-smoothing:none;white-space:nowrap}
+/* R166：版本号从静态文字改成「Current / Legacy」切换器，日期同步真实版本（2026-12-21）。
+   低频动作收进菜单，顶栏宽度不变；1440 下按钮 28 高，与 brand 32 同一行基线。 */
+.topnav .nav-version{position:relative;display:inline-flex;align-items:center;flex:none;margin-right:var(--space-8);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none;white-space:nowrap}
+.topnav .nav-version__btn{position:relative;display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:6px;height:28px;padding:0 6px;border:0;border-radius:var(--radius-8);background:none;font:inherit;color:inherit;cursor:pointer;transition:color var(--motion-state),background var(--motion-state)}
+.topnav .nav-version__btn:hover,.topnav .nav-version__btn[aria-expanded="true"]{color:var(--color-text-primary);background:color-mix(in srgb,var(--color-text-primary) 6%,transparent)}
+.topnav .nav-version__btn:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:2px}
 .topnav .nav-version__sep{color:var(--color-text-disabled)}
+/* R166c：⋯ 用表内已登记的 monitor（Appearance 为主），字符不再当图标。 */
+.topnav .nav-more .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm);color:currentColor}
+.topnav .nav-more .glyph svg{width:100%;height:100%}
+.topnav .nav-version__menu{position:absolute;right:0;top:calc(100% + 8px);z-index:var(--z-popover);width:340px}
+.topnav .nav-version__menu[hidden]{display:none}
+.topnav .nav-version__menu .menu__item{text-decoration:none}
+/* R166：Legacy 入口在 ⋯ 菜单里只给窄屏用（≥1280 已有版本切换器，不重复列一项）。 */
+.topnav .menu__item--legacy{display:none}
+@media (max-width:1279px){.topnav .menu__item--legacy{display:flex}}
+.topnav .menu__item--review{display:none}
+@media (max-width:760px){.topnav .menu__item--review{display:flex}}
+@media (max-width:760px){.topnav .nav-review{display:none}}
+.topnav .menu__item--openroom{display:none}
+@media (max-width:760px){.topnav .menu__item--openroom{display:flex}}
+.topnav .menu__item--openroom .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm);display:grid;place-items:center}
+.topnav .menu__item--openroom .glyph svg{width:100%;height:100%}
 .topnav__tools{position:relative;display:flex;align-items:center;gap:12px;flex:none;margin-left:auto;padding-left:20px}
 /* R118-2：版本号是元信息，降级到 disabled 并只在 ≥1280 出现；1180 以下连同 Export 收键一起让位。
    （原 1180 断点保留给 Export 与胶囊分隔线）*/
-@media (max-width:1279px){.topnav .nav-version{display:none}}
-/* 1180 以下顶栏要给章节让位：版本号退场（只是元信息）、Export 收成图标键、
-   胶囊与动作之间的 hairline 也去掉（工具组左端本来就有一根）。 */
-@media (max-width:1180px){
-  .topnav .nav-version{display:none}
-  .topnav .nav-prefs__sep{display:none}
-  .topnav .nav-export{width:var(--size-32);min-width:var(--size-32);padding:0;justify-content:center}
-  .topnav .nav-export .label,.topnav .nav-export .btn__hint{display:none}
-}
-/* R114 顶栏：设置（外观 + 语言）收进一枚胶囊，动作（Export / 通知 / Open room）在后，
-   中间一根 hairline 断开。两枚 xs pillbar 共用同一底座与同一格尺寸，选中项才落面。 */
-.topnav .nav-prefs{display:inline-flex;align-items:center;flex:none;gap:calc(var(--space-1) * 2);padding:2px;
-  border-radius:var(--radius-10);background:transparent;
-  box-shadow:inset 0 0 0 var(--line-w1) var(--line-2)}
-.topnav .nav-prefs>.pillbar{flex:none}
-.topnav .nav-prefs__split{width:var(--line-w1);height:var(--space-16);background:var(--line-2);flex:none}
-.topnav .nav-prefs__sep{width:var(--line-w1);height:var(--space-20);background:var(--line-1);margin:0 var(--space-8)}
-.topnav .nav-prefs .pillbar[data-size="xs"]{--track-radius:var(--radius-8)}
-.topnav .nav-prefs .pillbar[data-size="xs"] .pillbar__item{width:calc(var(--space-4) * 7);height:var(--space-24);border-radius:var(--radius-8)}
-.topnav .nav-prefs .pillbar__item{color:var(--color-text-secondary)}
-.topnav .nav-prefs .pillbar__item:hover{color:var(--color-text-primary)}
-.topnav .nav-prefs .pillbar__item[aria-selected="true"]{color:var(--color-text-primary)}
-.topnav .nav-prefs .pillbar[data-size="xs"] .pillbar__item[aria-selected="true"]::before{
-  background:var(--color-surface-overlay);box-shadow:inset 0 0 0 var(--line-w1) var(--line-1);border-radius:inherit}
-.topnav .nav-prefs .glyph{position:relative;z-index:2;display:inline-flex;width:var(--space-16);height:var(--space-16)}
-.topnav .nav-prefs .glyph svg{width:100%;height:100%;shape-rendering:crispEdges}
-.topnav__tools::before{content:"";position:absolute;left:0;top:50%;width:var(--size-hairline);height:24px;transform:translateY(-50%);background:var(--line-2)}
-.topnav .lang-pillbar{flex:none}
-.topnav .nav-open .glyph,.topnav .nav-export .glyph{width:16px;height:16px}
+/* R166d：实测 1024 时 tools 起 818、章节止 489，中间空 329px，版本完全放得下；
+   原 1279 的隐藏是保守估算，改为 1023 以下才隐藏（1024 起一直可见）。 */
+@media (max-width:1023px){.topnav .nav-version{display:none}}
+/* 1180 以下顶栏要给章节让位：Export 收成图标键、胶囊与动作之间的 hairline 去掉
+   （工具组左端本来就有一根）。版本号 R166d 实测 1024 仍余量，不再在此退场，
+   故此处原 `@media (max-width:1180px){ .topnav .nav-version{display:none} }` 整条删除。 */
+/* R147 T1：外观/语言不再是两枚胶囊（那条内嵌 1px 边框是顶栏 6 条线里的 2 条），
+   降为 ⋯ 菜单里的两行；动作只剩 Open room。 */
+.topnav .nav-open .glyph{width:16px;height:16px}
 .app-drawer{position:fixed;inset:0;z-index:var(--z-drawer);display:flex;justify-content:flex-end;pointer-events:none}
 .app-drawer[hidden]{display:none}
 .app-drawer__scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--color-chrome-island) 78%,transparent);opacity:0;transition:opacity var(--motion-slide)}
@@ -243,11 +239,6 @@ html.app-drawer-open{overflow:hidden}
 @keyframes drawerBarIn{from{opacity:0}to{opacity:1}}
 @keyframes drawerBodyIn{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){.app-drawer__scrim,.app-drawer__panel,.app-drawer.is-open .app-drawer__panel{transition:none}.app-drawer.is-open .app-drawer__bar,.app-drawer.is-open .app-drawer__body{animation:none}}
-.topnav .lang-pillbar::after{background:var(--color-chrome-island)}
-:root[data-mode="day"] .topnav .lang-pillbar::after{background:var(--color-chrome-island)}
-.topnav .lang-pillbar .pillbar__thumb{background:color-mix(in srgb,var(--color-chrome-island) 78%,var(--color-text-secondary))}
-.topnav .lang-pillbar .pillbar__item{color:var(--color-text-secondary)}
-.topnav .lang-pillbar .pillbar__item[aria-selected="true"]{color:var(--color-text-primary)}
 /* R111：顶栏是 chrome 密度，只改 --btn-label 一个 token，不再直接写 .label 字号。 */
 .topnav .btn--sm{--btn-label:var(--type-ui)}
 .topnav a:focus-visible,.topnav .nav-toggle:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:2px}
@@ -265,7 +256,7 @@ section h3{font-size:var(--type-display-m);color:var(--color-text-primary)}
 .chapter-head{position:relative;margin:0 0 16px}
 .chapter-head .type-display{padding-bottom:8px}
 .chapter-head .count{font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
-.chapter-subhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:32px 0 0;padding:16px 0 0;border-top:var(--line-w1) solid var(--line-1)}
+.chapter-subhead{display:flex;align-items:baseline;gap:var(--space-16);flex-wrap:wrap;margin:32px 0 0;padding:16px 0 0;border-top:var(--line-w1) solid var(--line-1)}
 .chapter-subhead h3{font-family:var(--font-display);font-size:var(--type-heading);font-weight:700;line-height:1;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none;margin:0}
 .chapter-subhead .count{font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);font-synthesis:none;-webkit-font-smoothing:none}
 .chapter-subhead + .bento{margin-top:24px}
@@ -279,7 +270,7 @@ section h3{font-size:var(--type-display-m);color:var(--color-text-primary)}
 .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:start;margin-top:32px}
 #space{grid-row:auto}
 #alpha{grid-column:span 7}
-.card{--card-bg:var(--color-surface-default);position:relative;grid-column:span 12;background:var(--card-bg);border:0;padding:32px;min-height:148px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:68px}
+.card{--card-bg:var(--color-surface-overlay);position:relative;grid-column:span 12;background:var(--card-bg);border:0;padding:32px;min-height:148px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:68px}
 .card[data-layer]::after{display:none}
 .card-eyebrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;align-self:flex-start}
 .card-layer{display:inline-flex;align-items:center;font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);white-space:nowrap;font-synthesis:none;-webkit-font-smoothing:none}
@@ -296,7 +287,7 @@ section h3{font-size:var(--type-display-m);color:var(--color-text-primary)}
 .card .rows{border-top:0}
 .card .grid{gap:12px}
 .card .kicker{margin:0}
-.card:hover{background:var(--color-surface-overlay)}
+.card:hover{box-shadow:var(--shadow-raised)}
 
 .card #label-rows .row{grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}
 .card #label-rows .row p{grid-column:1}
@@ -322,7 +313,7 @@ section h3{font-size:var(--type-display-m);color:var(--color-text-primary)}
 @media(min-width:1021px){.card #button-states .button-tier-row .btn{padding-inline:4px;gap:4px}}
 .card #button-states .on-wall{padding:8px}
 /* R111：按钮布局三型标本（纯文本 / 前置图标 / 前置图标 + 尾随提示） */
-.btn-layouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);margin-top:var(--space-12);padding:var(--space-8);background:var(--color-surface-sunken);border-radius:var(--radius-12)}
+.btn-layouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);margin-top:var(--space-12);padding:var(--space-8);background:var(--color-surface-sunken);border-radius:var(--radius-12);box-shadow:inset 0 0 0 var(--line-w1) var(--line-2)}
 .btn-layouts figure{margin:0;display:grid;gap:var(--space-6);justify-items:start;min-width:0}
 .btn-layouts .btn{max-width:100%}
 section .lead{margin-top:16px;color:var(--color-text-secondary);font-size:var(--type-body-size);line-height:1.55;max-width:42em}
@@ -460,7 +451,7 @@ section .lead{margin-top:16px;color:var(--color-text-secondary);font-size:var(--
 }
 .states{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px;align-items:flex-end}
 .hint-specimen{width:100%}
-.hint-stage{position:relative;width:100%;height:160px;background:var(--color-surface-sunken);overflow:hidden}
+.hint-stage{position:relative;width:100%;height:160px;background:var(--color-surface-sunken);box-shadow:inset 0 0 0 var(--line-w1) var(--line-2);overflow:hidden}
 .hint-stage__target{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:grid;grid-template-columns:var(--size-icon-sm) minmax(0,1fr) 40px;align-items:center;gap:var(--space-8);width:min(240px,calc(100% - var(--space-32)));height:40px;padding:0 var(--space-16);background:var(--color-surface-overlay);border-top:var(--line-w1) solid var(--line-1);border-bottom:var(--line-w1) solid var(--line-2)}
 .hint-stage__target .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm);color:var(--color-text-secondary)}
 .hint-stage__target .glyph svg{width:var(--size-icon-sm);height:var(--size-icon-sm);display:block}
@@ -489,16 +480,15 @@ section .lead{margin-top:16px;color:var(--color-text-secondary);font-size:var(--
 .field-stack{display:flex;flex-direction:column}
 .on-wall{background:var(--color-surface-default);padding:16px}
 .kicker{margin-top:22px;font-family:var(--font-label);font-size:var(--type-micro);line-height:1;color:var(--color-action-primary);font-synthesis:none;-webkit-font-smoothing:none}
-.meta-label,.rule-label,.tag-pill{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:2px 8px;background:var(--color-surface-sunken);color:var(--color-action-primary);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;text-transform:uppercase;font-synthesis:none;-webkit-font-smoothing:none;border-radius:var(--radius-6)}
+.meta-label,.rule-label,.tag-pill{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:2px 8px;background:var(--color-surface-sunken);box-shadow:inset 0 0 0 var(--line-w1) var(--line-1);color:var(--color-action-primary);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;text-transform:uppercase;font-synthesis:none;-webkit-font-smoothing:none;border-radius:var(--radius-6)}
 .meta-label::before,.rule-label::before,.tag-pill::before{content:"";display:block;flex:0 0 4px;width:4px;height:4px;background:var(--color-action-primary)}
 /* R132 · quiet pass — card kicker is a label, not a pill.
    31 cards × 1 violet pill = a wall of coloured boxes above the titles; the
    level dot already carries the signal, the box adds nothing. Specimen pills
    (.tag-pill / .rule-label) keep their look: they are documented objects. */
-.bento .card .meta-label{padding:0;border-radius:0;background:none;color:var(--color-text-secondary);letter-spacing:.04em}
+.bento .card .meta-label{padding:0;border-radius:0;background:none;box-shadow:none;color:var(--color-text-secondary);letter-spacing:.04em}
 .motion-tiers{display:grid;gap:8px;margin-top:8px}
-.motion-tier{display:grid;grid-template-columns:24px minmax(92px,.7fr) minmax(160px,1fr) minmax(90px,1.2fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-8);background:var(--color-surface-sunken)}
-.tier-pill{display:grid;place-items:center;width:24px;height:20px;background:var(--color-action-primary);color:var(--color-text-on-action);font-family:var(--font-label);font-size:var(--type-micro);line-height:1;font-synthesis:none}
+.motion-tier{display:grid;grid-template-columns:auto minmax(92px,.7fr) minmax(160px,1fr) minmax(90px,1.2fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-8);background:var(--color-surface-sunken);box-shadow:inset 0 0 0 var(--line-w1) var(--line-2)}
 .motion-tier b{font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;font-weight:400;color:var(--color-text-primary);text-transform:lowercase}
 .motion-tier code{font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-action-primary)}
 .motion-tier em{font-style:normal;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);text-align:right}
@@ -512,7 +502,7 @@ section .lead{margin-top:16px;color:var(--color-text-secondary);font-size:var(--
 .motion-chip:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:2px}
 .motion-demo > span{font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary)}
 @media(max-width:720px){
-  .motion-tier{grid-template-columns:24px 1fr auto;gap:4px 8px}
+  .motion-tier{grid-template-columns:auto 1fr auto;gap:4px 8px}
   .motion-tier code{grid-column:2/-1}
   .motion-meter{display:none}
   .motion-tier em{grid-column:2/-1;text-align:left}
@@ -552,7 +542,10 @@ canvas.card-art{border:0}
 .sheet-frame-bg{position:absolute;left:0;right:0;top:var(--size-status);bottom:0;display:flex;flex-direction:column}
 .sheet-frame-bg span{display:block;height:64px;background:var(--color-surface-overlay);border-bottom:var(--line-w1) solid var(--line-2)}
 .sheet-frame-bg span:first-child{height:96px}
-.list-demo{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:flex-start;margin-top:18px}
+.list-demo{display:flex;flex-wrap:wrap;gap:var(--space-16);align-items:flex-start;margin-top:var(--space-16)}
+/* R174：组与组之间改用组距（8），不再用 .rule；组标题仍 32 高、内距走 icon-pad。 */
+#list-states .list__group + .list__group,
+#list-states .list__row + .list__group{margin-top:var(--space-8)}
 .item-card-demo{margin-top:18px}
 .item-card-demo .card-art{background:var(--color-surface-sunken)}
 .item-card-demo .spec-caption{margin-top:var(--space-8)}
@@ -623,6 +616,45 @@ canvas.card-art{border:0}
 .case-h2{font-family:var(--font-display);font-size:var(--type-heading);line-height:1;font-weight:700;color:var(--color-text-primary);text-transform:lowercase}
 .case-raw{font-family:var(--font-label);font-size:var(--type-ui);line-height:1;color:var(--color-text-primary)}
 @media (max-width:560px){.edge-demo,.light-demo{grid-template-columns:repeat(2,minmax(0,1fr))}.material-surfaces{grid-template-columns:repeat(2,minmax(0,1fr))}.material-compare{grid-template-columns:minmax(0,1fr)}.case-row{grid-template-columns:32px minmax(0,1fr)}.case-note{display:none}}
+/* R140 · 冷启动（整站）。面差 + 留白：无影、无渐变、无 logo 动画，屏上只有一个焦点——窗。
+   三个像素点依次呼吸（1.4s 一轮），不用图形、不用进度条、不报百分比。
+   同一套类两处用：.boot--site 盖整站（fixed，站点自己冷启动）；
+   .boot--demo 是文档卡里的标本（376×768，带 1px 设备框）。 */
+.boot{
+  box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:0 var(--space-page);
+  background:var(--color-surface-sunken);color:var(--color-text-primary);
+  font-family:var(--font-label);font-size:var(--type-micro);line-height:1;
+  font-synthesis:none;-webkit-font-smoothing:none;font-smooth:never;
+}
+.boot--site{position:fixed;inset:0;z-index:9999;transition:opacity 260ms cubic-bezier(.2,0,0,1)}
+.boot--site[data-done]{opacity:0;pointer-events:none}
+/* 没有 JS 就没有退出条件：宁可不显示，也不要卡住整个站 */
+html:not(.js) .boot--site{display:none}
+.boot--demo{
+  display:grid;grid-template-rows:1fr auto;justify-content:stretch;
+  border:var(--line-w1) solid var(--line-3);border-radius:var(--radius-12);
+  position:relative;width:var(--size-stage-width);max-width:100%;
+  height:calc(var(--size-stage-height) - var(--size-status));
+  margin-top:18px;overflow:hidden;
+  transition:opacity 220ms cubic-bezier(.2,0,0,1);
+}
+.boot--demo[data-out]{opacity:0;pointer-events:none}
+.boot__mark{display:flex;align-items:center;justify-content:center}
+.boot__dots{display:flex;gap:14px}
+.boot__dots i{display:block;width:12px;height:12px;background:var(--color-action-primary);opacity:.18;
+  animation:boot-dot 1.4s cubic-bezier(.4,0,.2,1) infinite}
+.boot__dots i:nth-child(2){animation-delay:.18s}
+.boot__dots i:nth-child(3){animation-delay:.36s}
+.boot.is-still .boot__dots i{animation:none;opacity:1}
+.boot--demo .boot__dots i{width:9px;height:9px}
+.boot--demo .boot__dots{gap:10px}
+@keyframes boot-dot{0%,100%{opacity:.18}30%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .boot--site,.boot--demo{transition:none}
+  .boot__dots i{animation:none;opacity:.75}
+}
 /* Toggle demo rows: label left, state caption right. */
 .toggle-demo{display:flex;flex-direction:column;gap:0;margin-top:14px}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8)}
@@ -661,15 +693,13 @@ canvas.card-art{border:0}
    一旦挂上 is-in，320ms 入场必定真跑；延迟仍由 --reveal-delay 控制。 */
 .js .reveal{opacity:0;translate:0 8px;transition:none}
 /* 首帧就压住工作台，避免 Colors 组头 / 卡片在 reveal 脚本挂载前先露出。 */
-html.js .workbench > .worktoc,
-html.js .workbench > .workpreview,
+html.js .workbench > .panel,
 html.js main .chapter-head,
 html.js main .chapter > .lead,
 html.js main .chapter > .chapter-rule,
 html.js main .chapter > .chapter-subhead,
 html.js main .bento > .card{opacity:0;translate:0 8px}
-html.js .workbench > .worktoc.is-in,
-html.js .workbench > .workpreview.is-in,
+html.js .workbench > .panel.is-in,
 html.js main .chapter-head.is-in,
 html.js main .chapter > .lead.is-in,
 html.js main .chapter > .chapter-rule.is-in,
@@ -919,10 +949,9 @@ html[data-lang="zh"] .hero-foot .stat-zh{display:inline}
   .brand__mark{width:24px;height:24px}
   .brand__meta{display:none}
   .brand__name{font-size:var(--type-micro)}
-  .topnav .nav-open,.topnav .nav-export-wrap{display:none}
-  /* R114：窄屏只留「本章们 + 外观/语言 + 通知」，版本号让位（它原本被挤到 29px、文字压到胶囊上） */
+  .topnav .nav-open{display:none}
+  /* R147：窄屏只剩「章节 + ⋯」，设置里仍是主题/语言/Export 三项 */
   .topnav .nav-version{display:none}
-  .topnav .nav-prefs__sep{display:none}
   .hero-export{display:inline-flex}
   .hero-actions{flex-wrap:wrap}
   .topnav__bar{gap:6px;padding:0 16px}
@@ -948,8 +977,8 @@ html[data-lang="zh"] .hero-foot .stat-zh{display:inline}
   .topnav .brand{gap:8px;padding-right:0}
   .brand__meta{display:none}
   .brand__name{font-size:var(--type-micro)}
-  .topnav .nav-open,.topnav .nav-export-wrap{display:none}
-  .topnav .nav-version,.topnav .nav-prefs__sep{display:none}
+  .topnav .nav-open{display:none}
+  .topnav .nav-version{display:none}
   .topnav__bar{gap:10px;padding:0 16px}
   .topnav__chapters{flex:1;min-width:0;gap:0;overflow-x:auto;scrollbar-width:none}
   .topnav .nav-toggle{flex:none;padding:0 5px;font-size:var(--type-micro)}
@@ -977,8 +1006,10 @@ html[data-lang="zh"] .hero-foot .stat-zh{display:inline}
   color:var(--color-text-primary);
 }
 .say--hard b{color:var(--color-feedback-warning)}
-.say--zh{display:none;line-height:1.85;letter-spacing:.01em}
-html[data-lang="zh"] .say--zh{display:grid}
+/* 卡内文案：meta / EN 一句（R152 起不再有「中文」折叠块，中文只走 data-lang）。
+   没有 <b> 标签的 say 走单栏，避免留下空的 56px 标签栏。 */
+.say--single{grid-template-columns:minmax(0,1fr)}
+.say--single .say-text{grid-column:1}
 /* The lead is the spec line; give it the same rail as Use / Never. */
 .card > .lead{
   display:flex;align-items:flex-start;gap:var(--space-8);
@@ -991,70 +1022,102 @@ html[data-lang="zh"] .say--zh{display:grid}
   letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-primary);white-space:nowrap;
 }
 .sheet-replay{margin-top:var(--space-8);align-self:flex-start}
-.hero-copy .deck--zh,.chapter-head .type-zh{display:none}
-html[data-lang="zh"] .hero-copy .deck--zh,html[data-lang="zh"] .chapter-head .type-zh{display:block}
-.lead--zh{display:none}
-.card > .lead--zh{display:none}
-html[data-lang="zh"] .lead--zh{display:block}
-html[data-lang="zh"] .card > .lead--zh{display:flex}
-html[data-lang="zh"] .card > .lead--zh::before{content:"规格"}
-html[data-lang="zh"] .card:not(:has(> .lead--zh)) > .lead:not(.lead--zh)::before{content:"规格"}
-/* One language at a time: the translated twin must not print under the original. */
-html[data-lang="zh"] .card .say:not(.say--zh),
-html[data-lang="zh"] .card:has(> .lead--zh) > .lead:not(.lead--zh),
-html[data-lang="zh"] .chapter > .lead:not(.lead--zh),
-html[data-lang="zh"] .hero-copy .deck:not(.deck--zh){display:none}
+/* R152：中文只走 JS 文本替换（i18n/messages.js）；不再有 --zh 孪生节点，
+   zh 模式也不隐藏英文原文 —— 否则缺词条时整块内容会消失。 */
+html[data-lang="zh"] .card > .lead::before{content:"规格"}
 
 /* ── Workbench: Contents · Bento · Live preview ───────────────────────── */
 .workbench{display:block}
 .workbench .bento{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:32px}
 .workbench .bento > .card{grid-column:1 / -1!important;width:100%;min-width:0}
 .workrail{display:none}
-.workpreview__bar,.workpreview__body,.worktoc{min-width:0}
-
-/* ── Shared Preview chrome: rail, drawer and sheet use one spec ───────── */
-.workpreview{
-  --preview-pad:24px;
-  --preview-bar-h:56px;
-  --preview-switch-h:44px;
-  --preview-gap:32px;
+/* ── Panel：目录栏与预览栏是同一个组件（R167 起 · 工具栏与抽屉共用一份 spec） ──
+   这两栏原来各写一套骨架（worktoc__* / workpreview__*）：「一根栏」被摊成十几
+   条独立规则——吸顶、栏高、底色、边、滚动、栏头、关闭键、行条、浮动按钮各写
+   两遍，数字互相打架（R165 只把栏头一处收了口）。现在只剩一个组件：
+     .panel          外壳：纵向 flex + 吸顶 + 定高，滚动只发生在 __body
+     .panel__head    56 栏头 + 恒有 1px 下边线（R165 的 .panel-head 并入此名）
+     .panel__title   栏头主标题        .panel__meta  栏头副文
+     .panel__close   栏头关闭键（只定出现时机，尺寸吃 .btn--icon）
+     .panel__row     栏头下的行条（一级 44 高 / 二级自适应）
+     .panel__body    唯一滚动容器，内距由 --panel-px/py/pb 给
+     .panel__toggle  断点下的浮动开关   .panel__scrim 两栏共用遮罩
+   --lead / --trail 只差三件：面的颜色、边在哪一侧、内距。
+   栏内内容（目录条目、样本舞台）仍是自己的类，不塞进组件。 */
+.panel{
+  --panel-px:var(--space-12);
+  --panel-py:0px;
+  --panel-pb:var(--space-16);
+  --panel-surface:transparent;
+  display:flex;flex-direction:column;
+  min-width:0;min-height:0;
+  box-sizing:border-box;
+  background:var(--panel-surface);
+  overflow:hidden;
 }
-.workpreview__bar{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  flex:0 0 auto;height:var(--preview-bar-h);padding:0 var(--preview-pad);
-  border-bottom:0;box-sizing:border-box;
+.panel__head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex:0 0 auto;height:56px;padding:0 16px;box-sizing:border-box;
+  border-bottom:var(--line-w1) solid var(--line-1);
 }
-.workpreview__bar:has(+ .workpreview__switch[hidden]){border-bottom:var(--line-w1) solid var(--line-1)}
-.workpreview__bar b{
-  flex:0 0 auto;font-family:var(--font-label);font-size:var(--type-ui);
-  font-weight:400;line-height:1;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--color-text-primary);
+.panel__title{
+  flex:0 0 auto;margin:0;font-family:var(--font-label);font-size:var(--type-ui);font-weight:400;
+  line-height:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-primary);
 }
-.workpreview__bar span{
+.panel__meta{
   flex:0 1 auto;min-width:0;margin-left:auto;font-family:var(--font-label);
   font-size:var(--type-micro);line-height:16px;letter-spacing:.02em;
   color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.workpreview__close{
-  display:none;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;
-  border:0;background:transparent;color:var(--color-text-secondary);
-  font-family:var(--font-label);font-size:var(--type-ui);line-height:1;cursor:pointer;
-}
-.workpreview__close:hover{color:var(--color-text-primary);background:var(--color-surface-overlay)}
-.workpreview__switch{
-  display:flex;align-items:center;flex:0 0 auto;height:var(--preview-switch-h);
-  padding:0 var(--preview-pad);border-bottom:var(--line-w1) solid var(--line-1);
+/* 关闭键只定义「什么时候出现」：尺寸/边/悬停面全吃 .btn--icon.btn--sm.btn--tertiary。 */
+.panel__close{--btn-radius:var(--radius-10);display:none;flex:0 0 auto}
+.panel__row{
+  display:flex;align-items:center;flex:0 0 auto;
+  height:44px;padding:0 var(--panel-px);
   overflow-x:auto;scrollbar-width:none;box-sizing:border-box;
 }
-.workpreview__switch[hidden]{display:none}
-.workpreview__switch::-webkit-scrollbar{display:none}
-.workpreview__switch .pillbar{flex:0 0 auto}
-.workpreview__body{
-  flex:1 1 auto;overflow:auto;padding:var(--preview-pad);
-  background:var(--color-surface-default);
+.panel__row[hidden]{display:none}
+.panel__row::-webkit-scrollbar{display:none}
+.panel__row .pillbar{flex:0 0 auto}
+/* 二级行条：高度自适应、自己带一条下边线，给下面的样本当尺子。 */
+.panel__row--sub{height:auto;gap:8px;padding:0 var(--panel-px) 8px;border-bottom:var(--line-w1) solid var(--line-1)}
+.panel__body{
+  flex:1 1 auto;min-height:0;overflow:auto;
+  padding:var(--panel-py) var(--panel-px) var(--panel-pb);
   overscroll-behavior:contain;
   scrollbar-width:thin;scrollbar-color:var(--line-1) transparent;
 }
+/* 目录栏要能把页脚压到底：body 变纵向 flex，组不伸缩，页脚吃 margin-top:auto。 */
+.panel--lead .panel__body{display:flex;flex-direction:column}
+/* R168：并列壳面必须一致（material-spec §3.7）。此前 --lead 面 transparent、四边 0，
+   与 --trail（surface-default + 左缝）并排，一根有面一根没面，读成两套材质。
+   补面 + 右边缝；两栏中间隔着 main，缝不相接，不叠成 2px。 */
+.panel--lead{--panel-surface:var(--color-surface-overlay);border-right:var(--line-w1) solid var(--line-1)}
+.panel--trail{
+  /* 右栏的节奏 token：24 内距 = 424 − 2×24 = 376 舞台；样本之间 32。 */
+  --preview-pad:24px;
+  --preview-gap:32px;
+  --panel-px:var(--preview-pad);--panel-py:var(--preview-pad);--panel-pb:var(--preview-pad);
+  --panel-surface:var(--color-surface-overlay);
+  border-left:var(--line-w1) solid var(--line-1);
+}
+.panel__toggle,.panel__scrim{display:none}
+.panel__toggle{
+  position:fixed;bottom:var(--space-24);z-index:var(--z-popover);
+  align-items:center;justify-content:center;height:var(--size-target);padding:0 var(--space-20);
+}
+.panel__toggle--lead{left:var(--space-24)}
+.panel__toggle--trail{right:var(--space-24)}
+.panel__toggle .label{position:relative;z-index:1}
+/* R139 B3：二级行条只在变体有多条示例时出现，单条不变形。
+   R165：栏头恒有 1px 线，一级行条不再画；有线的那条归二级。 */
+.panel[data-sub="on"] .panel__row--top{border-bottom:0;padding-bottom:2px}
+/* 二级不与一级抢重量：一级是 12%/18% 底色，二级只留 2px 下划线。 */
+.panel__row--sub .pillbar{height:auto;margin-bottom:0}
+.panel__row--sub .pillbar__scroll{gap:4px}
+.panel__row--sub .pillbar__item{height:28px}
+#workpreview-subswitch .pillbar__item[aria-selected="true"]::before{background:transparent}
+.panel__row--sub .pillbar__item[aria-selected="true"]{background:transparent;box-shadow:inset 0 -2px 0 0 var(--color-action-primary)}
 .workpreview__stage.card{
   display:block;height:auto;min-height:100%;padding:0;gap:0;
   background:transparent;border:0;overflow:visible;grid-column:auto;
@@ -1065,26 +1128,112 @@ html[data-lang="zh"] .hero-copy .deck:not(.deck--zh){display:none}
 }
 /* Every demo starts at the same top line and centres only if it has a fixed width. */
 .workpreview__live > *{flex:0 0 auto;margin:0 auto;}
-.workpreview .type-row{grid-template-columns:minmax(0,1fr);gap:22px 0}
 .preview-source-hidden{display:none!important}
+/* R139 B1：预览协议容器。每张卡一个 .pv，组内每个 demo 是 .pv-var。
+   批 1 只做结构，不改观感：.pv 用 display:contents，卡内的间距/栅格仍由原来的直接子级关系决定。
+   批 2 起逐卡把间距交给 .pv（那时才把 display:contents 换成 flex/grid）。 */
+.pv{display:contents}
+.pv--single,.pv--stack,.pv--grid{display:contents}
 .workpreview__live > .preview-source--fill{
   flex:0 0 auto;width:100%;max-width:100%;margin-inline:0;align-self:stretch;
 }
-.workpreview .palette-inspector{
+/* R168 · 预览栏窄栏重排。
+   舞台内容宽 375（--size-stage-width），但全站响应式都按“视口宽度”触发，
+   1440 视口下窄版规则不生效，示例仍按 720 版排布 → 在 375 里被裁掉一截
+   （实测 type +105 / motion +126 / alpha +58 / selection +47）。
+   这里按“容器 375”补一份窄版，用的都是页面已有的窄版决定，不新造版式。 */
+#workpreview-stage .type-row{grid-template-columns:minmax(0,1fr)}
+#workpreview-stage .type-row .sample{min-width:0}
+#workpreview-stage .motion-tier{
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:var(--space-4) var(--pv-line);
+  align-items:start;
+}
+/* 375 里一行放不下「徽标+名+token+时长+关键词」。按信息层级重排成四行：
+   ① 徽标 / 名 / 时长 ② token ③ 关键词 ④ meter 全宽。页面在 ≤719 是隐藏 meter，
+   右栏里 meter 是数据，改成整行保留。 */
+#workpreview-stage .motion-tier > .badge{grid-row:1;grid-column:1}
+#workpreview-stage .motion-tier > b{grid-row:1;grid-column:2}
+#workpreview-stage .motion-tier > em{grid-row:1;grid-column:3;text-align:right}
+#workpreview-stage .motion-tier > code{grid-row:2;grid-column:2/4;min-width:0}
+#workpreview-stage .motion-tier > em{min-width:0}
+#workpreview-stage .motion-tier > .motion-meter{
+  grid-row:3;grid-column:1/4;margin-top:var(--space-4);
+}
+/* alpha：5 列等分在 375 里每格 62，画布本身 120，横溢 58；改按 120 起排。 */
+#workpreview-stage .states{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));align-items:end}
+/* selection：胶囊条最小内容宽把整张 figure 顶到 422；让条自己横滚。 */
+#workpreview-stage .card-specimen{min-width:0}
+#workpreview-stage .pillbar{min-width:0;max-width:100%}
+#workpreview-stage .pillbar__scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+/* 直接子级是 flex:0 0 auto（按 max-content 定宽），375 栏里会被内容顶开。 */
+#workpreview-stage .workpreview__live > *,
+#workpreview-stage .pv-var{min-width:0;max-width:100%}
+/* R171 · 预览内的边距、间距与 auto layout。
+   规范（只四阶 + 0，全部走 token）：舞台内距 24 / 组间 32 / 块间 16 / 行内 8。
+   两条硬约定：
+   1) 版式由容器给 —— 示例统一 stretch 到 375、左基线归零，不再按内容宽 margin:auto 居中；
+   2) 演示“标尺本身”的数值是数据，不动：space 的 2px 条距、space-use 的 6px、palette 的 3px 步距。
+   只把非数据的离群值并到四阶上：6→8、10→8、20→16、12（块间）→16、caption 12→8。 */
+#workpreview-stage{
+  --pv-pad:var(--space-24);
+  --pv-group:var(--space-32);
+  --pv-block:var(--space-16);
+  --pv-line:var(--space-8);
+}
+#workpreview-stage .workpreview__live{gap:var(--pv-group)}
+#workpreview-stage .workpreview__live > *{
+  flex:0 0 auto;width:100%;max-width:100%;margin:0;align-self:stretch;
+}
+/* R173 · 色板 / 语义角色 inspector 的预览复位。
+   页面里 .palette-inspector 是 position:sticky; top:calc(56px+16px)、gap:8，色块靠
+   .role-ramp-track{flex:1} + .role-swatch::before{flex:1} 吸收卡片余高。搬进 375 的预览后
+   这三个性质全错：① sticky 把内容从舞台 24 顶上又推下 72（实测内容起 106 不是 24）；
+   ② 轨道吸收余高把 INK 三格拉到 110 高（页面里是 40）；③ 行距被拉成 20/25。
+   预览里一律还原成静态、内容高、行内 8。 */
+#workpreview-stage .palette-inspector{
   position:static;top:auto;width:100%;box-sizing:border-box;
   grid-template-columns:minmax(0,1fr);
-  padding:0;gap:12px;background:transparent;border:0;
+  padding:0;gap:var(--pv-line);background:transparent;border:0;
+  align-content:start;
 }
-.workpreview .palette-ramp,
-.workpreview .palette-token,
-.workpreview .palette-hex,
-.workpreview .palette-use{grid-column:auto;grid-row:auto}
-.workpreview .palette-ramp{min-height:0}
-.workpreview .palette-token{font-size:var(--type-ui);line-height:1.1}
-.workpreview .palette-hex{font-size:var(--type-ui);line-height:1.1}
-.workpreview .palette-use{font-size:var(--type-ui);line-height:1.5}
+#workpreview-stage .palette-ramp,
+#workpreview-stage .palette-token,
+#workpreview-stage .palette-hex,
+#workpreview-stage .palette-use{grid-column:auto;grid-row:auto;margin-top:0}
+#workpreview-stage .palette-ramp{min-height:0}
+/* 说明行（token/hex/use）的 8 由 inspector 的 gap 给，别再叠一层 caption margin（否则 16）。 */
+#workpreview-stage .palette-inspector .palette-token,
+#workpreview-stage .palette-inspector .palette-hex,
+#workpreview-stage .palette-inspector .palette-use{margin-top:0}
+#workpreview-stage .palette-ramp .role-ramp-track{flex:0 0 auto;min-height:0;align-items:start}
+#workpreview-stage .palette-ramp .role-swatch::before{flex:0 0 auto;height:calc(var(--space-8) * 5);min-height:0}
+/* 块间：一张卡里堆多个 demo（button / icons）或 figure 与说明之间。 */
+#workpreview-stage #button-states,
+#workpreview-stage #icon-row{gap:var(--pv-block)}
+#workpreview-stage .card-specimen{gap:var(--pv-line)}
+#workpreview-stage .empty-state{gap:var(--pv-block)}
+/* 行内：type 的 spec/meta、motion 的行栅格。 */
+#workpreview-stage .type-row .sample{gap:var(--pv-line) var(--space-12)}
+#workpreview-stage .motion-tier{gap:var(--pv-line)}
+/* 说明行：演示下面的 caption / 注统一 8，首个子级不留白（舞台 24 已经给过）。 */
+#workpreview-stage .pv-src > :where(figcaption,p,h4,.spec-caption,.field-note,.type-secondary,.kicker,.hint-caption){
+  margin-top:var(--pv-line);
+}
+#workpreview-stage .pv-src > :where(figcaption,p,h4,.spec-caption,.field-note,.type-secondary,.kicker,.hint-caption):first-child{
+  margin-top:0;
+}
+#workpreview-stage .pv-var > *{margin-top:0}
+/* 收尾三处：hint 的说明挂在 .hint-specimen 里（不在 .pv-src 直下），badge 图标-文字的 6 归 4，
+   alert 体与 splash 点阵的 10 归 8。 */
+#workpreview-stage .hint-caption{margin-top:var(--pv-line)}
+#workpreview-stage .badge{gap:var(--space-4)}
+#workpreview-stage .alert-dialog__body,
+#workpreview-stage .boot__dots{gap:var(--pv-line)}
 .workpreview__empty{
-  display:grid;place-items:center;min-height:160px;padding:24px;text-align:center;
+  min-height:calc(var(--space-8) * 20);
+  padding:var(--space-24);
+  display:grid;place-items:center;text-align:center;
   font-family:var(--font-label);font-size:var(--type-micro);line-height:1.7;
   color:var(--color-text-secondary);
 }
@@ -1094,7 +1243,10 @@ html[data-lang="zh"] .hero-copy .deck:not(.deck--zh){display:none}
   /* Reading column first; rails stay wide enough for a real 375 stage, not wider. */
   .shell.workbench{
     display:grid;
-    grid-template-columns:200px minmax(0,1fr) 424px;
+    /* R159：三栏常驻 200 / 720 / 424。正文 720 收住行宽，
+       右栏 424 留出 376 舞台（--size-stage-width 375 + 1px 余量）。 */
+    grid-template-columns:200px minmax(0,720px) 424px;
+    justify-content:center;
     gap:24px;
     align-items:start;
     max-width:1600px;
@@ -1102,22 +1254,10 @@ html[data-lang="zh"] .hero-copy .deck:not(.deck--zh){display:none}
     padding:24px 24px 96px;
     box-sizing:border-box;
   }
-  .workbench .worktoc{
-    display:flex;flex-direction:column;
-    position:sticky;top:80px;
-    height:calc(100svh - 104px);
-    padding:16px 12px;
-    background:var(--color-surface-default);
-    border:0;
-    overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-1) transparent;
-  }
-  .workbench .workpreview{
-    display:flex;flex-direction:column;
-    position:sticky;top:80px;
-    height:calc(100svh - 104px);
-    background:var(--color-surface-default);
-    border:0;
-    overflow:hidden;
+  /* R167：壳（吸顶 / 栏高 / 滚动）只由 .panel 给，这里不再写第二份。 */
+  .workbench > .panel{
+    position:sticky;top:var(--sb-top);
+    height:calc(100svh - var(--sb-top) - var(--space-24));
   }
   .workbench main{
     width:100%;max-width:none;
@@ -1160,79 +1300,130 @@ html[data-lang="zh"] .hero-copy .deck:not(.deck--zh){display:none}
   .workbench #palette .palette-shell{grid-template-columns:minmax(0,1fr);gap:0}
   .workbench #palette .palette-inspector{display:none}
   .workbench .palette-board{min-width:0}
-  .worktoc__head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 4px 16px;border-bottom:var(--line-w1) solid var(--line-1)}
-  .worktoc__head b{font-family:var(--font-label);font-size:var(--type-ui);font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-primary)}
-  .worktoc__head span{font-family:var(--font-label);font-size:var(--type-micro);color:var(--color-text-secondary)}
-  .worktoc__groups{display:flex;flex-direction:column;gap:4px;margin-top:12px}
-  .worktoc__group{padding:12px 4px 4px}
-  .worktoc__group:first-child{padding-top:2px}
-  .worktoc__group-head{display:flex;align-items:center;gap:7px;padding:0 4px 4px;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em}
-  .worktoc__group-head .toc-no{color:var(--color-action-primary);font-variant-numeric:tabular-nums;letter-spacing:.1em}
-  .worktoc__group-head b{font-weight:400;color:var(--color-text-primary)}
-  .worktoc__group-head em{font-style:normal;margin-left:auto;color:var(--color-text-secondary);font-variant-numeric:tabular-nums}
+  @media (max-height:700px){
+    .workbench > .panel{top:var(--sb-top);height:calc(100svh - var(--sb-top) - var(--space-16))}
+  }
+}
+/* R137 P0-A：目录的行/组头排版原来嵌在 @media (min-width:1360px) 里，≤1359 一旦把目录做成抽屉，
+   条目会丢掉 flex / 省略号 / idx 列。这一组只作用于 .worktoc*，提到顶层即可两边共用；
+   只把「吸顶高度」留在桌面媒体查询内。 */
+/* R167：栏头已挂在壳上（.panel__head），不再用负边距去抵栏内距。 */
+.worktoc__groups{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.worktoc__group{padding:12px 4px 4px}
+.worktoc__group:first-child{padding-top:2px}
+.worktoc__group-head{display:flex;align-items:center;gap:7px;padding:0 4px 4px;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em}
+.worktoc__group-head .toc-no{color:var(--color-action-primary);font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.worktoc__group-head b{font-weight:400;color:var(--color-text-primary)}
+.worktoc__group-head em{font-style:normal;margin-left:auto;color:var(--color-text-disabled);font-variant-numeric:tabular-nums}
 .worktoc__subgroup{display:flex;align-items:center;gap:7px;padding:8px 4px 4px 26px;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
 .worktoc__subgroup b{font-weight:400;color:var(--color-text-primary);white-space:nowrap}
-.worktoc__subgroup em{font-style:normal;flex:none;margin-left:auto;color:var(--color-text-secondary);font-variant-numeric:tabular-nums}
+.worktoc__subgroup em{font-style:normal;flex:none;margin-left:auto;color:var(--color-text-disabled);font-variant-numeric:tabular-nums}
 .worktoc__group-head .toc-ico{width:16px;height:16px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--color-action-primary)}
 .worktoc__subgroup .toc-ico{width:14px;height:14px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--color-text-secondary)}
 .worktoc__group-head .toc-ico svg{width:16px;height:16px}
 .worktoc__subgroup .toc-ico svg{width:14px;height:14px}
-  .worktoc__item{
-    display:flex;align-items:center;gap:8px;width:100%;
-    padding:8px 8px 8px 34px;border:0;background:transparent;border-left:var(--line-w2) solid transparent;
-    font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;
-    color:var(--color-text-secondary);text-align:left;cursor:pointer;
-  }
-  .worktoc__item:hover{color:var(--color-text-primary)}
-  .worktoc__item:focus-visible{outline:none;box-shadow:inset 0 0 0 var(--focus-width) var(--focus-color)}
-  .worktoc__item.is-current{border-left-color:transparent;color:var(--color-text-primary)}
-  .worktoc__item .idx{flex:0 0 2.4em;color:var(--color-text-secondary);font-variant-numeric:tabular-nums;letter-spacing:.08em;text-align:right}
-  .worktoc__item > span:not(.idx){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .worktoc__item.is-current .idx{color:var(--color-action-primary)}
-  .worktoc__foot{margin-top:auto;padding:16px 4px 0;border-top:var(--line-w1) solid var(--line-1);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary)}
-  @media (max-height:700px){
-    .workbench .worktoc,.workbench .workpreview{height:calc(100svh - 88px);top:72px}
-  }
+.worktoc__item{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:8px 8px 8px 34px;border:0;background:transparent;border-left:var(--line-w2) solid transparent;
+  font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;
+  color:var(--color-text-secondary);text-align:left;cursor:pointer;text-decoration:none;
 }
+.worktoc__item:hover{color:var(--color-text-primary)}
+.worktoc__item:focus-visible{outline:none;box-shadow:inset 0 0 0 var(--focus-width) var(--focus-color)}
+.worktoc__item.is-current{border-left-color:transparent;color:var(--color-text-primary)}
+.worktoc__item .idx{flex:0 0 2.4em;color:var(--color-text-secondary);font-variant-numeric:tabular-nums;letter-spacing:.08em;text-align:right}
+.worktoc__item > span:not(.idx){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.worktoc__item.is-current .idx{color:var(--color-action-primary)}
+.worktoc__foot{margin-top:auto;padding:16px 4px 0;border-top:var(--line-w1) solid var(--line-1);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary)}
+/* R139 A4：右栏的 1px 边与 surface-default 现在由 .panel--trail 给（R167）。 */
+/* R137 P2-G：两个抽屉 + 顶栏三颗按钮之前先给一条 skip link。只在键盘聚焦时出现，
+   不占布局、不进视觉。 */
+.skip-link{
+  position:fixed;left:16px;top:12px;z-index:var(--z-drawer);
+  padding:10px 16px;border-radius:var(--radius-8);
+  background:var(--color-surface-overlay);box-shadow:var(--shadow-raised);
+  font-family:var(--font-label);font-size:var(--type-ui);color:var(--color-text-primary);
+  text-decoration:none;transform:translateY(-200%);transition:transform var(--motion-state);
+}
+.skip-link:focus-visible{transform:none;outline:var(--focus-width) solid var(--focus-color);outline-offset:2px}
 /* Preview launcher and drawer below the three-column breakpoint. */
-.workpreview__toggle,.workpreview__close,.workpreview__scrim{display:none}
-body.preview-open{overflow:hidden}
+.panel__toggle,.panel__scrim{display:none}
+body.preview-open,body.toc-open{overflow:hidden}
 @media (max-width:1359px){
-  .workbench .worktoc{display:none}
-  .workpreview__scrim{
+  /* R137 P0-A：≤1359 原来把目录整块 display:none，文档站最核心的「跳章节」在
+     1280/1024/768/390 直接断掉。照 workpreview 的三件套做抽屉：toggle + 共用 scrim + .is-open。 */
+  /* R167：两栏是同一个 .panel，抽屉几何也只看 --lead / --trail；不再靠选择器提权去压吸顶规则。 */
+  .shell.workbench > .panel--lead{
+    position:fixed;z-index:var(--z-sheet);
+    inset:0 auto 0 0;width:min(320px,86vw);height:100dvh;
+    background:var(--color-surface-default);
+    border-right:var(--line-w1) solid var(--line-1);
+    /* R161：关着的抽屉必须离开可聚焦序列与无障碍树（否则 33 个离屏控件可 Tab 到）。 */
+    transform:translateX(-100%);visibility:hidden;
+    transition:transform var(--motion-slide),visibility 0s linear var(--motion-slide);
+  }
+  .shell.workbench > .panel--lead.is-open{transform:none;visibility:visible;transition:transform var(--motion-enter),visibility 0s}
+  /* 抽屉里组头不吸顶：吸顶值 top:-4 是给窄侧栏调的，在抽屉里会骑到 CONTENTS 上。 */
+  .shell.workbench > .panel--lead .worktoc__fold-head{position:static}
+  .shell.workbench > .panel--lead .panel__meta{white-space:nowrap}
+  .panel--lead .panel__close{display:inline-flex}
+  /* 抽屉开着时，左下那颗 Contents 会被 scrim 压灰又和关闭重复，直接让位给 ✕。 */
+  body.toc-open .panel__toggle--lead{opacity:0;pointer-events:none}
+  .panel__toggle--lead{display:inline-flex}
+  .panel__scrim{
     display:block;position:fixed;inset:0;z-index:var(--z-scrim);
     background:color-mix(in srgb,var(--color-chrome-surround) 68%,transparent);
     opacity:0;pointer-events:none;transition:opacity var(--motion-slide);
   }
-  .workpreview__scrim.is-open{opacity:1;pointer-events:auto;transition:opacity var(--motion-enter)}
-  .workbench .workpreview{
-    display:flex;flex-direction:column;
-    position:fixed;z-index:var(--z-sheet);top:0;right:0;bottom:0;
+  .panel__scrim.is-open{opacity:1;pointer-events:auto;transition:opacity var(--motion-enter)}
+  .workbench > .panel--trail{
+    position:fixed;z-index:var(--z-sheet);inset:0 0 0 auto;
     width:min(460px,92vw);height:100dvh;
-    background:var(--color-surface-default);
-    border-left:var(--line-w1) solid var(--line-1);
-    transform:translateX(100%);transition:transform var(--motion-slide);
-    overflow:hidden;
+    transform:translateX(100%);visibility:hidden;
+    transition:transform var(--motion-slide),visibility 0s linear var(--motion-slide);
   }
-  .workbench .workpreview.is-open{transform:none;transition:transform var(--motion-enter)}
-  .workpreview__close{display:grid}
-  .workpreview__toggle{
-    display:inline-flex;position:fixed;right:24px;bottom:24px;z-index:var(--z-popover);
-    align-items:center;justify-content:center;height:48px;padding:0 18px;
-  }
-  .workpreview__toggle .label{position:relative;z-index:1}
+  .workbench > .panel--trail.is-open{transform:none;visibility:visible;transition:transform var(--motion-enter),visibility 0s}
+  .panel--trail .panel__close{display:inline-flex}
+  .panel__toggle--trail{display:inline-flex}
+  /* 首屏 hero 的 hero-actions 也贴着右下，FAB 会压到 Export；hero 还在视野里时先让位。 */
+  .panel__toggle--trail.is-aside{opacity:0;pointer-events:none}
 }
 @media (max-width:719px){
-  .workbench .workpreview{
-    top:auto;bottom:0;width:100%;height:78dvh;
+  .workbench > .panel--trail{
+    inset:auto 0 0 0;width:100%;height:78dvh;
     border-left:0;border-top:var(--line-w1) solid var(--line-1);
     transform:translateY(100%);
   }
-  .workbench .workpreview.is-open{transform:none;transition:transform var(--motion-enter)}
-  .workpreview__toggle{right:16px;bottom:16px}
+  .workbench > .panel--trail.is-open{transform:none;transition:transform var(--motion-enter)}
+  .panel__toggle{bottom:16px}
+  .panel__toggle--lead{left:16px}
+  .panel__toggle--trail{right:16px}
+}
+/* R159：≥1360 右栏恢复常驻第三列（200 / 720 / 400）。R146 N7 的抽屉在 1440 下把 main
+   拉到 1,148、32 张卡跟着铺满，正文行宽 ~110+ 字符，标本被摊平 —— 此段收回。
+   选择器抬到 .shell.workbench > .workpreview，压过 R115「栏底色归零 / top / height」那段。 */
+@media (min-width:1360px){
+  .shell.workbench > .panel--trail{
+    /* .workrail{display:none} 是全局默认，各断点自己开 —— 这里必须显式给 flex。 */
+    display:flex;flex-direction:column;
+    position:sticky;z-index:auto;top:var(--sb-top);right:auto;bottom:auto;
+    /* R159 验收 1：宽 424 —— 424 − 2×24(--preview-pad) = 376 舞台，正好容下 --size-stage-width 375。 */
+    width:424px;height:calc(100svh - var(--sb-top) - var(--space-24));
+    /* R162：常驻列不是贴边抽屉，右栏读作"列"而不是"框"。 */
+    border-radius:0;
+    transform:none;visibility:visible;
+    transition:none;
+  }
+  /* 常驻态不使用抽屉的 is-open；显式再兜一遍，防 JS 残留类把面推出去。 */
+  .shell.workbench > .panel--trail.is-open{
+    transform:none;visibility:visible;
+    transition:none;
+  }
+  /* 常驻时不需要关闭键、不用遮罩、不留浮动按钮。 */
+  .panel__close,.panel__scrim,.panel__toggle{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .workpreview__scrim,.workbench .workpreview,.workbench .workpreview.is-open,.workpreview__scrim.is-open{transition:none}
+  .panel,.panel.is-open,.panel__scrim,.panel__scrim.is-open{transition:none}
 }
 
 /* ── Motion polish: state changes are continuous, never a hard cut ───── */
@@ -1274,30 +1465,30 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
    卡片 0 圆角、无边界，和已经 r12/r16 的按钮、行、弹层不成一套。
    改法：栏底色归零、边界交给卡片自己的影与 1px 线；粘性偏移统一到导航高。 */
 .workbench{--sb-top:calc(56px + 8px)}
-.workbench .worktoc,
-.workbench .workpreview{
-  top:var(--sb-top);
-  height:calc(100svh - var(--sb-top) - var(--space-24));
-  background:transparent;
-}
-.workpreview__body{background:transparent}
-#review-notifications{top:calc(56px + 8px)}
+/* R167：吸顶栏的 top/height 只在 ≥1360 那段给（抽屉有自己的 fixed 几何）；底色归 .panel。 */
 .palette-inspector{top:calc(56px + 16px)}
-@media (max-height:700px){
-  .workbench .worktoc,.workbench .workpreview{
+@media (min-width:1360px) and (max-height:700px){
+  .workbench > .panel{
     top:var(--sb-top);
     height:calc(100svh - var(--sb-top) - var(--space-16));
   }
 }
-/* 静态卡：r16 + 柔影，和 house 的 item-card 同一套「影代替框」 */
-.card{border-radius:var(--radius-16);box-shadow:var(--shadow-card)}
+/* R168：静态卡此前「影代替框」，但卡面与 body 同色（昼 #FCFCFD / 夜 #181222，ΔL*=0），
+   6%/5% 的近层影在同色底上等于没给边。按 material-spec §2.1c 走 C 路：不改卡、改页底
+   （见第 78 行），页面降到 sunken 后卡与页差 ΔL*=2.97/3.10，边界由面差承担，仍不加框
+   （check-ui UI-21 的口径保留：卡不用框）。 */
+.card{border-radius:var(--radius-16);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line-1)}  /* R168：页底已提到纯白，卡与页底同色，按 §2.1b 规矩 3 留线——线走 inset 内环（不占位，也不触 UI-21 的 border 禁令），影降到最轻 */
+html[data-mode="night"] .card{box-shadow:var(--shadow-card)}  /* 夜态 --shadow-card 本身就是 45% 极弱环，再叠内环会变成 2px 双环 */
 /* 标本舞台：沉面 + r12 + 1px 内线，读成一块被框住的演示区 */
 .spec-frame{
   background:var(--color-surface-sunken);
   border-radius:var(--radius-12);
   box-shadow:inset 0 0 0 var(--line-w1) var(--line-2);
 }
-.workpreview__stage.card{background:transparent;box-shadow:none;border-radius:0}
+.workpreview__stage.card{background:transparent;box-shadow:none;border:0;border-radius:0}
+/* R163：样本是按 720 主栏宽度画的，搬进 375 的右栏后有三成会被裁（实测 13/32 卡，
+   溢出 47–126px）。让样本在自己的盒子里横滚，右栏不再切图。 */
+.workpreview__live,.workpreview__stage > .pv-src{max-width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;scrollbar-width:thin}
 /* TOC 当前项：圆角内缩，不再整条灰带横切 */
 .worktoc__item{border-radius:var(--radius-8)}
 /* 色阶：0/50 这类最亮档在白面上靠 1px 内线站住 */
@@ -1324,19 +1515,41 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 .hero-scene{inset:0;border-radius:inherit}
 .hero-foot{bottom:var(--space-24)}
 /* 顶栏：品牌 28、章节条只留文字 + 下划线，控件统一 32 高、间距 8 */
-.topnav__bar{height:var(--size-nav);padding:0 var(--space-24);gap:var(--space-16)}
+.topnav__bar{height:var(--size-nav);padding:0 var(--space-24)}
 .brand__mark{width:28px;height:28px}
-.topnav .nav-toggle{padding:0 var(--space-10);background:none}
-.topnav .nav-toggle:hover{background:color-mix(in srgb,var(--color-action-primary) 6%,transparent)}
-.topnav .nav-toggle[aria-current="page"]{background:none}
-.topnav .nav-ink{height:2px;border-radius:var(--radius-pill)}
-.topnav__chapters{gap:var(--space-8);flex:0 1 auto}
-.topnav .nav-toggle{padding:0 var(--space-12)}
-.topnav__tools{gap:var(--space-8);padding-left:var(--space-16)}
-.topnav .nav-prefs{height:var(--size-32);padding:3px;border-radius:var(--radius-10)}
-.topnav .nav-prefs .pillbar[data-size="xs"] .pillbar__item{height:calc(var(--size-32) - 6px)}
-.topnav .nav-prefs__sep{display:none}
-.topnav .nav-export,.topnav .nav-notifications,.topnav .nav-open{height:var(--size-32)}
+.topnav .nav-toggle{background:none}
+/* R133：一级的脸一律画在内嵌 pill 上（inset 8px、r8），不再整条 56 高铺面。
+   原因：整高铺面在 UI-27（页面层面状元素必须有圆角）里是两条 error——
+   56 高、贴着顶栏上下边的矩形没有圆角可给，只能内缩成一块 40 高的胶囊。 */
+.topnav .nav-toggle::before{
+  content:"";position:absolute;inset:8px 0;z-index:0;border-radius:var(--radius-8);
+  background:transparent;transition:background var(--motion-state);
+}
+.topnav .nav-toggle>*{position:relative;z-index:1}
+/* 三档单调递增：hover 8% 墨 → selected 12% 紫 → active 18% 紫（按下再叠 1px 下沉）。
+   一级已选不再画任何线（原 2px nav-ink 墨条已删）。 */
+.topnav .nav-toggle:hover::before{background:color-mix(in srgb,var(--color-text-primary) 8%,transparent)}
+.topnav .nav-toggle[aria-current="page"]::before{background:color-mix(in srgb,var(--color-action-primary) 12%,transparent)}
+/* 夜底 12% 紫压不出「当前」：与二级 line 变体同一档补偿（18% → 一级再 +4 抵消 56 高的大面积稀释）。 */
+html[data-mode="night"] .topnav .nav-toggle[aria-current="page"]::before{background:color-mix(in srgb,var(--color-action-primary) 22%,transparent)}
+.topnav .nav-toggle:active::before{background:color-mix(in srgb,var(--color-action-primary) 18%,transparent)}
+.topnav .nav-toggle:active>*{transform:translateY(1px)}
+/* R166b：右侧 8 → 12（三项各得呼吸）；版本号属元信息，再补 8 与动作组拉开到 20。 */
+.topnav__tools{gap:var(--space-12)}
+/* R133：bar gap / 章条内边 / 章条撑开 这三条原本是无媒体裸规则，
+   把 R114 的紧凑头（gap 10 / pad 5 / chapters flex:1）全盖掉了：
+   375 下 chapters 被压到 28px，只剩一枚读不懂的残图标。窄屏归窄屏管。 */
+@media (min-width:761px){
+  /* R166b：bar 16 → 24。原 16 让品牌与章条粘成一块，丢掉品牌区与导航区的呼吸；
+     24 与栅格主间距同档。 */
+  .topnav__bar{gap:var(--space-24)}
+  .topnav .nav-toggle{padding:0 var(--space-12)}
+  .topnav__chapters{gap:var(--space-8);flex:0 1 auto}
+  .topnav__tools{padding-left:var(--space-16)}
+}
+/* R133：≤560 只收 prefs 的宽度，不砍功能。159 → 约 104：
+   语言 en/中 与主题 日/月 各 24，图标 16 仍居中；多出来的宽度还给章条。 */
+.topnav .nav-more,.topnav .nav-open{height:var(--size-32)}
 /* 三栏同一条首行基线：目录 / 预览的标签与章节标题同高起步 */
 .workbench{align-items:start}
 .chapter-head{padding-top:var(--space-8)}
@@ -1349,40 +1562,64 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 .bento .card-copy > button{border:0;background:none;border-radius:var(--radius-10);box-shadow:none;color:var(--color-text-secondary)}
 .bento .card-copy > button:hover{background:var(--color-surface-sunken);color:var(--color-text-primary)}
 .bento .card-copy > button.is-copied{background:var(--color-surface-sunken);border:0;color:var(--color-action-primary)}
-.topnav .nav-help{border:0}
+/* ── R146 N3：12px 退回「只做标注」─────────────────
+   12px 只留：.meta-label / .card-layer / .spec-caption / 代码 token（mono-heading、--color-*）。
+   正文级文案、编号、标签一律 14px / 1.55；不改 --type-* token，只改消费方。 */
+.card-seq,.ramp-tag,.ramp-count,.kicker,.worktoc__item .idx,
+.card-copy__label,.card .label{font-size:var(--type-ui);line-height:1.55}
+/* 同权重被 components.css 抢先的几处，抬到同等具体度 */
+.bento > .card h3 .card-seq,
+.worktoc__item > span,.worktoc__fold-head > b,.worktoc__fold-head > em,
+.chapter-subhead .count,.type-map span{font-size:var(--type-ui);line-height:1.55}
+/* R137 P2-F：Foundations 138 vs Components 130，切换时面块左缘会跳；桌面锁同一最小宽。
+   ≤760 已经缩成短词（Fnd / Cmp），min-width 会留一大截空白，那里退回 auto。 */
+@media (min-width:761px){.topnav .nav-toggle{min-width:138px;justify-content:center}}
 /* ── R124 列表 + 目录 ─────────────────────────────────
    目录：三级靠字号/大小写分开，不靠线；当前项只用一个 pill；
    条目放宽到不再截断；组头吸顶。
    列表/菜单：去掉下划线信号，hover 面减淡，组头压到 32。
    ---------------------------------------------------- */
-@media (min-width:1360px){.shell.workbench{grid-template-columns:220px minmax(0,1fr) 424px}}
+@media (min-width:1360px){.shell.workbench{grid-template-columns:200px minmax(0,720px) 400px}}
 /* R126：目录行走 dense 32，语法与 list__row 同一套（编号列 20 / gap 8 / r8 / 状态同色） */
 .worktoc__item{height:var(--row-dense);padding:0 4px 0 var(--row-indent);gap:var(--space-8);border-left:0;border-radius:var(--radius-8)}
 .worktoc__item .idx{flex:0 0 var(--row-num);letter-spacing:0}
 .worktoc__item:hover{background:color-mix(in srgb, var(--color-text-primary) 8%, transparent)}
-.worktoc__item.is-current{border-left-color:transparent;background:color-mix(in srgb, var(--color-action-primary) 12%, transparent);color:var(--color-text-primary)}
+/* R137 P1-C：border-left 占位已随 R126 去掉（这句是死规则）。面块左缘 20 = 组头图标列左缘 20，已对齐，不再挪 padding。 */
+.worktoc__item.is-current{background:color-mix(in srgb, var(--color-action-primary) 12%, transparent);color:var(--color-text-primary)}
 .worktoc__item:focus-visible{box-shadow:inset 0 0 0 var(--focus-width) var(--focus-color)}
 .worktoc__subgroup{padding:8px 4px 2px 20px;text-transform:lowercase;letter-spacing:.04em;font-size:var(--type-micro)}
 .worktoc__subgroup b{font-weight:400;color:var(--color-text-secondary)}
-.worktoc__group{padding:10px 4px 2px}
-.worktoc__group-head{position:sticky;top:-4px;z-index:2;height:32px;padding:0 4px;letter-spacing:.04em;background:var(--color-surface-default)}
+/* R137 P1-E：章头 / 组头 / 条目都是 12px，层级靠「全大写 vs 句首大写 + 上间距 24 / 16 / 0」，不新增字号档 */
+/* R147 T3：目录只剩「组 → 条目」两级。组是 <details>/<summary>，
+   name="worktoc" 让它们原生互斥（同一时刻只有一组展开），键盘/读屏白拿。
+   组头不是章头：章层已由顶栏两个 tab 承担。 */
+.worktoc__fold{padding:6px 4px 2px}
+.worktoc__fold-head{display:flex;align-items:center;gap:7px;height:28px;padding:0 4px;border-radius:var(--radius-8);list-style:none;cursor:pointer;font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;letter-spacing:.04em;text-transform:lowercase;color:var(--color-text-secondary);transition:color var(--motion-state),background-color var(--motion-state)}
+.worktoc__fold-head::-webkit-details-marker{display:none}
+.worktoc__fold-head:hover{color:var(--color-text-primary);background:color-mix(in srgb,var(--color-text-primary) 8%,transparent)}
+.worktoc__fold-head:focus-visible{outline:none;box-shadow:inset 0 0 0 var(--focus-width) var(--focus-color)}
+.worktoc__fold-head b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;color:inherit}
+.worktoc__fold-head em{flex:none;margin-left:auto;font-style:normal;color:var(--color-text-disabled);font-variant-numeric:tabular-nums}
+.worktoc__fold-head .toc-ico{display:inline-flex;flex:none;align-items:center;justify-content:center;width:14px;height:14px;color:var(--color-text-secondary)}
+.worktoc__fold-head .toc-ico svg{width:14px;height:14px}
+.worktoc__fold.is-current .worktoc__fold-head b{color:var(--color-text-primary)}
+.worktoc__fold.is-current .worktoc__fold-head .toc-ico{color:var(--color-action-primary)}
+.worktoc__fold .worktoc__items{padding-top:2px;padding-bottom:4px}
+/* R147 T1：通知退出顶栏，落到文末。信息一条不少（仍是同一段文案、同一个入口），
+   位置从「一级导航」降为「读完才看见」；不带边框，只一块 sunken 面。 */
+.docfoot{margin-top:var(--space-32);padding-top:var(--space-20);border-top:var(--line-w1) solid var(--line-1)}
+.docfoot__notice{max-width:480px;padding:var(--space-16);border-radius:var(--radius-14);background:var(--color-surface-sunken)}
+.docfoot__notice h2{margin:var(--space-8) 0 0;font-family:var(--font-body);font-size:var(--type-ui);font-weight:500;line-height:1.4;text-transform:none;color:var(--color-text-primary)}
+.docfoot__notice p{margin:var(--space-8) 0 var(--space-16);font-family:var(--font-body);font-size:var(--type-ui);line-height:1.55;color:var(--color-text-secondary)}
 /* R131 · 三级目录默认收起：<details> 当开关，summary 就是二级行
    - summary 去 marker / 去浏览器默认三角，用 12px chevron 自己画（收起 →，展开 ↓ 90°）
    - 行高与标题行一致（32），焦点环走 inset，和 .worktoc__item 同一套
    - 收起时右侧计数仍在，知道这组里有几张卡 */
 .worktoc__fold{border:0;margin:0}
-.worktoc__fold > .worktoc__subgroup{cursor:pointer;list-style:none}
-.worktoc__fold > .worktoc__subgroup::-webkit-details-marker{display:none}
-.worktoc__fold > .worktoc__subgroup::marker{content:""}
-.worktoc__fold > .worktoc__subgroup:hover b{color:var(--color-text-primary)}
-.worktoc__fold > .worktoc__subgroup:focus-visible{outline:none;box-shadow:inset 0 0 0 var(--focus-width) var(--focus-color);border-radius:var(--radius-6)}
-.worktoc__subgroup .toc-caret{width:12px;height:12px;margin-left:6px;color:var(--color-text-secondary);transition:transform var(--motion-state),color var(--motion-state)}
-.worktoc__subgroup .toc-caret svg{width:12px;height:12px}
-.worktoc__fold[open] > .worktoc__subgroup .toc-caret{transform:rotate(90deg);color:var(--color-text-secondary)}
-.worktoc__fold[open] > .worktoc__subgroup{padding-bottom:4px}
+/* R137 P0-B：取消折叠（原 <details> + summary 开关）。31 条 × 32 + 9 组头 ≈ 1208，
+   目录可用高 912，本来就靠内部滚动；折叠省下的高度换不到可用性——首屏 31 条一条看不见。
+   details 一并换成 div：留一个永远 open 的 details，读屏会念「可折叠」却点不动。 */
 .worktoc__items{display:flex;flex-direction:column;padding-left:0}
-/* 作者写的 display 会压过 UA 的 details:not([open]) 隐藏规则，所以收起要自己关一遍 */
-.worktoc__fold:not([open]) > .worktoc__items{display:none}
 .worktoc__foot{border-top:0;padding-top:8px}
 .worktoc__item.is-current .idx{color:var(--color-action-primary)}
 /* 列表 / 菜单 */
@@ -1401,48 +1638,65 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 </style>
 </head>
 <body>
+<!-- R140 · 整站冷启动。盖住 topnav / 目录 / 正文 / 右栏，等字体、图标和首屏都铺好再交出去。
+     ?boot=0 跳过，?boot=still 定格在满格（评审/打印用）。 -->
+<div class="boot boot--site" id="boot" role="status" aria-live="polite" aria-label="Loading the design system">
+<div class="boot__mark"><div class="boot__dots" aria-hidden="true"><i></i><i></i><i></i></div></div>
+</div>
+<script>
+/* 图标只是「像在加载」；真退出由 load + 两帧 rAF 决定。
+   450ms 是下限（防闪一下就没了），1800ms 是上限（资源卡死也不把人锁在门口）。 */
+(function(){
+var el=document.getElementById('boot');if(!el)return;
+var q=new URLSearchParams(location.search);
+/* R144 T3 · 整站层临时关闭（R141 OPEN-1）：默认不进站；?boot=1 复现 R140 现状，?boot=still 定格评审。 */
+if(q.get('boot')!=='1'&&q.get('boot')!=='still'){el.remove();return}
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function still(){el.classList.add('is-still')}
+if(q.get('boot')==='still'){still();return}
+if(reduce)still();
+var loaded=false,done=false,t0=performance.now();
+function finish(){
+  if(done)return;done=true;el.setAttribute('data-done','');
+  setTimeout(function(){el.remove()},reduce?0:240);
+}
+function markLoaded(){loaded=true}
+if(document.readyState==='complete')markLoaded();
+else addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(markLoaded)})},{once:true});
+setTimeout(markLoaded,1800);   /* 兜底：任何资源卡死，1.8s 后也让路 */
+function tick(now){
+  if(done)return;
+  var t=(now-t0)/1000;
+  if((loaded&&t>=0.45)||t>1.8){finish();return}
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+})();
+</script>
+<a class="skip-link" href="#workbench-main">Skip to content</a>
 <div id="probe"></div>
 <nav class="topnav" aria-label="Sections">
   <div class="topnav__bar">
-    <a class="brand" href="#top" aria-label="Memory House — Roomful Design System"><img class="brand__mark" src="assets/logo/roomful-mark-48.png" width="32" height="32" alt=""><span class="brand__type"><span class="brand__name"><span class="brand-full">Memory House</span><span class="brand-short">MH</span></span><span class="brand__meta">design system</span></span></a>
+    <a class="brand" href="#top" aria-label="Memory House — Roomful Design System"><img class="brand__mark" src="assets/logo/roomful-mark-48.png" width="32" height="32" alt=""><span class="brand__type"><span class="brand__name"><span class="brand-full">Memory House</span><span class="brand-short">MH</span></span></span></a>
+    
     <div class="topnav__chapters" aria-label="Chapters">
-      <span class="nav-ink" aria-hidden="true"></span>
-      <button type="button" class="type-label nav-toggle" data-chapter="foundations" aria-current="page"><span class="glyph nav-icon" data-icon="box" aria-hidden="true"></span><span>Foundations</span><em>11</em></button>
+      <button type="button" class="type-label nav-toggle" data-chapter="foundations" aria-current="page"><span class="glyph nav-icon" data-icon="box" aria-hidden="true"></span><span class="nav-word"><span class="nav-full">Foundations</span><span class="nav-short">Fnd</span></span><em>11</em></button>
       <button type="button" class="type-label nav-toggle" data-chapter="components"><span class="glyph nav-icon" data-icon="grid" aria-hidden="true"></span><span class="nav-word"><span class="nav-full">Components</span><span class="nav-short">Cmp</span></span><em>18</em></button>
     </div>
     <div class="topnav__tools">
-      <span class="nav-version" title="Version 1.0 · Updated 2026-11-29" aria-label="Version 1.0, updated 2026-11-29"><span class="nav-version__no">v1.0</span><span class="nav-version__sep" aria-hidden="true">·</span><span class="nav-version__date">2026-11-29</span></span>
-      <div class="nav-prefs">
-        <div class="pillbar mode-pillbar" data-size="xs" id="mode-toggle" role="tablist" aria-label="Appearance">
-          <div class="pillbar__scroll">
-            <span class="pillbar__thumb" aria-hidden="true"></span>
-            <button class="pillbar__item" type="button" role="tab" data-mode-value="day" aria-selected="true" aria-label="Light mode" title="Light mode"><span class="glyph" data-icon="sun" aria-hidden="true"></span></button>
-            <button class="pillbar__item" type="button" role="tab" data-mode-value="night" aria-selected="false" aria-label="Dark mode" title="Dark mode"><span class="glyph" data-icon="moon" aria-hidden="true"></span></button>
-          </div>
-        </div>
-        <span class="nav-prefs__split" aria-hidden="true"></span>
-        <div class="pillbar lang-pillbar" data-size="xs" id="lang-toggle" role="tablist" aria-label="Language">
-          <div class="pillbar__scroll">
-            <span class="pillbar__thumb" aria-hidden="true"></span>
-            <button class="pillbar__item" type="button" role="tab" data-lang="en" aria-selected="true" aria-label="English"><span class="pillbar__label">EN</span></button>
-            <button class="pillbar__item" type="button" role="tab" data-lang="zh" aria-selected="false" aria-label="中文"><span class="pillbar__label">中</span></button>
-          </div>
-        </div>
-        <span class="nav-prefs__sep" aria-hidden="true"></span>
+          <div class="nav-version"><button type="button" class="nav-version__btn" id="version-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="version-menu" aria-label="Design system version 1.0, soft flat, 2026-12-21" title="Design system version"><span class="nav-version__no">v1.0</span><span class="nav-version__sep" aria-hidden="true">·</span><span class="nav-version__date">2026-12-21</span></button><div class="menu nav-version__menu" id="version-menu" role="menu" aria-labelledby="version-btn" hidden><button type="button" class="menu__item" role="menuitemradio" aria-checked="true" tabindex="-1"><span class="menu__label">v1.0 · Soft flat</span><span class="menu__hint">Now</span></button><a class="menu__item" role="menuitem" href="archive/legacy-site/storybook-ui.html" tabindex="-1"><span class="menu__label">Legacy · Pixel native</span><span class="menu__hint">2026-12-20</span></a></div></div>
+      <div class="nav-review"><button type="button" class="nav-review__btn" id="review-btn" aria-expanded="false" aria-controls="review-menu" aria-label="1 review notice: House minimal UI" title="Review notice"><span class="glyph" data-icon="info-box" aria-hidden="true"></span><span class="nav-review__dot" aria-hidden="true"></span></button><div class="menu nav-review__menu" id="review-menu" hidden><p class="meta-label">Notice · Review</p><p class="nav-review__title">House 简约 UI · 待评审</p><p class="nav-review__desc">用同一间房对照两版 UI，看看底栏是否容易辨认、文字层级是否清楚，以及面板遮挡了多少房间画面。</p><a class="btn btn--sm btn--secondary" href="tweaks.html#industrial"><span class="label">打开工作台</span></a></div></div>
+      <button type="button" class="nav-more" id="nav-more" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-menu" aria-label="Settings" title="Appearance, language and export"><span class="glyph" data-icon="monitor" aria-hidden="true"></span></button>
+      <div class="menu nav-menu" id="nav-menu" role="menu" aria-labelledby="nav-more" hidden>
+        <button type="button" class="menu__item" role="menuitem" data-appearance-toggle aria-label="Appearance"><span class="menu__label">Appearance</span><span class="menu__hint" data-appearance-hint>Day</span></button>
+        <button type="button" class="menu__item" role="menuitem" data-lang-toggle aria-label="Language"><span class="glyph" data-icon="languages" aria-hidden="true"></span><span class="menu__label">Language</span><span class="menu__hint" data-lang-hint>EN</span></button>
+        <a class="menu__item" role="menuitem" href="exports/roomful-figma-variables.zip" download="roomful-figma-variables.zip" aria-label="Export Figma variables"><span class="glyph" data-icon="download" aria-hidden="true"></span><span class="menu__label">Export variables</span><span class="menu__hint">ZIP</span></a>
+        <!-- R166d：≤760 顶栏放不下 Open room（R114-2 曾直接 display:none），改为收进本菜单，功能不丢。 -->
+        <a class="menu__item menu__item--review" role="menuitem" href="tweaks.html#industrial" aria-label="Review notice"><span class="glyph" data-icon="circle-info" aria-hidden="true"></span><span class="menu__label">Review · House UI</span><span class="menu__hint">1</span></a>
+        <a class="menu__item menu__item--openroom" role="menuitem" href="tweaks.html" data-open-app aria-label="Open room"><span class="glyph" data-icon="home" aria-hidden="true"></span><span class="menu__label">Open room</span><span class="menu__hint">Workbench</span></a>
+        <!-- R166：版本切换器只在 ≥1280 露出；更窄时由此项兜住旧版入口，避免功能整体消失。 -->
+        <a class="menu__item menu__item--legacy" role="menuitem" href="archive/legacy-site/storybook-ui.html" aria-label="Open legacy site"><span class="glyph" data-icon="archive" aria-hidden="true"></span><span class="menu__label">Legacy site</span><span class="menu__hint">2026-12-20</span></a>
       </div>
-      <div class="nav-export-wrap">
-        <a class="btn btn--sm btn--secondary nav-export" href="exports/roomful-figma-variables.zip" download="roomful-figma-variables.zip" aria-label="Export Figma variables" aria-describedby="nav-export-help"><span class="glyph" data-icon="arrow-down" aria-hidden="true"></span><span class="label">Export</span></a>
-        <div class="nav-help" id="nav-export-help" role="tooltip"><b>Figma variables</b><p>ZIP → Figma Variables. Import Night and Day as two modes.</p></div>
-      </div>
-      <button type="button" class="btn btn--sm btn--secondary btn--icon nav-notifications" popovertarget="review-notifications" aria-label="通知" title="通知"><span class="glyph" data-icon="flag" aria-hidden="true"></span><span class="nav-dot" aria-hidden="true"></span></button>
-      <section id="review-notifications" popover aria-labelledby="review-notifications-title">
-        <h2 id="review-notifications-title">通知</h2>
-        <article>
-          <h3>House 简约 UI · 待评审</h3>
-          <p>用同一间房对照两版 UI，看看底栏是否容易辨认、文字层级是否清楚，以及面板遮挡了多少房间画面。</p>
-          <a class="btn btn--sm btn--secondary" href="tweaks.html#industrial"><span class="label">打开工作台 →</span></a>
-        </article>
-      </section>
       <a class="btn btn--sm btn--primary nav-open" href="tweaks.html" data-open-app aria-label="Open room" title="Open room"><span class="glyph" data-icon="home" aria-hidden="true"></span><span class="label">Open room</span></a>
     </div>
   </div>
@@ -1464,8 +1718,8 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
   <div class="app-drawer__scrim" data-tweaks-close></div>
   <aside class="app-drawer__panel color-tweaks__panel" role="dialog" aria-modal="true" aria-labelledby="color-tweaks-title" tabindex="-1">
     <div class="app-drawer__bar">
-      <span class="app-drawer__title" id="color-tweaks-title">Theme preview</span>
-      <button type="button" class="app-drawer__close" data-tweaks-close aria-label="Close theme preview"><span class="glyph" data-icon="close" aria-hidden="true"></span></button>
+      <span class="app-drawer__title" id="color-tweaks-title">Theme tokens</span>
+      <button type="button" class="app-drawer__close" data-tweaks-close aria-label="Close theme tokens"><span class="glyph" data-icon="close" aria-hidden="true"></span></button>
     </div>
     <div class="app-drawer__body color-tweaks__body">
       <p class="color-tweaks__lead">Page-level theme preview. <code>tokens.css</code> stays the source of truth.</p>
@@ -1502,8 +1756,8 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
   <div class="app-drawer__scrim" data-board-close></div>
   <aside class="app-drawer__panel board-tweaks__panel" role="dialog" aria-modal="true" aria-labelledby="board-tweaks-title" tabindex="-1">
     <div class="app-drawer__bar">
-      <span class="app-drawer__title" id="board-tweaks-title">Board preview</span>
-      <button type="button" class="app-drawer__close" data-board-close aria-label="Close board preview"><span class="glyph" data-icon="close" aria-hidden="true"></span></button>
+      <span class="app-drawer__title" id="board-tweaks-title">Board tokens</span>
+      <button type="button" class="app-drawer__close" data-board-close aria-label="Close board tokens"><span class="glyph" data-icon="close" aria-hidden="true"></span></button>
     </div>
     <div class="app-drawer__body board-tweaks__body">
       <iframe src="house-app.html" title="Memory House board with its right-side tweaks" loading="lazy"></iframe>
@@ -1533,8 +1787,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
     <div class="hero-copy">
       <p class="eyebrow type-label">Memory House / Build manual</p>
       <h1 class="type-display hero-title">One room,<br>built from<br>parts.</h1>
-      <p class="deck">The chrome, not the canvas.<br>Read Foundations, Components in that order.</p>
-      <p class="deck deck--zh">外壳，不是画布。<br>按 Foundations、Components 的顺序读。</p>
+      <p class="deck">The chrome, not the canvas.</p>
       <div class="hero-actions">
         <a class="btn btn--primary" href="tweaks.html" data-open-app><span class="label mono-heading">Open room</span></a>
         <a class="btn btn--secondary" href="#foundations"><span class="label mono-heading">Start at Foundations</span></a>
@@ -1560,17 +1813,16 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 
 <div class="shell workbench">
 
-  <aside class="workrail worktoc" id="worktoc" aria-label="Contents"></aside>
+  <aside class="workrail panel panel--lead" id="worktoc" aria-label="Contents"></aside>
 
-  <main>
+  <main id="workbench-main" tabindex="-1">
     <section id="foundations" class="chapter">
       <div class="chapter-head">
         <div class="chapter-title-row"><span class="chapter-icon" data-icon="box" aria-hidden="true"></span><h2 class="type-display">Foundations</h2><span class="count">11 entries</span></div>
       </div>
       <p class="lead">Color, typography and the scales every component reads.</p>
-      <p class="lead lead--zh">颜色、字，以及每个组件都要读的刻度。</p>
       <p class="chapter-rule"><span class="rule-label">Rule</span><span>Tokens only. No value outside tokens.css; no second grid; no second palette.</span></p>
-      <div class="chapter-subhead"><h3>Colors</h3><span class="count">2 entries</span><div class="tweaks-actions"><button type="button" class="btn btn--sm btn--secondary tweaks-entry" data-open-tweaks aria-haspopup="dialog" aria-controls="color-tweaks-drawer" aria-label="Open theme preview"><span class="label">Theme preview</span></button><button type="button" class="btn btn--sm btn--secondary tweaks-entry" data-open-board-tweaks aria-haspopup="dialog" aria-controls="board-tweaks-drawer" aria-label="Open board preview"><span class="label">Board preview</span></button></div></div>
+      <div class="chapter-subhead"><h3>Colors</h3><span class="count">2 entries</span><div class="tweaks-actions"><button type="button" class="btn btn--sm btn--secondary tweaks-entry" data-open-tweaks aria-haspopup="dialog" aria-controls="color-tweaks-drawer" aria-label="Open theme tokens"><span class="label">Theme tokens</span></button><button type="button" class="btn btn--sm btn--secondary tweaks-entry" data-open-board-tweaks aria-haspopup="dialog" aria-controls="board-tweaks-drawer" aria-label="Open board tokens"><span class="label">Board tokens</span></button></div></div>
       <div class="bento" data-toc-group="Colors">
         <article class="card span-12" data-layer="50 steps" id="palette">
 <div class="card-eyebrow"><p class="meta-label">L1 · Color</p><span class="card-layer">50 steps</span></div>
@@ -1588,13 +1840,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 </aside>
 </div>
 <div class="palette-notes">
-<p class="say"><b>Use</b><span class="say-text">Every surface: floor, wall, furniture, avatar.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">房间里的每一种面：地面、墙、家具、角色。</span></p>
-<p class="say"><b>Spec</b><span class="say-text">8 families / 50 steps / 21 roles.</span></p>
-<p class="say say--zh"><b>规格</b><span class="say-text">8 族 / 49 阶 / 21 个角色。</span></p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A hand-picked hex before an L2 role.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">未经 L2 角色，直接取十六进制。</span></p>
-</div>
+<p class="say say--single"><span class="say-text">8 families / 50 steps / 21 roles. Do not: A hand-picked hex before an L2 role.</span></p></div>
 <details class="fold" id="room-art">
 <summary><span aria-hidden="true" class="fold-mark" data-fold-mark=""></span><span>Room art · 20 frozen colors</span><em>asset, not token</em></summary>
 <div class="fold-body">
@@ -1614,11 +1860,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 <p class="palette-use" id="role-use">The room behind the chrome</p>
 </aside>
 <div class="palette-notes">
-<p class="say"><b>Use</b><span class="say-text">Cards, keys, tabs, text.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">卡片、按键、标签、文字。</span></p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A raw ramp index in a component.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">组件直接取原始色阶序号。</span></p>
-</div>
+<p class="say say--single"><span class="say-text">Cards, keys, tabs, text. Do not: A raw ramp index in a component.</span></p></div>
 </article>
       </div>
 
@@ -1627,11 +1869,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-12" data-layer="8 roles" id="type">
 <div class="card-eyebrow"><p class="meta-label">L1 · Typeface / Scale</p><span class="card-layer">8 roles</span></div>
 <h3 class="type-title">Type scale</h3>
-<p class="say"><b>Use</b><span class="say-text">Titles, controls, meta, body.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">标题、控件、提示、正文。</span></p>
-<p class="lead">Doto 20+ / DM Mono 14 / sheet rows 14 / system CJK.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Mono above 14.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">Mono 超过 14。</span></p>
+          <p class="say say--single"><span class="say-text">Titles, controls, meta, body. Do not: Mono above 14.</span></p>
 <div class="type-primitives">
 <span><b>Display</b>Doto · 100–900</span>
 <span><b>Text</b>DM Mono · 400</span>
@@ -1662,11 +1900,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-6" id="case">
 <p class="meta-label">L1 · Case</p>
 <h3 class="type-title">Letter case</h3>
-<p class="say"><b>Use</b><span class="say-text">Page title upper, every title under it lower.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">页面标题全大写，其下所有标题全小写。</span></p>
-<p class="lead">Case lives in the display layer only. Body stays sentence case; mono, hex and brand stay as typed. Sizes scaled to fit.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Typing a title in caps by hand.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">手打大写标题——交给 text-transform。</span></p>
+          <p class="say say--single"><span class="say-text">Page title upper, every title under it lower. Do not: Typing a title in caps by hand.</span></p>
 <div class="case-demo">
 <p class="case-row"><span class="case-tag">h1</span><span class="case-h1">Memory House</span><span class="case-note">uppercase</span></p>
 <p class="case-row"><span class="case-tag">h2</span><span class="case-h2">Components</span><span class="case-note">lowercase</span></p>
@@ -1680,21 +1914,13 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-6" data-layer="22 rows" id="space">
 <div class="card-eyebrow"><p class="meta-label">L1 · Space</p><span class="card-layer">22 rows</span></div>
 <h3 class="type-title">Space scale</h3>
-<p class="say"><b>Use</b><span class="say-text">Padding, gap, row height.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">内外边距、间距、行高。</span></p>
-<p class="lead">22 steps / base 8 / 1 logical px = 2 screen px.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A second scale, or 44.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">第二套尺度，或 44。</span></p>
+          <p class="say say--single"><span class="say-text">Padding, gap, row height. Do not: A second scale, or 44.</span></p>
 <div class="rows" id="space-rows"></div>
 </article>
         <article class="card span-6" id="corner">
 <p class="meta-label">L1 · Corner</p>
 <h3 class="type-title">Corner radius</h3>
-<p class="say"><b>Use</b><span class="say-text">One radius source, taken from the height: 6 tag, 8 badge, 10 button sm, 12 button md, 14 button lg, 16 card, 20 sheet and dialog.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">圆角只有一个来源，按高度取档：6 标签、8 徽标、10 小按钮、12 中按钮、14 大按钮、16 卡片、20 面板与弹窗。</span></p>
-<p class="lead">r ≤ h / 3. Nested corners are concentric: inner = outer − inset. A row inside a container takes no radius of its own; the container clips it.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A radius over a third of the height (it reads as a capsule), an inner corner that repeats the outer value, or a stepped clip-path corner.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">圆角超过高度的三分之一（会被读成胶囊）、内层重复外层的圆角值、用切角台阶冒充圆角。</span></p>
+          <p class="say say--single"><span class="say-text">One radius source, set by height: 6 tag → 20 sheet and dialog.</span></p>
 <div class="corner-row">
 <div class="radius-box radius-box--tag" style="width:48px;height:20px"></div>
 <div class="radius-box radius-box--badge" style="width:48px;height:24px"></div>
@@ -1719,11 +1945,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-12" id="line">
 <p class="meta-label">L1 · Line</p>
 <h3 class="type-title">Line weights</h3>
-<p class="say"><b>Use</b><span class="say-text">Dividers inside a plate, and every contour you draw: one ladder — five colour steps × three widths.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">板内分隔，以及所有要画的轮廓：只有一套梯度——五个颜色档 × 三档粗细。</span></p>
-<p class="lead">Edge 1px closes / rule 1px does not / sep line-2 / rule line-3 / 8 above and below. Ladder: 28% · 62% · 3.59:1 · emphasis · seat; widths 1 / 2 / 4px.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A divider where spacing already separates; a grey ring on a filled violet face.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">间距已分得开的地方再画线；灰线压紫面。</span></p>
+          <p class="say say--single"><span class="say-text">One ladder for dividers and contours: five colour steps × three widths.</span></p>
 <div class="line-demo" id="line-states">
 <div class="line-cell">
 <div class="plate">
@@ -1762,11 +1984,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-12" data-layer="3 roles" id="light">
 <div class="card-eyebrow"><p class="meta-label">L1 · Light</p><span class="card-layer">3 roles</span></div>
 <h3 class="type-title">Light roles</h3>
-<p class="say"><b>Use</b><span class="say-text">Light the face, not the boundary: one top sheen, one 1px inner light. A well is an inset line, never a second shadow.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">照面，不画边：一条顶光 + 一条 1px 内光；凹槽用内嵌线，不再叠第二层影。</span></p>
-<p class="lead">Two light roles (sheen, edge-inner) plus one well line; white only. Night and Day swap values in tokens; a component never picks its own white.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Use light as a border, or add a drop shadow to a flat plate.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">把受光当边框，或给平面加投影。</span></p>
+          <p class="say say--single"><span class="say-text">Light the face, not the boundary: one top sheen, one 1px inner light.</span></p>
 <div class="light-demo" id="light-states">
 <div class="light-cell">
 <div class="light-face light-face--well"><span>Well</span></div>
@@ -1790,35 +2008,31 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-12" data-layer="4 tiers" id="motion">
 <div class="card-eyebrow"><p class="meta-label">L1 · Motion</p><span class="card-layer">4 tiers</span></div>
 <h3 class="type-title">Motion tokens</h3>
-<p class="say"><b>Use</b><span class="say-text">Press, selection, entrance.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">按压、选中、入场。</span></p>
-<p class="lead">120 / 200 / 320 / 420ms; linear. Depth is not motion — elevation lives in material-spec §2 (E0–E4).</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Invented easing or bounce.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">自造缓动或弹跳。</span></p>
+          <p class="say say--single"><span class="say-text">Press, selection, entrance. Do not: Invented easing or bounce.</span></p>
 <div class="motion-tiers">
 <div class="motion-tier">
-<span class="tier-pill">01</span>
+<span class="badge badge--solid">01</span>
 <b>Feedback</b>
 <code>--motion-feedback · 120ms</code>
 <span class="motion-meter"><i style="width:29%"></i></span>
 <em>hover · label</em>
 </div>
 <div class="motion-tier">
-<span class="tier-pill">02</span>
+<span class="badge badge--solid">02</span>
 <b>State</b>
 <code>--motion-state · 200ms</code>
 <span class="motion-meter"><i style="width:48%"></i></span>
 <em>selection · swap</em>
 </div>
 <div class="motion-tier">
-<span class="tier-pill">03</span>
+<span class="badge badge--solid">03</span>
 <b>Enter</b>
 <code>--motion-enter · 320ms</code>
 <span class="motion-meter"><i style="width:76%"></i></span>
 <em>reveal · sample</em>
 </div>
 <div class="motion-tier">
-<span class="tier-pill">04</span>
+<span class="badge badge--solid">04</span>
 <b>Page</b>
 <code>--motion-page · 420ms</code>
 <span class="motion-meter"><i style="width:100%"></i></span>
@@ -1837,21 +2051,13 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-12" data-layer="5 layers" id="alpha">
 <div class="card-eyebrow"><p class="meta-label">L2 · Opacity</p><span class="card-layer">5 layers</span></div>
 <h3 class="type-title">Opacity levels</h3>
-<p class="say"><b>Use</b><span class="say-text">Scrim, glass, panel.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">遮罩、玻璃、面板。</span></p>
-<p class="lead">5 layers / wall only.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Inline alpha in a component.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">组件内联写透明度。</span></p>
+          <p class="say say--single"><span class="say-text">Scrim, glass, panel. Do not: Inline alpha in a component.</span></p>
 <div class="states" id="alpha-row"></div>
 </article>
         <article class="card span-12" data-layer="4 surfaces" id="material">
 <div class="card-eyebrow"><p class="meta-label">L1 · Material</p><span class="card-layer">4 surfaces · 1 glass</span></div>
 <h3 class="type-title">Material surfaces</h3>
-<p class="say"><b>Use</b><span class="say-text">Four surfaces for plates; glass only for chrome that floats over the room.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">板件只用四档 surface；玻璃只给浮在房间上的 chrome。</span></p>
-<p class="lead">surround / default / overlay / sunken; glass = alpha + blur + saturation, closed by a 1px chrome-line. When blur is unsupported, fall back to an opaque overlay with a 1px line-2 edge. Never a pixel grid on top of the blur.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">An opaque fill plus a blur that does nothing, or a glass card at rest.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">不透明底加一个没作用的模糊；静置的卡片不做玻璃。</span></p>
+          <p class="say say--single"><span class="say-text">Four surfaces for plates; glass only for chrome that floats over the room.</span></p>
 <div class="material-demo" id="material-states">
 <div class="material-surfaces">
 <div class="material-surface"><div class="material-chip" data-surface="surround"></div><p class="spec-caption">chrome surround</p></div>
@@ -1875,29 +2081,22 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
     </section>
     <section id="components" class="chapter">
       <div class="chapter-head">
-        <div class="chapter-title-row"><span class="chapter-icon" data-icon="grid" aria-hidden="true"></span><h2 class="type-display">Components</h2><span class="count">18 entries</span></div>
+        <div class="chapter-title-row"><span class="chapter-icon" data-icon="grid" aria-hidden="true"></span><h2 class="type-display">Components</h2><span class="count">21 entries</span></div>
       </div>
       <p class="lead">Every component is one entry. Variants live as stories inside it, not as separate cards.</p>
-      <p class="lead lead--zh">一个组件一个条目；变体是卡片里的 story，不再拆成多张卡。</p>
       <p class="chapter-rule"><span class="rule-label">Rule</span><span>A component is assembled from foundations, never redrawn.</span></p>
-      <div class="chapter-subhead"><h3>Controls</h3><span class="count">6 entries</span></div>
-      <div class="bento" data-toc-group="Controls">
+      <div class="chapter-subhead"><h3>Input</h3><span class="count">6 entries</span></div>
+      <div class="bento" data-toc-group="Controls" data-toc-label="Input">
         <article class="card span-4" id="button">
 <p class="meta-label">Atom · Button</p>
 <h3 class="type-title">Button</h3>
 <div aria-hidden="true" class="atom-visual" data-atom="button"></div>
-<p class="say"><b>Use</b><span class="say-text">Every commit in the room: the add key, sheet rows, dialog keys.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">房间里每一次提交：加号、sheet 行、弹窗键。</span></p>
-<p class="lead">Four levels, one material: face + sheen / 1px edge-inner / frame + soft shadow. Sizes 32 / 48 / 56, radius 10 / 12 / 14. Primary commits, secondary is the neutral key, tertiary is the quiet key, danger only destroys.</p>
-<p class="lead lead--zh">四级一套材质：面 + 顶光 / 1px 内光 / 外框 + 柔影。尺寸 32·48·56，圆角 10·12·14。一级提交、二级中性、三级安静、危险只用于破坏。</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Hit area grows by ::after, never by height. 44 is not a size.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">可点范围靠 ::after 长，不靠高度撑。44 不是尺寸。</span></p>
-<div id="button-states"></div>
+<p class="say say--single"><span class="say-text">Every commit in the room: the add key, sheet rows, dialog keys.</span></p><div class="pv pv--single" data-pv><div id="button-states"></div></div>
 <p class="kicker">Layouts · sm 32</p>
 <div class="btn-layouts">
 <figure><button class="btn btn--sm btn--primary" type="button"><span class="label">Dream</span></button><p class="spec-caption">text only</p></figure>
-<figure><button class="btn btn--sm btn--secondary" type="button"><span class="glyph" data-icon="smile-sharp"></span><span class="label">Invite</span></button><p class="spec-caption">leading icon 16 · gap 4</p></figure>
-<figure><button class="btn btn--sm btn--secondary" type="button"><span class="glyph" data-icon="arrow-down"></span><span class="label">Export</span><span class="btn__hint" data-icon="info-box-sharp" aria-hidden="true"></span></button><p class="spec-caption">leading icon + hint · the nav Export key</p></figure>
+<figure><button class="btn btn--sm btn--secondary" type="button"><span class="glyph" data-icon="smile"></span><span class="label">Invite</span></button><p class="spec-caption">leading icon 16 · gap 4</p></figure>
+<figure><button class="btn btn--sm btn--secondary" type="button"><span class="glyph" data-icon="arrow-down"></span><span class="label">Export</span><span class="btn__hint" data-icon="info-box" aria-hidden="true"></span></button><p class="spec-caption">leading icon + hint · the nav Export key</p></figure>
 <figure><button class="btn btn--sm btn--secondary btn--icon" type="button" aria-label="More"><span class="glyph" data-icon="plus"></span></button><p class="spec-caption">icon only · 32 square</p></figure>
 </div>
 </article>
@@ -1905,99 +2104,54 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 <p class="meta-label">Atom · Input</p>
 <h3 class="type-title">Input</h3>
 <div aria-hidden="true" class="atom-visual" data-atom="input"></div>
-<p class="say"><b>Use</b><span class="say-text">Naming a room, entering an invite code.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">给房间起名、输入邀请码。</span></p>
-<p class="lead">48 × 280. Ink plate, 2px Edge.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A second height, or 16 mono.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">第二个高度，或 16 mono。</span></p>
-<div id="input-states"></div>
+<p class="say say--single"><span class="say-text">Naming a room, entering an invite code. Do not: A second height, or 16 mono.</span></p><div class="pv pv--single" data-pv><div id="input-states"></div></div>
 </article>
         <article class="card span-6" id="selection">
 <p class="meta-label">Atom · Selection</p>
 <h3 class="type-title">Selection</h3>
 <div aria-hidden="true" class="atom-visual" data-atom="selection"></div>
-<p class="say"><b>Use</b><span class="say-text">Picking several photos before a crop.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">裁图之前挑多张照片。</span></p>
-<p class="lead">24px box. 48px row. Check or dot.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A 48px box, or a checkbox that fills the row.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">48 的框，或撑满行的勾选框。</span></p>
-<p class="kicker">Check</p>
+<p class="say say--single"><span class="say-text">Picking several photos before a crop.</span></p><div class="pv pv--stack" data-pv><p class="kicker">Check</p>
 <div id="select-check"></div>
 <p class="kicker">Radio</p>
-<div id="select-radio"></div>
+<div id="select-radio"></div></div>
 </article>
         <article class="card span-6" id="toggle">
 <p class="meta-label">Atom · Toggle</p>
 <h3 class="type-title">Toggle</h3>
 <div aria-hidden="true" class="atom-visual" data-atom="toggle"></div>
-<p class="say"><b>Use</b><span class="say-text">A setting that stays on: docked tools, night mode.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">会一直保持的设置：钉住工具条、夜间模式。</span></p>
-<p class="lead">Pill track 48×24 (2×24), thumb 16 sitting 4 from every edge. The outline is an inset layer 1px inside the pill (--cut-inset), so it follows the same radius; no stepped notch. It slides 24px in 200ms — transform only, no reflow.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A square track or a stepped notch; radii come from the radius ladder, never from clip-path.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">胶囊或圆角轨道；全系统只有标签 pill 是圆角。</span></p>
-<div class="toggle-demo">
+<p class="say say--single"><span class="say-text">A setting that stays on: docked tools, night mode.</span></p><div class="pv pv--single" data-pv><div class="toggle-demo">
 <div class="toggle-row"><label class="toggle"><input aria-label="Keep tools on screen" role="switch" type="checkbox"/><span class="toggle__track"><span class="toggle__thumb"></span></span><span class="toggle__text">Keep tools on screen</span></label><p class="spec-caption">off · 48×24</p></div>
 <div class="toggle-row"><label class="toggle"><input aria-label="Night mode" checked="" role="switch" type="checkbox"/><span class="toggle__track"><span class="toggle__thumb"></span></span><span class="toggle__text">Night mode</span></label><p class="spec-caption">on · slid 24px</p></div>
 <div class="toggle-row"><label class="toggle is-focus"><input aria-label="Docked rail" role="switch" type="checkbox"/><span class="toggle__track"><span class="toggle__thumb"></span></span><span class="toggle__text">Docked rail</span></label><p class="spec-caption">focus · 3px ring</p></div>
 <div class="toggle-row"><label class="toggle"><input aria-label="Sync rooms" disabled="" role="switch" type="checkbox"/><span class="toggle__track"><span class="toggle__thumb"></span></span><span class="toggle__text">Sync rooms</span></label><p class="spec-caption">disabled · stays put</p></div>
-</div>
+</div></div>
 </article>
         <article class="card span-6" id="slider">
 <p class="meta-label">Atom · Slider</p>
 <h3 class="type-title">Slider</h3>
 <div aria-hidden="true" class="atom-visual" data-atom="slider"></div>
-<p class="say"><b>Use</b><span class="say-text">Volume and lamp brightness.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">音量与台灯亮度。</span></p>
-<p class="lead">4px track. 16px thumb. 48px target.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A shadow under the thumb, or a 24px thumb.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">拇指下投影，或 24px 拇指。</span></p>
-<div id="slider-states"></div>
+<p class="say say--single"><span class="say-text">Volume and lamp brightness. Do not: A shadow under the thumb, or a 24px thumb.</span></p><div class="pv pv--single" data-pv><div id="slider-states"></div></div>
 </article>
         <article class="card span-6" id="tools">
 <p class="meta-label">Component · Tools</p>
 <h3 class="type-title">Tools</h3>
-<p class="say"><b>Use</b><span class="say-text">Floating over the room, right edge: Place and Mode.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">浮在房间右侧：Place 与 Mode 工具键。</span></p>
-<p class="lead">48 hit · 4px cut · pressed sinks 2px · selected is a 2px violet stroke.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">The plate clips; the hit stays 48.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">底板裁切；命中区仍是 48。</span></p>
-<div class="states" id="tools-states"></div>
+          <p class="say say--single"><span class="say-text">Floating over the room, right edge: Place and Mode.</span></p>
+<div class="pv pv--single" data-pv><div class="states" id="tools-states"></div></div>
 </article>
       </div>
 
-      <div class="chapter-subhead"><h3>Display</h3><span class="count">7 entries</span></div>
-      <div class="bento" data-toc-group="Display">
-        <article class="card span-4" id="icons">
-<p class="meta-label">Atom · Icon</p>
-<h3 class="type-title">Icon set</h3>
-<div aria-hidden="true" class="atom-visual" data-atom="icons"></div>
-<p class="say"><b>Use</b><span class="say-text">Tab bar, tool rows and inline labels — one set, 24 or 16.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">底栏、工具行、行内标签——一套图标，只有 24 和 16。</span></p>
-<p class="lead">16px in bars / 24px alone.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A second icon set, or a mixed sprite.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">第二套图标，或混用 sprite。</span></p>
-<div class="states" id="icon-row"></div>
-<div class="states" id="icon-states"></div>
-</article>
+      <div class="chapter-subhead"><h3>Container</h3><span class="count">6 entries</span></div>
+      <div class="bento" data-toc-group="Display" data-toc-label="Container">
         <article class="card span-4" id="label">
 <p class="meta-label">Atom · Label</p>
 <h3 class="type-title">Label</h3>
 <div aria-hidden="true" class="atom-visual" data-atom="label"></div>
-<p class="say"><b>Use</b><span class="say-text">Card titles, row labels, key labels — the text half of every part.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">卡标题、行标签、按键字——每个零件的文字那半边。</span></p>
-<p class="lead">Doto 60 / 40 / 30 for titles. DM Mono 14 for controls. Scale carries rank.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Rank comes from size, not weight. Do not bold a label to make it louder.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">层级靠字号，不靠加粗。想让标签更响，不许上 bold。</span></p>
-<div class="rows label-rows" id="label-rows"></div>
+<p class="say say--single"><span class="say-text">Card titles, row labels, key labels — the text half of every part.</span></p><div class="rows label-rows" id="label-rows"></div>
 </article>
         <article class="card span-6" id="badge">
 <p class="meta-label">Component · Badge</p>
 <h3 class="type-title">Badge</h3>
-<p class="say"><b>Use</b><span class="say-text">A short flag: one status, or how many. Never a sentence.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">短标记：一个状态，或一个数字。不写句子。</span></p>
-<p class="lead">24 high, one size, 1px contour that runs through the 2-step notch, text 12. Four statuses ride feedback-*; solid is for counts and "new".</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A capsule, a radius, or more than three words. In a tab, counts stay as .pillbar__count text.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">胶囊、圆角，或超过三个词。tab 上的计数仍用 .pillbar__count 文字，不塞角标。</span></p>
+          <p class="say say--single"><span class="say-text">A short flag: one status, or how many. Never a sentence.</span></p>
 <div class="badge-row badge-row--tones">
 <span class="badge">beta</span>
 <span class="badge badge--solid">new</span>
@@ -2016,32 +2170,19 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 <p class="meta-label">Atom · Container</p>
 <h3 class="type-title">Container</h3>
 <div aria-hidden="true" class="atom-visual" data-atom="container"></div>
-<p class="say"><b>Use</b><span class="say-text">The plate every card sits on.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">每张卡底下那块板。</span></p>
-<p class="lead">Ink plate. 1px edge. 4px cut. 1px rule.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">One edge, cut 4, one inner rule. No square, no rounded.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">1px 外沿、四角切 4、一条内线。不直角，不圆角。</span></p>
-<div class="states start" id="container-states"></div>
+<p class="say say--single"><span class="say-text">The plate every card sits on.</span></p><div class="states start" id="container-states"></div>
 </article>
         <article class="card span-6" id="list">
 <p class="meta-label">Component · List</p>
 <h3 class="type-title">List</h3>
-<p class="say"><b>Use</b><span class="say-text">Room detail and settings.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">房间详情与设置：长在页面上的行。</span></p>
-<p class="lead">Row 48 · glyph 24 · chevron 16 · value 12 · group 32 · group line = rule</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A pressable row without a 16px chevron, or a boxed row outside a plate.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">可点的行没有 16px 箭头，或裸行套盒。</span></p>
+          <p class="say say--single"><span class="say-text">Room detail and settings.</span></p>
 <div class="list-demo" id="list-states"></div>
 </article>
 
         <article class="card span-6" id="item-card">
 <p class="meta-label">Component · Item card · row variant</p>
 <h3 class="type-title">Item card</h3>
-<p class="say"><b>Use</b><span class="say-text">One collected object in Memory: art left, name, tags and number right.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">Memory 里的一个收藏物件：图在左，名称、标签、编号在右。</span></p>
-<p class="lead">Row variant: art 136 · gap 16 · padding 24 · badge 24 at 8/8 · tag 20 · foot split</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Rewrite art / body / tags / badge / foot from the page. Select the variant instead.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">页面反向重写 art / body / tags / badge / foot；只选 data-layout="row"。</span></p>
+          <p class="say say--single"><span class="say-text">One collected object in Memory: art left, name, tags and number right.</span></p>
 <div class="item-card-demo">
 <article class="item-card" data-layout="row">
 <canvas class="card-art" width="136" height="136" aria-hidden="true"></canvas>
@@ -2056,11 +2197,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-6" id="stat">
 <p class="meta-label">Component · Stat row</p>
 <h3 class="type-title">Stat row</h3>
-<p class="say"><b>Use</b><span class="say-text">Trial days and AI credits in Me: one reading, one pixel meter.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">Me 页的试用天数与 AI 额度：一行读数，一条像素 meter。</span></p>
-<p class="lead">Head 14 · meter bar 8 / matrix 3×20 · dot 8 · cell gap 2 · low recolors lit cells only</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">A second meter, a bar with rounded ends, or a page-level copy of the head.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">第二套 meter、圆头条，或页面自攒一份 head。</span></p>
+          <p class="say say--single"><span class="say-text">Trial days and AI credits in Me: one reading, one pixel meter.</span></p>
 <div class="stat-demo">
 <div class="stat" data-days="6">
 <div class="stat__head"><span>trial</span><span>6 days left</span></div>
@@ -2090,17 +2227,19 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 </article>
       </div>
 
-      <div class="chapter-subhead"><h3>Navigation</h3><span class="count">2 entries</span></div>
+      <div class="chapter-subhead"><h3>Navigation</h3><span class="count">3 entries</span></div>
       <div class="bento" data-toc-group="Navigation">
+        <article class="card span-4" id="icons">
+<p class="meta-label">Atom · Icon</p>
+<h3 class="type-title">Icon set</h3>
+<div aria-hidden="true" class="atom-visual" data-atom="icons"></div>
+<p class="say say--single"><span class="say-text">Tab bar, tool rows and inline labels — one set, 24 or 16.</span></p><div class="states" id="icon-row"></div>
+<div class="states" id="icon-states"></div>
+</article>
         <article class="card span-12" id="tabs">
           <div class="card-eyebrow"><p class="meta-label">Component · Tabs</p><span class="card-layer">3 variants</span></div>
           <h3 class="type-title">Tabs</h3>
-          <p class="say"><b>Use</b><span class="say-text">One tab system with three shapes: pill for app chrome, line for in-card switches, bar for the bottom dock.</span></p>
-          <p class="say say--zh"><b>用于</b><span class="say-text">一套 tab，三种形态：pill 用于系统外壳，line 用于卡内切换，bar 用于底栏。</span></p>
-          <p class="lead">Same roles and keyboard model. Variant is a story, not a second component.</p>
-          <p class="lead lead--zh">角色与键盘模型一致；变体是 story，不是第二个组件。</p>
-          <p class="say say--hard"><b>Never</b><span class="say-text">A separate component for each tier, a track, or a fourth bar tab.</span></p>
-          <p class="say say--hard say--zh"><b>禁止</b><span class="say-text">按层级拆成多个组件、加轨道，或底栏第四个 tab。</span></p>
+          <p class="say say--single"><span class="say-text">One tab system in three shapes: pill, line, bar — same roles, same keys.</span></p>
           <div class="tabs-variants">
             <div class="tabs-variant"><h4 class="tabs-variant__title">Pill</h4><div class="pill-row">
 <div aria-label="Compact text tabs" class="pillbar" role="tablist">
@@ -2117,9 +2256,9 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 <div aria-label="Md tabs with icon" class="pillbar pillbar--icons" data-size="md" role="tablist">
 <div class="pillbar__scroll">
 <span aria-hidden="true" class="pillbar__thumb"></span>
-<button aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="sofa-sharp"></span><span class="pillbar__label">home</span></button>
-<button aria-selected="true" class="pillbar__item" role="tab" tabindex="0" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="images-sharp"></span><span class="pillbar__label">memory</span></button>
-<button aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="smile-sharp"></span><span class="pillbar__label">me</span></button>
+<button aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="sofa"></span><span class="pillbar__label">home</span></button>
+<button aria-selected="true" class="pillbar__item" role="tab" tabindex="0" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="images"></span><span class="pillbar__label">memory</span></button>
+<button aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="smile"></span><span class="pillbar__label">me</span></button>
 </div>
 </div>
 <p class="spec-caption">md + icon 16 · selected memory</p>
@@ -2174,9 +2313,9 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 <div aria-label="Icon-only compact tabs" class="pillbar pillbar--icon-only" role="tablist">
 <div class="pillbar__scroll">
 <span aria-hidden="true" class="pillbar__thumb"></span>
-<button aria-label="home" aria-selected="true" class="pillbar__item" role="tab" tabindex="0" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="sofa-sharp"></span></button>
-<button aria-label="memory" aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="images-sharp"></span></button>
-<button aria-label="me" aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="smile-sharp"></span></button>
+<button aria-label="home" aria-selected="true" class="pillbar__item" role="tab" tabindex="0" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="sofa"></span></button>
+<button aria-label="memory" aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="images"></span></button>
+<button aria-label="me" aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="smile"></span></button>
 </div>
 </div>
 <p class="spec-caption">icon-only compact 32 · selected home</p>
@@ -2185,9 +2324,9 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 <div aria-label="Icon-only md tabs" class="pillbar pillbar--icon-only" data-size="md" role="tablist">
 <div class="pillbar__scroll">
 <span aria-hidden="true" class="pillbar__thumb"></span>
-<button aria-label="home" aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="sofa-sharp"></span></button>
-<button aria-label="memory" aria-selected="true" class="pillbar__item" role="tab" tabindex="0" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="images-sharp"></span></button>
-<button aria-label="me" aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="smile-sharp"></span></button>
+<button aria-label="home" aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="sofa"></span></button>
+<button aria-label="memory" aria-selected="true" class="pillbar__item" role="tab" tabindex="0" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="images"></span></button>
+<button aria-label="me" aria-selected="false" class="pillbar__item" role="tab" tabindex="-1" type="button"><span aria-hidden="true" class="pillbar__icon" data-icon="smile"></span></button>
 </div>
 </div>
 <p class="spec-caption">icon-only md 40 · selected memory</p>
@@ -2198,12 +2337,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-12" id="menu">
           <div class="card-eyebrow"><p class="meta-label">Component · Menu</p><span class="card-layer">2 variants</span></div>
           <h3 class="type-title">Menu</h3>
-          <p class="say"><b>Use</b><span class="say-text">One menu component: a dropdown trigger, or a pointer hold on the same anchor.</span></p>
-          <p class="say say--zh"><b>用于</b><span class="say-text">同一个菜单组件：下拉触发，或在同一锚点上长按触发。</span></p>
-          <p class="lead">Rows are menuitems. Open differs; selection, Escape and focus return do not.</p>
-          <p class="lead lead--zh">行都是 menuitem；打开的触发不同，选中、Escape 与焦点返回一致。</p>
-          <p class="say say--hard"><b>Never</b><span class="say-text">Two menu systems, a hover-only panel, or a checked row without aria-checked.</span></p>
-          <p class="say say--hard say--zh"><b>禁止</b><span class="say-text">两套菜单、只靠 hover 的面板，或有选中样式却没有 aria-checked。</span></p>
+          <p class="say say--single"><span class="say-text">One menu component: a dropdown trigger, or a pointer hold on the same anchor.</span></p>
           <div class="menu-variants">
             <div class="menu-variant"><h4 class="tabs-variant__title">Dropdown</h4><div class="menu-demo" id="menu-dropdown-demo"></div></div>
             <div class="menu-variant"><h4 class="tabs-variant__title">Long-press</h4><div class="menu-demo" id="menu-context-demo"></div></div>
@@ -2211,29 +2345,21 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         </article>
       </div>
 
-      <div class="chapter-subhead"><h3>Feedback & overlays</h3><span class="count">5 entries</span></div>
+      <div class="chapter-subhead"><h3>Feedback</h3><span class="count">6 entries</span></div>
       <div class="bento" data-toc-group="Feedback & overlays" data-toc-label="Feedback">
         <article class="card span-6" id="hint">
 <p class="meta-label">Component · Hint</p>
 <h3 class="type-title">Hint</h3>
-<p class="say"><b>Use</b><span class="say-text">Inside the cabinet only — a drawer tip.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">只在地柜里——一格抽屉提示。</span></p>
-<p class="lead">Overlay fill + 1px action + shadow-raised (E3). Cabinet only.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Not for modal messages. If it interrupts, it is a notice.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">不许当弹窗提示。会打断人的，用 notice。</span></p>
+          <p class="say say--single"><span class="say-text">Inside the cabinet only — a drawer tip.</span></p>
 <div class="states" id="hint-slot"></div>
 </article>
         <article class="card span-12" id="empty">
 <p class="meta-label">Component · Empty state · not shipped</p>
 <h3 class="type-title">Empty state</h3>
-<p class="say"><b>Use</b><span class="say-text">An empty album or an empty memory wall.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">空相册、空的记忆墙。</span></p>
-<p class="lead">Icon 24. Title 24. One line.</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">One line, one icon. No empty-state button stack.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">一行字、一个图标。不许堆一排按钮。</span></p>
+          <p class="say say--single"><span class="say-text">An empty album or an empty memory wall.</span></p>
 <figure class="empty-figure">
 <div class="empty-state">
-<span class="glyph empty-icon" data-icon="images-sharp"></span>
+<span class="glyph empty-icon" data-icon="images"></span>
 <h4 class="type-title">Nothing here yet</h4>
 <p>No sample yet.</p>
 </div>
@@ -2243,11 +2369,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-12" id="notice">
 <p class="meta-label">Molecule · Notice · not shipped</p>
 <h3 class="type-title">Notice</h3>
-<p class="say"><b>Use</b><span class="say-text">A photo failed to save, or the room switched to night.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">相片没存上，或者房间切了夜。</span></p>
-<p class="lead">64 / 96 / 32 media</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Action key is 32 tall. Hit area pads to 50 by ::after — do not raise the key.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">动作键 32 高。命中靠 ::after 补到 50——不许把键抬高。</span></p>
+          <p class="say say--single"><span class="say-text">A photo failed to save, or the room switched to night.</span></p>
 <div class="notice-demo">
 <div>
 <p class="kicker">inline · 64 media</p>
@@ -2286,7 +2408,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 <div>
 <p class="kicker">fallback · icon</p>
 <div class="notice notice--success">
-<div class="notice__media"><span class="glyph" data-icon="sofa-sharp"></span></div>
+<div class="notice__media"><span class="glyph" data-icon="sofa"></span></div>
 <div class="notice__body">
 <p class="notice__title mono-heading">Room is tidy</p>
 <p class="notice__text">Without an image the slot keeps its frame and shows the accent icon.</p>
@@ -2298,11 +2420,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-6" id="sheet">
 <p class="meta-label">Component · Sheet</p>
 <h3 class="type-title">Sheet</h3>
-<p class="say"><b>Use</b><span class="say-text">Phone menus rise from the bottom; Room lives here.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">手机菜单从底部升起，Room 住在这。</span></p>
-<p class="lead">Full-bleed · 2px top · 56 rows · 320 rise / 200 fall</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Rows 56, title centred, Cancel closes. No close key, radius, shadow or drag.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">行 56、标题居中、Cancel 收尾；无 close 键、不圆角、不投影、不做下拉。</span></p>
+          <p class="say say--single"><span class="say-text">Phone menus rise from the bottom; Room lives here.</span></p>
 <div class="phone sheet-frame">
 <div aria-hidden="true" class="sheet-frame-bg"><span></span><span></span><span></span><span></span></div>
 <div class="sheet" id="sheet-demo">
@@ -2312,7 +2430,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 <p class="menu__group">Tools</p>
 <button class="menu__item" data-icon="flag" type="button"><span class="menu__label">Place</span></button>
 <button class="menu__item" data-icon="moon" type="button"><span class="menu__label">Night</span></button>
-<button class="menu__item" data-icon="images-sharp" disabled="" type="button"><span class="menu__label">Choose a photo</span></button>
+<button class="menu__item" data-icon="images" disabled="" type="button"><span class="menu__label">Choose a photo</span></button>
 </div>
 </div>
 <button class="menu__cancel" type="button">Cancel</button>
@@ -2324,11 +2442,7 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         <article class="card span-12" id="alert-dialog">
 <p class="meta-label">Overlay · Alert dialog</p>
 <h3 class="type-title">Alert dialog</h3>
-<p class="say"><b>Use</b><span class="say-text">Adding an object, or opening one already in the room.</span></p>
-<p class="say say--zh"><b>用于</b><span class="say-text">添加物件，或者打开房间里已有的物件。</span></p>
-<p class="lead">400 plate / 120 media / 48 keys</p>
-<p class="say say--hard"><b>Never</b><span class="say-text">Two keys, equal width, 48. Danger is only for destroying.</span></p>
-<p class="say say--hard say--zh"><b>禁止</b><span class="say-text">两颗键等宽 48。danger 只给会毁东西的操作。</span></p>
+          <p class="say say--single"><span class="say-text">Adding an object, or opening one already in the room.</span></p>
 <div class="alert-dialog-demo" id="alert-dialog-demo">
 <div>
 <p class="kicker">badge · no media</p>
@@ -2428,19 +2542,30 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
 </div>
 </div>
 </article>
+              <article class="card span-12" id="splash">
+<div class="card-eyebrow"><p class="meta-label">Screen · Cold start</p><span class="card-layer">1 state</span></div>
+<h3 class="type-title">Cold start</h3>
+          <p class="say say--single"><span class="say-text">Load plus two frames: floor 450ms, ceiling 1800ms, fade 260ms.</span></p>
+<div class="boot boot--demo" id="boot-demo" role="img" aria-label="Cold start: a window lights pane by pane while the site loads" role="img">
+<div class="boot__mark"><div class="boot__dots" aria-hidden="true"><i></i><i></i><i></i></div></div>
+</div>
+</article>
       </div>
     </section>
+
   </main>
 
-  <div class="workpreview__scrim" id="workpreview-scrim" aria-hidden="true"></div>
-  <aside class="workrail workpreview" id="workpreview" aria-label="Current card preview">
-    <div class="workpreview__bar"><b>Preview</b><span id="workpreview-context">Current card</span><button type="button" class="workpreview__close" id="workpreview-close" aria-label="Close preview">✕</button></div>
-    <div class="workpreview__switch" id="workpreview-switch" hidden></div>
-    <div class="workpreview__body" id="workpreview-body">
+  <div class="panel__scrim" id="workpreview-scrim" aria-hidden="true"></div>
+  <aside class="workrail panel panel--trail" id="workpreview" aria-label="Current card preview">
+    <div class="panel__head"><b class="panel__title">Preview</b><span class="panel__meta" id="workpreview-context">Current card</span><button type="button" class="btn btn--icon btn--sm btn--tertiary panel__close" id="workpreview-close" aria-label="Close preview"><span class="glyph" data-icon="close" aria-hidden="true"></span></button></div>
+    <div class="panel__row panel__row--top" id="workpreview-switch" hidden></div>
+    <div class="panel__row panel__row--sub" id="workpreview-subswitch" hidden></div>
+    <div class="panel__body" id="workpreview-body">
       <div class="workpreview__stage card" id="workpreview-stage"></div>
     </div>
   </aside>
-  <button type="button" class="btn btn--secondary workpreview__toggle" id="workpreview-toggle" aria-controls="workpreview" aria-expanded="false"><span class="label">Preview</span></button>
+  <button type="button" class="btn btn--secondary panel__toggle panel__toggle--lead" id="worktoc-toggle" aria-controls="worktoc" aria-expanded="false"><span class="label">Contents</span></button>
+  <button type="button" class="btn btn--secondary panel__toggle panel__toggle--trail" id="workpreview-toggle" aria-controls="workpreview" aria-expanded="false"><span class="label">Preview</span></button>
 </div>
 <script src="archive/v1/objects-legacy.js"></script>
 <script src="design-system/icons.js"></script>
@@ -2773,7 +2898,10 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
         if(!py){
           const scene=document.querySelector('.hero-scene img');
           const iw=scene?.naturalWidth||1800, ih=scene?.naturalHeight||1015;
-          const sc=Math.max(w/iw,h/ih), dh=ih*sc, oy=(h-dh)/2;
+          /* 与 .hero-scene img{object-position:50% 100%} 对齐：cover 底对齐时，
+             垂直裁切量全部落在顶部，所以可见顶边 offset = h-dh（不是居中 (h-dh)/2）。
+             R149：原先用居中值，物品整体比地平面低了 (dh-h)/2（1440 下约 112px）。 */
+          const sc=Math.max(w/iw,h/ih), dh=ih*sc, oy=h-dh;
           const sy={sill:oy+dh*(540/1015),desk:oy+dh*(726/1015),floor:oy+dh*(820/1015)};
           const base=sy[SURFACE[k]];
           const eh=SIZES[k][1]*SIZES[k][2];
@@ -3637,7 +3765,7 @@ const typeRow=document.getElementById('type-row');
 });
 
 const iconRow=document.getElementById('icon-row');
-[['flag','Guide'],['moon','Dream'],['sun','Day'],['sofa-sharp','Home'],['images-sharp','Memory'],['smile-sharp','Me'],['plus','Add']].forEach(([name,label])=>{
+[['flag','Guide'],['moon','Dream'],['sun','Day'],['sofa','Home'],['images','Memory'],['smile','Me'],['plus','Add']].forEach(([name,label])=>{
   const f=document.createElement('figure');
   f.innerHTML=`<span class="glyph" style="color:var(--color-text-primary)">${mhIcon(name)}</span><figcaption>${label}</figcaption>`;
   iconRow.appendChild(f);
@@ -3838,8 +3966,8 @@ renderButton();
 
 const renderMenuDemo=()=>{
   const row=(icon,label,opt)=>'<button class="menu__item'+(opt&&opt.danger?' menu__item--danger':'')+'" role="menuitem"'+(opt&&opt.checked?' aria-checked="true"':'')+(opt&&opt.disabled?' disabled':'')+'><span class="glyph">'+mhIcon(icon)+'</span><span class="menu__label mono-heading">'+label+'</span>'+(opt&&opt.hint?'<span class="menu__hint">'+opt.hint+'</span>':'')+'</button>';
-  const dd='<div class="menu" role="menu" aria-label="Dropdown"><p class="menu__group">Room</p>'+row('sofa-sharp','Open living',{hint:'⌘ O'})+row('images-sharp','Memory wall')+row('moon','Night mode',{checked:true})+'<p class="menu__group">Actions</p>'+row('smile-sharp','Invite')+row('plus','Add a chair',{disabled:true})+row('close','Leave room',{danger:true})+'</div>';
-  const ctx='<div class="ctx"><div class="menu menu--context" role="menu" aria-label="Long press" style="padding-top:20px;padding-bottom:20px">'+row('flag','Rename')+row('sofa-sharp','Move to corner')+row('images-sharp','Pin to memory')+row('close','Remove',{danger:true})+'</div><span class="ctx-tip"></span><div class="ctx-anchor is-held">'+mhIcon('sofa-sharp')+'</div></div>';
+  const dd='<div class="menu" role="menu" aria-label="Dropdown"><p class="menu__group">Room</p>'+row('sofa','Open living',{hint:'⌘ O'})+row('images','Memory wall')+row('moon','Night mode',{checked:true})+'<p class="menu__group">Actions</p>'+row('smile','Invite')+row('plus','Add a chair',{disabled:true})+row('close','Leave room',{danger:true})+'</div>';
+  const ctx='<div class="ctx"><div class="menu menu--context" role="menu" aria-label="Long press" style="padding-top:20px;padding-bottom:20px">'+row('flag','Rename')+row('sofa','Move to corner')+row('images','Pin to memory')+row('close','Remove',{danger:true})+'</div><span class="ctx-tip"></span><div class="ctx-anchor is-held">'+mhIcon('sofa')+'</div></div>';
   document.getElementById('menu-dropdown-demo').innerHTML=dd;
   document.getElementById('menu-context-demo').innerHTML=ctx;
 };
@@ -3855,16 +3983,18 @@ const renderList=()=>{
     return '<button type="button" class="'+cls+'"'+attrs+'><span class="glyph">'+mhIcon(icon)+'</span><span>'+label+'</span>'+val+chev+'</button>';
   };
   const shell=(inner,cap)=>'<div class="list-cell"><div class="list list--boxed">'+inner+'</div><p class="spec-caption">'+cap+'</p></div>';
+  /* R174：组间不再画 .rule —— 容器已有 1 圈 line-3，组标题本身就是第二条边界信号，
+     两条叠在一起是 §2.1b 的「边界信号画两遍」。分组改由组标题 + 8px 组距承担（与目录同一套）。 */
   const a='<p class="list__group">Room</p>'
-    +row('sofa-sharp','Open living',{value:'12'})
-    +row('images-sharp','Memory wall',{value:'8'})
-    +'<div class="rule"></div><p class="list__group">Actions</p>'
-    +row('smile-sharp','Invite')
+    +row('sofa','Open living',{value:'12'})
+    +row('images','Memory wall',{value:'8'})
+    +'<p class="list__group">Actions</p>'
+    +row('smile','Invite')
     +row('close','Leave room',{danger:true});
   const b='<p class="list__group">Selected</p>'
-    +row('sofa-sharp','Open living',{sel:true,value:'12'})
-    +row('images-sharp','Memory wall',{value:'8'})
-    +'<div class="rule"></div><p class="list__group">Disabled</p>'
+    +row('sofa','Open living',{sel:true,value:'12'})
+    +row('images','Memory wall',{value:'8'})
+    +'<p class="list__group">Disabled</p>'
     +row('plus','Add a chair',{dis:true})
     +row('moon','Night mode',{dis:true,value:'On'});
   document.getElementById('list-states').innerHTML=shell(a,'row 48 · chevron 16 · value 12')+shell(b,'selected · disabled');
@@ -4092,7 +4222,7 @@ function demoBar(current,tone='primary',opt={}){
   frame.className='phone';
   frame.style.height='120px';
   frame.style.marginTop='0';
-  const icons=['sofa-sharp','images-sharp','smile-sharp'];
+  const icons=['sofa','images','smile'];
   const labels=['home','memory','me'];
   const items=labels.map((label,i)=>`<button type="button" class="pillbar__item" role="tab" aria-selected="${i===current}" tabindex="${i===current?0:-1}"><span class="pillbar__icon glyph">${mhIcon(icons[i])}</span><span class="pillbar__label">${label}</span></button>`).join('');
   frame.innerHTML='<div class="tabscrim"></div><nav class="tabbar" aria-label="Main"><div class="tab-group"><div class="pillbar" data-size="md" data-tone="'+tone+'" role="tablist" aria-label="Rooms"><div class="pillbar__scroll"><span class="pillbar__thumb" aria-hidden="true"></span>'+items+'</div></div></div><button type="button" class="tab-add'+(opt.pressed?' is-pressed':'')+'" aria-label="Add an object"><span class="glyph">'+mhIcon('plus')+'</span></button></nav>';
@@ -4188,7 +4318,7 @@ for(const [caption,minimal] of [['House 原版',false],['简约版 UI',true]]){
 (function(){
   const host=kind=>document.querySelector(`.atom-visual[data-atom="${kind}"]`);
   const iconHost=host('icons');
-  if(iconHost)iconHost.innerHTML=['flag','moon','sofa-sharp'].map(name=>`<span class="glyph">${mhIcon(name)}</span>`).join('');
+  if(iconHost)iconHost.innerHTML=['flag','moon','sofa'].map(name=>`<span class="glyph">${mhIcon(name)}</span>`).join('');
   const labelHost=host('label');
   if(labelHost)labelHost.innerHTML='<span class="atom-label-display">Section</span><span class="atom-label-ui">Save memory</span><span class="atom-label-meta">#F2AC52</span>';
   const buttonHost=host('button');
@@ -4243,7 +4373,6 @@ document.querySelectorAll('[data-icon]').forEach(el=>{
 
 const topnav=document.querySelector('.topnav');
 const navButtons=[...topnav.querySelectorAll('.nav-toggle')];
-const navInk=topnav.querySelector('.nav-ink');
 const CHAPTER_ORDER=['foundations','components'];
 var chapterSections={};
 let navTargets=[];
@@ -4271,15 +4400,6 @@ function refreshChapterNav(updateCounts=true){
   spyNav();
 }
 refreshChapterNav(false);
-requestAnimationFrame(()=>moveNavInk('foundations'));
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{
-  const current=navButtons.find(b=>b.getAttribute('aria-current')==='page')?.dataset.chapter;
-  if(current)moveNavInk(current);
-});
-addEventListener('resize',()=>{
-  const current=navButtons.find(b=>b.getAttribute('aria-current')==='page')?.dataset.chapter;
-  if(current)moveNavInk(current);
-},{passive:true});
 
 const navOffset=()=>Math.round(topnav.getBoundingClientRect().height)+12;
 function holdChapterNav(ms=950){
@@ -4287,24 +4407,12 @@ function holdChapterNav(ms=950){
   clearTimeout(navHoldTimer);
   navHoldTimer=setTimeout(()=>{navHoldUntil=0;spyNav();},ms+20);
 }
-function moveNavInk(key){
-  if(!navInk)return;
-  const button=navButtons.find(b=>b.dataset.chapter===key);
-  if(!button){navInk.style.opacity='0';return}
-  /* R118-2：下划线贴文字盒，不再贴 tab 盒（tab 有 12+12 内边 + 图标，线会虚长 60px） */
-  const host=navInk.parentElement, hostBox=host.getBoundingClientRect();
-  const word=button.querySelector('.nav-word')||[...button.querySelectorAll('span')].find(el=>!el.classList.contains('glyph'));
-  const box=(word||button).getBoundingClientRect();
-  navInk.style.width=box.width+'px';
-  navInk.style.transform='translateX('+(box.left-hostBox.left+host.scrollLeft)+'px)';
-  navInk.style.opacity='1';
-}
+/* R133：moveNavInk 随 nav-ink 一并删除——一级已选只换面，不再画墨条。 */
 function setChapter(key){
   navButtons.forEach(b=>{
     if(b.dataset.chapter===key)b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   });
-  moveNavInk(key);
 }
 function chapterFor(id){
   for(const key of Object.keys(chapterSections)){
@@ -4334,7 +4442,6 @@ function spyNav(){
   if(current)activateNav(current);
 }
 window.refreshChapterNav=refreshChapterNav;
-window.moveNavInk=moveNavInk;
 window.holdChapterNav=holdChapterNav;
 window.setChapterById=activateNav;
 
@@ -4386,20 +4493,18 @@ addEventListener('hashchange',restoreHash);
 <script>
 (function(){
   const KEY='roomful.lang';
-  const btn=document.getElementById('lang-toggle');
+  /* R147 T2：语言从顶栏胶囊降为 ⋯ 菜单里的一行，选中值写在行尾 hint 上 */
+  const btn=document.querySelector('[data-lang-toggle]');
+  const btnHint=document.querySelector('[data-lang-hint]');
   const note=document.getElementById('lang-note');
   if(!btn)return;
-  const langItems=[...btn.querySelectorAll('.pillbar__item')];
   function set(lang){
     const zh=lang==='zh';
     document.documentElement.lang=zh?'zh-CN':'en';
     document.documentElement.dataset.lang=lang;
-    langItems.forEach(item=>{
-      const active=item.dataset.lang===lang;
-      item.setAttribute('aria-selected',String(active));
-      item.tabIndex=active?0:-1;
-    });
     btn.setAttribute('aria-label',zh?'语言：中文':'Language: English');
+    btn.setAttribute('aria-checked',String(zh));
+    if(btnHint)btnHint.textContent=zh?'中文':'EN';
     document.title='Memory House — Design System';
     if(note)note.hidden=!zh;
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
@@ -4414,7 +4519,7 @@ addEventListener('hashchange',restoreHash);
     while((n=walker.nextNode())){
       if(n.__en===undefined)n.__en=n.nodeValue;
       const key=n.__en.trim();
-      const entry=I18N.lookup(key);
+      const entry=(window.I18N&&window.I18N.lookup)?window.I18N.lookup(key):null;
       const zhText=entry?entry.zh:undefined;
       if(zhText){n.nodeValue=n.__en.replace(key,zh?zhText:key)}
       else{n.nodeValue=n.__en}
@@ -4424,17 +4529,8 @@ addEventListener('hashchange',restoreHash);
     next=next==='zh'?'zh':'en';
     try{localStorage.setItem(KEY,next)}catch(e){}
     set(next);
-    requestAnimationFrame(()=>{
-      const current=document.querySelector('.nav-toggle[aria-current="page"]')?.dataset.chapter;
-      if(current)window.moveNavInk?.(current);
-    });
   }
-  langItems.forEach(item=>item.addEventListener('click',()=>applyLang(item.dataset.lang)));
-  btn.addEventListener('keyup',event=>{
-    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-    const active=btn.querySelector('.pillbar__item[aria-selected="true"]');
-    if(active)applyLang(active.dataset.lang);
-  });
+  btn.addEventListener('click',()=>applyLang(document.documentElement.dataset.lang==='zh'?'en':'zh'));
   let saved='en';
   const query=new URLSearchParams(location.search).get('lang');
   if(query==='zh'||query==='en')saved=query;
@@ -4463,7 +4559,7 @@ addEventListener('hashchange',restoreHash);
     document.documentElement.classList.remove('js');
     return;
   }
-  const rails=[...document.querySelectorAll('.workbench > .worktoc, .workbench > .workpreview')];
+  const rails=[...document.querySelectorAll('.workbench > .panel')];
   const body=[...document.querySelectorAll('main .chapter-head, main .chapter > .lead, main .chapter > .chapter-rule, main .chapter > .chapter-subhead, main .bento > .card')];
   const nodes=[...rails,...body];
   if(!nodes.length)return;
@@ -4483,7 +4579,7 @@ addEventListener('hashchange',restoreHash);
     const first=queue.shift();
     const batch=[first];
     /* TOC 与 Preview 是同一层外壳：第一帧同时成立，再开始正文 stagger。 */
-    if(first.classList.contains('worktoc')&&queue[0]?.classList.contains('workpreview'))batch.push(queue.shift());
+    if(first.classList.contains('panel--lead')&&queue[0]?.classList.contains('panel--trail'))batch.push(queue.shift());
     setTimeout(()=>{
       batch.forEach(el=>el.classList.add('is-in'));
       pumping=false;
@@ -4761,22 +4857,18 @@ addEventListener('hashchange',restoreHash);
   const main=workbench.querySelector('main');
   const toc=document.getElementById('worktoc');
   const previewSwitch=document.getElementById('workpreview-switch');
+  const subSwitch=document.getElementById('workpreview-subswitch');
   const previewStage=document.getElementById('workpreview-stage');
   const previewContext=document.getElementById('workpreview-context');
   const previewPanel=document.getElementById('workpreview');
+  previewPanel&&(previewPanel.dataset.switch='off');
   const previewToggle=document.getElementById('workpreview-toggle');
   const previewClose=document.getElementById('workpreview-close');
   const previewScrim=document.getElementById('workpreview-scrim');
+  const tocToggle=document.getElementById('worktoc-toggle');
   const topnav=document.querySelector('.topnav');
   const desktopMQ=matchMedia('(min-width:1360px)');
   let activeCard=null;
-  /* R131：用户手动收起的目录组。自动展开（当前项在组内）要尊重它，否则
-     滚动时会在用户刚收起的那组上反复弹开。 */
-  const tocClosedByUser=new WeakSet();
-  /* 首屏不动目录：默认全收起。只有页面真的滚动过之后，才允许「当前项所在组」自动打开，
-     否则首屏那条 is-current 会把第一组直接撑开，看起来像没收起。 */
-  let tocAutoOpen=false;
-  window.addEventListener('scroll',()=>{tocAutoOpen=true},{passive:true});
   let previewOpen=false;
   let previewReturnFocus=null;
 
@@ -4820,7 +4912,6 @@ addEventListener('hashchange',restoreHash);
     document.querySelector('.hero-export')?.remove();
     document.querySelectorAll('.hero-foot > div:not(:last-child)').forEach(node=>node.remove());
     document.querySelector('.hero .deck').textContent='House minimal theme · Foundations and components';
-    document.querySelector('.hero .deck--zh').textContent='简约主题的界面规范与已收录组件。';
     document.querySelector('#components .chapter-rule span:last-child').textContent='本轮收录底部导航，其余组件保留目录位置。';
     for(const chapter of main.querySelectorAll('.chapter')){
       chapter.querySelector('.chapter-title-row .count').textContent=chapter.querySelectorAll('.bento > .card').length+' entries';
@@ -4889,57 +4980,54 @@ addEventListener('hashchange',restoreHash);
   /* 2. Contents: chapters stay; a section may carry one named sub-group
      (Colors). Other blocks keep their own A–Z order. */
   if(toc){
+    /* R147 T3：只输出「组 → 条目」。章层（Foundations / Components）已经是顶栏两个 tab，
+       再放一层只是把同一件事说三遍；组名用 data-toc-label 短名，不与卡片标题重复。 */
     const sections=[
-      {id:'foundations',no:'01',label:'Foundations'},
-      {id:'components',no:'02',label:'Components'}
+      {id:'foundations'},
+      {id:'components'}
     ];
-    const CHAPTER_ICON={foundations:'box',components:'grid'};
     const GROUP_ICON={
       Colors:'image',Typography:'book','Space & form':'table',
       'Line & light':'sun','Motion & depth':'frame',
       Controls:'monitor',Display:'gallery-thumbnails',
       /* R131：Navigation 原来用 chevron-right，和三级开关的 caret 撞成两个 ›；改 archive（抽屉/分组） */
-      Navigation:'archive','Feedback & overlays':'info-box-sharp'
+      Navigation:'archive','Feedback & overlays':'info-box'
     };
     const tocIcon=(name,cls='')=>typeof uiIcon==='function'&&name?`<span class="toc-ico ${cls}">${uiIcon(name)}</span>`:'';
-    const groupHTML=sections.map(section=>{
+    const folds=[];
+    sections.forEach(section=>{
       const sectionEl=document.getElementById(section.id);
-      const blocks=sectionEl?[...sectionEl.querySelectorAll('.bento')]:[];
-      const total=sectionEl?[...sectionEl.querySelectorAll('.bento > .card')].length:0;
-      const links=blocks.map(block=>{
+      if(!sectionEl)return;
+      [...sectionEl.querySelectorAll('.bento')].forEach(block=>{
         const items=[...block.children].filter(el=>el.classList.contains('card'));
-        const name=block.dataset.tocGroup;
-        /* R118-2：目录里的分组名取短名（data-toc-label），章节头仍是全名；
-           全名 MOTION & DEPTH 在 168 栏会折两行，与 SPACE & FORM 一行不齐 */
-        /* R131：三级（条目）默认收起。二级（组）留一个 <summary> 当开关，
-           写 <details> 而不是自绘 toggle，是为了白拿键盘/读屏/状态。 */
-        const subhead=name?`<details class="worktoc__fold"><summary class="worktoc__subgroup">${tocIcon(GROUP_ICON[name])}<b>${block.dataset.tocLabel||name}</b><em>${items.length}</em><span class="toc-ico toc-caret">${typeof uiIcon==='function'?uiIcon('chevron-right'):''}</span></summary>`:'';
+        if(!items.length)return;
+        const label=block.dataset.tocLabel||block.dataset.tocGroup||'';
         const rows=items.map(card=>{
           const title=(card.dataset.title||card.querySelector('h3')?.textContent||card.id).trim();
           const no=card.dataset.seq||'--';
-          return `<button type="button" class="worktoc__item" data-target="${card.id}" title="${title}"><span class="idx">${no}</span><span>${title}</span></button>`;
+          /* R137 P1-D：条目是链接不是按钮——要能新标签打开、复制某章节 URL、后退回上一节。 */
+          return `<a class="worktoc__item" href="#${card.id}" data-target="${card.id}" title="${title}"><span class="idx">${no}</span><span>${title}</span></a>`;
         }).join('');
-        return name?`${subhead}<div class="worktoc__items">${rows}</div></details>`:subhead+rows;
-      }).join('');
-      return `<div class="worktoc__group"><div class="worktoc__group-head">${tocIcon(CHAPTER_ICON[section.id])}<b>${section.label}</b><em>${total}</em></div>${links}</div>`;
-    }).join('');
-    toc.innerHTML=`<div class="worktoc__head"><b>Contents</b><span>${cards.length} cards</span></div><div class="worktoc__groups">${groupHTML}</div><div class="worktoc__foot">Build order · Foundations → Components<br>Memory House · v1.0</div>`;
-    /* R131：默认收起；但「当前项所在组」要能自己打开，否则目录丢了「你在这」。
-       用户手动收起的组优先——不在他收起的东西上做自动展开。 */
-    toc.addEventListener('toggle',e=>{
-      const d=e.target;
-      if(!d.classList||!d.classList.contains('worktoc__fold'))return;
-      if(d.open)tocClosedByUser.delete(d);else tocClosedByUser.add(d);
-    },true);
+        folds.push(`<details class="worktoc__fold" name="worktoc"><summary class="worktoc__fold-head">${tocIcon(GROUP_ICON[block.dataset.tocGroup])}<b>${label}</b><em>${items.length}</em></summary><div class="worktoc__items">${rows}</div></details>`);
+      });
+    });
+    toc.innerHTML=`<div class="panel__head"><b class="panel__title">Contents</b><span class="panel__meta">${cards.length} cards</span><button type="button" class="btn btn--icon btn--sm btn--tertiary panel__close" id="worktoc-close" aria-label="Close contents"><span class="glyph" aria-hidden="true">${mhIcon('close')}</span></button></div><div class="panel__body" id="worktoc-body"><div class="worktoc__groups">${folds.join('')}</div><div class="worktoc__foot">Foundations → Components<br>Memory House · v1.0</div></div>`;
+    /* 默认只展开当前卡所在的那一组；setActive() 在首次定位时会把它的 open 定下来。 */
+    toc.querySelector('.worktoc__fold')?.setAttribute('open','');
     toc.querySelectorAll('[data-target]').forEach(btn=>{
-      btn.addEventListener('click',()=>{
+      btn.addEventListener('click',e=>{
         const target=document.getElementById(btn.dataset.target);
         if(!target)return;
+        /* 条目现在是锚点链接：默认跳转不吃 80 顶部留白，这里接住自己滚。 */
+        e.preventDefault();
+        btn.closest('.worktoc__fold')?.setAttribute('open','');
         holdChapterNavSafe();
         holdSpy();
         setActive(target,true);
         const y=target.getBoundingClientRect().top+scrollY-80;
         scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+        /* 抽屉里点条目：走了就把抽屉收掉，别让它压着刚跳到的章节。 */
+        if(!desktopMQ.matches)closeToc();
       });
     });
   }
@@ -4980,98 +5068,113 @@ addEventListener('hashchange',restoreHash);
   placeInspector();
 
   /* 4. One preview stage. A generic story switch appears only when needed. */
-  const PREVIEW_SOURCE={
-    roles:['#role-inspector'],
-    type:['.type-primitives','#type-row'],
-    case:['.case-demo'],
-    space:['#space-rows'],
-    line:['#line-states','.edge-demo'],
-    corner:['.corner-row'],
-    light:['#light-states'],
-    material:['#material-states'],
-    motion:['.motion-tiers'],
-    alpha:['#alpha-row'],
-    icons:['#icon-row','#icon-states'],
-    label:['#label-rows'],
-    button:['#button-states'],
-    input:['#input-states'],
-    selection:['#select-check','#select-radio'],
-    toggle:['.toggle-demo'],
-    slider:['#slider-states'],
-    container:['#container-states'],
-    tabs:['.pill-row'],
-    menu:['#menu-dropdown-demo','#menu-context-demo'],
-    badge:['.badge-row'],
-    sheet:['.phone.sheet-frame'],
-    list:['#list-states'],
-    'item-card':['.item-card-demo'],
-    stat:['.stat-demo'],
-    tools:['#tools-states'],
-    hint:['#hint-slot'],
-    empty:['.empty-state'],
-    notice:['.notice-demo'],
-    'alert-dialog':['.alert-dialog-demo']
-  };
-  /* Only cards with real alternatives get a switch; the rest stay clean. */
-  const STORIES={
-    type:[
-      {label:'Specimen',selectors:['#type-row']},
-      {label:'Spec',selectors:['.type-primitives']}
-    ],
-    corner:[
-      {label:'Steps',pick:{selector:'.corner-row',index:0}},
-      {label:'Never',pick:{selector:'.corner-row',index:1}}
-    ],
-    motion:[
-      {label:'Tiers',selectors:['.motion-tiers']},
-      {label:'Easing',selectors:['.motion-easing']},
-      {label:'Demo',selectors:['.motion-demo']}
-    ],
-    icons:[
-      {label:'Set',selectors:['#icon-row']},
-      {label:'States',selectors:['#icon-states']}
-    ],
-    selection:[
-      {label:'Check',selectors:['#select-check']},
-      {label:'Radio',selectors:['#select-radio']}
-    ],
-    badge:[
-      {label:'Tones',pick:{selector:'.badge-row',index:0}},
-      {label:'Status',pick:{selector:'.badge-row',index:1}}
-    ],
-    tabs:[
-      {label:'Pill',pick:{selector:'.pill-row',index:0}},
-      {label:'Line',pick:{selector:'.t2-row',index:0}},
-      {label:'Bar',selectors:['#tab-states']}
-    ],
-    menu:[
-      {label:'Dropdown',selectors:['#menu-dropdown-demo']},
-      {label:'Long-press',selectors:['#menu-context-demo']}
-    ],
-    notice:[
-      {label:'Info',pick:{selector:'.notice-demo > div',index:0}},
-      {label:'Warning',pick:{selector:'.notice-demo > div',index:1}},
-      {label:'Danger',pick:{selector:'.notice-demo > div',index:2}},
-      {label:'Success',pick:{selector:'.notice-demo > div',index:3}}
-    ],
-    'alert-dialog':[
-      {label:'Warning',pick:{selector:'.alert-dialog-demo > div',index:0}},
-      {label:'Danger',pick:{selector:'.alert-dialog-demo > div',index:1}},
-      {label:'Success',pick:{selector:'.alert-dialog-demo > div',index:2}},
-      {label:'Info',pick:{selector:'.alert-dialog-demo > div',index:3}}
-    ]
+  /* R170 · 预览展示逻辑统一：一张表说清每张卡“右栏显示什么”。
+     以前是两套机制并存 —— PREVIEW_SOURCE（默认源选择器列表）+ STORIES（带 label 的变体，
+     混用 selectors / pick 索引），外加 buildPreview 里一条 source.matches('#hint-slot, …') 决定铺满。
+     三处写法不同、selector 还要靠 selectorsForCard 再并一遍，加卡时很容易只改一处。
+     现在每个变体只有三种取源写法，且都只是数据：
+       of:   ['#a','.b']      取多个源，按数组顺序显示
+       at:   {selector,index} 只取该选择器命中的第 index 个
+       rows: [{label,of|at}]  二级变体（当前只有 tabs）
+     卡级 fill:true = 该卡所有变体都按 375 满宽铺（原来靠 buildPreview 里匹配选择器）。
+     卡级 hide:[...] = 示例容器：正文里要藏起来，但它本身不是预览源（notice / alert-dialog 的四条
+     变体是容器里的 div，容器留着不藏，正文就会多出一行 kicker，实测 +32px）。
+     没有可选源就写 stories:[]（palette 是唯一一张），不再用 card.id 特判。 */
+  const PREVIEW={
+    palette:{stories:[]},
+    roles:{stories:[{label:'Roles',of:['#role-inspector']}]},
+    type:{stories:[
+      {label:'Specimen',of:['#type-row']},
+      {label:'Spec',of:['.type-primitives']}
+    ]},
+    case:{stories:[{label:'Case',of:['.case-demo']}]},
+    space:{stories:[{label:'Space',of:['#space-rows']}]},
+    corner:{stories:[
+      {label:'Steps',at:{selector:'.corner-row',index:0}},
+      {label:'Never',at:{selector:'.corner-row',index:1}}
+    ]},
+    line:{stories:[{label:'Line',of:['#line-states','.edge-demo']}]},
+    light:{stories:[{label:'Light',of:['#light-states']}]},
+    material:{stories:[{label:'Material',of:['#material-states']}]},
+    motion:{stories:[
+      {label:'Tiers',of:['.motion-tiers']},
+      {label:'Easing',of:['.motion-easing']},
+      {label:'Demo',of:['.motion-demo']}
+    ]},
+    alpha:{stories:[{label:'Alpha',of:['#alpha-row']}]},
+    icons:{stories:[
+      {label:'Set',of:['#icon-row']},
+      {label:'States',of:['#icon-states']}
+    ]},
+    label:{stories:[{label:'Label',of:['#label-rows']}]},
+    button:{stories:[{label:'Button',of:['#button-states']}]},
+    input:{stories:[{label:'Input',of:['#input-states']}]},
+    selection:{stories:[
+      {label:'Check',of:['#select-check']},
+      {label:'Radio',of:['#select-radio']}
+    ]},
+    toggle:{stories:[{label:'Toggle',of:['.toggle-demo']}]},
+    slider:{stories:[{label:'Slider',of:['#slider-states']}]},
+    container:{stories:[{label:'Container',of:['#container-states']}]},
+    tabs:{stories:[
+      {label:'Pill',rows:[
+        {label:'Text',at:{selector:'.pill-row',index:0}},
+        {label:'Icon',at:{selector:'.pill-row',index:1}},
+        {label:'In-card',at:{selector:'.pill-row',index:2}}
+      ]},
+      {label:'Line',rows:[
+        {label:'Rest',at:{selector:'.t2-row',index:0}},
+        {label:'States',at:{selector:'.t2-row',index:1}},
+        {label:'Overflow',at:{selector:'.t2-row',index:2}}
+      ]},
+      {label:'Bar',of:['#tab-states']}
+    ]},
+    menu:{stories:[
+      {label:'Dropdown',of:['#menu-dropdown-demo']},
+      {label:'Long-press',of:['#menu-context-demo']}
+    ]},
+    badge:{stories:[
+      {label:'Tones',at:{selector:'.badge-row',index:0}},
+      {label:'Status',at:{selector:'.badge-row',index:1}}
+    ]},
+    sheet:{stories:[{label:'Sheet',of:['.phone.sheet-frame']}]},
+    list:{stories:[{label:'List',of:['#list-states']}]},
+    'item-card':{stories:[{label:'Item card',of:['.item-card-demo']}]},
+    stat:{stories:[{label:'Stat',of:['.stat-demo']}]},
+    tools:{stories:[{label:'Tools',of:['#tools-states']}]},
+    hint:{fill:true,stories:[{label:'Hint',of:['#hint-slot']}]},
+    empty:{stories:[{label:'Empty',of:['.empty-state']}]},
+    notice:{fill:true,hide:['.notice-demo'],stories:[
+      {label:'Info',at:{selector:'.notice-demo > div',index:0}},
+      {label:'Warning',at:{selector:'.notice-demo > div',index:1}},
+      {label:'Danger',at:{selector:'.notice-demo > div',index:2}},
+      {label:'Success',at:{selector:'.notice-demo > div',index:3}}
+    ]},
+    'alert-dialog':{fill:true,hide:['#alert-dialog-demo'],stories:[
+      {label:'Warning',at:{selector:'.alert-dialog-demo > div',index:0}},
+      {label:'Danger',at:{selector:'.alert-dialog-demo > div',index:1}},
+      {label:'Success',at:{selector:'.alert-dialog-demo > div',index:2}},
+      {label:'Info',at:{selector:'.alert-dialog-demo > div',index:3}}
+    ]},
+    splash:{stories:[{label:'Splash',of:['.boot--demo']}]}
   };
   /* 5. Demos live in the rail. Their middle-card originals are hidden, not cloned. */
   const sourceIndex=new Map();
   const sourceRecords=new Map();
   function selectorsForCard(card){
     if(catalogView==='minimal')return card.id==='tabs'?['.minimal-example']:[];
-    const selectors=new Set(PREVIEW_SOURCE[card.id]||[]);
-    (STORIES[card.id]||[]).forEach(story=>{
-      (story.selectors||[]).forEach(sel=>selectors.add(sel));
-      if(story.pick)selectors.add(story.pick.selector);
+    const set=new Set();
+    const spec=PREVIEW[card.id]||{};
+    (spec.hide||[]).forEach(sel=>set.add(sel));
+    (spec.stories||[]).forEach(story=>{
+      (story.of||[]).forEach(sel=>set.add(sel));
+      if(story.at)set.add(story.at.selector);
+      (story.rows||[]).forEach(row=>{
+        (row.of||[]).forEach(sel=>set.add(sel));
+        if(row.at)set.add(row.at.selector);
+      });
     });
-    return [...selectors];
+    return [...set];
   }
   cards.forEach(card=>{
     const map=new Map();
@@ -5079,6 +5182,11 @@ addEventListener('hashchange',restoreHash);
       const nodes=[...card.querySelectorAll(sel)];
       map.set(sel,nodes);
       nodes.forEach(node=>{
+        /* R139 A1：预览源协议类。只加类，不动 DOM 顺序 / 数量 / 盒模型。
+           B1：卡内若已有 .pv 容器（批 1 起的 6 张 Input 卡），容器挂 .pv-src，demo 降为 .pv-var。 */
+        const pvBox=node.closest('[data-pv]');
+        if(pvBox){node.classList.add('pv-var');pvBox.classList.add('pv-src');}
+        else node.classList.add('pv-src');
         if(sourceRecords.has(node))return;
         sourceRecords.set(node,{
           width:Math.max(1,node.getBoundingClientRect().width),
@@ -5103,6 +5211,7 @@ addEventListener('hashchange',restoreHash);
     });
   }
   const storyMemory=new Map();
+  const rowMemory=new Map();
 
   function titleOf(card){
     return (card.dataset.title||card.querySelector('h3')?.textContent||card.id).trim();
@@ -5111,20 +5220,21 @@ addEventListener('hashchange',restoreHash);
     return (card.querySelector('.meta-label')?.textContent||'').trim();
   }
   function storiesFor(card){
-    if(catalogView==='minimal')return card.id==='tabs'?[{label:'简约底部导航',selectors:['.minimal-example']}]:[];
-    if(card.id==='palette')return [];
-    if(STORIES[card.id])return STORIES[card.id];
-    const base=PREVIEW_SOURCE[card.id];
-    return base?[{label:'Preview',selectors:base}]:[];
+    if(catalogView==='minimal')return card.id==='tabs'?[{label:'简约底部导航',of:['.minimal-example']}]:[];
+    return ((PREVIEW[card.id]||{}).stories||[]);
   }
-  function sourcesFor(card,story){
+  function isFillCard(card){
+    return !!(catalogView!=='minimal'&&(PREVIEW[card.id]||{}).fill);
+  }
+  function nodesFor(card,spec){
     const map=sourceIndex.get(card.id)||new Map();
-    if(story.pick){
-      const nodes=map.get(story.pick.selector)||[];
-      return nodes[story.pick.index]?[nodes[story.pick.index]]:[];
+    if(spec.at){
+      const nodes=map.get(spec.at.selector)||[];
+      return nodes[spec.at.index]?[nodes[spec.at.index]]:[];
     }
-    return (story.selectors||[]).flatMap(selector=>(map.get(selector)||[]));
+    return (spec.of||[]).flatMap(selector=>(map.get(selector)||[]));
   }
+  function sourcesFor(card,story){return nodesFor(card,story);}
   const moved=[];
   function restoreMoved(){
     moved.forEach(({node,parent,next})=>{
@@ -5151,8 +5261,9 @@ addEventListener('hashchange',restoreHash);
     const wrap=document.createElement('div');
     wrap.className='workpreview__live';
     wrap.style.width='100%';
+    const fill=isFillCard(card);
     sources.forEach(source=>{
-      if(source.matches('#hint-slot, .alert-dialog-demo > div, .notice-demo > div'))source.classList.add('preview-source--fill');
+      if(fill)source.classList.add('preview-source--fill');
       moved.push({node:source,parent:source.parentElement,next:source.nextSibling});
       source.classList.remove('preview-source-hidden');
       wrap.append(source);
@@ -5160,37 +5271,7 @@ addEventListener('hashchange',restoreHash);
     previewStage.append(wrap);
     requestAnimationFrame(()=>wrap.querySelectorAll('.pillbar').forEach(list=>list._moveThumb?.()));
   }
-  function renderSwitch(card,stories){
-    if(!previewSwitch)return;
-    previewSwitch.replaceChildren();
-    if(stories.length<2){previewSwitch.hidden=true;return;}
-    previewSwitch.hidden=false;
-    const current=Math.min(storyMemory.get(card.id)||0,stories.length-1);
-    const bar=document.createElement('div');
-    bar.className='pillbar';
-    bar.dataset.variant='line';
-    bar.setAttribute('role','tablist');
-    bar.setAttribute('aria-label','Preview story');
-    const scroll=document.createElement('div');
-    scroll.className='pillbar__scroll';
-    stories.forEach((story,i)=>{
-      const btn=document.createElement('button');
-      btn.type='button';
-      btn.className='pillbar__item';
-      btn.setAttribute('role','tab');
-      btn.setAttribute('aria-selected',String(i===current));
-      btn.tabIndex=i===current?0:-1;
-      btn.textContent=story.label;
-      btn.addEventListener('click',()=>{
-        storyMemory.set(card.id,i);
-        [...bar.querySelectorAll('.pillbar__item')].forEach((b,j)=>{
-          b.setAttribute('aria-selected',String(j===i));
-          b.tabIndex=j===i?0:-1;
-        });
-        buildPreview(card,stories[i]);
-      });
-      scroll.append(btn);
-    });
+  function previewArrowNav(bar){
     bar.addEventListener('keydown',e=>{
       const tabs=[...bar.querySelectorAll('[role="tab"]')];
       const at=tabs.indexOf(document.activeElement);
@@ -5205,23 +5286,130 @@ addEventListener('hashchange',restoreHash);
       tabs[next].focus();
       tabs[next].click();
     });
+  }
+  function pillBar(label,size){
+    const bar=document.createElement('div');
+    bar.className='pillbar';
+    bar.dataset.variant='line';
+    if(size)bar.dataset.size=size;
+    bar.setAttribute('role','tablist');
+    bar.setAttribute('aria-label',label);
+    const scroll=document.createElement('div');
+    scroll.className='pillbar__scroll';
     bar.append(scroll);
-    previewSwitch.append(bar);
+    return {bar,scroll};
+  }
+  function pillButton(label,selected,onPick){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='pillbar__item';
+    btn.setAttribute('role','tab');
+    btn.setAttribute('aria-selected',String(selected));
+    btn.tabIndex=selected?0:-1;
+    btn.textContent=label;
+    btn.addEventListener('click',onPick);
+    return btn;
+  }
+  /* R139 B3：变体内的二级。story.rows 只在一条故事有多条示例时才写（当前只有 tabs）。 */
+  function storyRow(card,stories,v){
+    const rows=stories[v]&&stories[v].rows;
+    if(!rows||!rows.length)return stories[v];
+    return rows[Math.min(rowMemory.get(card.id+'@'+v)||0,rows.length-1)];
+  }
+  function renderSwitch(card,stories){
+    if(!previewSwitch)return;
+    previewSwitch.replaceChildren();
+    if(subSwitch){subSwitch.replaceChildren();subSwitch.hidden=true;}
+    previewPanel&&(previewPanel.dataset.sub='off');
+    if(stories.length<2){
+      /* R164：只有 1 个 story 的卡（input / button / 多数原子）以前在这里直接 return，
+         右栏不会重建，停留在上一张卡的内容里（典型：从 palette 滚到 input 仍显示色板）。 */
+      previewSwitch.hidden=true;previewPanel&&(previewPanel.dataset.switch='off');
+      buildPreview(card,stories[0]||{selectors:[]});
+      return;
+    }
+    previewSwitch.hidden=false;
+    previewPanel&&(previewPanel.dataset.switch='on');
+    const top=pillBar('Preview story');
+    const paint=()=>{
+      const cur=Math.min(storyMemory.get(card.id)||0,stories.length-1);
+      [...top.scroll.querySelectorAll('[role="tab"]')].forEach((b,j)=>{
+        const on=j===cur;
+        b.setAttribute('aria-selected',String(on));
+        b.tabIndex=on?0:-1;
+      });
+      const rows=stories[cur].rows;
+      const hasRows=!!(rows&&rows.length>1);
+      if(subSwitch){
+        subSwitch.replaceChildren();
+        subSwitch.hidden=!hasRows;
+        if(hasRows){
+          const active=storyRow(card,stories,cur);
+          const sub=pillBar('Preview variant','sm');
+          rows.forEach((row,i)=>sub.scroll.append(pillButton(row.label,row===active,()=>{
+            rowMemory.set(card.id+'@'+cur,i);
+            paint();
+          })));
+          previewArrowNav(sub.bar);
+          subSwitch.append(sub.bar);
+        }
+      }
+      previewPanel&&(previewPanel.dataset.sub=hasRows?'on':'off');
+      buildPreview(card,storyRow(card,stories,cur));
+    };
+    stories.forEach((story,i)=>{
+      top.scroll.append(pillButton(story.label,i===(Math.min(storyMemory.get(card.id)||0,stories.length-1)),()=>{
+        storyMemory.set(card.id,i);
+        paint();
+      }));
+    });
+    previewArrowNav(top.bar);
+    previewSwitch.append(top.bar);
+    paint();
   }
   function showStory(card,index){
     const stories=storiesFor(card);
-    if(!stories.length){previewSwitch&& (previewSwitch.hidden=true); previewStage&&(previewStage.innerHTML=''); return;}
-    const i=Math.max(0,Math.min(index,stories.length-1));
-    storyMemory.set(card.id,i);
-    [...(previewSwitch?.querySelectorAll('.pillbar__item')||[])].forEach((b,j)=>b.setAttribute('aria-selected',String(j===i)));
-    buildPreview(card,stories[i]);
+    if(!stories.length){previewSwitch&&(previewSwitch.hidden=true);previewStage&&(previewStage.innerHTML='');return;}
+    storyMemory.set(card.id,Math.max(0,Math.min(index,stories.length-1)));
+    renderSwitch(card,stories);
+  }
+
+  /* R137 P0-A：≤1359 的目录抽屉。与 workpreview 共用 #workpreview-scrim，但同一时刻只开一个。 */
+  let tocOpen=false;
+  let tocReturnFocus=null;
+  function openToc(){
+    if(desktopMQ.matches||tocOpen)return;
+    if(previewOpen)closePreview();
+    tocReturnFocus=document.activeElement;
+    tocOpen=true;
+    toc?.classList.add('is-open');
+    previewScrim?.classList.add('is-open');
+    document.body.classList.add('toc-open');
+    tocToggle?.setAttribute('aria-expanded','true');
+    if(activeCard)setActive(activeCard,true);
+    const first=toc?.querySelector('.worktoc__item');
+    setTimeout(()=>{const f=toc?.querySelector('.worktoc__item.is-current')||first;(f||toc)?.focus?.({preventScroll:true})},80);
+  }
+  function closeToc(){
+    if(!tocOpen)return;
+    tocOpen=false;
+    toc?.classList.remove('is-open');
+    if(!previewOpen)previewScrim?.classList.remove('is-open');
+    document.body.classList.remove('toc-open');
+    tocToggle?.setAttribute('aria-expanded','false');
+    const back=tocReturnFocus;
+    tocReturnFocus=null;
+    if(back&&typeof back.focus==='function')back.focus({preventScroll:true});
   }
 
   function openPreview(){
-    if(desktopMQ.matches||previewOpen)return;
+    if(previewOpen)return;
+    if(tocOpen)closeToc();
     previewReturnFocus=document.activeElement;
     previewOpen=true;
     previewPanel?.classList.add('is-open');
+    /* R156 P2 #5：离屏抽屉不加 inert 时，Tab 会走进看不见的面。 */
+    previewPanel?.removeAttribute('inert');
     previewScrim?.classList.add('is-open');
     document.body.classList.add('preview-open');
     previewToggle?.setAttribute('aria-expanded','true');
@@ -5233,12 +5421,19 @@ addEventListener('hashchange',restoreHash);
     if(!previewOpen)return;
     previewOpen=false;
     previewPanel?.classList.remove('is-open');
-    previewScrim?.classList.remove('is-open');
+    if(!desktopMQ.matches)previewPanel?.setAttribute('inert','');
+    if(!tocOpen)previewScrim?.classList.remove('is-open');
     document.body.classList.remove('preview-open');
     previewToggle?.setAttribute('aria-expanded','false');
     restoreMoved();
-    showAllSources();
+    /* R146 N7：≥1360 的正文不放 demo（源由 syncLayout 统一隐藏），关抽屉不能再 showAllSources，
+       否则 32 张卡的预览体全冒出来，docH 12.5k → 23.4k。 */
+    if(desktopMQ.matches)hideAllSources();else showAllSources();
     previewSwitch&&(previewSwitch.hidden=true);
+    subSwitch&&(subSwitch.hidden=true);
+    subSwitch&&subSwitch.replaceChildren();
+    previewPanel&&(previewPanel.dataset.switch='off');
+    previewPanel&&(previewPanel.dataset.sub='off');
     previewSwitch&&previewSwitch.replaceChildren();
     previewStage&&previewStage.replaceChildren();
     placeInspector();
@@ -5249,8 +5444,10 @@ addEventListener('hashchange',restoreHash);
 
   function ensureTocItem(btn){
     if(!toc||!btn)return;
+    /* R167：滚动的只有 .panel__body，栏头不在滚动盒里（它以前会跟着滚走）。 */
+    const box=toc.querySelector('.panel__body')||toc;
     const guard=12;
-    const tocRect=toc.getBoundingClientRect();
+    const tocRect=box.getBoundingClientRect();
     const itemRect=btn.getBoundingClientRect();
     let delta=0;
     if(itemRect.top<tocRect.top+guard)delta=itemRect.top-(tocRect.top+guard);
@@ -5259,9 +5456,9 @@ addEventListener('hashchange',restoreHash);
     /* Clamp to the real scroll range, and jump immediately: the TOC is a
        reading aid, not a second animated surface. Smooth scrolling could be
        interrupted by the next scroll event and leave the active row offscreen. */
-    const max=Math.max(0,toc.scrollHeight-toc.clientHeight);
-    const next=Math.min(max,Math.max(0,toc.scrollTop+delta));
-    if(next!==toc.scrollTop)toc.scrollTo({top:next,behavior:'auto'});
+    const max=Math.max(0,box.scrollHeight-box.clientHeight);
+    const next=Math.min(max,Math.max(0,box.scrollTop+delta));
+    if(next!==box.scrollTop)box.scrollTo({top:next,behavior:'auto'});
   }
 
   function setActive(card,force=false){
@@ -5272,14 +5469,20 @@ addEventListener('hashchange',restoreHash);
     try{window.setChapterById?.(card.id)}catch(err){console.warn('Chapter sync unavailable',err)}
     let currentButton=null;
     if(toc){
+      /* R137 P1-D：aria-current 只写在当前项，其余删属性——31 条都带 "false" 会被读屏逐条播报。 */
       toc.querySelectorAll('.worktoc__item').forEach(btn=>{
         const current=btn.dataset.target===card.id;
         btn.classList.toggle('is-current',current);
-        btn.setAttribute('aria-current',current?'true':'false');
-        if(current)currentButton=btn;
+        if(current){btn.setAttribute('aria-current','true');currentButton=btn}
+        else btn.removeAttribute('aria-current');
       });
-      const fold=currentButton&&currentButton.closest('.worktoc__fold');
-      if(fold&&!fold.open&&tocAutoOpen&&!tocClosedByUser.has(fold))fold.open=true;
+      /* R147 T3：目录跟着当前卡走——只展开它所在的那一组，其余收起（name=worktoc 兜底互斥） */
+      const fold=currentButton?currentButton.closest('.worktoc__fold'):null;
+      toc.querySelectorAll('.worktoc__fold').forEach(f=>{
+        f.classList.toggle('is-current',f===fold);
+        if(f!==fold&&f.open)f.open=false;
+      });
+      if(fold&&!fold.open)fold.open=true;
       ensureTocItem(currentButton);
     }
     if(previewContext){
@@ -5301,7 +5504,6 @@ addEventListener('hashchange',restoreHash);
     }
     const stories=storiesFor(card);
     renderSwitch(card,stories);
-    showStory(card,storyMemory.get(card.id)||0);
   }
 
   let spyHoldUntil=0;
@@ -5347,6 +5549,7 @@ addEventListener('hashchange',restoreHash);
     lastDesktop=isDesktop;
     if(isDesktop){
       if(previewOpen)closePreview();
+      previewPanel?.removeAttribute('inert');
       placeInspector();
       restoreMoved();
       hideAllSources();
@@ -5358,6 +5561,7 @@ addEventListener('hashchange',restoreHash);
     /* Crossing the breakpoint closes the drawer; a resize inside the mobile
        range must not, or the drawer would shut while it is being used. */
     if(changed&&previewOpen)closePreview();
+    if(!previewOpen)previewPanel?.setAttribute('inert','');
     placeInspector();
     if(!previewOpen){
       restoreMoved();
@@ -5368,14 +5572,38 @@ addEventListener('hashchange',restoreHash);
   }
 
   addEventListener('scroll',requestActive,{passive:true});
+  addEventListener('scroll',syncPreviewToggle,{passive:true});
+  syncPreviewToggle();
+  /* ≥1360 常驻可见，绝不能 inert；≤1359 默认收起，先锁上。 */
+  if(previewPanel){desktopMQ.matches?previewPanel.removeAttribute('inert'):previewPanel.setAttribute('inert','')}
   addEventListener('scrollend',releaseSpy,{passive:true});
   addEventListener('wheel',releaseSpy,{passive:true});
   addEventListener('touchstart',releaseSpy,{passive:true});
-  addEventListener('resize',()=>{setTimeout(syncLayout,120)});
-  previewToggle?.addEventListener('click',openPreview);
+  addEventListener('resize',()=>{setTimeout(()=>{if(desktopMQ.matches)closeToc();syncLayout()},120)});
+  tocToggle?.addEventListener('click',()=>{tocOpen?closeToc():openToc()});
+  document.getElementById('worktoc-close')?.addEventListener('click',closeToc);
+  /* R146 N7：≥1360 没有 scrim 遮挡的常驻按钮，同一颗负责开与关。 */
+  previewToggle?.addEventListener('click',()=>{previewOpen?closePreview():openPreview()});
+  /* ≥1360 的 Preview 按钮固定在右下，与 hero-actions 同区：hero 未滚出就先藏起来。 */
+  function syncPreviewToggle(){
+    if(!desktopMQ.matches||!previewToggle)return;
+    const hero=document.querySelector('.hero');
+    const hide=!!hero&&hero.getBoundingClientRect().bottom>120;
+    previewToggle.classList.toggle('is-aside',hide&&!previewOpen);
+  }
   previewClose?.addEventListener('click',closePreview);
-  previewScrim?.addEventListener('click',closePreview);
-  addEventListener('keydown',e=>{if(e.key==='Escape')closePreview();});
+  previewScrim?.addEventListener('click',()=>{tocOpen?closeToc():closePreview()});
+  addEventListener('keydown',e=>{
+    if(e.key==='Escape'){closeToc();closePreview();return}
+    /* R146 N7：E 开合右栏；输入框里打字不触发。 */
+    if(desktopMQ.matches)return; /* ≥1360 右栏常驻，没有抽屉可开 —— R159 复核实测到此会误设 body.preview-open */
+    if((e.key==='e'||e.key==='E')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+      const t=e.target;
+      if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+      e.preventDefault();
+      previewOpen?closePreview():openPreview();
+    }
+  });
   syncLayout();
   setTimeout(syncLayout,180);
 })();
@@ -5387,13 +5615,13 @@ addEventListener('hashchange',restoreHash);
 /* Stat row demo：格子实现统一在 design-system/meter.js（SS-1），本页不再自造。 */
 </script>
 <script>
-/* 顶栏外观开关：只写 documentElement.dataset.mode + localStorage。
-   选中态、方向键、roving tabindex 全交给 design-system/pill-tab.js（同一套 .pillbar 行为），
-   这里只把「选中了哪一格」翻译成页面模式，并把 tweak-mode 面板双写对齐。 */
+/* 顶栏外观开关（R147 T2）：从两格 pillbar 变成 ⋯ 菜单里的一行。
+   点一次在 day / night 之间翻；状态仍只写 documentElement.dataset.mode + localStorage，
+   抽屉里的 #tweak-mode 面板继续双写对齐（它有自己的脚本与方向键）。 */
 (()=>{
-  const bar=document.getElementById('mode-toggle');
-  if(!bar)return;
-  const items=[...bar.querySelectorAll('.pillbar__item')];
+  const btn=document.querySelector('[data-appearance-toggle]');
+  if(!btn)return;
+  const btnHint=document.querySelector('[data-appearance-hint]');
   const root=document.documentElement;
   const norm=v=>v==='day'?'day':'night';
   function setMode(mode,persist){
@@ -5402,21 +5630,183 @@ addEventListener('hashchange',restoreHash);
     const twin=document.querySelector('#tweak-mode [data-mode-value="'+mode+'"]');
     if(twin&&twin.getAttribute('aria-selected')!=='true')twin.click();
   }
-  items.forEach(item=>{
-    item.addEventListener('click',()=>setMode(item.dataset.modeValue,true));
-    new MutationObserver(()=>{
-      if(item.getAttribute('aria-selected')==='true'&&item.dataset.modeValue!==norm(root.dataset.mode)){
-        setMode(item.dataset.modeValue,true);
-      }
-    }).observe(item,{attributes:true,attributeFilter:['aria-selected']});
-  });
+  btn.addEventListener('click',()=>setMode(norm(root.dataset.mode)==='day'?'night':'day',true));
+  /* hint 是动态文案：写回时把英文原文挂在 __en 上，i18n 的 walker 才能双向翻译 */
+  function putHint(txt){
+    if(!btnHint)return;
+    /* 注意：messages.js 数据表全局名为 I18N_TABLE；API 挂在 window.I18N 上，页面只能走 window.I18N */
+    const entry=window.I18N&&window.I18N.lookup?window.I18N.lookup(txt):null;
+    const zh=document.documentElement.dataset.lang==='zh';
+    btnHint.textContent=zh&&entry&&entry.zh?entry.zh:txt;
+    if(btnHint.firstChild)btnHint.firstChild.__en=txt;
+  }
   function paint(){
     const now=norm(root.dataset.mode);
-    items.forEach(item=>item.setAttribute('aria-selected',String(item.dataset.modeValue===now)));
-    bar.setAttribute('aria-label',now==='day'?'Appearance: light':'Appearance: dark');
+    btn.setAttribute('aria-label',now==='day'?'Appearance: light':'Appearance: dark');
+    btn.setAttribute('aria-checked',String(now==='night'));
+    putHint(now==='day'?'Day':'Night');
   }
   new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-mode']});
   paint();
+})();
+</script>
+<script>
+/* R147 T2 · ⋯ 设置菜单：只管开合与键盘；三项的状态各自写在各自的脚本里。
+   开合不用 popover，是为了让菜单留在 .topnav__tools 的定位上下文里（popover 走 top layer，
+   顶栏吸顶时会对不齐）。 */
+(function(){
+  const btn=document.getElementById('nav-more');
+  const menu=document.getElementById('nav-menu');
+  if(!btn||!menu)return;
+  const items=()=>[...menu.querySelectorAll('.menu__item')];
+  function open(focusFirst){
+    menu.hidden=false;
+    btn.setAttribute('aria-expanded','true');
+    if(focusFirst)items()[0]?.focus();
+  }
+  function close(toBtn){
+    if(menu.hidden)return;
+    menu.hidden=true;
+    btn.setAttribute('aria-expanded','false');
+    if(toBtn)btn.focus();
+  }
+  btn.addEventListener('click',event=>{
+    event.stopPropagation();
+    menu.hidden?open(false):close(false);
+  });
+  btn.addEventListener('keydown',event=>{
+    if(event.key==='ArrowDown'){event.preventDefault();open(true)}
+  });
+  document.addEventListener('click',event=>{
+    if(menu.hidden)return;
+    if(menu.contains(event.target)||btn.contains(event.target))return;
+    close(false);
+  });
+  menu.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();close(true);return}
+    if(event.key!=='ArrowDown'&&event.key!=='ArrowUp')return;
+    event.preventDefault();
+    const list=items();
+    const i=list.indexOf(document.activeElement);
+    const next=event.key==='ArrowDown'?(i+1)%list.length:(i-1+list.length)%list.length;
+    list[next].focus();
+  });
+  /* 选完就收：三项都是「立即生效」的动作，不需要停留在菜单里 */
+  menu.addEventListener('click',event=>{
+    if(event.target.closest('.menu__item'))close(true);
+  });
+})();
+</script>
+<script>
+/* R166 · 版本切换菜单（v1.0 Soft flat ⇄ Legacy Pixel native）。
+   与 ⋯ 菜单同款开合：不用 popover，保持定位落在 .topnav 的吸顶上下文里。
+   Legacy 是链接，点了直接跳；Current 是留在本页，只收菜单。 */
+(function(){
+  const btn=document.getElementById('version-btn');
+  const menu=document.getElementById('version-menu');
+  if(!btn||!menu)return;
+  const items=()=>[...menu.querySelectorAll('.menu__item')];
+  function open(focusFirst){
+    menu.hidden=false;
+    btn.setAttribute('aria-expanded','true');
+    if(focusFirst)items()[0]?.focus();
+  }
+  function close(toBtn){
+    if(menu.hidden)return;
+    menu.hidden=true;
+    btn.setAttribute('aria-expanded','false');
+    if(toBtn)btn.focus();
+  }
+  btn.addEventListener('click',event=>{
+    event.stopPropagation();
+    menu.hidden?open(false):close(false);
+  });
+  btn.addEventListener('keydown',event=>{
+    if(event.key==='ArrowDown'){event.preventDefault();open(true)}
+  });
+  document.addEventListener('click',event=>{
+    if(menu.hidden)return;
+    if(menu.contains(event.target)||btn.contains(event.target))return;
+    close(false);
+  });
+  menu.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();close(true);return}
+    if(event.key!=='ArrowDown'&&event.key!=='ArrowUp')return;
+    event.preventDefault();
+    const list=items();
+    const i=list.indexOf(document.activeElement);
+    const next=event.key==='ArrowDown'?(i+1)%list.length:(i-1+list.length)%list.length;
+    list[next].focus();
+  });
+})();
+</script>
+<script>
+/* R166e · 评审通知 popover。不是 menu（内容是卡片不是选项），所以只做开合 + Esc + 点外关，
+   键盘焦点进 popover 内的按钮即可。 */
+(function(){
+  const btn=document.getElementById('review-btn');
+  const pop=document.getElementById('review-menu');
+  if(!btn||!pop)return;
+  function open(){pop.hidden=false;btn.setAttribute('aria-expanded','true')}
+  function close(toBtn){if(pop.hidden)return;pop.hidden=true;btn.setAttribute('aria-expanded','false');if(toBtn)btn.focus()}
+  btn.addEventListener('click',event=>{event.stopPropagation();pop.hidden?open():close(false)});
+  document.addEventListener('click',event=>{
+    if(pop.hidden)return;
+    if(pop.contains(event.target)||btn.contains(event.target))return;
+    close(false);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!pop.hidden){event.preventDefault();close(true)}
+  });
+})();
+</script>
+<script>
+/* R166f · 顶栏三块浮层互斥：版本菜单 / ⋯ 菜单 / 评审通知同一时间只允许开一块。
+   用 capture 阶段拦，先关掉别的再让按钮自己的 toggle 生效（它们都用 hidden 判断状态，直接改属性是安全的）。 */
+(function(){
+  const groups=[
+    {btn:'version-btn',menu:'version-menu'},
+    {btn:'nav-more',menu:'nav-menu'},
+    {btn:'review-btn',menu:'review-menu'}
+  ];
+  function closeAll(exceptMenu){
+    groups.forEach(g=>{
+      if(g.menu===exceptMenu)return;
+      const m=document.getElementById(g.menu);
+      const b=document.getElementById(g.btn);
+      if(m&&!m.hidden)m.hidden=true;
+      if(b)b.setAttribute('aria-expanded','false');
+    });
+  }
+  function targetOf(event){
+    const t=event.target;
+    if(!t||!t.closest)return null;
+    const g=groups.find(g=>t.closest('#'+g.btn));
+    return g||null;
+  }
+  document.addEventListener('click',event=>{
+    const g=targetOf(event);
+    if(g)closeAll(g.menu);
+  },true);
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='ArrowDown'&&event.key!=='Enter'&&event.key!==' ')return;
+    const g=targetOf(event);
+    if(g)closeAll(g.menu);
+  },true);
+})();
+</script>
+<script>
+/* R140 · 冷启动标本：图标按 CSS 自己脉冲，这里只负责「定格」。
+   右栏预览是搬节点不是克隆，所以不需要在预览里重建。 */
+(function(){
+  var nodes=[].slice.call(document.querySelectorAll('.boot--demo'));
+  if(!nodes.length)return;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  function still(){nodes.forEach(function(el){el.classList.add('is-still');el.removeAttribute('data-out')})}
+  if(reduce.matches||new URLSearchParams(location.search).get('boot')==='still'){
+    still();
+    reduce.addEventListener('change',function(){if(reduce.matches)still()});
+  }
 })();
 </script>
 </body>

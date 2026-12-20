@@ -6,7 +6,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `messages.js` | **数据表（唯一收录处）**：`id → { en, zh }`，230 条（首批 152 + 第二批 78） |
+| `messages.js` | **数据表（唯一收录处）**：`id → { en, zh }`，234 条 |
 | `i18n.js` | 运行时：读表、按英文原文命中条目、`t(id, lang)` 按 id 取译文；不写词条 |
 
 页面通过 `<script src="i18n/messages.js">` + `<script src="i18n/i18n.js">` 引用；`index.html` 是生成物，由 `tools/sync-storybook-entry.mjs` 从 `storybook-ui.html` 带出，不手改。
@@ -14,7 +14,7 @@
 ## 数据表结构
 
 ```js
-const I18N = {
+const I18N_TABLE = {
   "nav_foundations": { en: "Foundations", zh: "基础" },
   // ...
 };
@@ -22,7 +22,7 @@ const I18N = {
 
 - **key**：稳定 id，只含字母 / 数字 / 下划线；不以文案改动为转移。
 - `en`：默认英文文案（页面源文案）；`zh`：中文译文。
-- 运行时按 `en` 原文回填（`I18N.lookup(enText)`）；后续标记元素改挂 `data-i18n="id"` 后走 `I18N.t(id, lang)`。
+- 数据表全局名为 `I18N_TABLE`，运行时 API 挂在 `window.I18N`（`window.I18N.lookup(enText)` 按英文原文命中；`window.I18N.t(id, lang)` 按 id 取译文）；页面只能走 `window.I18N`，不要裸写 `I18N`，以免被数据表词法绑定遮蔽。
 
 ## 收录范围（v1）
 

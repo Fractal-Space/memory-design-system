@@ -1,26 +1,26 @@
 /* icons.js — 自动生成，勿手改。运行 node tools/build-icons.mjs 重建。
    Source: pixelarticons (MIT, Gerrit Halfmann) — https://github.com/halfmage/pixelarticons
    Grid: 24 × 24, 2px blocks, one block = one screen pixel at 2×.
-   规则：一律 -sharp 方角变体；无 sharp 版的仅 plus / minus / close / flag / moon / sun / arrow-down / arrow-up / chevron-right / check / home / gallery-thumbnails / table / box / frame / book / image / package / archive / monitor / grid / copy 退回 base 并在此登记。
+   规则：默认 base 变体；仅 calendar-sharp 为源无 base 版的例外并在此登记。
    禁止自绘、禁止混入其他图标集、找不到就不加那颗钮。 */
 const UI_ICON_PATHS = {
-  "sofa-sharp": [
-    "M3 3h18v2H3zm0 2h2v3H3zM1 8h6v2H1zm0 2h2v7H1zm0 7h22v2H1zm20-7h2v7h-2zm-4-2h6v2h-6zm0 2h2v2h-2zM5 12h14v2H5zm0-2h2v2H5zm6-5h2v7h-2zm8 0h2v3h-2zm0 14h2v2h-2zM3 19h2v2H3z"
-  ],
-  "images-sharp": [
-    "M5 2h18v2H5zm0 14h18v2H5zm-4 4h18v2H1zM5 4h2v12H5zM1 8h2v12H1zm20-4h2v12h-2zm-4 6h2v2h-2zm2 2h2v2h-2zm-4 0h2v2h-2zm-2 2h2v2h-2zm-2-8h2v2h-2zM9 8h2v2H9zm2 2h2v2h-2zm2-2h2v2h-2zM1 6h4v2H1zm16 12h2v2h-2z"
-  ],
-  "smile-sharp": [
-    "M4 20h16v2H4zM4 2h16v2H4zM2 2h2v20H2zm18 0h2v20h-2zM7 13h2v2H7zm2 2h6v2H9zm6-2h2v2h-2zM8 8h2v2H8zm6 0h2v2h-2z"
-  ],
-  "info-box-sharp": [
-    "M2 2h20v2H2zm0 18h20v2H2zM2 4h2v16H2zm18 0h2v16h-2zm-9 5h2V7h-2zm0 8h2v-6h-2z"
-  ],
   "calendar-sharp": [
     "M3 4h18v2H3zm0 16h18v2H3zm0-10h2v10H3zm0-4h2v2H3zm16 0h2v2h-2zm0 4h2v10h-2zM3 8h18v2H3zm12-6h2v2h-2zM7 2h2v2H7z"
   ],
-  "undo-sharp": [
-    "M10 14H8v-2H6v-2H4V8h2V6h2V4h2v4h10v12h-8v-2h6v-8h-8v4Z"
+  "sofa": [
+    "M5 3h14v2H5zM3 5h2v3H3zM1 8h6v2H1zm0 2h2v7H1zm2 7h18v2H3zm18-7h2v7h-2zm-4-2h6v2h-6zm0 2h2v2h-2zM7 12h10v2H7zm-2-2h2v2H5zm6-5h2v7h-2zm8 0h2v3h-2zm0 14h2v2h-2zM3 19h2v2H3z"
+  ],
+  "images": [
+    "M7 2h14v2H7zm0 14h14v2H7zm-4 4h14v2H3zM5 4h2v12H5zM1 8h2v12H1zm20-4h2v12h-2zm-4 6h2v2h-2zm2 2h2v2h-2zm-4 0h2v2h-2zm-2 2h2v2h-2zm-2-8h2v2h-2zM9 8h2v2H9zm2 2h2v2h-2zm2-2h2v2h-2zM3 6h2v2H3zm14 12h2v2h-2z"
+  ],
+  "smile": [
+    "M6 20h12v2H6zM6 2h12v2H6zm12 2h2v2h-2zM4 4h2v2H4zm0 14h2v2H4zm14 0h2v2h-2zM2 6h2v12H2zm18 0h2v12h-2zM7 13h2v2H7zm2 2h6v2H9zm6-2h2v2h-2zM8 8h2v2H8zm6 0h2v2h-2z"
+  ],
+  "info-box": [
+    "M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-9 5h2V7h-2zm0 8h2v-6h-2z"
+  ],
+  "undo": [
+    "M18 20h-6v-2h6v2Zm2-2h-2v-8h2v8Zm-10-4H8v-2H6v-2H4V8h2V6h2V4h2v4h8v2h-8v4Z"
   ],
   "plus": [
     "M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"
@@ -91,32 +91,43 @@ const UI_ICON_PATHS = {
   ],
   "copy": [
     "M8 6h12v2H8zM4 2h12v2H4zm2 6h2v12H6zM2 4h2v12H2zm6 16h12v2H8zM20 8h2v12h-2zm-4-4h2v2h-2zM4 16h2v2H4z"
+  ],
+  "languages": [
+    "M7 2h4v2H7zM2 5h14v2H2zm9 2h2v2h-2zM9 9h2v2H9zm-2 2h2v2H7zM5 9h2v2H5zm4 4h2v2H9zm-4 0h2v2H5zm8 2h2v7h-2zm2-2h5v2h-5zm5 2h2v7h-2zm-5 2h5v2h-5z"
+  ],
+  "download": [
+    "M21 15v4h-2v-4zm-2 4v2H5v-2zM5 15v4H3v-4zm8-12v14h-2V3z",
+    "M7 11v2h10v-2zm2 2v2h2v-2zm4 0v2h2v-2z",
+    "M15 11v2h2v-2z"
+  ],
+  "circle-info": [
+    "M18 22H6V20H18V22ZM6 20H4V18H6V20ZM20 20H18V18H20V20ZM4 18H2V6H4V18ZM22 18H20V6H22V18ZM13 17H11V11H13V17ZM13 9H11V7H13V9ZM6 6H4V4H6V6ZM20 6H18V4H20V6ZM18 4H6V2H18V4Z"
   ]
 };
 const UI_ICON_REGISTRY = {
-  "sofa-sharp": {
-    "variant": "sharp",
-    "fallback": false
-  },
-  "images-sharp": {
-    "variant": "sharp",
-    "fallback": false
-  },
-  "smile-sharp": {
-    "variant": "sharp",
-    "fallback": false
-  },
-  "info-box-sharp": {
-    "variant": "sharp",
-    "fallback": false
-  },
   "calendar-sharp": {
     "variant": "sharp",
     "fallback": false
   },
-  "undo-sharp": {
-    "variant": "sharp",
-    "fallback": false
+  "sofa": {
+    "variant": "base",
+    "fallback": true
+  },
+  "images": {
+    "variant": "base",
+    "fallback": true
+  },
+  "smile": {
+    "variant": "base",
+    "fallback": true
+  },
+  "info-box": {
+    "variant": "base",
+    "fallback": true
+  },
+  "undo": {
+    "variant": "base",
+    "fallback": true
   },
   "plus": {
     "variant": "base",
@@ -203,6 +214,18 @@ const UI_ICON_REGISTRY = {
     "fallback": true
   },
   "copy": {
+    "variant": "base",
+    "fallback": true
+  },
+  "languages": {
+    "variant": "base",
+    "fallback": true
+  },
+  "download": {
+    "variant": "base",
+    "fallback": true
+  },
+  "circle-info": {
     "variant": "base",
     "fallback": true
   }

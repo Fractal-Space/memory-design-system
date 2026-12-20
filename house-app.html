@@ -129,7 +129,8 @@ body[data-walk="1"] .stage{cursor:pointer}
 .tools.toolbox>button:not(.btn)[aria-pressed="true"]{color:var(--color-action-primary)}
 .tools.toolbox>button:not(.btn)[aria-pressed="true"]::before{
   background-color:var(--color-chrome-selected);
-  border-color:var(--line-accent);background-image:none;box-shadow:none;
+  /* R134 P0：line-accent ≡ action-primary，选中面上再描一道紫边就是线套线（组件层同一处已改，页面层这支漏了）。 */
+  border-color:transparent;background-image:none;box-shadow:none;
 }
 .toolbox .tb-grip .dots i{background:var(--color-chrome-text);opacity:.58}
 /* R117：竖条里只有图标，没有文字基线——1px 下移会把 24 字形推糊，改 0.96 缩放。 */
@@ -833,7 +834,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
       <span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </div>
     <button type="button" id="placeBtn" data-icon="flag" aria-label="Walk mode" title="Walk mode" aria-pressed="false"></button>
-    <button type="button" id="infoBtn" data-icon="info-box-sharp" aria-label="Recall mode off" title="Recall mode off" aria-pressed="false"></button>
+    <button type="button" id="infoBtn" data-icon="info-box" aria-label="Recall mode off" title="Recall mode off" aria-pressed="false"></button>
     <button type="button" id="modeBtn" data-icon="sun" aria-label="Switch to day mode" title="Switch to day mode"></button>
   </div>
   <div class="bubble" id="bubble" role="status" hidden>DING DONG.<br>LONG TIME NO SEE.</div>
@@ -868,13 +869,13 @@ body.is-scene-ref .dot-out{visibility:hidden}
           <span class="toggle"><input type="checkbox" role="switch" id="sw-mode" data-act="mode" checked aria-label="Night mode"><span class="toggle__track"><span class="toggle__thumb"></span></span></span>
         </label>
         <label class="menu__row">
-          <span class="glyph" data-icon="info-box-sharp" aria-hidden="true"></span>
+          <span class="glyph" data-icon="info-box" aria-hidden="true"></span>
           <span class="menu__label">Keep tools on screen</span>
           <span class="toggle"><input type="checkbox" role="switch" id="sw-dock" data-act="dock" aria-label="Keep the tool rail on screen"><span class="toggle__track"><span class="toggle__thumb"></span></span></span>
         </label>
         <p class="menu__group" id="memory-title">add a memory</p>
         <button type="button" class="menu__item" data-act="camera" data-icon="plus" aria-label="Take a photo"><span class="menu__label">Take a photo</span></button>
-        <button type="button" class="menu__item" data-act="library" data-icon="images-sharp" aria-label="Choose from library"><span class="menu__label">Choose from library</span></button>
+        <button type="button" class="menu__item" data-act="library" data-icon="images" aria-label="Choose from library"><span class="menu__label">Choose from library</span></button>
       </div>
     </div>
     <button type="button" class="menu__cancel">Cancel</button>
@@ -896,7 +897,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
       <div class="pal-ctas">
         <button type="button" class="btn btn--secondary btn--sm btn--grow" data-act="palette-random" data-icon="gallery-thumbnails"><span class="label">randomize</span></button>
         <button type="button" class="btn btn--secondary btn--sm btn--grow" data-act="palette-export" data-icon="arrow-up" aria-label="Export current palette as JSON"><span class="label">export</span></button>
-        <button type="button" class="btn btn--icon btn--sm btn--secondary btn--reset" data-act="palette-reset" data-icon="undo-sharp" aria-label="Reset palette"></button>
+        <button type="button" class="btn btn--icon btn--sm btn--secondary btn--reset" data-act="palette-reset" data-icon="undo" aria-label="Reset palette"></button>
       </div>
       <div class="pal-popup-body">
       <div id="palette-groups"></div>
@@ -929,9 +930,9 @@ body.is-scene-ref .dot-out{visibility:hidden}
     <div class="pillbar" data-size="md" data-tone="secondary" data-surface="chrome" role="tablist" aria-label="Rooms">
       <div class="pillbar__scroll">
         <span class="pillbar__thumb" aria-hidden="true"></span>
-        <button type="button" class="pillbar__item" role="tab" data-icon="sofa-sharp" aria-selected="true" tabindex="0"><span class="pillbar__label">home</span></button>
-        <button type="button" class="pillbar__item" role="tab" data-icon="images-sharp" aria-selected="false" tabindex="-1"><span class="pillbar__label">memory</span></button>
-        <button type="button" class="pillbar__item" role="tab" data-icon="smile-sharp" aria-selected="false" tabindex="-1"><span class="pillbar__label">me</span></button>
+        <button type="button" class="pillbar__item" role="tab" data-icon="sofa" aria-selected="true" tabindex="0"><span class="pillbar__label">home</span></button>
+        <button type="button" class="pillbar__item" role="tab" data-icon="images" aria-selected="false" tabindex="-1"><span class="pillbar__label">memory</span></button>
+        <button type="button" class="pillbar__item" role="tab" data-icon="smile" aria-selected="false" tabindex="-1"><span class="pillbar__label">me</span></button>
       </div>
     </div>
     </div>
@@ -950,8 +951,8 @@ body.is-scene-ref .dot-out{visibility:hidden}
       </div>
       <div class="list list--boxed">
         <p class="list__group" id="me-room">room</p>
-        <button type="button" class="list__row"><span class="glyph" data-icon="sofa-sharp"></span><span class="list__label">Current room</span><span class="list__value">12 kept</span><span class="list__chevron" data-icon="chevron-right"></span></button>
-        <button type="button" class="list__row"><span class="glyph" data-icon="images-sharp"></span><span class="list__label">Archive</span><span class="list__value">3 saved</span><span class="list__chevron" data-icon="chevron-right"></span></button>
+        <button type="button" class="list__row"><span class="glyph" data-icon="sofa"></span><span class="list__label">Current room</span><span class="list__value">12 kept</span><span class="list__chevron" data-icon="chevron-right"></span></button>
+        <button type="button" class="list__row"><span class="glyph" data-icon="images"></span><span class="list__label">Archive</span><span class="list__value">3 saved</span><span class="list__chevron" data-icon="chevron-right"></span></button>
       </div>
       <div class="list list--boxed">
         <p class="list__group" id="me-saves">saves</p>
@@ -1008,7 +1009,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
   <div class="pal-ctas">
     <button type="button" class="btn btn--secondary btn--sm btn--grow" data-act="palette-random" data-icon="gallery-thumbnails"><span class="label">randomize</span></button>
     <button type="button" class="btn btn--secondary btn--sm btn--grow" data-act="palette-export" data-icon="arrow-up" aria-label="Export current palette as JSON"><span class="label">export</span></button>
-    <button type="button" class="btn btn--icon btn--sm btn--secondary btn--reset" data-act="palette-reset" data-icon="undo-sharp" aria-label="Reset palette"></button>
+    <button type="button" class="btn btn--icon btn--sm btn--secondary btn--reset" data-act="palette-reset" data-icon="undo" aria-label="Reset palette"></button>
   </div>
   <div class="pal-side-body">
     <div id="palette-groups-side"></div>

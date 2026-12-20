@@ -18,6 +18,7 @@
 | `check-single-source.mjs` | SS-1 单一来源：页面不许重写组件 face / 自造第二份实现 |
 | `check-elevation.mjs` | UI-28 线影校验（warn 级，永远 exit 0） |
 | `check-hero.mjs` | v1 存档 hero 校验（默认不跑） |
+| `check-workbench.mjs` | R164 工作台结构回归：三栏几何 / 右栏外壳无圆角无关闭件 / 32 卡样本可滚不裁 / 预览内容归属当前卡（FAIL → exit 1） |
 | `status.mjs` | 一条命令看门禁、指纹、当天最后几条播报 |
 | `patrol.mjs` | 只读巡检：跑默认检查、比上次快照，有变化才报 |
 

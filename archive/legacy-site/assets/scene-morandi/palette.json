@@ -1,0 +1,284 @@
+{
+  "tokens": [
+    {
+      "name": "m-wall",
+      "value": "#BCBED4"
+    },
+    {
+      "name": "m-wall-shade",
+      "value": "#A7A9C2"
+    },
+    {
+      "name": "m-floor",
+      "value": "#8B90B5"
+    },
+    {
+      "name": "m-floor-dark",
+      "value": "#707AA4"
+    },
+    {
+      "name": "m-rug",
+      "value": "#C19EB0"
+    },
+    {
+      "name": "m-rug-dark",
+      "value": "#A8869A"
+    },
+    {
+      "name": "m-wood",
+      "value": "#B79A8E"
+    },
+    {
+      "name": "m-wood-dark",
+      "value": "#96796F"
+    },
+    {
+      "name": "m-leaf",
+      "value": "#9DB3A1"
+    },
+    {
+      "name": "m-leaf-light",
+      "value": "#B9C6B2"
+    },
+    {
+      "name": "m-light",
+      "value": "#E8D3A8"
+    },
+    {
+      "name": "m-ink",
+      "value": "#4A4854"
+    },
+    {
+      "name": "m-paper",
+      "value": "#F2EEE6"
+    },
+    {
+      "name": "m-glass",
+      "value": "#5E6A86"
+    }
+  ],
+  "pieces": {
+    "window": [
+      "m-glass",
+      "m-ink",
+      "m-leaf",
+      "m-leaf-light",
+      "m-light",
+      "m-paper",
+      "m-wood",
+      "m-wood-dark"
+    ],
+    "window-glass": [
+      "m-floor-dark",
+      "m-glass",
+      "m-ink",
+      "m-light",
+      "m-paper"
+    ],
+    "moon": [
+      "m-light",
+      "m-paper"
+    ],
+    "frame": [
+      "m-ink",
+      "m-light",
+      "m-paper",
+      "m-wall",
+      "m-wall-shade",
+      "m-wood",
+      "m-wood-dark"
+    ],
+    "photos": [
+      "m-ink",
+      "m-paper",
+      "m-rug",
+      "m-wall",
+      "m-wall-shade",
+      "m-wood-dark"
+    ],
+    "shelf": [
+      "m-leaf",
+      "m-light",
+      "m-paper",
+      "m-rug",
+      "m-wall",
+      "m-wood",
+      "m-wood-dark"
+    ],
+    "sconce": [
+      "m-light",
+      "m-wood-dark"
+    ],
+    "desk": [
+      "m-floor",
+      "m-floor-dark",
+      "m-wood",
+      "m-wood-dark"
+    ],
+    "box": [
+      "m-ink",
+      "m-light",
+      "m-rug",
+      "m-rug-dark"
+    ],
+    "books-desk": [
+      "m-leaf",
+      "m-light",
+      "m-paper",
+      "m-rug",
+      "m-wall"
+    ],
+    "mug": [
+      "m-paper",
+      "m-rug-dark",
+      "m-wall"
+    ],
+    "lamp": [
+      "m-light",
+      "m-wood-dark"
+    ],
+    "rug": [
+      "m-paper",
+      "m-rug",
+      "m-rug-dark"
+    ],
+    "sofa": [
+      "m-rug",
+      "m-rug-dark"
+    ],
+    "character": [
+      "m-floor-dark",
+      "m-ink",
+      "m-light",
+      "m-paper",
+      "m-wall"
+    ],
+    "cat": [
+      "m-ink"
+    ],
+    "plant-left": [
+      "m-leaf",
+      "m-leaf-light",
+      "m-wood-dark"
+    ],
+    "plant-right": [
+      "m-leaf",
+      "m-leaf-light",
+      "m-wood-dark"
+    ],
+    "plant-sill": [
+      "m-leaf",
+      "m-leaf-light",
+      "m-wood-dark"
+    ],
+    "beam": [
+      "m-light"
+    ]
+  },
+  "tokens_by_piece": {
+    "m-wood": [
+      "desk",
+      "frame",
+      "shelf",
+      "window"
+    ],
+    "m-glass": [
+      "window",
+      "window-glass"
+    ],
+    "m-ink": [
+      "box",
+      "cat",
+      "character",
+      "frame",
+      "photos",
+      "window",
+      "window-glass"
+    ],
+    "m-light": [
+      "beam",
+      "books-desk",
+      "box",
+      "character",
+      "frame",
+      "lamp",
+      "moon",
+      "sconce",
+      "shelf",
+      "window",
+      "window-glass"
+    ],
+    "m-paper": [
+      "books-desk",
+      "character",
+      "frame",
+      "moon",
+      "mug",
+      "photos",
+      "rug",
+      "shelf",
+      "window",
+      "window-glass"
+    ],
+    "m-wood-dark": [
+      "desk",
+      "frame",
+      "lamp",
+      "photos",
+      "plant-left",
+      "plant-right",
+      "plant-sill",
+      "sconce",
+      "shelf",
+      "window"
+    ],
+    "m-leaf": [
+      "books-desk",
+      "plant-left",
+      "plant-right",
+      "plant-sill",
+      "shelf",
+      "window"
+    ],
+    "m-leaf-light": [
+      "plant-left",
+      "plant-right",
+      "plant-sill",
+      "window"
+    ],
+    "m-floor-dark": [
+      "character",
+      "desk",
+      "window-glass"
+    ],
+    "m-wall-shade": [
+      "frame",
+      "photos"
+    ],
+    "m-wall": [
+      "books-desk",
+      "character",
+      "frame",
+      "mug",
+      "photos",
+      "shelf"
+    ],
+    "m-rug": [
+      "books-desk",
+      "box",
+      "photos",
+      "rug",
+      "shelf",
+      "sofa"
+    ],
+    "m-floor": [
+      "desk"
+    ],
+    "m-rug-dark": [
+      "box",
+      "mug",
+      "rug",
+      "sofa"
+    ]
+  }
+}

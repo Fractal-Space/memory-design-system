@@ -9,6 +9,9 @@
 docs/
 ├── README.md          ← 本页
 ├── BROADCAST.md       给各条线的开工一句话（复制即用）
+├── playbook/          跨项目可复用的宏观规范（SSOT / token / 组件 / auto layout / 工程分层）
+│   ├── design-system-standards.md   设计系统规则（token / 组件 / auto layout）
+│   └── engineering-architecture.md 工程架构与分层（依赖方向 / 来源产物闭环 / 门禁）
 ├── spec/              已交付规格（只读）
 │   └── NAV-MODEL.md    v1 目录模型（历史口径；当前底栏以 DESIGN-UI.md 为准）
 ├── briefs/            PM 委托书，一次任务一份

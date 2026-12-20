@@ -1,0 +1,200 @@
+{
+ "cat": {
+  "w": 16,
+  "h": 12,
+  "frameLenMs": 300,
+  "idleFrameLenMs": 1200,
+  "anchor": {
+   "x": 40,
+   "y": 348
+  },
+  "framesWalk": [
+   [
+    "....Ac....Ac....",
+    "....Ac....Ac....",
+    ".....AAcAAc.....",
+    "....ACCCCCCc....",
+    "....ACcCCcCc....",
+    ".....ACcCCc.....",
+    ".....Accccc...Ac",
+    "......AAAAAAA.Ac",
+    "......ACCCCCcAc.",
+    "......ACCCCCcAcA",
+    "......ACCCCCcAc.",
+    "......cc..cc...."
+   ],
+   [
+    "....Ac....Ac....",
+    "....Ac....Ac....",
+    ".....AAcAAc.....",
+    "....ACCCCCCc....",
+    "....ACcCCcCc....",
+    ".....ACcCCc.....",
+    ".....Accccc...Ac",
+    "......AAAAAAA.Ac",
+    "......ACCCCCcAc.",
+    "......ACCCCCcAcA",
+    "......ACCCCCcAc.",
+    ".......c...c...."
+   ]
+  ],
+  "framesIdle": [
+   [
+    "....Ac....Ac....",
+    "....Ac....Ac....",
+    ".....AAcAAc.....",
+    "....ACCCCCCc....",
+    "....ACcCCcCc....",
+    ".....ACcCCc.....",
+    ".....Accccc...Ac",
+    "......AAAAAAA.Ac",
+    "......ACCCCCcAc.",
+    "......ACCCCCcAcA",
+    "......ACCCCCcAc.",
+    "......cc..cc...."
+   ],
+   [
+    "....Ac....Ac....",
+    "....Ac....Ac....",
+    ".....AAcAAc.....",
+    "....ACCCCCCc....",
+    "....ACcCCcCc....",
+    ".....ACcCCc...Ac",
+    ".....Accccc...a.",
+    "......AAAAAAA.Ac",
+    "......ACCCCCcAc.",
+    "......ACCCCCcAcA",
+    "......ACCCCCcAc.",
+    "......cc..cc...."
+   ]
+  ],
+  "walk": {
+   "nodes": [
+    56,
+    76,
+    96,
+    116
+   ],
+   "y": 348,
+   "stepMs": 300,
+   "idleMs": 1200
+  }
+ },
+ "plant": {
+  "w": 11,
+  "h": 11,
+  "frameLenMs": 1200,
+  "anchor": {
+   "x": 4,
+   "y": 340
+  },
+  "frames": [
+   [
+    "...M..M...",
+    "..MMMMMM..",
+    ".MMMMMMMM.",
+    "..MMMMMM..",
+    "...MMMM...",
+    "....MM....",
+    "....MM....",
+    "...CCCC...",
+    "..CCCCCC..",
+    "..CCCCCC..",
+    "...CCCC..."
+   ]
+  ]
+ },
+ "character": {
+  "w": 24,
+  "h": 39,
+  "frameLenMs": 500,
+  "anchor": {
+   "x": 80,
+   "y": 308
+  },
+  "frames": [
+   [
+    "...........K............",
+    "..........K.............",
+    "..KKKKKKKKKKKKKKKK......",
+    "..KKKKKKKKKKKKKKKK......",
+    "..KKKKKKKKKKKKKKKK......",
+    "..KKKKKKKKKKKKKKKK......",
+    "..KKPPPPPPPPPPKKKK......",
+    "..KKPPPPPPPPPPKKKK......",
+    "..KKPPPPPPPPPPPPKK......",
+    "....PPPPPPPPPPPPKK......",
+    "....PKKKKPPKKKKPKK......",
+    "....PKWpKKKKWpKPKK......",
+    "....PKKKKPPKKKKP........",
+    "....PPPPPPPPPPPP........",
+    "....PPPPppppPPPP........",
+    "....PPPPPPPPPPPP........",
+    "..BBBBBBBBBBBBBBBB......",
+    "..BBBBBBBBBBBBBBBB......",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "PPbbbbbbbbbbbbbbbbPPPP..",
+    "PPbbbbbbbbbbbbbbbbPPPP..",
+    "PP..KKKK....KKKK..PPPP..",
+    "PP..KKKK....KKKK..PPPP..",
+    "....KKKK....KKKK........",
+    "....KKKK....KKKK........",
+    "....KKKK....KKKK........",
+    "....KKKK....KKKK........",
+    "....KKKK....KKKK........",
+    "....KKKK....KKKK........",
+    "....KKKKK...KKKKK.......",
+    "....KKKKK...KKKKK.......",
+    "...KKpKKKp..KpKKKpK....."
+   ],
+   [
+    "........................",
+    "...........K............",
+    "..........K.............",
+    "..KKKKKKKKKKKKKKKK......",
+    "..KKKKKKKKKKKKKKKK......",
+    "..KKKKKKKKKKKKKKKK......",
+    "..KKKKKKKKKKKKKKKK......",
+    "..KKPPPPPPPPPPKKKK......",
+    "..KKPPPPPPPPPPKKKK......",
+    "..KKPPPPPPPPPPPPKK......",
+    "....PPPPPPPPPPPPKK......",
+    "....PKKKKPPKKKKPKK......",
+    "....PKWpKKKKWpKPKK......",
+    "....PKKKKPPKKKKP........",
+    "....PPPPPPPPPPPP........",
+    "....PPPPppppPPPP........",
+    "....PPPPPPPPPPPP........",
+    "..BBBBBBBBBBBBBBBB......",
+    "..BBBBBBBBBBBBBBBB......",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "BBBBBBBBBBBBBBBBBBBBBb..",
+    "PPbbbbbbbbbbbbbbbbPPPP..",
+    "PPbbbbbbbbbbbbbbbbPPPP..",
+    "PP..KKKK....KKKK..PPPP..",
+    "PP..KKKK....KKKK..PPPP..",
+    "....KKKK....KKKK........",
+    "....KKKK....KKKK........",
+    "....KKKK....KKKK........",
+    "....KKKK....KKKK........",
+    "....KKKK....KKKK........",
+    "....KKKKK...KKKKK.......",
+    "....KKKKK...KKKKK.......",
+    "...KKpKKKp..KpKKKpK....."
+   ]
+  ]
+ }
+}

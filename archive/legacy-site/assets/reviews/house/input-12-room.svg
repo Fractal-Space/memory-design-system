@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 26 222 454" width="376" height="768" preserveAspectRatio="none" shape-rendering="crispEdges"><rect x="0" y="420" width="222" height="60" fill="#f7f3ea" /><g id="Room" shape-rendering="crispEdges"><rect x="0" y="26" width="222" height="252" rx="0" fill="#dff0da" /><rect x="0" y="278" width="222" height="142" rx="0" fill="#f7f3ea" /><rect x="0" y="276" width="222" height="2" rx="0" fill="#e9ada6" /><g id="四格窗与窗帘" transform="translate(126 56) scale(1.183099)"><g clip-path="url(#clip0_886_1196)">
+<path d="M62.8564 5.89282H7.85645V51.0714H62.8564V5.89282Z" fill="#E9E3D3" />
+<path d="M60.8927 7.85718H9.82129V49.1072H60.8927V7.85718Z" fill="#2B2E34" />
+<path d="M58.9286 11.7859H13.75V47.143H58.9286V11.7859Z" fill="#c6b2ea" />
+<path d="M37.3207 9.82129H35.3564V49.107H37.3207V9.82129Z" fill="#2B2E34" />
+<path d="M58.928 27.5H11.7852V29.4643H58.928V27.5Z" fill="#2B2E34" />
+<path d="M64.8207 49.1072H7.85645V55H64.8207V49.1072Z" fill="#907861" />
+<path d="M62.8564 49.1072H7.85645V51.0715H62.8564V49.1072Z" fill="#E6BB76" />
+<path d="M7.85714 0H0V53.0357H7.85714V0Z" fill="#B7B1A0" />
+<path d="M1.96359 0.982178H0.981445V51.0715H1.96359V0.982178Z" fill="#E9E3D3" />
+<path d="M3.92843 0.982178H2.94629V51.0715H3.92843V0.982178Z" fill="#E9E3D3" />
+<path d="M5.8923 0.982178H4.91016V51.0715H5.8923V0.982178Z" fill="#E9E3D3" />
+<path d="M7.85714 0.982178H6.875V51.0715H7.85714V0.982178Z" fill="#E9E3D3" />
+<path d="M70.7136 0H62.8564V53.0357H70.7136V0Z" fill="#B7B1A0" />
+<path d="M64.822 0.982178H63.8398V51.0715H64.822V0.982178Z" fill="#E9E3D3" />
+<path d="M66.7859 0.982178H65.8037V51.0715H66.7859V0.982178Z" fill="#E9E3D3" />
+<path d="M68.7507 0.982178H67.7686V51.0715H68.7507V0.982178Z" fill="#E9E3D3" />
+<path d="M70.7136 0.982178H69.7314V51.0715H70.7136V0.982178Z" fill="#E9E3D3" />
+</g>
+<defs>
+<clipPath id="clip0_886_1196">
+<rect width="70.7143" height="55" fill="white" />
+</clipPath>
+</defs>
+</g><g id="窗台盆栽" transform="translate(172 98) scale(0.4166667)"><g clip-path="url(#clip0_886_1215)">
+<path d="M7.85728 7.85718H3.92871V39.2857H7.85728V7.85718Z" fill="#B2CE90" />
+<path d="M11.785 15.7141H7.85645V39.2855H11.785V15.7141Z" fill="#8EAA70" />
+<path d="M15.7137 3.92871H11.7852V39.2859H15.7137V3.92871Z" fill="#B2CE90" />
+<path d="M19.6434 11.7859H15.7148V39.2859H19.6434V11.7859Z" fill="#8EAA70" />
+<path d="M23.5721 19.6428H19.6436V39.2857H23.5721V19.6428Z" fill="#B2CE90" />
+<path d="M27.4999 11.7859H23.5713V39.2859H27.4999V11.7859Z" fill="#8EAA70" />
+<path d="M31.4286 7.85718H27.5V39.2857H31.4286V7.85718Z" fill="#B2CE90" />
+<path d="M31.4287 35.3572H3.92871V55H31.4287V35.3572Z" fill="#E9E3D3" />
+<path d="M6.87444 35.3572H4.91016V40.2679H6.87444V35.3572Z" fill="#B2CE90" />
+<path d="M10.8041 35.3572H8.83984V40.2679H10.8041V35.3572Z" fill="#B2CE90" />
+<path d="M14.7328 35.3572H12.7686V40.2679H14.7328V35.3572Z" fill="#B2CE90" />
+<path d="M18.6606 35.3572H16.6963V40.2679H18.6606V35.3572Z" fill="#B2CE90" />
+<path d="M22.5893 35.3572H20.625V40.2679H22.5893V35.3572Z" fill="#B2CE90" />
+<path d="M26.518 35.3572H24.5537V40.2679H26.518V35.3572Z" fill="#B2CE90" />
+<path d="M30.4457 35.3572H28.4814V40.2679H30.4457V35.3572Z" fill="#B2CE90" />
+</g>
+<defs>
+<clipPath id="clip0_886_1215">
+<rect width="35.3571" height="55" fill="white" />
+</clipPath>
+</defs>
+</g><g id="窗边暖灯" transform="translate(133 128) scale(0.8181818)"><g clip-path="url(#clip0_886_1148)">
+<path d="M88 0H0V8.25H88V0Z" fill="#E6BB76" />
+<path d="M85.25 2.75H2.75V5.5H85.25V2.75Z" fill="#F7F1DF" />
+<path d="M83.875 2.0625H4.125V2.75H83.875V2.0625Z" fill="#E9E3D3" />
+</g>
+<defs>
+<clipPath id="clip0_886_1148">
+<rect width="88" height="8.25" fill="white" />
+</clipPath>
+</defs>
+</g><g id="收藏墙" transform="translate(64 155) scale(1.076923)"><g clip-path="url(#clip0_886_973)">
+<path d="M64.1667 0H0V55H64.1667V0Z" fill="#907861" />
+<path d="M61.8743 2.2915H2.29102V52.7082H61.8743V2.2915Z" fill="#B7B1A0" />
+<path d="M27.5006 6.875H4.58398V20.625H27.5006V6.875Z" fill="#F7F1DF" />
+<path d="M7.44792 5.729H5.15625V6.87484H7.44792V5.729Z" fill="#B7B1A0" />
+<path d="M9.73893 5.729H7.44727V9.1665H9.73893V5.729Z" fill="#B7B1A0" />
+<path d="M12.0319 5.729H9.74023V11.4582H12.0319V5.729Z" fill="#B7B1A0" />
+<path d="M14.3229 5.729H12.0312V13.7498H14.3229V5.729Z" fill="#B7B1A0" />
+<path d="M16.6139 5.729H14.3223V11.4582H16.6139V5.729Z" fill="#B7B1A0" />
+<path d="M18.9069 5.729H16.6152V9.1665H18.9069V5.729Z" fill="#B7B1A0" />
+<path d="M21.1979 5.729H18.9062V6.87484H21.1979V5.729Z" fill="#B7B1A0" />
+<path d="M23.4889 5.729H21.1973V6.87484H23.4889V5.729Z" fill="#B7B1A0" />
+<path d="M18.3333 20.625H13.75V25.2083H18.3333V20.625Z" fill="#2B2E34" />
+<path d="M6.875 25.7812H5.15625V43.5417H6.875V25.7812Z" fill="#645E60" />
+<path d="M11.459 25.7812H9.74023V42.3958H11.459V25.7812Z" fill="#645E60" />
+<path d="M16.041 25.7812H14.3223V41.25H16.041V25.7812Z" fill="#645E60" />
+<path d="M20.625 25.7812H18.9062V40.1042H20.625V25.7812Z" fill="#645E60" />
+<path d="M50.4173 9.1665H38.959V25.2082H50.4173V9.1665Z" fill="#E9E3D3" />
+<path d="M49.2708 12.0312H39.5312V12.6042H49.2708V12.0312Z" fill="#645E60" />
+<path d="M49.2708 14.896H39.5312V15.4689H49.2708V14.896Z" fill="#645E60" />
+<path d="M49.2708 17.7603H39.5312V18.3332H49.2708V17.7603Z" fill="#645E60" />
+<path d="M49.2708 20.625H39.5312V21.1979H49.2708V20.625Z" fill="#645E60" />
+<path d="M59.5833 6.875H55V45.8333H59.5833V6.875Z" fill="#F7F1DF" />
+<path d="M34.3756 45.8335H4.58398V52.7085H34.3756V45.8335Z" fill="#2B2E34" />
+<path d="M6.87435 46.979H5.72852V49.8436H6.87435V46.979Z" fill="#E9E3D3" />
+<path d="M9.73958 46.979H8.59375V49.8436H9.73958V46.979Z" fill="#E9E3D3" />
+<path d="M12.6048 46.979H11.459V49.8436H12.6048V46.979Z" fill="#E9E3D3" />
+<path d="M15.4681 46.979H14.3223V49.8436H15.4681V46.979Z" fill="#E9E3D3" />
+<path d="M18.3333 46.979H17.1875V49.8436H18.3333V46.979Z" fill="#E9E3D3" />
+<path d="M21.1986 46.979H20.0527V49.8436H21.1986V46.979Z" fill="#E9E3D3" />
+<path d="M24.0618 46.979H22.916V49.8436H24.0618V46.979Z" fill="#E9E3D3" />
+<path d="M26.9271 46.979H25.7812V49.8436H26.9271V46.979Z" fill="#E9E3D3" />
+<path d="M29.7923 46.979H28.6465V49.8436H29.7923V46.979Z" fill="#E9E3D3" />
+</g>
+<defs>
+<clipPath id="clip0_886_973">
+<rect width="64.1667" height="55" fill="white" />
+</clipPath>
+</defs>
+</g><g id="地毯" transform="translate(24 329) scale(3.222222)"><path fill="#52886a" d="M2 0h50v1H2ZM2 1h50v1H2ZM2 2h2v1H2ZM50 2h2v1H50ZM2 3h50v1H2ZM2 4h50v1H2ZM2 5h50v1H2ZM2 6h50v1H2ZM2 7h50v1H2ZM2 8h50v1H2ZM2 9h10v1H2ZM13 9h28v1H13ZM42 9h10v1H42ZM2 10h9v1H2ZM14 10h26v1H14ZM43 10h9v1H43ZM2 11h8v1H2ZM15 11h24v1H15ZM44 11h8v1H44ZM2 12h7v1H2ZM16 12h22v1H16ZM45 12h7v1H45ZM2 13h8v1H2ZM15 13h24v1H15ZM44 13h8v1H44ZM2 14h9v1H2ZM14 14h26v1H14ZM43 14h9v1H43ZM2 15h10v1H2ZM13 15h28v1H13ZM42 15h10v1H42ZM2 16h50v1H2ZM2 17h50v1H2ZM2 18h50v1H2ZM2 19h50v1H2ZM2 20h50v1H2ZM2 21h50v1H2ZM2 22h50v1H2ZM2 23h50v1H2ZM2 24h50v1H2Z" /><path fill="#223027" d="M0 1h2v1H0ZM52 1h2v1H52ZM0 2h2v1H0ZM52 2h2v1H52ZM0 5h2v1H0ZM52 5h2v1H52ZM0 6h2v1H0ZM52 6h2v1H52ZM0 9h2v1H0ZM52 9h2v1H52ZM0 10h2v1H0ZM52 10h2v1H52ZM0 13h2v1H0ZM52 13h2v1H52ZM0 14h2v1H0ZM52 14h2v1H52ZM0 17h2v1H0ZM52 17h2v1H52ZM0 18h2v1H0ZM52 18h2v1H52ZM0 21h2v1H0ZM52 21h2v1H52ZM0 22h2v1H0ZM52 22h2v1H52Z" /><path fill="#acd0a3" d="M4 2h46v1H4Z" /><path fill="#acd0a3" d="M12 9h1v1H12ZM41 9h1v1H41ZM11 10h3v1H11ZM40 10h3v1H40ZM10 11h5v1H10ZM39 11h5v1H39ZM9 12h7v1H9ZM38 12h7v1H38ZM10 13h5v1H10ZM39 13h5v1H39ZM11 14h3v1H11ZM40 14h3v1H40ZM12 15h1v1H12ZM41 15h1v1H41Z" /></g><g id="矮桌"><rect x="9" y="285" width="78" height="4" rx="0" fill="#e7dac5" /><rect x="9" y="289" width="78" height="3" rx="0" fill="#343047" /><rect x="12" y="292" width="3" height="24" rx="0" fill="#343047" /><rect x="81" y="292" width="3" height="24" rx="0" fill="#343047" /></g><g id="记忆盒" transform="translate(15 265) scale(1)"><path fill="#191941" d="M2 0h28v1H2ZM2 1h28v1H2ZM0 2h2v1H0ZM30 2h2v1H30ZM0 3h2v1H0ZM30 3h2v1H30ZM0 4h2v1H0ZM30 4h2v1H30ZM0 5h2v1H0ZM30 5h2v1H30ZM0 6h2v1H0ZM30 6h2v1H30ZM0 7h2v1H0ZM30 7h2v1H30ZM0 8h14v1H0ZM18 8h14v1H18ZM0 9h2v1H0ZM30 9h2v1H30ZM0 10h2v1H0ZM16 10h1v1H16ZM30 10h2v1H30ZM0 11h2v1H0ZM30 11h2v1H30ZM0 12h2v1H0ZM30 12h2v1H30ZM0 13h2v1H0ZM30 13h2v1H30ZM0 14h2v1H0ZM30 14h2v1H30ZM0 15h2v1H0ZM30 15h2v1H30ZM0 16h2v1H0ZM30 16h2v1H30ZM0 17h2v1H0ZM30 17h2v1H30ZM0 18h32v1H0ZM0 19h32v1H0Z" /><path fill="#ef69b6" d="M2 2h28v1H2ZM2 3h28v1H2ZM2 4h28v1H2ZM2 5h28v1H2ZM2 6h28v1H2ZM2 7h28v1H2Z" /><path fill="#ffd340" d="M14 8h4v1H14ZM14 9h4v1H14ZM14 10h2v1H14ZM17 10h1v1H17ZM14 11h4v1H14ZM14 12h4v1H14Z" /><path fill="#75c6d8" d="M2 9h12v1H2ZM18 9h12v1H18ZM2 10h12v1H2ZM18 10h12v1H18ZM2 11h12v1H2ZM18 11h12v1H18ZM2 12h12v1H2ZM18 12h12v1H18ZM2 13h28v1H2ZM2 14h28v1H2ZM2 15h28v1H2ZM2 16h28v1H2ZM2 17h28v1H2Z" /></g><g id="紫色桌面摆件" transform="translate(61 264) scale(0.3846154)"><g clip-path="url(#clip0_886_1185)">
+<path d="M40.3333 0H11V3.66667H40.3333V0Z" fill="#2B2E34" />
+<path d="M47.667 7.33325H3.66699V47.6666H47.667V7.33325Z" fill="#2B2E34" />
+<path d="M51.3333 14.6667H0V36.6667H51.3333V14.6667Z" fill="#2B2E34" />
+<path d="M43.9997 7.33325H7.33301V40.3333H43.9997V7.33325Z" fill="#7C7694" />
+<path d="M47.667 14.6667H3.66699V36.6667H47.667V14.6667Z" fill="#7C7694" />
+<path d="M18.3333 11H11V36.6667H18.3333V11Z" fill="#F7F1DF" />
+<path d="M33 44H22V51.3333H33V44Z" fill="#2B2E34" />
+<path d="M40.3337 51.3333H14.667V54.9999H40.3337V51.3333Z" fill="#2B2E34" />
+<path d="M43.0833 13.75H41.25V34.8333H43.0833V13.75Z" fill="#645E60" />
+</g>
+<defs>
+<clipPath id="clip0_886_1185">
+<rect width="51.3333" height="55" fill="white" />
+</clipPath>
+</defs>
+</g><g id="红色电钢琴" transform="translate(96 270) scale(1.0625)"><rect x="6" y="18" width="3" height="22" fill="#302b31" /><rect x="103" y="18" width="3" height="22" fill="#302b31" /><rect x="0" y="6" width="112" height="14" fill="#ab3448" /><rect x="1" y="5" width="110" height="3" fill="#d9545d" /><rect x="2" y="9" width="108" height="8" fill="#fff1df" /><rect x="6" y="13" width="1" height="4" fill="#b4aa99" /><rect x="5" y="9" width="2" height="5" fill="#302b31" /><rect x="9" y="13" width="1" height="4" fill="#b4aa99" /><rect x="8" y="9" width="2" height="5" fill="#302b31" /><rect x="12" y="13" width="1" height="4" fill="#b4aa99" /><rect x="15" y="13" width="1" height="4" fill="#b4aa99" /><rect x="14" y="9" width="2" height="5" fill="#302b31" /><rect x="18" y="13" width="1" height="4" fill="#b4aa99" /><rect x="17" y="9" width="2" height="5" fill="#302b31" /><rect x="21" y="13" width="1" height="4" fill="#b4aa99" /><rect x="20" y="9" width="2" height="5" fill="#302b31" /><rect x="24" y="13" width="1" height="4" fill="#b4aa99" /><rect x="27" y="13" width="1" height="4" fill="#b4aa99" /><rect x="26" y="9" width="2" height="5" fill="#302b31" /><rect x="30" y="13" width="1" height="4" fill="#b4aa99" /><rect x="29" y="9" width="2" height="5" fill="#302b31" /><rect x="33" y="13" width="1" height="4" fill="#b4aa99" /><rect x="36" y="13" width="1" height="4" fill="#b4aa99" /><rect x="35" y="9" width="2" height="5" fill="#302b31" /><rect x="39" y="13" width="1" height="4" fill="#b4aa99" /><rect x="38" y="9" width="2" height="5" fill="#302b31" /><rect x="42" y="13" width="1" height="4" fill="#b4aa99" /><rect x="41" y="9" width="2" height="5" fill="#302b31" /><rect x="45" y="13" width="1" height="4" fill="#b4aa99" /><rect x="48" y="13" width="1" height="4" fill="#b4aa99" /><rect x="47" y="9" width="2" height="5" fill="#302b31" /><rect x="51" y="13" width="1" height="4" fill="#b4aa99" /><rect x="50" y="9" width="2" height="5" fill="#302b31" /><rect x="54" y="13" width="1" height="4" fill="#b4aa99" /><rect x="57" y="13" width="1" height="4" fill="#b4aa99" /><rect x="56" y="9" width="2" height="5" fill="#302b31" /><rect x="60" y="13" width="1" height="4" fill="#b4aa99" /><rect x="59" y="9" width="2" height="5" fill="#302b31" /><rect x="63" y="13" width="1" height="4" fill="#b4aa99" /><rect x="62" y="9" width="2" height="5" fill="#302b31" /><rect x="66" y="13" width="1" height="4" fill="#b4aa99" /><rect x="69" y="13" width="1" height="4" fill="#b4aa99" /><rect x="68" y="9" width="2" height="5" fill="#302b31" /><rect x="72" y="13" width="1" height="4" fill="#b4aa99" /><rect x="71" y="9" width="2" height="5" fill="#302b31" /><rect x="75" y="13" width="1" height="4" fill="#b4aa99" /><rect x="78" y="13" width="1" height="4" fill="#b4aa99" /><rect x="77" y="9" width="2" height="5" fill="#302b31" /><rect x="81" y="13" width="1" height="4" fill="#b4aa99" /><rect x="80" y="9" width="2" height="5" fill="#302b31" /><rect x="84" y="13" width="1" height="4" fill="#b4aa99" /><rect x="83" y="9" width="2" height="5" fill="#302b31" /><rect x="87" y="13" width="1" height="4" fill="#b4aa99" /><rect x="90" y="13" width="1" height="4" fill="#b4aa99" /><rect x="89" y="9" width="2" height="5" fill="#302b31" /><rect x="93" y="13" width="1" height="4" fill="#b4aa99" /><rect x="92" y="9" width="2" height="5" fill="#302b31" /><rect x="96" y="13" width="1" height="4" fill="#b4aa99" /><rect x="99" y="13" width="1" height="4" fill="#b4aa99" /><rect x="98" y="9" width="2" height="5" fill="#302b31" /><rect x="102" y="13" width="1" height="4" fill="#b4aa99" /><rect x="101" y="9" width="2" height="5" fill="#302b31" /><rect x="105" y="13" width="1" height="4" fill="#b4aa99" /><rect x="104" y="9" width="2" height="5" fill="#302b31" /><rect x="45" y="0" width="22" height="5" fill="#302b31" /><rect x="47" y="1" width="18" height="3" fill="#e4dac5" /><rect x="6" y="6" width="6" height="1" fill="#ffdba8" /><rect x="0" y="18" width="112" height="2" fill="#74273d" /></g><g id="比格犬" transform="translate(41 350) scale(1.277778)"><path fill="#774831" d="M2 2h14v1H2ZM1 3h16v1H1ZM0 4h5v1H0ZM13 4h5v1H13ZM0 5h4v1H0ZM14 5h4v1H14ZM0 6h3v1H0ZM15 6h3v1H15ZM0 7h3v1H0ZM15 7h3v1H15ZM0 8h3v1H0ZM15 8h3v1H15ZM0 9h3v1H0ZM15 9h3v1H15ZM0 10h3v1H0ZM15 10h3v1H15ZM0 11h3v1H0ZM15 11h3v1H15ZM0 12h3v1H0ZM15 12h3v1H15ZM1 13h2v1H1ZM15 13h2v1H15ZM2 14h2v1H2ZM14 14h2v1H14Z" /><path fill="#c08b62" d="M5 4h3v1H5ZM10 4h3v1H10ZM4 5h4v1H4ZM10 5h4v1H10ZM3 6h5v1H3ZM10 6h5v1H10ZM3 7h5v1H3ZM10 7h5v1H10ZM3 8h2v1H3ZM6 8h2v1H6ZM10 8h1v1H10ZM12 8h3v1H12ZM3 9h5v1H3ZM10 9h5v1H10ZM3 10h3v1H3ZM12 10h3v1H12ZM3 11h2v1H3ZM13 11h2v1H13ZM3 12h1v1H3ZM14 12h1v1H14ZM3 13h2v1H3ZM13 13h2v1H13ZM4 14h2v1H4ZM12 14h2v1H12ZM5 15h8v1H5Z" /><path fill="#fff0d4" d="M8 4h2v1H8ZM8 5h2v1H8ZM8 6h2v1H8ZM8 7h2v1H8ZM8 8h2v1H8ZM8 9h2v1H8ZM6 10h6v1H6ZM5 11h3v1H5ZM10 11h3v1H10ZM4 12h5v1H4ZM10 12h4v1H10ZM5 13h8v1H5ZM6 14h6v1H6Z" /><path fill="#282132" d="M5 8h1v1H5ZM11 8h1v1H11Z" /><path fill="#3b2b2f" d="M8 11h2v1H8Z" /><path fill="#765746" d="M9 12h1v1H9Z" /></g><g id="狸花猫" transform="translate(97 341) scale(1.4)"><rect x="5" y="7" width="15" height="6" fill="#9d8a72" /><rect x="3" y="5" width="10" height="5" fill="#9d8a72" /><rect x="3" y="2" width="2" height="4" fill="#9d8a72" /><rect x="5" y="3" width="2" height="3" fill="#9d8a72" /><rect x="10" y="2" width="2" height="4" fill="#9d8a72" /><rect x="9" y="3" width="2" height="3" fill="#9d8a72" /><rect x="5" y="12" width="2" height="4" fill="#9d8a72" /><rect x="16" y="12" width="3" height="4" fill="#9d8a72" /><rect x="19" y="6" width="3" height="3" fill="#9d8a72" /><rect x="21" y="3" width="2" height="4" fill="#9d8a72" /><rect x="22" y="2" width="2" height="2" fill="#64584f" /><rect x="7" y="4" width="1" height="2" fill="#64584f" /><rect x="13" y="8" width="2" height="3" fill="#64584f" /><rect x="4" y="6" width="1" height="1" fill="#302b31" /><rect x="10" y="6" width="1" height="1" fill="#302b31" /><rect x="7" y="8" width="1" height="1" fill="#302b31" /><rect x="4" y="3" width="1" height="1" fill="#e29e93" /><rect x="10" y="3" width="1" height="1" fill="#e29e93" /></g><g id="黑白奶牛猫" transform="translate(147 365) scale(1.4)"><rect x="5" y="7" width="15" height="6" fill="#f1e8d3" /><rect x="3" y="5" width="10" height="5" fill="#f1e8d3" /><rect x="3" y="2" width="2" height="4" fill="#f1e8d3" /><rect x="5" y="3" width="2" height="3" fill="#f1e8d3" /><rect x="10" y="2" width="2" height="4" fill="#f1e8d3" /><rect x="9" y="3" width="2" height="3" fill="#f1e8d3" /><rect x="5" y="12" width="2" height="4" fill="#f1e8d3" /><rect x="16" y="12" width="3" height="4" fill="#f1e8d3" /><rect x="19" y="6" width="3" height="3" fill="#f1e8d3" /><rect x="21" y="3" width="2" height="4" fill="#f1e8d3" /><rect x="22" y="2" width="2" height="2" fill="#393539" /><rect x="3" y="3" width="4" height="4" fill="#393539" /><rect x="13" y="8" width="5" height="4" fill="#393539" /><rect x="4" y="6" width="1" height="1" fill="#302b31" /><rect x="10" y="6" width="1" height="1" fill="#302b31" /><rect x="7" y="8" width="1" height="1" fill="#302b31" /><rect x="4" y="3" width="1" height="1" fill="#e29e93" /><rect x="10" y="3" width="1" height="1" fill="#e29e93" /></g></g></svg>

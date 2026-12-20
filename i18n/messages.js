@@ -3,7 +3,7 @@
    标题 / 代码 / token 名保持英文不译；新增可见文案必须先在本表登记。
    已知待修缺陷（不擅自改文案）见 i18n/README.md。
 */
-const I18N = {
+const I18N_TABLE = {
   "memory_house_build_manual": { en: "Memory House / Build manual", zh: "Memory House / 建造手册" },
   "start_at_foundations": { en: "Start at Foundations", zh: "从基础开始" },
   "tweaks": { en: "Tweaks", zh: "微调" },
@@ -24,6 +24,9 @@ const I18N = {
   "copied": { en: "Copied", zh: "已复制" },
   "contents": { en: "Contents", zh: "目录" },
   "open_room": { en: "Open room", zh: "打开房间" },
+  "appearance": { en: "Appearance", zh: "外观" },
+  "language": { en: "Language", zh: "语言" },
+  "export_variables": { en: "Export variables", zh: "导出变量" },
   "open_app": { en: "Open app", zh: "打开应用" },
   "scope_app_chrome": { en: "Scope / App chrome", zh: "范围 / 系统外壳" },
   "open_the_room": { en: "Open the room", zh: "打开房间" },
@@ -160,6 +163,7 @@ const I18N = {
 
   /* 第二批：文档站配对元素迁入（say/lead/deck/stat）；标签词 say_use/say_spec/say_never 复用 */
   "the_chrome_not_the_canvas_read_foundations_components": { en: "The chrome, not the canvas. Read Foundations, Components in that order.", zh: "外壳，不是画布。 按 Foundations、Components 的顺序读。" },
+  "the_chrome_not_the_canvas": { en: "The chrome, not the canvas.", zh: "外壳，不是画布。" },
   "colors": { en: "colors", zh: "色阶" },
   "roles": { en: "roles", zh: "角色" },
   "components": { en: "components", zh: "组件" },

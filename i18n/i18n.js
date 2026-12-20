@@ -4,7 +4,7 @@
 */
 (function () {
   'use strict';
-  const TABLE = (typeof I18N !== 'undefined') ? I18N : {};
+  const TABLE = (typeof I18N_TABLE !== 'undefined') ? I18N_TABLE : {};
   const byEn = new Map();
   for (const [id, entry] of Object.entries(TABLE)) byEn.set(entry.en, entry);
 

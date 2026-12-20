@@ -16,7 +16,7 @@
 
 ## 领号板
 
-- **下一个可用号：R145**（R135 = 非颜色 token 补语义层，待执行；R134 = 17 类组件优先改好，P0 已落码；R133 = Tab 六态 + 去下划线 + 材质，已落码；R132 = 文档站收敛 pass，已落码；R131 = 目录三级默认收起，已落码；R130 = 线/影规范 v4 + UI-28 门禁，已落码；R129 = hero 对位 + 顶栏工单，待施工；R128 = 影/线/材质/工具条批量落码，已落码）。
+- **下一个可用号：R175**（R174 = 列表用线口径收紧，已落码；R173 = 预览 inspector 复位块找回，已落码；R172 = Preview 间距 / auto layout 统一，已落码；R171 = 图标规范对账与补图收口，已落库；R135 = 非颜色 token 补语义层，待执行；R134 = 17 类组件优先改好，P0 已落码；R133 = Tab 六态 + 去下划线 + 材质，已落码；R132 = 文档站收敛 pass，已落码；R131 = 目录三级默认收起，已落码；R130 = 线/影规范 v4 + UI-28 门禁，已落码；R129 = hero 对位 + 顶栏工单，待施工；R128 = 影/线/材质/工具条批量落码，已落码）。
   `R127 → 点阵 meter 收小（本线，已落码）`
   `R128 → 影 A2 + 章节去线 + §4.5/4.6 + R117 三项 + D1（本线，已落码）`
   `R129 → hero 对位 + 顶栏 1440/375（本线，待施工 · R129-hero-and-nav.md）`
@@ -26,11 +26,27 @@
   `R131 → 目录三级默认收起（本线，已落码 · R131-toc-collapse.md）`
   `R132 → 文档站收敛 pass：卡片家具去盒子（本线，已落码 · R132-quiet-pass.md）`
   `R134 → 17 类组件优先改好（本线，P0 + 六项待决已落码 · R134-component-pass.md）`
-  `R136 → 文档站版本切换 Current / Legacy（本线，待执行 · R136-version-switch.md）`
+  `R136 → 文档站版本切换 Current / Legacy（本线，**已由 R166 落码** · R136-version-switch.md）`
+  `R166 → 顶栏版本切换 + legacy-site 副本（本轮，已落码·已实测 · R166-nav-version-switch.md）`
   `R137 → 导航与目录可用性（本线，已落码 · R137-nav-toc-usability.md · 证据 preview/p4/r137-nav-toc.png）`
   `R138 → R133 顶栏落码追溯（违规补单，待 Designer 定稿 · R138-traceback-r133-nav.md）`
-  `R139 → Preview 统一协议（本线，A 段已落码、B 段待 §7 拍板 · R139-preview-unification.md · 证据 preview/p4/r139-preview-a.png）`
+  `R139 → Preview 统一协议（本线 · A 段全落 + B3/B4/B5/B7 已达成；B1/B2/B6 拆 4 批，批 1（Input 6 接 `.pv`/`.pv-var`，57→56 源）已落码，批 2–4 待做 · R139-preview-unification.md §8 B 段盘点）`
   `R140 → 整站冷启动（本线，已落码 · 待 R141 重做 · 证据 /tmp/boot3_still.png）`
+  `R149 → hero 物品对位（本线，已落码 · R146 N6）`
+  `R150 → sync --check 门禁（已由并行线落码：preflight 9→10 项，实测 PASS 10/10）`
+  `R151 → 文案废话审计（证据）`
+  `R152 → 验收缺陷单（P0 已落码 · onerror 1→0、中英双轨并一套 · R152-defects.md · 证据 preview/p4/r152-i18n.png）`
+  `R153 → 圆角 token 收口（已落码）`
+  `R154 → 序号徽标改走 badge 组件（待施工）`
+  `R155 → 右栏 Preview 消失（P0 · 已消账，2026-12-21 实测复核）`
+  `R156 → 全局工单优先级板（实测，2026-12-21；P2 #5 inert / #6 关闭键改组件 / #7 标题 gap 已落码，见文末执行记录）`
+  `R157 → Storybook 大效果优化建议（M1–M6，待拍板）`
+  `R158 → 1440 抽屉化后主栏/卡宽失守（Preview「消失」真因，待拍板 A/B/C）`
+  `R159 → 恢复 1440 常驻第三栏 200·720·424（施工单 · 并行线已落码 200·720·400 · 本线复核 8/9，宽 400 vs 424 待拍板 · 证据 preview/p4/r159-sticky.png）`
+  `R148 → 执行者派单队列（R147 → R146 N3/N4 → R146 N7/右栏 → 停；批 2 待授权 · R148-executor-queue.md）`
+  `R147 → IA 重整（本线，已落码 · 顶栏 8→4 簇、边框 5→0、可交互 10→5；目录 4→2 层、首屏条目 32→2 · R147-ia-nav-restructure.md · 证据 preview/p4/r147-ia.png）`
+  `R146 → 站级急单（本线 · N2 目录并 R147 / N3 文案 35·12px 76%→32.9% / N4 21 卡 4 组 6-6-3-6 / N5+N6 已落码 / N7 右栏改抽屉 · main 700→1,148 已落码 · 证据 preview/p4/r146-n3n4.png、preview/p4/r146-n7.png）`
+  `R145 → 策略变更：A 站级大效果优先 / B 只改 house-app 在用组件（已定 · R145-strategy-shift.md）`
   `R144 → 批 1 施工单：R142 M1+M2 · R141 关站 · R139 B 段（待放行 · R144-batch1-execution.md）`
   `R143 → 全站盘账与优先级：完成 8 / 未完成 13 / 三批排期 / 提交切 4（R143-roadmap-audit.md）`
   `R142 → 整站变干净：M1 文案压到 3 段 / M2 12px 退回标注 / M3 字距 1 套 / M4 拆组 / M5 圆角 3 档 / M6 去 inset 环 / M7 右栏收起（待选 · R142-site-cleanup.md）`
@@ -154,7 +170,32 @@ R126 → 行语法统一（本线，已落码 · `R126-row-syntax.md`）`。
 | R141 | `R141-cold-start-redesign.md` | 冷启动页重做：现状 7 项丑陋判据 + A 像素房间 / B 纯排版 / C 线框窗 | **待选方向** | 现状 = 匿名紫块 + 一截虚线；品牌色占画布 3.3%（目标 ≤2%）；快链路单帧闪块 |
 | R142 | `R142-site-cleanup.md` | 整站变干净：7 条候选方法 + 执行顺序 + 8 条可测断言 | **待选** | 15,707px／33 卡／12px 占 55%／171 行卡内说明／6 档圆角／4 套字距；乱在文案与微字，不在面与色 |
 | R143 | `R143-roadmap-audit.md` | 全站盘账：已结案 8 · 回炉 2 · 只出单 6 · 老单挂起 5 · 新发现 2；P0–P3 与三批排期 | **待放行** | P0 = R142 M1+M2（15,707→≈11,000）· R141 关站 · R139 B 段；工作树 16 改 5 新待按线切 4 提交 |
-| R144 | `R144-batch1-execution.md` | 批 1 施工单：R142 M1+M2（文案 3 行 + 12px 退回标注）· R141 整站层临时关闭 · R139 B 段 Preview 收口 | **待放行** | 只碰 `storybook-ui.html`（+`i18n/messages.js`）；验收 docH ≤11,500、say+lead ≤80、12px ≤35%、每卡 1 源 |
+| R144 | `R144-batch1-execution.md` | 批 1 施工单：R142 M1+M2 · R141 整站层临时关闭 · R139 B 段 · T5 目录三级恢复收起（混合） | **待放行** | 只碰 `storybook-ui.html`（+`i18n/messages.js`）；验收 docH ≤11,500、say+lead ≤80、12px ≤35%、每卡 1 源、`.worktoc__fold`=9 且首屏条目 3–6 |
+| R145 | `R145-strategy-shift.md` | 策略变更：A 站级大效果优先（S1–S8）· B 只改 house-app 在用组件（112 族中 54 族在用，核心 21）· 批 3 = token/未用组件/版本切换 | **已定** | 判定可测：站级=改完 docH 或首屏变；在用=house-app 计数>0；批 2 diff 不得出现未用族 |
+| R146 | `R146-urgent-site-pass.md` | 站级急单：先抢宽度再谈密度。N1 右栏收 424→0（主栏 700→≥1,100）· N2 目录 32→3–6 条 · N3 文案 171→≤80 + 12px ≤35% · N4 21 卡拆 4 组 · N5 顶栏 ≤5 控件 · N6 hero 112px | **N2/N3/N4/N5/N6 已落码 · N7 已落码** | 基线 docH 13,378 → 12,489（≤11,500 未达成，见 N7 记录三条路）；main 700 → 1,148；字距/圆角/inset/未用组件降批 3 |
+| R147 | `R147-ia-nav-restructure.md` | IA 重整：通知卡/Export/icon 撤出顶栏，只留 品牌 + 2 章节 + ⋯设置 + Open room；目录取消章层、组→条目两级 | **已落码 · 门禁 PASS** | 顶栏 14 节点/6 边框/7 层 → ≤8/0/≤4；目录 4 层/32 条 → 2 层/≤6 条 |
+| R148 | `R148-executor-queue.md` | 执行者派单队列 + 粘贴用 prompt：先 R147（顶栏/目录 IA），再 R146 N3/N4（文案/字号/拆组），再 N7（右栏宽度）；批 2 需授权 | **已就绪** | 每步停一次报数字；R144 不再单独派 |
+| R149 | — | hero 物品对位（R146 N6）：`oy` 由居中改底对齐 `h-dh` | **已落码（本线并线）** | 与 `object-position:50% 100%` 一致；1440 物品整体上移约 112px 落到桌面；preflight 9/9 |
+| R150 | `R150-sync-gate.md` | 生成物校验：`sync-storybook-entry --check` 进 preflight（9→10） | **已落码（本线）** | 逐行比对忽略生成头、报首个差异行、只读；一致 → `PASS 10/10`，手改 index 一个字 → FAIL exit 1；`--check` 前后 git status 53 行不变 | 
+| R151 | `R151-copy-audit.md` | 全站废话审计（计数 + 重复 + 归属） | **证据单**（并入 N3/N4/R147） | 本线只改 hero 副标题重复句 |
+| R152 | `R152-defects.md` | 验收缺陷单：P0 i18n 抛错 + 中英双轨、P1 preview 不跟手 / 768 离屏可聚焦、P2 图标间隙 / pillbar 溢出 | **P0 已落码 · P1/P2 待施工** | 32 个「中文」折叠 + 3 个 `--zh` 孪生已删、4425 已修；onerror 1→0、dupH 0；词表覆盖仅 9% 另立单 |
+| R153 | — | 圆角 token 收口：全站扫 `border-radius`，修 2 处未定义的 `--radius-4`（tweaks） | **已落码（本线）** | 其余 200+ 处计算值全在 2/6/8/10/12/14/16/20/pill 档位内 |
+| R154 | `R154-badge-not-onepoff.md` | 序号徽标改走 `.badge badge--solid`（删 `.tier-pill` 一次性类）+ 零圆角色块裁定表 | **已落码（本线）** | 4 处 pill→`badge--solid`（2→6 个），`.tier-pill` 规则删净；`.motion-tier` 首轨 24px→auto；rail 内 motion 横溢 +102px 属 R139 B |
+| R155 | `R155-preview-rail-dom.md` | P0：右栏 Preview 整块消失（`2404-2405` 重复闭合把 `.workbench` 提前关闭） | **已消账（实测复核）** | 现 parent=`DIV.shell workbench`/flex/424×812/sticky 64/opacity 1；并行线已修 |
+| R157 | `R157-big-effect.md` | 大效果优化建议：M1 换场 / M2 卡三档 / M3 色面轮转 / M4 补 16 档 / M5 线只留一条 / M6 目录与预览进度 | **待拍板（只出单不动实现）** | 基线：12,517 高 / 32 卡全 700 全白 / 组标题 14·400 / 48 条线 |
+| R158 | `R158-main-width-overshoot.md` | 1440 抽屉化后 `main` 700→1,148、32 卡全 1,148、正文仍 12px；Preview 改默认收起抽屉（浮动按钮） | **待拍板（A 限宽居中 / B 常驻三栏 / C 断点分层）** | 行宽约 110–130 字符；色板块被摊到 ~250px；02:07 并行线落 R146 N7 |
+| R159 | `R159-preview-column-restore.md` | 撤销 R146 N7 抽屉：≥1360 右栏回常驻第三列（200 / 720 / 424），主列限宽 720，隐藏 close/scrim/toggle | **待执行（CSS only · JS 不碰）** | 依据 md5 `98b7806f`（02:07）；含 9 条验收 + 回滚 + 1360 不溢出写法 |
+| R161 | `R161-offcanvas-focus.md` | 关着的 toc / preview 抽屉 visibility 未隐藏，1024·768 各 34 个离屏控件可 Tab 到 | **已落码（本线）** | visibility 门（滑出后隐藏）；修后 4 个断点均 0；preflight 9/9 |
+| R164 | `R164-preview-closeout.md` | Preview 四层缺陷收口：离屏可聚焦 / 抽屉外壳 r14 / 样本 13 张被裁 / 单 story 卡不重建（palette 泄漏） | **已落码（本线）+ 门禁已建** | 32/32 预览匹配、样本溢出 0、四断点离屏控件 0；`tools/check-workbench.mjs` W1–W4 实测全绿、两个负例均 exit 1（未并入 preflight，避免 9→10 项动全站口径） |
+| R165 | `R165-panel-head.md` | 栏头统一：Contents / Preview 标题高度·内距·对齐·吸顶·分隔线 6 项不一致，抽 `.panel-head` | **已落码（本线）** | 两侧 64px/725 同高、标题同基线 691/691、左距 16/17、五项排版全等、栏头单线 1px（切换条 0px）；1024/768/500 抽屉同 56/16；`preflight` 10/10、`check-workbench` 4/4 |
+| R166 | `R166-nav-version-switch.md` | 顶栏版本切换 Current/Legacy + 旧版可运行副本 + 日期修正 + 窄屏入口 + c 轮图标合规复核 | **已落码·已实测** | 1440/1280 按钮 148×28、1024/390 走 ⋯ 菜单；旧版 0 破图、返回条正确；preflight 10/10 |
+| R167 | `R167-panel-component.md` | 目录栏与预览栏做成同一个 `.panel` 组件：壳/栏头/行条/滚动体/关闭键/浮动键/遮罩各只一份，只留 `--lead`/`--trail` 两变体 | **已落码（本线）** | 1440 像素级 0 位移（docH 12,521、200/720/424、栏头 56、舞台 375×621 全同）；栏头改钉住（体滚 133 头不动）；壳类 57 处归 0、新组件 57；抽屉改满高（预览 64→789 → 0→813，需知情）；preflight 10/10、check-workbench 4/4 |
+| R168 | `R168-material-shell-spec.md` | 材质规范 v6：补 §3.7「壳」、§3.8 按钮四级矩阵、§3.9 Tab 三形态；裁决 §2.1「<32px 不描线」与 §3「凹槽必须内环」的互斥；新增 §2.1c 同色大面判据；同轮落码 | **已落码（本线）** | 卡与 body 改前 ΔL\*=0；B 路被 UI-21「卡不得有外框」挡 → 走 C：页底 `#F9F8FB`、卡壳纯白、**ΔL\*=2.27/5.2**（刻度：2.0–2.5 是「看得见不脏」极限）；目录栏 `transparent`+四边0 → 白面+右缝；凹槽 5 处补内环；按钮四级与 Tab 三形态此前规范零定义；docH 12,259、七断点 0 横溢；preflight 11/11 |
+| R170 | `R170-preview-logic.md` | Preview 展示逻辑统一：`PREVIEW_SOURCE`+`STORIES`+fill 匹配串三套机制并成一张 `PREVIEW` 表（of / at / rows / fill / hide），删 palette 特判 | **已落码（本线）** | 32 卡逐一比对 31 张完全一致、唯一差异是 tabs Line 由空白态变正确内容（修 bug）；docH 12,259 不变、隐藏节点 58 不变、逐卡预览高度差 0；间距与 auto layout 未动；preflight 10/10、check-workbench 4/4 |
+| R171 | `R171-icon-audit.md` | 图标规范对账 + R134 §1c 反转收口：68 处 sharp→base；info-box/undo 换 base，calendar-sharp 保留；菜单补 languages/download/circle-info/archive；book/table/grid 保留 1.3.1-0 旧源并标注 | **已落库（本线）** | 注册表 31 个（30 base + 1 sharp）；全页无越界键；preflight 10/10、check-ui 0 error、check-doc 0 error；淘汰 more-horizontal/gear/more-vertical；孤儿源存档未删 |
+| R172 | `R172-preview-spacing.md` | Preview 内部间距与 auto layout：四阶 token（24/32/16/8）+ 直接子级 stretch 取消内容宽居中 + caption 统一 8 + `motion-tier` 375 四行重排（meter 整行保留） | **已落码（本线）** | 32 卡 0 横溢、左基线全 0；12 张高度变化（roles +24 / type +16 / case +16 / stat +16 / corner +8 / tabs +8 / icons −12 / button −8 / hint −4 / motion −40 / input −2 / selection −2），20 张不变；docH 12,259 不变；preflight 10/10、check-workbench 4/4、dom-balance 0、radius 0 |
+| R173 | `R173-preview-inspector-reset.md` | 预览里 inspector 复位：把 HEAD 已丢失的 `.workpreview .palette-inspector` 复位按 `#workpreview-stage` 作用域补回（static / 单列 / gap 8 / 色块 40），并去掉 caption margin 叠加 | **已落码（本线）** | inspector 距顶 72+24 → 0/6；行距 20/25 → 8/8/8；色块 110 → 40（50×40）；inspector 高 252 → 228；0 横溢；preflight 10/10、check-workbench 4/4 |
+| R174 | `R174-list-line.md` | 列表用线收紧：删组间 `.rule`（容器线 + 组标题已是两条边界信号）、组距改 8、`.list-demo` 18/8 → 16/16；行间分隔线留给 components.css 的 `data-rule` API | **已落码（本线）** | 每个 list `.rule` 1→0；list 高 275→266（−9 = 1px+16−8）；行 48 / 组 32 / 组距 8；容器线仍 1px line-3（选中 line-4）；0 横溢；preflight 10/10 |
 
 ## 待决 OPEN 汇总
 

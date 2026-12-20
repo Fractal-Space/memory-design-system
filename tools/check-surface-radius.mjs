@@ -29,7 +29,11 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const PROBE = `<script>window.addEventListener('load',()=>setTimeout(()=>{
   // SELF：只豁免元素自身（整幅底 / 全出血条 / sticky 遮罩）；AREA：连同子孙一起豁免（画面件 / 预览台）
-  const SELF = ['body','main','.stage','.chapter','.topnav','.worktoc__group-head'];
+  // .panel__scrim：R146 N7 把右栏改成抽屉后，抽屉遮罩在 1440 也出现；
+  // 它是全出血的按压遮罩（inset:0），和 .topnav / .worktoc__group-head 同类，不该有圆角。
+  // .panel--trail：R159 收口后它是贴右边、通高的常驻列（424×725 @1440，左 1px 边、方角），
+  // 和 .topnav 同属「整幅 / 通高、贴视口边」这一类；R167 起两栏共用 .panel，改名不改性质。
+  const SELF = ['body','main','.stage','.chapter','.topnav','.worktoc__group-head','.panel__scrim','.panel--trail','.panel--lead'];
   const AREA = ['canvas','img','svg','video','.hero-object','.room','.room-art','.room-backdrop',
                 '.preview','.preview-pane','.preview-stage'];
   const bad = [];
