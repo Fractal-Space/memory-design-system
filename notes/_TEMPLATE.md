@@ -8,6 +8,9 @@
 ## 0. 复制即用 prompt
 
 ```text
+【流转】本单由助手起草 → Designer 定稿（拍板 §7 OPEN、确认 §6 不做边界）→ 执行者按本 prompt 接手。
+未定稿不开工；执行者只填 §8 回执，不改 §1–§7 任何方案段；遇 §7 未决项停下问，不自行拍板。
+
 在 /Users/d502/Desktop/apg/roomful（macOS，Bash，分支 design-tweaks）执行 notes/R###-<主题>.md。
 
 按 A → B 顺序；A 是零视觉差合规，B 才动观感。每段跑完门禁再进下一段。

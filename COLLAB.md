@@ -20,10 +20,32 @@
 | --- | --- | --- |
 | 规范（只读给执行线） | `DESIGN.md`、`DESIGN-UI.md`、`TYPE-RULES.md`、`COLLAB.md` | 规范所有者 |
 | 唯一值来源 | `design-system/tokens.css`、`design-system/components.css` | 只允许一条线在同一时间改 |
-| 交付页 | `storybook-ui.html` ← Storybook（Designer Storybook 派活）<br>`tweaks.html` ← Room html（Designer Room 派活） | 执行者只改自己那页；设计只派活，不直接改 |
+| 交付页 | `storybook-ui.html` ← Storybook（Designer Storybook 派活）<br>`tweaks.html` ← Room html（Designer Room 派活） | 执行者只改自己那页；设计只派活、不直接落码（红线见 §1.1） |
 | 图标 | `design-system/icons.js`（生成物）、`icons/pixelarticons/` | 只改源 SVG 后跑 `node tools/build-icons.mjs`，不手改生成物 |
 | 检查 | `tools/check*.mjs`、`tools/preflight.mjs` | 只读检查；判据变更必须同一次改 `DESIGN.md` / `DESIGN-UI.md` |
 | 播报 | `daily/YYYY-MM-DD.md` | 所有改动方都必须写；这是唯一播报口 |
+
+### 1.1 角色分工：非执行角色只派活，不直接落码（2026-12-21 强化）
+
+**三类角色，职责不交叉：**
+
+| 角色 | 可以做 | 不许做 |
+| --- | --- | --- |
+| PM（助手） | 出工单（`notes/R###`）与可执行判据、脚本验收、流程文档、日报播报 | 拍设计意图、替设计师写定义、直接改实现 |
+| Designer（设计师） | 方案与定义、写规范规则正文、定稿工单 §7 OPEN、确认 §6 边界、验收执行者回执 | 改交付页 HTML、唯一来源 CSS、共享 JS、生成物的数值或样式 |
+| 执行者 | 按工单 §0 prompt 施工、改工单列明的文件、跑门禁、回填 §8 回执 | 改规范口径、自定 §7 未决项、超出工单 §0「禁改」清单 |
+
+**什么算「直接上手改」（红线，PM / Designer 任一即违规）：**
+
+- 在仓库里编辑唯一来源、交付页、共享 JS、生成物的数值或样式；
+- 跑构建 / 同步脚本去改库内交付物（执行者按工单跑 `build-icons.mjs` / `sync-storybook-entry.mjs` 出正常产物除外）；
+- 「先改一版看效果」「顺手调一下间距 / 颜色」——不论改动大小、不论事后是否回填，都必须先落工单，由执行者落库。
+
+**非执行角色可直接动的只有：** 规范文档（`DESIGN.md`、`DESIGN-UI.md`、`TYPE-RULES.md`、`COLLAB.md`、`design-system/spec/`）、工单 `notes/`、提案 `docs/proposals/`、日报 `daily/`。
+
+**想快速看效果时：** 样片放 `/tmp` 临时文件（不进仓库、不挂门禁、不交付）；要落库的改动必须走「工单 → Designer 定稿 → 执行者」流程，不在临时样片上直接改库。
+
+**违规处理：** 发现非执行角色直接落码，执行者 / 他人在当天日报标红并回退到工单流程；已落库的改动补一张工单追溯，不口头补记。
 
 ## 2. 写前（3 分钟）
 

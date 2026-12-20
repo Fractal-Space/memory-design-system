@@ -6,7 +6,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `messages.js` | **数据表（唯一收录处）**：`id → { en, zh }`，152 条 |
+| `messages.js` | **数据表（唯一收录处）**：`id → { en, zh }`，230 条（首批 152 + 第二批 78） |
 | `i18n.js` | 运行时：读表、按英文原文命中条目、`t(id, lang)` 按 id 取译文；不写词条 |
 
 页面通过 `<script src="i18n/messages.js">` + `<script src="i18n/i18n.js">` 引用；`index.html` 是生成物，由 `tools/sync-storybook-entry.mjs` 从 `storybook-ui.html` 带出，不手改。
@@ -27,7 +27,7 @@ const I18N = {
 ## 收录范围（v1）
 
 - **已收录**：原 `storybook-ui.html` 内联词典（机制 A：JS 按 `data-lang="zh"` 替换文本节点），剔除标题/死词条后现 152 条。
-- **第二批待迁**：页面里配对的 `.say--zh / deck--zh / lead--zh / stat-zh` 元素（机制 B：中文直接写在 HTML，靠 CSS `data-lang` 切显隐），其中文尚未进表；迁移时去掉配对元素、改挂 `data-i18n`。
+- **第二批（词条已登记，HTML 待迁）**：页面里配对的 `.say--zh / deck--zh / lead--zh / stat-zh` 元素（机制 B：中文直接写在 HTML，靠 CSS `data-lang` 切显隐），78 条已在本表登记（含复用标签键 `say_use / say_spec / say_never`）；页面侧尚未改挂 `data-i18n`，配对元素与双轨显隐待后续工单拆除。
 - `house-app.html`、`tweaks.html` 是英文外壳，v1 不接本表。
 
 ## 规则
@@ -41,3 +41,4 @@ const I18N = {
 
 - **OPEN-22 / UI-23（已消账）**：`Mode / Accent / Foundations / Colors / Components` 五个标题词及 `Chapters` 死词条已从表中剔除；标题按规则保持英文不译，见 `notes/R113b-gate-baseline.md` OPEN-22。
 - **词条缺陷 7 条**（`docs/proposals/PROPOSAL-doc-ui.md` §2.3）：角色数量与正文不符、语义相反、字体旧词条未同步、死词条（中文模式下永不命中）。迁移第二批前先逐条核对正文与译文。
+- **陈旧计数 1 条**（`8_families_50_steps_21_roles`）：en `8 families / 50 steps / 21 roles.` ↔ zh `8 族 / 49 阶 / 21 个角色。`（50 vs 49）。本轮按既定口径**保留旧译文、不改文案**，记入待修清单；后续以正文实际计数为准统一订正 en/zh。

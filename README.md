@@ -80,7 +80,7 @@ node tools/changelog.mjs "改了什么"       # 文件 hash diff + 门禁结果�
 | 规范 | `DESIGN-UI.md` → `design-system/spec/design-spec.md`、`TYPE-RULES.md`、`COLLAB.md` | 规范所有者 | 永久，只增订 |
 | 唯一值 | `design-system/tokens.css`、`design-system/components.css` | 单写者 | 永久 |
 | 图标 | `design-system/icons.js` | 生成物，跑 `build-icons` | 永久 |
-| 交付页 | `storybook-ui.html` ← Storybook；`house-app.html` ← Room html | 两位执行者（设计只派活） | 永久 |
+| 交付页 | `storybook-ui.html` ← Storybook；`house-app.html` ← Room html | 两位执行者；PM / Designer 只派活、不直接落码（`COLLAB.md` §1.1） | 永久 |
 | 施工单 | `notes/house.md`、`notes/storybook.md` | PM | 一个版本周期，验收即删 |
 | 过程 | `docs/`、`daily/` | 所有人 | 永久，按天/按任务分文件 |
 | 证据 | `preview/` | 执行线 | 每轮留最终一张，作废进 `archive/` |

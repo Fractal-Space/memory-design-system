@@ -6,20 +6,22 @@
 
 ## 1. 唯一值来源（Single Source of Truth）
 
-外壳一切值只来自 `design-system/`：
+外壳一切值、样式、行为、文案都只来自下表唯一来源；页面只写「用哪个、放哪里」，不写「长什么样、怎么长出来」。
 
-| 文件 | 提供什么 |
-| --- | --- |
-| `design-system/tokens.css` | 颜色、间距、尺寸、圆角、字号、字族、行高、动效、材质、投影 |
-| `design-system/components.css` | 组件样式 |
-| `design-system/icons.js` | 图标注册表（生成物，不手改） |
-| `design-system/pill-tab.js` | `.pillbar` 滑块行为 |
-| `i18n/messages.js` | 中/英词条数据表（唯一收录处，见 `i18n/README.md`） |
+| 层 | 唯一来源 | 提供什么 | 不许做 |
+| --- | --- | --- | --- |
+| L1 数值 | `design-system/tokens.css` | 颜色、间距、尺寸、圆角、字号、字族、行高、动效、材质、投影 | 页面写裸 hex / 裸 px / 裸 ms |
+| L2 样式 | `design-system/components.css` | 组件 face 属性（面 / 边 / 影 / 字 / 尺寸 / 圆角） | 页面重写组件 face、建平行组件 |
+| L3 行为 | `design-system/icons.js` | 图标注册表（生成物，不手改；源 SVG 在 `icons/pixelarticons/`，改源后跑 `node tools/build-icons.mjs` 重建） | 手改生成物、自绘 SVG path、混第二套图标集 |
+| L3 行为 | `design-system/pill-tab.js` | `.pillbar` 滑块行为（选中定位、键盘 ←→ / Home / End） | 页面另写一套滑动 / 选中逻辑 |
+| L3 行为 | `design-system/meter.js` | `Meter.render(root)` 点阵铺格 / 亮列 | 页面本地 `createElement` 铺格子、重写计数规则 |
+| L4 文案 | `i18n/messages.js` | 中 / 英词条唯一收录处（见 `i18n/README.md`） | 页面另写一份译文；标题 / 代码 / token 名保持英文不译 |
 
-- 交付页（`storybook-ui.html` / `house-app.html` / `tweaks.html`）只**组合**现有组件与 token，不自建第二套值。
-- 可见文案只来自 `i18n/messages.js`；页面不另写一份中文译文，标题 / 代码 / token 名保持英文不译。
-- 不把 CSS / token 复制进页面另写一套；不为单页面在 `tokens.css` 塞一次性值。
-- 加载顺序固定，不能反：`tokens.css` → `components.css` → `icons.js` → `pill-tab.js`。
+- **复用优先（先查已有，再谈新增）**：动手前先查上表已有 token / 组件 / 脚本 / 词条；命中就直接 `var(--*)` + 既有类名 + 既有 API 引用唯一来源，**不复制数值、不另写 hex / 第二套网格 / 第二份组件实现 / 第二份脚本**。查无对应才按 §9 走缺口流程，不在页面临时兜底。
+- 交付页（`storybook-ui.html` / `house-app.html` / `tweaks.html`）只**组合**现有组件、token 与脚本，不自建第二套值。
+- 可见文案只来自 `i18n/messages.js`；页面不另写中文译文，key 只含字母 / 数字 / 下划线。
+- 不把 CSS / token / 脚本复制进页面另写一套；不为单页面在 `tokens.css` 塞一次性值。
+- 加载顺序固定，不能反：CSS `tokens.css` → `components.css`；JS `icons.js` → `meter.js` → `pill-tab.js`；文案 `messages.js` → `i18n.js`。
 
 ## 2. 颜色：只读 L2 语义层
 
@@ -32,6 +34,7 @@
 ## 3. 间距 / 尺寸 / 圆角 / 字号 / 动效：一律引 token
 
 - 间距 `--space-*`、尺寸 `--size-*`、圆角 `--radius-*`、字号 `--type-*` / 字族 `--font-*`、动效 `--motion-*`。
+- **已有语义角色键优先引用**；原始数值阶（`--space-*` 阶、`--radius-*` 档、`--line-*` 阶）只在 `tokens.css` 内部被引用，页面 / 组件不直挑裸阶（非颜色语义层收口见 R135）。
 - 页面不写裸 px 字号、不写裸字族、不写裸 `ms` 与第二套缓动曲线；不建第二套字号表 / 栅格。
 - 没有对应 token 时，**先停下报缺口**，不在页面临时写 `px` / `rem` / `rgba()` / hex 兜底。
 
@@ -49,7 +52,7 @@
 
 ## 6. 材质 / 圆角 / 投影 / 线
 
-- **风格定位（锁定）**：轻拟物 · 干净清爽——一道软顶光 + 一道 1px 内光 + 一层柔影；不做四向受光，不做同色双影挤出（新拟态）。边界信号只留一种（线 / 影 / 面差 / 留白），小件不描边，去多余盒子；柔影低不透明度、大留白、温润圆角，品牌色只作强调。
+- **风格定位（锁定）**：**有光感的扁平（soft-flat）**——触感只来自三通道：`--sheen-face` 顶光 + `--edge-inner` 1px 内光 + E0–E4 一级影；**E0 / E0′ / E2′ 明确不挂外影**。不做四向受光，不做 neumorphism 的同色双影挤出，硬影与色影一律禁止。边界信号只留一种（线 / 影 / 面差 / 留白；四问判定与五个例外见 `design-system/spec/material-spec.md` §0 与 §2 硬规则 7），小件不描边，去多余盒子；柔影低不透明度、大留白、`--radius-*` 七档圆角。**品牌色**只承担两个角色——提交级动作、选中/当前态的唯一定色；不做紫边紫影、不做同色大面。
 - 底板：`--alpha-chrome*` / `--blur-chrome*` / `--sat-chrome`；表面：`--sheen-face` / `--edge-inner` / `--shadow-rest` / `--shadow-raised`。
 - 圆角用 `--radius-*` 数值档；线色只引 `--line-*`。
 - **弃用件（新控件不得消费）**：`--cut-*` 切角、`--rim-*` / `--bevel-*` / 旧 `--sheen*` 受光暗边、`--tex-glass` 网格毛玻璃。定义保留到消费清完后删，不在新样式里引用。
@@ -75,10 +78,11 @@
 
 ## 10. 交付前自检
 
-- [ ] 两个 CSS 按顺序加载，`icons.js` / `pill-tab.js` 在位
+- [ ] 两个 CSS 按顺序加载，`icons.js` / `meter.js` / `pill-tab.js` 在位
 - [ ] 颜色全走 L2 语义键；无裸 hex / `rgb()` / `rgba()`
 - [ ] 间距 / 尺寸 / 圆角 / 字号 / 动效全引 token；无裸 px 字号、裸 `ms`
-- [ ] 组件用现有 class，无自攒控件；图标全来自注册表
+- [ ] 组件用现有 class，无自攒控件；图标全来自注册表；共享行为只调既有脚本 API，未本地重铺
+- [ ] 可见文案全来自 `messages.js`，页面无第二份译文
 - [ ] 无 day / night 两套 class；`data-mode` 切换昼夜都正常
 - [ ] 375px 无横向溢出；focus 可见
 - [ ] 门禁：`check-conformance` / `check-house` / `check-contrast` 0 error；`check-ui` 不新增 error

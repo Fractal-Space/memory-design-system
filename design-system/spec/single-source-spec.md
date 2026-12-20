@@ -8,11 +8,13 @@
 
 ## 0. 四层与归属
 
+**复用优先**：已有 token / 组件 / 共享脚本先查先引，引用唯一来源，不复制值、不造平行实现；确无对应才按 §1 判定树新建。
+
 | 层 | 唯一来源 | 页面可以做什么 | 页面不能做什么 |
 | --- | --- | --- | --- |
 | **L1 数值** | `design-system/tokens.css` | 用 `var(--*)`，或写 `--` 局部变量（作用域 ≤ 一个组件实例） | 写裸 hex、裸 px 圆角、裸 ms 时长、裸阴影 |
 | **L2 样式** | `design-system/components.css` | 改**布局**（grid/flex、span、gap、order）、加页面小件（`.card-eyebrow` 这类不与组件同名的） | 重写组件的 face 属性：`background* / border* / box-shadow / color / font-* / height / padding / border-radius / backdrop-filter` |
-| **L3 行为** | `design-system/<component>.js`（`icons.js`、`pill-tab.js` 已是） | 调 API、绑业务事件 | 在页面 `<script>` 里 `createElement` + 组件类名（= 造第二份实现） |
+| **L3 行为** | `design-system/<component>.js`（`icons.js`、`pill-tab.js`、`meter.js` 已是） | 调 API、绑业务事件 | 在页面 `<script>` 里 `createElement` + 组件类名（= 造第二份实现） |
 | **L4 用法** | 页面 HTML 的 `data-*` 属性 | 声明"用哪种形态、什么状态" | 让形态没有默认值来源（见 §4） |
 
 ## 1. 判定树：新代码该放哪一层

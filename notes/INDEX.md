@@ -16,14 +16,26 @@
 
 ## 领号板
 
-- **下一个可用号：R133**（R132 = 文档站收敛 pass，已落码；R131 = 目录三级默认收起，已落码；R130 = 线/影规范 v4 + UI-28 门禁，已落码；R129 = hero 对位 + 顶栏工单，待施工；R128 = 影/线/材质/工具条批量落码，已落码）。
+- **下一个可用号：R145**（R135 = 非颜色 token 补语义层，待执行；R134 = 17 类组件优先改好，P0 已落码；R133 = Tab 六态 + 去下划线 + 材质，已落码；R132 = 文档站收敛 pass，已落码；R131 = 目录三级默认收起，已落码；R130 = 线/影规范 v4 + UI-28 门禁，已落码；R129 = hero 对位 + 顶栏工单，待施工；R128 = 影/线/材质/工具条批量落码，已落码）。
   `R127 → 点阵 meter 收小（本线，已落码）`
   `R128 → 影 A2 + 章节去线 + §4.5/4.6 + R117 三项 + D1（本线，已落码）`
   `R129 → hero 对位 + 顶栏 1440/375（本线，待施工 · R129-hero-and-nav.md）`
   `R131 → 线套线清理（本线，已落码）`
+  `R133 → Tab 六态 + 去下划线 + 材质（本线，已落码 · R133-tab-states.md；原 R132，撞号已改）`
   `R130 → 线/影规范 v4 + check-elevation UI-28（本线，已落码 · R130-line-shadow-spec.md）`
   `R131 → 目录三级默认收起（本线，已落码 · R131-toc-collapse.md）`
   `R132 → 文档站收敛 pass：卡片家具去盒子（本线，已落码 · R132-quiet-pass.md）`
+  `R134 → 17 类组件优先改好（本线，P0 + 六项待决已落码 · R134-component-pass.md）`
+  `R136 → 文档站版本切换 Current / Legacy（本线，待执行 · R136-version-switch.md）`
+  `R137 → 导航与目录可用性（本线，已落码 · R137-nav-toc-usability.md · 证据 preview/p4/r137-nav-toc.png）`
+  `R138 → R133 顶栏落码追溯（违规补单，待 Designer 定稿 · R138-traceback-r133-nav.md）`
+  `R139 → Preview 统一协议（本线，A 段已落码、B 段待 §7 拍板 · R139-preview-unification.md · 证据 preview/p4/r139-preview-a.png）`
+  `R140 → 整站冷启动（本线，已落码 · 待 R141 重做 · 证据 /tmp/boot3_still.png）`
+  `R144 → 批 1 施工单：R142 M1+M2 · R141 关站 · R139 B 段（待放行 · R144-batch1-execution.md）`
+  `R143 → 全站盘账与优先级：完成 8 / 未完成 13 / 三批排期 / 提交切 4（R143-roadmap-audit.md）`
+  `R142 → 整站变干净：M1 文案压到 3 段 / M2 12px 退回标注 / M3 字距 1 套 / M4 拆组 / M5 圆角 3 档 / M6 去 inset 环 / M7 右栏收起（待选 · R142-site-cleanup.md）`
+  `R141 → 冷启动页重做：先 C 线框窗、再 A 像素房间（待 Designer 选方向 · R141-cold-start-redesign.md）`
+  `R135 → 非颜色 token 补语义层（本线，待执行 · R135-token-semantic-layer.md）`
 - 并行会话领号前在下一行登记：`R125 → 材质规范 v3（本线，已落码 · `R125-material-spec-v3.md`）
 R126 → 行语法统一（本线，已落码 · `R126-row-syntax.md`）`。
 
@@ -133,9 +145,16 @@ R126 → 行语法统一（本线，已落码 · `R126-row-syntax.md`）`。
 | R128 | — | 影 A2 + 章节去通栏线 + §4.5/§4.6 + `--tex-glass` 删除 + R117 三项 + D1 | **已落码** | 门禁 `preflight` PASS 9/9（含 elevation UI-28 warn 级） |
 | R129 | `R129-hero-and-nav.md` | hero 物品对位 + 顶栏 1440/375 + §10 ≤380 阶梯 | **待执行** | W1 hero `oy=(h-dh)/2` 与 `object-position:100%` 不一致（差 112px） |
 | R131 | — | 线套线清理：menu / cancel / notice / badge / tabbar-minimal / bubble；UI-28 补 E5 规则级检查 | **已落码** | 线影同体归零；门禁 `preflight` 9/9 PASS |
+| R133 | `R133-tab-states.md` | Tab 去下划线 + 六态对齐按钮 + 加材质（轨道凹槽 / 滑块凸起） | **已落码** | 推翻 §4.1.1「裸文字 + 底线」；下划线 **4 处**（`:1256` hover 文字／`:1316` 1px 基线／`:1331` 2px 底线／`nav-ink`）全删；一级改 40 胶囊（UI-27 硬约束）；preflight 9/9 |
 | R130 | `R130-line-shadow-spec.md` | 线/影规范 v4（判定 + 落码 + UI-28 门禁） | **已落码** | 门禁 preflight 9/9；UI-28 现 warn 级，稳定两轮后升 error；余项见该单 §五 |
 | R131 | `R131-toc-collapse.md` | 目录三级默认收起（章→组→条目，条目收进 `<details>`） | **已落码** | 首屏 9 组全收；滚动后当前项所在组自动展开；用户手动收起不被强开 |
 | R132 | `R132-quiet-pass.md` | 整站收敛：kicker 去药丸、折叠行按行语法、role/token 标签去 chip、Tokens 按钮转 ghost、章节间距 40→56 | **已落码** | 小色块 65→2（仅剩样本自身）；preflight 9/9 PASS |
+| R134 | `R134-component-pass.md` | 17 类组件四问收口：P0 四处（对话框线影 / 工具条紫边 / 空点染紫 / 抽屉上沿线）+ 六项待决判定 | **P0 已落码** | alert-dialog 昼只影夜只线；meter 空点 `ink 14%`（surface-sunken 实测 1.05:1 读不出）；stat low 换 warning（700 是空操作，computed 400）；field focus 改单框；toggle 补 hover/按下；preflight 9/9 |
+| R135 | `R135-token-semantic-layer.md` | 非颜色 token 补语义层：间距 / 圆角 / 尺寸 / 线 / 行密度分层，页面只认语义角色键 | **待执行** | A 段零视觉差加键与单向别名；B 段分批收口消费方；优先级 间距 > 圆角 > 尺寸 > 线/行密度 |
+| R141 | `R141-cold-start-redesign.md` | 冷启动页重做：现状 7 项丑陋判据 + A 像素房间 / B 纯排版 / C 线框窗 | **待选方向** | 现状 = 匿名紫块 + 一截虚线；品牌色占画布 3.3%（目标 ≤2%）；快链路单帧闪块 |
+| R142 | `R142-site-cleanup.md` | 整站变干净：7 条候选方法 + 执行顺序 + 8 条可测断言 | **待选** | 15,707px／33 卡／12px 占 55%／171 行卡内说明／6 档圆角／4 套字距；乱在文案与微字，不在面与色 |
+| R143 | `R143-roadmap-audit.md` | 全站盘账：已结案 8 · 回炉 2 · 只出单 6 · 老单挂起 5 · 新发现 2；P0–P3 与三批排期 | **待放行** | P0 = R142 M1+M2（15,707→≈11,000）· R141 关站 · R139 B 段；工作树 16 改 5 新待按线切 4 提交 |
+| R144 | `R144-batch1-execution.md` | 批 1 施工单：R142 M1+M2（文案 3 行 + 12px 退回标注）· R141 整站层临时关闭 · R139 B 段 Preview 收口 | **待放行** | 只碰 `storybook-ui.html`（+`i18n/messages.js`）；验收 docH ≤11,500、say+lead ≤80、12px ≤35%、每卡 1 源 |
 
 ## 待决 OPEN 汇总
 

@@ -33,6 +33,7 @@ Always in this order:
 <link rel="stylesheet" href="design-system/tokens.css">
 <link rel="stylesheet" href="design-system/components.css">
 <script src="design-system/icons.js"></script>
+<script src="design-system/meter.js"></script>
 <script src="design-system/pill-tab.js"></script>
 ```
 
