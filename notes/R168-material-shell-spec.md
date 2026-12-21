@@ -102,3 +102,26 @@
 施工中遇到一次 `UI-21 [.card 不得有外框]` —— 由 B 路触发，是门禁在替设计意图说话，不是误报；改走 C 后消失。另有一次 `conformance 3 error` / `sync 落后` 属并行线写 `storybook-ui.html` 的瞬时态，单跑与复跑均 0。
 
 指纹：`tokens.css@5e43c4d9` `components.css@b794f43f` `icons.js@5f3e83c7` `storybook-ui.html@16ebe681`。
+
+## 6b. Tab（`.pillbar`）材质调轻（同轮，用户「Tab bar 材质赶紧优化」）
+
+先定位，再动手。1440 昼实测 `#workpreview-stage .pillbar`（Tabs 卡在右侧 Preview 的实例）：
+
+| 件 | 改前 | 改后 |
+| --- | --- | --- |
+| 轨面 | `surface-sunken` `#F4F3F7`（L\* 96.02，对白卡 ΔL\* **3.98**） | `sunken 58% + overlay` = `rgb(248.6,248,250.3)`（L\* 97.83，ΔL\* **2.17**） |
+| 轨内环 | `inset 0 0 0 1px` `line-2`（60%） | `inset 0 0 0 1px` `line-1`（30%） |
+| 滑块面 | `sheen-face-action` + `action-primary` | **`action-primary` 纯面**（去顶光） |
+| 滑块影 | `edge-inner` + `shadow-rest` | 不变 |
+
+三条理由：
+
+1. 卡面在 R168 已提到纯白，轨再用整档 `sunken` 就是白纸上贴了一块灰板，再配 60% 内环等于「灰板又描一道深边」。和页底那次是同一个刻度问题：**ΔL\* >2.5 就开始显灰**，3.98 明显超了。
+2. 紫是深饱和面，`sheen-face-action`（昼 20% 白）压在顶边会让紫发灰、带塑料味；滑块要的是「一块平的实心紫」。
+3. 轨与滑块的主次关系本来是「槽沉、块浮」，两个都重就没有主次。
+
+**回归检查**：`house-app` 底栏走 `data-surface="chrome"`，轨面被 `--color-chrome-surface`（昼 `rgba(255,255,255,.92)`）覆盖，内环走 `--color-chrome-line`，**不受这次改动影响**；唯一变化是滑块少了顶光，与文档站同步。实测底栏 `bg rgba(255,255,255,.92)`、`ring 45%`、`thumb rgb(80,54,169)`，截图确认可读。
+
+**顺带说明一个容易误判的现象**：文档站 ≥1360 时，`#tabs` 卡里 PILL / LINE / BAR 三行是空白的——这不是材质问题，是 R146/R170 的 Preview 单实例设计：`syncLayout()` 在桌面断点调 `hideAllSources()`，把示例源节点藏起来（否则 docH 12.5k → 23.4k），示例只在右侧 Preview 里通过 `Pill/Line/Bar` 小节切换显示。要改这个交互是另一件事，不在这轮。
+
+**门禁**：`preflight` **11/11 PASS**（conformance / ui / contrast / doc / house / fonts / radius / elevation / workbench 全 0 error）。

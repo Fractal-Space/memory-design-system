@@ -1478,7 +1478,11 @@ html[data-catalog="compare"] :is(.hero,.workbench,.topnav) {display:none}
    6%/5% 的近层影在同色底上等于没给边。按 material-spec §2.1c 走 C 路：不改卡、改页底
    （见第 78 行），页面降到 sunken 后卡与页差 ΔL*=2.97/3.10，边界由面差承担，仍不加框
    （check-ui UI-21 的口径保留：卡不用框）。 */
-.card{border-radius:var(--radius-16);box-shadow:var(--shadow-card),inset 0 0 0 1px var(--line-1)}  /* R168：页底已提到纯白，卡与页底同色，按 §2.1b 规矩 3 留线——线走 inset 内环（不占位，也不触 UI-21 的 border 禁令），影降到最轻 */
+.card{border-radius:var(--radius-16);box-shadow:var(--shadow-card)}
+/* R175：把 R168 加在卡上的 inset 内环撤掉。理由不是审美，是三条规范同时否它——
+   §2 硬规则 5「禁双描边：有影的容器不再叠同色 inset 0 0 0 1px 同款线」；
+   §2.1b「线影同体」；§2.1 轮廓线预算「同一个面不要既描一圈又挂影」。
+   一屏 32 张卡 = 32 圈 30% 的线，是这一页线密度的主项，撤掉后回到「卡只由 --shadow-card 承担边界」。 */
 html[data-mode="night"] .card{box-shadow:var(--shadow-card)}  /* 夜态 --shadow-card 本身就是 45% 极弱环，再叠内环会变成 2px 双环 */
 /* 标本舞台：沉面 + r12 + 1px 内线，读成一块被框住的演示区 */
 .spec-frame{

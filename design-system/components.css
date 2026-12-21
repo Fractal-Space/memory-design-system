@@ -1242,8 +1242,11 @@ em{font-family:var(--font-label);font-size:var(--type-micro);line-height:16px;fo
   width:max-content;max-width:100%;height:40px;padding:var(--space-tab-inset);
   box-sizing:border-box;isolation:isolate;
   border-radius:var(--track-radius);
-  background:var(--color-surface-sunken);
-  box-shadow:inset 0 0 0 var(--line-w1) var(--line-2);
+  /* R168：轨从「整档 sunken」收到 58% 混合——卡面已是纯白，sunken 原值（L* 96.0）
+     在白面上是一块明显灰板，读起来脏；混到 L* 97.8 只留「这里是个槽」的最小信号，
+     内环同步 line-2(60%) → line-1(30%)，不给灰板再描一道深边。 */
+  background:color-mix(in srgb,var(--color-surface-sunken) 58%,var(--color-surface-overlay));
+  box-shadow:inset 0 0 0 var(--line-w1) var(--line-1);
 }
 .pillbar[data-size="md"]{height:48px;--track-radius:var(--radius-14);--thumb-radius:var(--radius-10)}
 /* xs：32 高，和 .btn--sm 同高，供顶栏语言切换等紧排位置使用 */
@@ -1270,7 +1273,9 @@ html[data-mode="night"] .pillbar[data-size="xs"] .pillbar__item[aria-selected="t
 }
 .pillbar__thumb{
   position:absolute;left:0;top:0;z-index:1;width:0;height:32px;
-  background:var(--sheen-face-action),var(--color-action-primary);
+  /* R168：去掉大面顶光（sheen-face-action）。紫是深饱和面，14% 白光压上去会让顶边发灰、
+     显塑料；滑块要的是「一块平的实心紫」，靠 edge-inner 1px 内光 + shadow-rest 站住就够。 */
+  background:var(--color-action-primary);
   box-shadow:var(--edge-inner),var(--shadow-rest);
   border-radius:var(--thumb-radius);pointer-events:none;
 }
