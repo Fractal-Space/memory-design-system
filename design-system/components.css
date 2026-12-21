@@ -280,18 +280,23 @@
 /* 底栏结构权威：tab-group 只做布局包裹，底板与描边全部撤掉 */
 .tab-group{flex:1 1 auto;min-width:0;display:flex;background:none;box-shadow:none}
 .tabbar .pillbar{flex:1 1 auto;min-width:0;height:48px}
-/* R194b（用户 2026-12-21 定）：底栏轨道读成「玻璃槽」，不填实心。
-   ① 面：--color-surface-sunken 只给 72% 透明度，让底下的内容透出来；
+/* R194b（用户 2026-12-21 二次定稿）：底栏轨道读成「嵌进背景的玻璃槽」，不填实心。
+   ① 面：--color-surface-sunken 只给 48% 透明度（用户要「再透一点」），让底下的内容透出来；
    ② 内环：--line-2（60%）——S2 槽的标准内环，比基类 .pillbar 的 line-1 高一档；
-   ③ 一层 backdrop-filter：复用玻璃外壳同一组键（--blur-chrome / --sat-chrome），不新增 token。
+   ③ 上沿内影：inset 0 7px 12px -7px var(--rim-shade)，是「槽深」的主信号——上唇把影子投进槽里；
+      下沿 1px --rim-light 是槽底受光的回光，两条合起来才读成凹进去而不是一块玻璃片；
+   ④ 一层 backdrop-filter：复用玻璃外壳同一组键（--blur-chrome-raised / --sat-chrome），不新增 token。
+   光源色全部走既有 --rim-* 键（§5.2 槽受光 / 槽暗边），组件内不写 rgba。
    为什么能盖过基类：`.tabbar .pillbar` 权重高于 `.pillbar`，源序也在其后。 */
 .tabbar .pillbar{
-  background:color-mix(in srgb,var(--color-surface-sunken) 72%,transparent);
-  box-shadow:inset 0 0 0 var(--line-w1) var(--line-2);
-  -webkit-backdrop-filter:blur(var(--blur-chrome)) saturate(var(--sat-chrome));
-  backdrop-filter:blur(var(--blur-chrome)) saturate(var(--sat-chrome));
+  background:color-mix(in srgb,var(--color-surface-sunken) 48%,transparent);
+  box-shadow:
+    inset 0 0 0 var(--line-w1) var(--line-2),
+    inset 0 7px 12px -7px var(--rim-shade),
+    inset 0 -1px 0 var(--rim-light);
+  -webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
+  backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
 }
-/* 不支持 backdrop-filter 的宿主：退回不透明 sunken，仍读作槽，不留半透明脏底 */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .tabbar .pillbar{background:var(--color-surface-sunken)}
 }
@@ -1658,3 +1663,69 @@ html[data-mode="night"] .pillbar[data-variant="line"] .pillbar__item[aria-select
   background: currentColor;
   box-shadow: -7px 0, -3.5px 0, 3.5px 0, 7px 0, 0 -7px, 0 -3.5px, 0 3.5px, 0 7px;
 }
+
+/* 14. Tool box：竖排工具条（house APP 右侧浮条，R195 从页面层升为组件）
+   两个观感问题一次性解决：
+   ① 底太实 —— 原实现用 --color-chrome-surface（= overlay 92%）当底，在像素画上读成一块白板。
+      玻璃要读得出来只有两条：底足够透、模糊足够强。这里取 62% + blur 18，背后地毯/墙色能透上来。
+   ② 字形太大 —— 格 44 里放 24 字形读成「满格」，收到 16（--size-icon − --space-8），命中区不动。
+   结构：grip 32 + 44×n + 2px 配平间隔 + 上下各 4，宽度 = 44 + 8 = 52。 */
+.toolbox{
+  --tool-size:var(--size-target);
+  --toolbox-gap:var(--space-1);/* 2px 配平值（--space-1 实为 2px），不是间距阶 */
+  display:flex;
+  flex-direction:column;
+  gap:var(--toolbox-gap);
+  width:calc(var(--tool-size) + var(--space-8));
+  padding:var(--space-4);
+  border-radius:var(--radius-14);
+  background-color:color-mix(in srgb, var(--color-surface-overlay) 78%, transparent);
+  /* 顶光渐变读厚度：62% 时背后家具轮廓还透得出来，读成脏板；78% + 更强模糊 + 这道渐变
+     才既是玻璃、又留得住白。 */
+  background-image:linear-gradient(180deg, color-mix(in srgb, var(--color-neutral-0) 34%, transparent), color-mix(in srgb, var(--color-neutral-0) 12%, transparent));
+  backdrop-filter:blur(calc(var(--blur-chrome-raised) * 2.2)) saturate(1.02);
+  -webkit-backdrop-filter:blur(calc(var(--blur-chrome-raised) * 2.2)) saturate(1.02);
+  /* 影骨架：一道软顶光（读玻璃厚度）+ 一圈弱环（收边）+ rest 影。
+     昼的强环 line-3 由页面层按需覆盖，组件默认只给弱环。 */
+  box-shadow:
+    inset 0 var(--line-w1) 0 color-mix(in srgb, var(--color-neutral-0) 55%, transparent),
+    inset 0 0 0 var(--line-w1) color-mix(in srgb, var(--color-chrome-line) 72%, transparent),
+    var(--shadow-rest);
+}
+.toolbox.is-drag{
+  background-color:color-mix(in srgb, var(--color-surface-overlay) 88%, transparent);
+  box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary);
+}
+/* 降级：不支持模糊就退回不透明底；用户要求降透明就关模糊。 */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .toolbox{background-color:color-mix(in srgb, var(--color-surface-overlay) 88%, transparent)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .toolbox{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent);
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .toolbox.is-drag{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent)}
+}
+/* 把手：靠间距分组，不再画 1px 分隔线（面部差异已经够了，加线就是第四条分隔手段）。 */
+.toolbox .tb-grip{
+  height:var(--size-32);margin-bottom:var(--space-4);
+  display:grid;place-items:center;cursor:grab;touch-action:none;
+}
+.toolbox .tb-grip:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:calc(var(--focus-width) * -1)}
+.toolbox .tb-grip .dots{display:grid;grid-template-columns:repeat(2,calc(var(--space-edge) * 2));gap:calc(var(--space-edge) * 3)}
+.toolbox .tb-grip .dots i{display:block;width:calc(var(--space-edge) * 2);height:calc(var(--space-edge) * 2);border-radius:var(--radius-pill);background:var(--color-chrome-text);opacity:.5}
+.toolbox .tb-grip:hover .dots i,.toolbox.is-drag .dots i{background:var(--color-action-primary);opacity:1}
+.toolbox.is-drag .tb-grip{cursor:grabbing}
+/* 线规：竖条不是「一格一张卡」。格子底板让成透明，只留整条外框；
+   选中/按下才各自出底，面来自 chrome 语义色，不另造。 */
+.toolbox > button{width:100%}
+.toolbox > button:not(.btn){color:var(--color-chrome-text);border-radius:var(--radius-10)}
+.toolbox > button:not(.btn)::before{background:transparent;background-image:none;box-shadow:none;filter:none}
+.toolbox > button:not(.btn):hover::before{background-color:var(--color-chrome-hover);background-image:none;box-shadow:none}
+.toolbox > button:not(.btn)[aria-pressed="true"]{color:var(--color-action-primary)}
+.toolbox > button:not(.btn)[aria-pressed="true"]::before{
+  background-color:var(--color-chrome-selected);background-image:none;box-shadow:none;border-color:transparent;
+}
+.toolbox > button:not(.btn):active::before{background-color:var(--color-chrome-island);opacity:.26}
+.toolbox > button:not(.btn):active > *{transform:scale(.96)}
+/* 字形 16：24 在 44 格里读成满格。用结构推导不写死 px。 */
+.toolbox .glyph svg{width:calc(var(--size-icon) - var(--space-8));height:calc(var(--size-icon) - var(--space-8))}
