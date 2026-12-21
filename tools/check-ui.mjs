@@ -77,7 +77,26 @@ if (!only || only === 'doc') {
     const keys = (ui.match(/--color-(?:surface|text|border|brand|action|feedback|chrome)-[a-z-]+:/g) || []).map((k) => k.replace(':',''));
     const uniq = new Set(keys);
     // 2026-12-20 R113：R105/R109/R110/R112 增键后实测 30（R109 的 25 → +neutral 用到的 chrome 5 键）
-    if (uniq.size !== 30) E('UI-10', `tokens-ui.css 语义色应有 30 键，实测 ${uniq.size}`);
+    // 2026-12-21 R182：补缺角色（surface-thumb / surface-selected 三档 / action-strong·soft·soft-hover / text-on-strong·soft）
+    // 后实测 39。计数是「成对角色 + 每键至少一处消费」的护栏，不是配额；再加键必须同步重算本行。
+    if (uniq.size !== 39) E('UI-10', `tokens-ui.css 语义色应有 39 键，实测 ${uniq.size}`);
+  }
+
+  // R182：组件与页面规则不得直挑 L1 原始阶（--color-<族>-<阶>），必须走 L2 语义角色。
+  // 豁免：色板演示 swatch 的裸阶名展示、注释、设计规范正文里的 hex 举例（不在规则行内）。
+  {
+    const bare = /var\(--color-(?:neutral|violet|sand|ink|rose|amber|teal|blue)-[0-9]{2,3}\)/g;
+    for (const f of ['design-system/components.css', 'house-app.html', 'storybook-ui.html', 'tweaks.html']) {
+      const src = read(f).split('\n');
+      src.forEach((line, i) => {
+        const code = line.split('/*')[0];
+        if (bare.test(code)) {
+          // 豁免：swatch/ramp 色板名展示、规范标本（edge-box、material-* 演示面）、hero 冻结插画场景（含 --hero-reveal-* 变量）
+          const allow = /swatch|ramp|demo|edge-box|material-|hero|--color-.*:\s*var\(--color-/.test(code);
+          if (!allow) E('UI-12', `${f}:${i + 1} 规则直挑 L1 裸阶：${code.trim().slice(0, 80)}`);
+        }
+      });
+    }
   }
 
   // 标题层级大小写 + 大标题只用英文
@@ -349,6 +368,28 @@ window.addEventListener('load', () => {
     if (r.error) E('HU-06', `探针异常：${r.error}`);
     notes.push(`运行时画布 ${r.canvas} 个`);
   }
+
+  // R176 P1-1：focus 环进断言。键盘遍历实测（390×844 昼/夜，真实 Tab 键）可达 8 个控件全部
+  // 3px 紫环 + offset 2px；这里挡「样式被删 / 被改成 inset / 被换成无 offset」三种回归。
+  {
+    const comp = read('design-system/components.css');
+    const m = /\.btn:focus-visible[^{]*\{([^}]*)\}/.exec(comp);
+    if (!m) E('HU-07', '.btn 缺 :focus-visible 规则（键盘焦点不可见）');
+    else {
+      const body = m[1].replace(/\s+/g, ' ');
+      if (!/outline:var\(--focus-width\) solid var\(--focus-color\)/.test(body)) {
+        E('HU-07', `.btn:focus-visible 必须是 --focus-width solid --focus-color，实测 ${body.trim()}`);
+      }
+      if (!/outline-offset:var\(--space-focus-offset\)/.test(body)) {
+        E('HU-07', '.btn:focus-visible 缺 outline-offset（环会贴边被圆角裁）');
+      }
+    }
+    const tok = read('design-system/tokens.css');
+    const fw = /--focus-width:\s*([^;]+);/.exec(tok);
+    if (!fw) E('HU-08', 'tokens.css 缺 --focus-width');
+    else if (parseFloat(fw[1]) < 2) E('HU-08', `--focus-width 应 ≥2px，实测 ${fw[1].trim()}`);
+    notes.push(`focus 环 --focus-width ${fw ? fw[1].trim() : '缺'}`);
+  }
 }
 
 function runProbe(html, inject, tag) {
@@ -357,10 +398,15 @@ function runProbe(html, inject, tag) {
   // 文档站需要 base 才能加载相对 CSS；house-ui 是自包含，但注入 base 也无害
   fs.writeFileSync(f, html.replace('<head>', `<head><base href="file://${ROOT}/">`).replace('</head>', inject + '\n</head>'));
   let dom = '';
+  // --headless=new + 独立 profile：旧 headless 在 Chrome 159 上关闭时 teardown watchdog 超时，
+  // 进程以 exit 2 退出，execFileSync 会把已成功的 dump 也判成失败（实测 code=2 但 stdout 完整）。
+  const prof = path.join(tmp, 'prof');
   try {
-    dom = execFileSync(CHROME, ['--headless', '--disable-gpu', '--hide-scrollbars', '--window-size=1440,900',
+    dom = execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1440,900',
+      `--user-data-dir=${prof}`, '--no-first-run', '--no-default-browser-check',
       '--virtual-time-budget=4000', '--dump-dom', `file://${f}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   } catch (e) { E('RUN', `${tag} 探针启动失败：${e.message}`); return null; }
+  finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {} }
   const hit = dom.match(new RegExp(tag.toUpperCase() + '(\\{.*?\\})' + tag.toUpperCase()));
   return hit ? JSON.parse(hit[1]) : null;
 }

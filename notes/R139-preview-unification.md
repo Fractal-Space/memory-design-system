@@ -233,3 +233,51 @@ B2 的字面要求是「每卡恰好 1 个 `.pv-src`」，但 `.pv-src` 现在�
 ### 探针死路（新增，别再试）
 
 - **headless 里靠 scroll 驱动 `setActive` 不可靠**：`scrollIntoView` + 手派 `scroll`、`location.hash` 直开、toc 点击三种都试过，`spyHold`（900ms）+ 平滑滚动 + `content-visibility` 三重叠加，同一份页面每次结果都不一样（selection 有时出、有时 0）。**验收 rail 别用 scroll 探针**，只能靠「已迁卡在 rail 里渲染成功」这一条单例证据 + 结构等价（容器 `display:contents`、节点原样）。
+
+---
+
+## 批 2 · 组盒在画布里成真（2026-12-21 晚）
+
+**结论：结构改了，33 张卡零视觉差**（高度逐张与改前一致，`docH` 12,526 不变）。
+
+### 问题（实测）
+
+| # | 事实 | 读数 |
+| --- | --- | --- |
+| 1 | `.pv` 全家 `display:contents` | DOM 有组、布局无盒 → 组/块两级不存在 |
+| 2 | 三阶间距只剩一阶 | 33 张卡 `.workpreview__live` `gap` 全是 **32**；`--pv-block`(16) / `--pv-line`(8) 只被个别 `#id` 补丁零星引用 |
+| 3 | 投影丢组 | `buildPreview` 只把叶子 demo（`.pv-var`）搬进新 `.live`，**组容器不搬** → 组间 32 与块内 16 读不出层级 |
+| 4 | `--pv-pad` 无消费点 | `var(--space-24)` 定义在 1217 行，全文件无人引用；舞台内距其实由 `.panel--trail` 的 `--preview-pad:24px` 提供 → 同一份 24 写两处，属第二套间距表 |
+| 5 | 逐标本补丁 | `#workpreview-stage …` **42 条**，靠 `#id` 挨个改窄版 |
+
+### 改动（3 处，storybook-ui.html）
+
+1. 删 `--pv-pad`，保留 `--pv-group/--pv-block/--pv-line`，注释写明舞台内距只认 `--preview-pad`。
+2. `.pv` 在卡体内保持 `display:contents`；**只在舞台里成真**：`#workpreview-stage .pv{display:flex;gap:var(--pv-block,16px)}`（`--single`/`--stack` 同列向，`--grid` 用 `auto-fit` 等分）。
+3. `buildPreview` 按 `data-pv` 归组：同一组进同一个 `.pv` 壳（只建壳，不搬原容器，事件与 id 留在卡里），组间仍由 `.live` 的 32 给。
+
+### 两条守恒规则（改完才发现的副作用，已修）
+
+| 副作用 | 实测 | 处置 |
+| --- | --- | --- |
+| demo 不再是 `.live` 直系子级 → 卡体边距漏进舞台 | `toggle 192 → 206`（`.toggle-demo{margin-top:14}`） | 加 `#workpreview-stage .pv > *{margin-block:0}`（画布给间距，子项不带外边距） |
+| 卡体内 `.pv` 若也成真 → demo 被搬走后留空壳 | 每卡 +16，`docH 12,526 → 12,606` | 卡体保持 `contents`（只改投影一侧），实测归零 |
+
+### 验收（1440 · 33 张卡逐张点开）
+
+| 量 | 改前 | 改后 |
+| --- | --- | --- |
+| 33 张卡舞台高度 | — | **与改前逐张一致，diff 0** |
+| `docH` | 12,526 | **12,526** |
+| 横向溢出（`scrollWidth - clientWidth`） | 0 | **0 / 33** |
+| 有组壳的卡 | 0 | **6**（button / input / selection / toggle / slider / tools） |
+| 组内 gap / 组间 gap | —（只有 32） | **16 / 32** |
+| `#workpreview-stage` 补丁条数 | 42 | **47**（42 + 新增 5 条组盒规则，未删旧补丁） |
+
+### 过程中的事故（如实记）
+
+第一次替换用的切片范围过大，误删了 **R168 窄栏补丁整段**（type-row / motion-tier / alpha `.states` / selection / pidbar 横滚 / `.pv-var` min-width）与 `.preview-source--fill` 规则。33 卡回归时 `tools 228 → 106` 暴露了它（`.states` 掉了 grid）。已按原文逐条恢复，复查 `#workpreview-stage` 规则数 42→47 与实测高度全等，确认无残留丢失。
+
+### 下一步（批 3）
+
+42 条 `#workpreview-stage XXX` → 容器查询（`.pv-src{container-type:inline-size}` + `@container (max-width:400px)`），规则回 `components.css`（L2），页面归零补丁；批 4 再按 `pv--single/stack/grid/scene` 四类归组。

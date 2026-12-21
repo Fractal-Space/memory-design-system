@@ -20,7 +20,7 @@ html,body{height:100%;background:var(--color-chrome-surround);display:flex;align
 .stage{
   position:relative;width:var(--size-stage-width);height:var(--size-stage-height);overflow:hidden;flex:none;background:var(--color-surface-overlay);
   /* R93 A1：圈层与暗边全部走 token——1px 亮圈 / 8px surround / 9px sunken 线，最外层用 ink-950 85% 代裸黑 */
-  box-shadow:0 0 0 var(--line-w1) color-mix(in srgb, var(--color-action-primary) 12%, transparent),0 0 0 var(--space-8) var(--color-chrome-surround),0 0 0 calc(var(--space-8) + var(--line-w1)) var(--color-surface-sunken),0 var(--space-16) calc(var(--space-16) * 4) color-mix(in srgb, var(--color-ink-950) 85%, transparent);
+  box-shadow:0 0 0 var(--line-w1) color-mix(in srgb, var(--color-action-primary) 12%, transparent),0 0 0 var(--space-8) var(--color-chrome-surround),0 0 0 calc(var(--space-8) + var(--line-w1)) var(--color-surface-sunken),0 var(--space-16) calc(var(--space-16) * 4) color-mix(in srgb, var(--color-shadow-ink) 85%, transparent);
   -webkit-tap-highlight-color:transparent;user-select:none;
 }
 canvas{position:absolute;left:0;top:0;width:var(--size-stage-width);height:calc(var(--size-scene-height) * var(--unit) * 1px);image-rendering:pixelated;image-rendering:crisp-edges;display:block}
@@ -68,7 +68,7 @@ body[data-walk="1"] .stage{cursor:pointer}
    加号已移到底栏，竖条里不再放 Plus。R80 起由面板开关 data-dock 控制显隐。 */
 .toolbox{
   top:var(--toolbox-top);right:var(--space-page);z-index:5;
-  flex-direction:column;gap:2px;
+  flex-direction:column;--toolbox-gap:2px;gap:var(--toolbox-gap);/* R191 A1：--toolbox-gap 是配平值（4+32+48×3+2×3+4=190），不是间距阶，不要外借 */
   /* R110 H4：外框收进 chrome 体系——宽由内容撑（4 + 48 + 4 = 56），r14 外框、内钮 r10、
      padding 4，命中区仍是 48。深底改成不随 data-mode 翻的 chrome raised，
      Day 下不再被页面表面色洗成一块浅板。 */
@@ -139,7 +139,8 @@ body[data-walk="1"] .stage{cursor:pointer}
 :root[data-mode="day"] .toolbox{box-shadow:inset 0 0 0 var(--line-w1) var(--line-3),var(--shadow-rest)}
 @media (max-width:380px){
   .toolbox{--tool-size:44px}
-  .toolbox .glyph svg{width:20px;height:20px}
+  /* R191 A2：24−4=20，结构推导替代裸 px（--space-4 是 4px 字面档；--space-1 实为 2px，不可用） */
+  .toolbox .glyph svg{width:calc(var(--size-icon) - var(--space-4));height:calc(var(--size-icon) - var(--space-4))}
 }
 
 
@@ -153,9 +154,9 @@ body[data-walk="1"] .stage{cursor:pointer}
 :root[data-mode='night'] .tabscrim{
   display:block;
   background:linear-gradient(to top,
-    color-mix(in srgb,var(--color-ink-950) 86%,transparent) 0,
-    color-mix(in srgb,var(--color-ink-950) 62%,transparent) var(--size-home-area),
-    color-mix(in srgb,var(--color-ink-950) 34%,transparent) calc(var(--size-home-area) + var(--size-tab)),
+    color-mix(in srgb,var(--color-shadow-ink) 86%,transparent) 0,
+    color-mix(in srgb,var(--color-shadow-ink) 62%,transparent) var(--size-home-area),
+    color-mix(in srgb,var(--color-shadow-ink) 34%,transparent) calc(var(--size-home-area) + var(--size-tab)),
     transparent 100%);
 }
 
@@ -176,10 +177,8 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
    本页把它的参照系收回 .stage，并抬到 HUD 之上（sheet 5 / status 6 / homebar 6）。 */
 .stage .alert-dialog__scrim{position:absolute;z-index:9}
 
-/* Tweaks 调试台：色板分组浏览。底色/线/字体全走外壳 token，面板内不写裸 hex（色值只出现在 JS 配置）。 */
-#palette-popup{overflow:hidden}
-#palette-popup .sheet__body{height:100%;justify-content:flex-start;overflow:hidden}
-#palette-popup .sheet__panel{height:100%;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+/* Tweaks 调试台：色板分组浏览。底色/线/字体全走外壳 token，面板内不写裸 hex（色值只出现在 JS 配置）。
+   R192：满高抽屉由组件 .sheet[data-size="full"] 提供，本页不再覆盖 sheet__body / sheet__panel 的尺寸。 */
 .pal-popup-body{flex:0 0 auto;min-height:0;padding-bottom:var(--space-16)}
 /* 预设方案：两栏 .pal-preset 色卡，一行 4×16 色块 + 12px 名；选中 inset --line-w2 --line-accent。
    容器限高内部滚动，底部渐隐 + 下滑按钮提示还有内容；滚到底后隐藏提示。 */
@@ -189,7 +188,7 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
    卡片不被遮挡色和按钮叠字，滚到底由 JS 收起提示行。 */
 /* 下滑提示钮：透明底纯文字小按钮，无 plate 面 / 切角 / 投影；一行次级灰小字 + 小箭头，仅作“还有内容”提示。 */
 .pal-more{position:static;align-self:center;height:var(--space-24);display:inline-flex;align-items:center;gap:var(--space-8);background:none;border:0;padding:0;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-label);font-size:var(--type-micro);line-height:1;letter-spacing:.02em}
-.pal-more .glyph{width:12px;height:12px}
+.pal-more .glyph{width:1em;height:1em}  /* R191 A3：随 .pal-more 的 --type-micro 字号走，行内提示箭头不占独立图标档 */
 .pal-more .glyph svg{width:100%;height:100%}
 .pal-more .label{font-size:var(--type-micro)}
 .pal-more:hover{color:var(--color-text-primary)}
@@ -311,12 +310,13 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .me{
   position:absolute;inset:var(--size-status) 0 0;z-index:3;display:flex;flex-direction:column;
   padding:0 var(--space-page) calc(var(--size-tab) + var(--size-home-area));
-  background:var(--color-surface-overlay);overflow-y:auto;overscroll-behavior:contain;
+  /* R196：页面底走 default（浮起面只给容器），否则 .list--boxed 与页底 ΔL*=0 读不出边界。 */
+  background:var(--color-surface-default);overflow-y:auto;overscroll-behavior:contain;
   scrollbar-width:none;-ms-overflow-style:none;
 }
 .me::-webkit-scrollbar,.memory::-webkit-scrollbar{display:none}
 .me[hidden]{display:none}
-.me__nav{flex:0 0 auto;position:sticky;top:0;z-index:3;margin:0 calc(var(--space-page) * -1);background:var(--color-surface-overlay)}
+.me__nav{flex:0 0 auto;position:sticky;top:0;z-index:3;margin:0 calc(var(--space-page) * -1);background:var(--color-surface-default)} /* R196：sticky 跟随页底，别在滚动时露出浮起色带 */
 .me__body{display:flex;flex:1 1 auto;flex-direction:column;gap:var(--space-8);padding-top:var(--space-8)}
 /* 三个 section 各自带壳（相邻容器各带 1px 边时，缝要给到 16，避免读成双线 §5.2.4） */
 .me__body > .list + .list{margin-top:var(--space-8)}
@@ -862,14 +862,14 @@ body.is-scene-ref .dot-out{visibility:hidden}
     <div class="sheet__panel">
       <div class="menu--sheet">
         <p class="menu__group" id="tools-title">tools</p>
-        <button type="button" class="menu__item" data-act="place" data-icon="flag" aria-checked="false" aria-label="Place an object"><span class="menu__label">Place</span></button>
+        <button type="button" class="menu__item" data-act="place" data-icon="flag" aria-pressed="false" aria-label="Place an object"><span class="menu__label">Place</span></button>
         <label class="menu__row">
           <span class="glyph" data-icon="moon" aria-hidden="true"></span>
           <span class="menu__label">Night</span>
           <span class="toggle"><input type="checkbox" role="switch" id="sw-mode" data-act="mode" checked aria-label="Night mode"><span class="toggle__track"><span class="toggle__thumb"></span></span></span>
         </label>
         <label class="menu__row">
-          <span class="glyph" data-icon="info-box" aria-hidden="true"></span>
+          <span class="glyph" data-icon="monitor" aria-hidden="true"></span>
           <span class="menu__label">Keep tools on screen</span>
           <span class="toggle"><input type="checkbox" role="switch" id="sw-dock" data-act="dock" aria-label="Keep the tool rail on screen"><span class="toggle__track"><span class="toggle__thumb"></span></span></span>
         </label>
@@ -886,7 +886,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
 
   <!-- Tweaks · 插画色板调试台：仅设计/预览态挂载，不进正式产品界面。
        读 ART_OVERRIDE / PALETTE_PRESETS / PALETTE_GROUPS 三份 JS 配置，不生成 CSS token。 -->
-  <div class="sheet" id="palette-popup" role="dialog" aria-modal="true" aria-labelledby="palette-title" hidden>
+  <div class="sheet" id="palette-popup" data-size="full" role="dialog" aria-modal="true" aria-labelledby="palette-title" hidden>
     <div class="sheet__body">
     <div class="sheet__panel">
       <p class="menu__group" id="palette-title">tweaks</p>
@@ -900,6 +900,9 @@ body.is-scene-ref .dot-out{visibility:hidden}
         <button type="button" class="btn btn--icon btn--sm btn--secondary btn--reset" data-act="palette-reset" data-icon="undo" aria-label="Reset palette"></button>
       </div>
       <div class="pal-popup-body">
+      <!-- R192：分组骨架只写一份静态标记，paletteGrid.render() 克隆它、只填文字与色块。
+           分组标题仍是组件部件 .menu__group（静态标记 = 合法用法），不再由脚本 createElement 造。 -->
+      <template id="pal-group-tpl"><div class="pal-group"><p class="menu__group" data-role="label"></p><div class="pal-grid" data-role="grid"></div><p class="pal-use" data-role="use"></p></div></template>
       <div id="palette-groups"></div>
       </div>
       <div class="pal-editor">
@@ -1026,6 +1029,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
 <script src="design-system/meter.js"></script>
 <script src="portrait.js"></script>
 <script src="design-system/pill-tab.js"></script>
+<script src="design-system/palette-grid.js"></script>
 <script>
 (function(){
 'use strict';
@@ -2740,7 +2744,7 @@ if(pickCamera&&pickLibrary){
 const stPlace=toolsPop.querySelector('[data-act="place"]');
 const stMode=toolsPop.querySelector('[data-act="mode"]');
 function syncSheetTools(){
-  stPlace.setAttribute('aria-checked',String(UI.tour));
+  stPlace.setAttribute('aria-pressed',String(UI.tour));
   /* R88：Night 是开关，文字固定，checked 即「夜间」；不再随模式改文案 */
   const dayMode=document.documentElement.dataset.mode==='day';
   stMode.checked=!dayMode;
@@ -2881,35 +2885,15 @@ function syncEditor(){
   const hex=palResolve(PAL_SEL);
   keys.forEach(k=>k.textContent=PAL_SEL);pickers.forEach(p=>p.value=hex);hexs.forEach(h=>h.value=hex);
 }
-function buildGroups(box){
-  box.innerHTML='';
-  PALETTE_GROUPS.forEach(g=>{
-    const wrap=document.createElement('div');
-    wrap.className='pal-group';
-    const head=document.createElement('p');
-    head.className='menu__group';
-    const lab=document.createElement('span');lab.textContent=g.label+' · '+g.keys.length;
-    head.append(lab);
-    const grid=document.createElement('div');
-    grid.className='pal-grid';
-    g.keys.forEach(ch=>{
-      const hex=palResolve(ch);
-      const sw=document.createElement('div');
-      sw.className='pal-swatch'+(ch===PAL_SEL?' is-sel':'');
-      sw.setAttribute('role','button');sw.tabIndex=0;
-      sw.innerHTML='<i style="background:'+hex+'"></i><b>'+ch+'</b><span>'+hex+'</span>';
-      sw.addEventListener('click',()=>selectKey(ch));
-      sw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectKey(ch)}});
-      grid.append(sw);
-    });
-    const use=document.createElement('p');
-    use.className='pal-use';use.textContent=g.use;
-    wrap.append(head,grid,use);box.append(wrap);
-  });
+/* R192：分组结构、色块 aria 与键盘都交给 L3 共享脚本；本页只给数据、模板与回调。
+   模板仍是静态标记（#pal-group-tpl），分组标题是组件部件 .menu__group 的合法静态用法。 */
+const PAL_TEMPLATE=document.getElementById('pal-group-tpl');
+function renderGroups(box){
+  paletteGrid.render(box,{groups:PALETTE_GROUPS,template:PAL_TEMPLATE,selected:PAL_SEL,resolve:palResolve,onSelect:selectKey});
 }
 function renderPalette(){
   if(industrialMode){syncPresetChips();return}
-  groupBoxes.forEach(b=>buildGroups(b));
+  groupBoxes.forEach(renderGroups);
   /* reset 仅在有可清内容（本模式手动覆盖 / 非 baseline 预设 / 随机结果）时可用；空 baseline 置灰避免无反馈点击。 */
   const hasEdits=Object.keys(ART_OVERRIDE[PAL_MODE]).length>0||PALETTE_ACTIVE!=='baseline'||PAL_RANDOM;
   document.querySelectorAll('[data-act="palette-reset"]').forEach(b=>{b.disabled=!hasEdits});

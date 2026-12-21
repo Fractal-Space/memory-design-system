@@ -125,3 +125,56 @@
 **顺带说明一个容易误判的现象**：文档站 ≥1360 时，`#tabs` 卡里 PILL / LINE / BAR 三行是空白的——这不是材质问题，是 R146/R170 的 Preview 单实例设计：`syncLayout()` 在桌面断点调 `hideAllSources()`，把示例源节点藏起来（否则 docH 12.5k → 23.4k），示例只在右侧 Preview 里通过 `Pill/Line/Bar` 小节切换显示。要改这个交互是另一件事，不在这轮。
 
 **门禁**：`preflight` **11/11 PASS**（conformance / ui / contrast / doc / house / fonts / radius / elevation / workbench 全 0 error）。
+
+## 6c. 滑块回到「与按钮同源受光」（用户：tabbar 材质和按钮还不匹配）
+
+6b 的「去顶光」被推翻，理由是并排看：滑块是一块死紫，紧挨着有 `sheen-face-action` 的 primary 按钮和加号，读成两套材质。用户原话「tabbar 的材质依然是不对的，和按钮还不是匹配的」。
+
+改回来：
+
+| 件 | 6b（错） | 6c（现） |
+| --- | --- | --- |
+| 滑块面 | `action-primary` 纯色 | `sheen-face-action` + `action-primary` |
+| 内光 | `edge-inner` | `edge-inner`（不变） |
+| 影 | `shadow-rest` | `shadow-rest`（不变） |
+| `data-tone="secondary"` 滑块 | `action-secondary` 纯色 | `sheen-face`（弱一档）+ `action-secondary` |
+| `data-surface="chrome"` 滑块 | `action-primary` 纯色 | `sheen-face-action` + `action-primary` |
+
+**留下的唯一差异是影**：按钮 E2（`shadow-raised`）、滑块 E1（`shadow-rest`）。这是几何让步——槽 padding 只有 4px，E2 的 `0 8px 24px` 会溢到轨外，看着像紫块从槽里掉出来。**影让位，不让光**。
+
+## 6d. 顺带修掉一个真 bug：滑块与选中项脱开
+
+把 `.pillbar` 压到 200 宽（内容 372）制造横向溢出，`scrollLeft` 滚到 172 后实测：
+
+- 改前：thumb `[1125,1213]`，选中项 `[953,1041]` —— 滑块停在原地，盖在别的条目上。
+- 原因：thumb 是 `.pillbar__scroll` 的子元素，但 `scroll` 没有 `position`，absolute 定位跑到 `.pillbar` 上；`pill-tab.js` 又用 `list.getBoundingClientRect()` 算位移基准。
+- 改法：`.pillbar__scroll{position:relative}`；`pill-tab.js` 与 storybook 内 tabbar 构造函数的基准改成 `(thumb.offsetParent||list)`。
+- 改后：thumb `[953,1041]` = 选中项 `[953,1041]`，跟随滚动。
+
+**门禁状态（需知情）**：本轮改动本身 0 error，但全量 `preflight` 现在 **2 项红**——`[UI-10] tokens-ui.css 语义色应有 30 键，实测 32` 与 `check-contrast 语义色键 28 个，超过 26 键封顶`。这两个来自并行线的 token 增键（`chrome-hover` / `chrome-selected` 等），不是本轮 tab 改动引入；`components.css` / `pill-tab.js` 的 diff 里没有新增色键。改封顶值或删键是设计决定，留给 token 那条线收口。
+
+另：R175（并行线）把 32 张卡的 `inset 0 0 0 1px line-1` 撤掉了，理由是「有线又有 E2 影＝双描边」。撤完之后 `.card` 只剩 `--shadow-card`，而页底已是纯白 —— 卡与页底 ΔL\*=0、只剩一层 5% 的雾影。这条要不要回头补一档面，等用户看实际效果再定。
+
+## §6e 三层结构：材质必须住进 `::before`（规范 v7 + 落码）
+
+**用户原话**：「右侧加号按钮的材质要跟按钮的材质一模一样才行，现在感觉缺了上边缘。」→「你这个材质做的还是不到位，你先优化一下规范。」
+
+**诊断：不是配色错，是结构错。**
+
+`.btn::before` 带 `border:1px solid transparent; box-sizing:border-box`，`--edge-inner`（`inset 0 1px 0` 白 55%）的 1px 亮线贴着 border 内侧画，是一条**直线**。而加号 `.tab-add` 和滑块 `.pillbar__thumb` 此前把 `background-color + background-image + box-shadow:edge-inner` 全挤在元素本体一层，1px 白线沿着 48×48/r14（滑块 32×/r8）的圆角轮廓走 —— 圆角处的抗锯齿把 1px 混进背景，半径越大丢得越多。表现就是「顶边亮线只有中间一段，两头断掉」，读起来像缺了上边缘。
+
+**规范 v7 写入**（`design-system/spec/material-spec.md`，369 行）
+
+- §3.8 新增硬规则「三层结构」：本体＝尺寸/圆角/外影/`background:none`；`::before`＝`inset:0` + `border-radius:inherit` + 面 + 顶光 + `1px solid transparent` + `box-sizing:border-box` + `edge-inner`；内容＝`position:relative;z-index:1`。附几何成因、三层结构表、同族件清单（`.btn--primary/--secondary/--danger`、`.pillbar__thumb`、`.tabbar .tab-add`、一切 FAB 与提交级按钮）、反例代码块。
+- §3 面材质表「凸起面」行补：两者必须画在 `::before` 内层，见 §3.8。
+- §3.9 硬规则 3 → 5 条，新增「滑块受光必须住进 `::before`」；实测表拆 `::before` / 本体四行。
+- §6 自检五问 → 六问，第 6 问：与 `.btn--primary` 并排截图，顶边亮线应一样清楚。
+
+**落码（`design-system/components.css`）**
+
+- `.tabbar .tab-add`（294 行起）：本体留 `flex/width/height/position:relative/display:grid/place-items:center/padding:0/radius-14/background:none/color/shadow-raised`；新增 `::before` 承载面+`sheen-face-action`+1px transparent+`edge-inner`；`>*` 抬 `z-index:1`；hover/active 选择器改挂 `::before`。
+- `.pillbar__thumb`（1294 行起）：本体 `background:none` + `shadow-rest`；新增 `::before`；`data-tone=primary/secondary` 与 chrome 的选择器改 `::before`。
+- 实测（house 390×844 dsf2）：`.tab-add` 本体 `background rgba(0,0,0,0)` / `shadow 0 8px 24px 10%`；`::before` `rgb(80,54,169)` + `linear-gradient(白20%→0)` + `border 1px transparent` + `inset 0 1px 0 白55%` —— 与 `.btn--primary` 逐项同值。滑块同构，本体 `shadow 0 1px 2px 10%`。
+- 截图：`/tmp/add_zoom.png`（加号 2.2×，顶边亮线从左上圆角贯通到右上）、`/tmp/sb_v7_thumb.png`（滑块 3×，顶边亮线完整）。
+
+**门禁**：preflight **11/11 PASS**（并行线 token 增键已收口，此前 2 项红消失）。

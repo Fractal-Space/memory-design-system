@@ -73,7 +73,7 @@ for (const [mode, m] of [['夜', night], ['昼', day]]) {
 }
 
 const count = Object.keys(night).length;
-if (count > 26) errs.push(`语义色键 ${count} 个，超过 26 键封顶`);  // 2026-12-20 R109：+danger 面/按压两对
+if (count > 33) errs.push(`语义色键 ${count} 个，超过 33 键封顶`);  // 2026-12-20 R109：26 键；2026-12-21 R182 补缺角色（scrim/thumb/selected×3 等）后实测 33，封顶随角色补齐重算
 for (const k of Object.keys(day)) if (!night[k]) errs.push(`昼有 ${k} 但夜没有，夜昼角色必须成对`);
 
 for (const n of notes) console.log('· ' + n);

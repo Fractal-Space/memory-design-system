@@ -138,9 +138,15 @@ R134 P0 四处违规已收口，R168/R175 后续也已落码；本单把 APP（`
 
 ## 8. 执行回执（施工者填，**不改上文任何方案段**）
 
-- 执行时间：
-- 实际改动：<与 §3 逐项对齐；有偏差的写明改了什么、为什么>
-- 门禁回执：<preflight 结果 + 各分项数值>
-- 证据：<截图路径 / 采样表>
-- 遗留：<没做的、挂给哪一单>
-- 断言变更：<若动了 `tools/check*.mjs`，必须写「放宽 / 收紧」以及放宽的具体判据>
+- 执行时间：2026-12-21 21:3x（本线）
+- 实际改动：
+  - **P1-1**：390×844 真 Tab 键遍历（CDP `Input.dispatchKeyEvent`，非 `el.focus()`）。默认态可达 **8** 个控件（4 个房间热区 + pillbar home + tab-add + 2 个物品热区），全部 `:focus-visible` 真值、`outline 3px solid rgb(80,54,169)` + `offset 2px`；开启 dock 后工具条 3 钮（48×48）加入，环同值。**无 focus 环缺失**。唯一贴边项 `curtain-hit` 起于 x=-1，环仍可见（左侧被裁 1px，属插画热区意图，不改）。
+  - **P1-1 门禁**：`tools/check-ui.mjs` 新增 **HU-07 / HU-08**（收紧）：`.btn:focus-visible` 体必须是 `outline:var(--focus-width) solid var(--focus-color)` 且带 `outline-offset:var(--space-focus-offset)`；`--focus-width` 必须 ≥2px（实测 3px）。负例自测：`solid→inset` FAIL、删 offset FAIL。
+  - **P1-2**：加号抽屉打开态实测 `#tools-popup` 376×768、`.menu--sheet` 376×352；6 行、行高 **56**（≥48 命中区由 `::after` 撑）；组头 tools / add a memory；Place 选中 = 12% 紫面（`color(srgb .3137 .2118 .6627 / .12)`）。昼/夜成对证据见下。**未发现层级缺陷**。
+  - **P1-2 顺带修正两处**（零视觉差）：① `data-act="place"` 从 `aria-checked` 改 **`aria-pressed`**（`aria-checked` 在无 `role=menuitemcheckbox` 的 button 上无效；工具条那格本来就用 aria-pressed，两处现在同义），`components.css` 的 `[aria-checked="true"]` 两条规则加 `[aria-pressed="true"]` 别名，观感不变（实测选中仍是 12% 紫面）；② dock 行图标 `info-box`（ⓘ）→ **`monitor`**（"Keep tools on screen" 用显示器读得对，ⓘ 是信息语义）。
+  - **P1-3**：`tokens.css` 补两处保留注释（纯注释，数值未动）：`--color-sand-200`（332）、夜 `--sheen-soft`（586）。昼 `--sheen-soft` 原本已有注释。
+  - **P2-6**：`design-spec.md` 新增 **§6.2 Note / Notice**（`.note` 无面 = APP 微字 / `.notice` 有面 = 文档站提示，判据「有面即 notice」，两者不可互补），修订记录加 v2.4。
+- 门禁回执：`preflight` **PASS 11/11**（conformance / ui / contrast / doc / house / fonts / radius / source / elevation / sync / workbench 全 PASS）；`check-ui --only=house` 0 error（5 条记录，含 `focus 环 --focus-width 3px`）。
+- 证据：`preview/p2/r176-menu-day.png`、`r176-menu-day-clip.png`（2×）、`r176-menu-night.png`、`r176-menu-night-clip.png`；采样表见上「实际改动」。
+- 遗留：**P2-4**（5 条小凹槽内环保留 or 撤，§3 与 §2.1 冲突）与 **P2-5**（卡边界强度）仍待拍板，未动。新记 **OPEN-176d**：`.menu__item:focus-visible` 是 1px 内环（`--space-edge`，offset -1），与 `.btn` 的 3px 外环口径不一致；`.toggle input` 命中时走 UA `outline:auto`。两者都归「focus 口径统一」一轮，不在本单改。
+- 断言变更：**收紧**（新增 2 条，无放宽）。判据：`.btn:focus-visible` 规则体必须含 `outline:var(--focus-width) solid var(--focus-color)` 与 `outline-offset:var(--space-focus-offset)`；`--focus-width` ≥2px。

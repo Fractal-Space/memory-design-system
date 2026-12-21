@@ -101,9 +101,30 @@ node tools/changelog.mjs "R135 非颜色 token 补语义层"
 
 ## 8. 执行回执（施工者填，**不改上文任何方案段**）
 
-- 执行时间：
-- 实际改动：<与工单逐条对齐；有偏差的写明改了什么、为什么>
-- 门禁回执：<preflight 结果 + 各分项数值>
-- 证据：<截图路径 / 采样表>
-- 遗留：<没做的、挂给哪一单>
-- 断言变更：<若动了 `tools/check*.mjs`，必须写「放宽 / 收紧」以及放宽的具体判据>
+- 执行时间：2026-12-21（本线，A 段；B 段另起批次）
+- 实际改动（只写 `tokens.css` + `design-spec.md`，未动 `house-app.html` / `tweaks.html` / `storybook-ui.html` / `components.css`）：
+  - **A1 间距**：加 `--density-compact|comfortable|airy`（→ space-8/16/24）+ `--gap-inline` / `--gap-stack` / `--inset-card`(20) / `--inset-panel`。OPEN-135-1 按默认倾向取**密度档**，与 R126 行密度同一套词。
+  - **A2 圆角**：加 `--radius-tag`(6) `--radius-badge`(8) `--radius-choice`(10) `--radius-control`(12) `--radius-button-lg`(14) `--radius-card`(16) `--radius-panel`(20)，单向指向同名数值档；`--radius-sm/md/lg/xl` 旧别名保留。
+  - **A3 尺寸**：**未做**，见遗留。
+  - **A4 线**：加 `--line-seam` / `--line-frame-weak` / `--line-frame` / `--line-frame-strong` / `--line-on-fill`（→ `--line-1…5`），与 §5.1 五档用途表一一对齐。
+  - **A5 行密度**：加 `--row-comfortable: var(--size-row)`（44），与既有 `--row-dense`（32）成两档。
+  - 规范：`design-spec.md` 新增 **§4.8 非颜色语义角色**（五类角色表 + 三条口径：单向 / 不改值 / 收口分批 + A 段断言），§10 记 **v2.6**。
+- 门禁回执：`preflight` **11/11 PASS**（ui 0/0、contrast 0/0 26 键、doc 0/0、house 0/0、fonts 0/0、radius 0/0、source **8 open / 17 note**（与基线同）、elevation 0/0、sync 指纹一致、workbench 0 error）。
+- 证据：375 视口实测 `--radius-card`=16px、`--gap-stack`=16px、`--row-comfortable`=44px、`--line-frame` 解析为 `color-mix(…#8B8991…)`；hero 仍 351×620、`scrollWidth` 375 —— **零视觉差成立**（无消费方改写，构造即成立）。
+- 遗留：
+  - **A3 `--size-canvas-*` / `--size-placement-*` 未做**：画布/定位裸量（如 hero 720 上限、窗格 1015、舞台 424 右栏）属页面级几何，升通用角色会与「不为单页面塞一次性值」冲突，且改名要动消费方 = 已超 A 段范围 → 并入 **OPEN-135-2**，与 B 段一起判。
+  - **B 段（消费方收口）未开始**：按单分批 间距 > 圆角 > 尺寸 > 线/行密度，每批单独回执；`ui-contract.md` 随 B 段更新（OPEN-135-4）。
+  - `--space-N` 原始阶不设 private 标记（OPEN-135-3），本单不删。
+- 断言变更：无（未改 `tools/check*.mjs`）。
+
+### 8.1 B 段进度 · 2026-12-21（与 R182 同批）
+
+- **已收口：圆角 33 处 + 线 30 处**（`components.css` 全域，1:1 对映，零判断风险）。
+  - 圆角：`--radius-8/10/12/14/16/20` → `--radius-badge/choice/control/button-lg/card/panel`，共 33 处；收口后文件里裸数值档引用 **0**。
+  - 线：`--line-1…5` → `--line-seam/frame-weak/frame/frame-strong/on-fill`，共 30 处；裸档引用 **0**。
+- **B2 第一批已收口（间距·关系型 22 处）**：`gap:var(--space-8)` → `--gap-inline` **20 处**、`gap:var(--space-16)` → `--gap-stack` **2 处**；`.alert-dialog__body` / `__actions` 的 20 内距 → `--inset-card` **4 处**（`--inset-card` 从定义变成有消费）。实测 `.tabbar` / `.list__row` / `.btn` / `.nav` gap 仍 `8px`、`.menu__item` `16px`、dialog body `20px 20px 12px` —— 零视觉差。
+- **未收口：间距（几何型）**。`--space-8` 仍有 **63 处**（`height:` 15、`width:` 9、`top/right/left` 7、`margin*` 7、`padding` 7、`calc` 基数若干）、`--space-1` 12 处、`--space-4` 8 处，多为图标内距/微缝/`calc()` 基数，逐条判定要读 83 条规则，混着「图标内距 / 行内缝 / 卡内距」三种语义，机械替换会把语义写错（例：`calc(var(--space-1) * 2)` 是把手定位基数，不是密度档）。→ 单列 **R135-B2**，按「先 gap / 再 padding / 后 margin」三段读规则后替换，仍守零视觉差。
+- **尺寸（A3）与行密度**：`--row-dense` 已是语义键、消费方只有 3 处目录/菜单，随 B2 一起看；画布/定位裸量仍挂 OPEN-135-2。
+- **新 OPEN-135-5（需定口径）**：`height/width:var(--space-8)`（15+9 处）与 `top/left:var(--space-8)`（7 处）是**几何量**，不是间距；它们该进「尺寸档」（A3 家族，如 `--size-bar-8`）还是就地留原始阶？在 A3 口径定下来之前不动，避免把几何当密度写。
+- **新 OPEN-135-6**：`.btn` 横向 16 (`padding:0 var(--space-16)`)、`.hint` 8/16 属「控件内距」，现有 `--inset-card/panel` 都不指这个语义；要不要单开 `--inset-control` 需 Designer 定（会再+1 键，牵动 UI-10 计数）。
+- 门禁：`preflight` 11/11 PASS（同批）。断言：圆角/线 1:1 替换不改计算值，实测 `.field` 12px、`.card` 16px、开关轨 `line-on-fill` 解析值不变。

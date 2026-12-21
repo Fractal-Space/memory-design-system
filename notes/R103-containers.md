@@ -1,6 +1,6 @@
 # R103 · P2 容器 / 浮层 / 导航组设计（提案，未落代码）
 
-> 编号：R103 ｜ 状态：**待决 · OPEN-7…10 未回** ｜ 日期：2026-12-20 ｜ 分支：`design-tweaks`
+> 编号：R103 ｜ 状态：**待决 · 老提案待销账**（2026-12-21 盘点：OPEN-7…10 多数已被 R112b/R115a/R133/R134 覆盖，待逐条核对关单）｜ 日期：2026-12-20 ｜ 分支：`design-tweaks`
 
 > 承接 `notes/R101-p2-atoms.md`（原子层 D1–D12）与 `notes/R102-atoms-p2-workorder.md`（施工单）。
 > 本组只管**结构件**：Card、Plate、List、Menu、Sheet、Empty state、底栏容器；原子（Button/Field/Toggle/Badge/Tab/Loader）不在这里重复。

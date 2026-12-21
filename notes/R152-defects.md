@@ -1,6 +1,9 @@
 # R152 · 验收缺陷单（QA pass 2026-12-21）
 
-状态：**待施工**。本单只记录，不落码。
+状态：**P0 已落码 · P1 已被 R161/R164 覆盖 · P2 待核**（2026-12-21 盘点）。本单只记录，不落码。
+- P0：i18n 抛错 + 中英双轨，已落码（见文末执行记录）。
+- P1：768 离屏可聚焦 → R161 visibility 门修（4 断点 0）；Preview 不跟手 → R164 收口（32/32 匹配）。
+- P2：章节标题/图标间隙、390 pillbar 溢出，尚未复测，留待批次核。
 验收对象：`storybook-ui.html` / `index.html`（生成物）/ `house-app.html` / `tweaks.html`，宽度 1440 / 768 / 390，`?boot=0`，无头 CDP 实测。
 
 ## 0. 先说我自己的事故（已回退）
@@ -101,3 +104,15 @@
 **新增词条**：`the_chrome_not_the_canvas`（"The chrome, not the canvas." → "外壳，不是画布。"）。原表只有带后半句的长句 key，R151 把 hero deck 截短后失配。key 只含字母/下划线，234 条全部合规。
 
 **遗留（新问题，不在本单）**：词表覆盖 **48/518 可见文本叶 ≈ 9%**。切中文后大量正文仍是英文（`Color ramp`、`surface · text · border`、卡内 `.say` 等），因为 R151 精简过文案、key 的 `en` 串与现值不再逐字相等。这属于「词表与正文对齐」的独立一单，不是 walker 的 bug。
+
+---
+
+## 收账（2026-12-21 晚复核 · 全部实测）
+
+| 项 | 结论 | 实测 |
+| --- | --- | --- |
+| P1 preview 不跟手 | **已由 R170 修复** | 依次点 `palette/roles/type/case/space/corner/alpha/material` 8 张，`#workpreview-context` 8/8 都对（如 `Semantic roles · L2 · Semantic`、`Opacity levels · L2 · Opacity`），舞台 innerHTML 长度逐卡不同（5335/2301/1939/517/4331/789/948/1075） |
+| P1 768 离屏可聚焦 | **已由 R161 修复** | 390 实测 `#workpreview` 与 `#worktoc` 均 `visibility:hidden`，且带 `inert` 属性 |
+| P2-1 章标题与图标间隙 | **R183 已改** | `gap 12 → var(--space-16)`，390 下间隔 16、h2 高仍 48 |
+| P2-2 390 pillbar 溢出 | **不是页面溢出** | 5 个 `pillbar__item` 右边界 404–482，全在组件标本的横滚轨道内；页面 `scrollWidth == 390`，无横滚 |
+| 新发现 320 横溢 | 未修，另立 | 320 页面 `scrollWidth 344`：`.field/.choice` 280（起点 48）、`FIGURE.on-wall` 312（起点 32） |

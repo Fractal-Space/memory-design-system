@@ -21,6 +21,8 @@ design-system/
 ├── spec/ui-contract.md      public contract for an external app
 ├── spec/design-spec.md      full internal spec and implementation notes
 ├── spec/material-spec.md    material tokens and usage
+├── spec/single-source-spec.md  layer ownership (tokens / components / shared JS / page)
+├── spec/grid-alignment-spec.md site grid and alignment rules
 ├── AI-GUIDE.md              guardrails for an external AI
 └── README.md
 ```
@@ -114,6 +116,28 @@ Self-hosted only; no CDN. See `fonts/README.md` for which faces v2 uses, which a
 - `spec/design-spec.md`: full internal spec and implementation notes; §8–§9 refer to our own reference pages.
 - `spec/material-spec.md`: chrome material usage, keyed to the `--alpha-*` / `--blur-*` tokens.
 - `spec/single-source-spec.md`: **which layer owns what** (tokens / components / shared JS / page usage). Pages declare `data-*`; they never re-implement a component's face or its DOM building. Guarded by `tools/check-single-source.mjs` (SS-1).
+
+## Page consumption & generated artifacts
+
+四层来源对照（L1–L4）与生成物链路，施工前先按此核对现场引用：
+
+| 层 | 角色 | 本仓文件 |
+| --- | --- | --- |
+| L1 数值 | token | `tokens.css` |
+| L2 样式 | 组件样式 | `components.css` |
+| L3 行为 | 共享脚本 | `icons.js`（注册表，生成物）、`meter.js`、`pill-tab.js` |
+| L4 用法 | 页面 `data-*` | `house-app.html`（App 屏）、`storybook-ui.html`（文档站源）、`index.html`（文档站生成物）、`tweaks.html`（不纳入验收） |
+| 文案 | 数据表 + 运行时 | `i18n/messages.js`（唯一收录处）、`i18n/i18n.js`（只读表取译文） |
+
+**生成物（禁手改，改源后跑脚本重建）**
+
+| 生成物 | 源 | 构建 / 同步脚本 |
+| --- | --- | --- |
+| `icons.js` | `icons/pixelarticons` 源素材 | `tools/build-icons.mjs` |
+| `index.html` | `storybook-ui.html` | `tools/sync-storybook-entry.mjs` |
+
+- 源与产物不一致时回到源 + 脚本，不在产物上补丁；页面不另造一套值。
+- `house-app.html`、`tweaks.html` 是英文外壳，v1 不接 i18n 数据表。
 
 ## For an external AI
 

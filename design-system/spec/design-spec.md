@@ -89,12 +89,33 @@ L3 固定映射：`h1` → `display-xl`；章节 `h2` → `display-l`；区块 `
 | Heading S | `--type-heading-s` | DM Mono | 18 / 1 | 400 | `h4`、分组小标题；Doto 在 18 会塌成横线，降到 Mono |
 | Body | `--type-body-size` / `--type-body-leading` | DM Mono | 14 / 20 | 400 | 段落、说明、表格描述；measure ≤ 620 |
 | UI | `--type-ui` | DM Mono | 14 / 1 | 400 | 按钮、输入、下拉、tab、工具条、导航项 |
-| Micro | `--type-micro` / `--leading-micro` | DM Mono | 12 / 16 | 400 | 色值、计数、eyebrow、图注、tag、crumb |
+| Micro | `--type-micro` / `--leading-micro` | DM Mono | 12 / 16 | 400 | **数据类**小字：色值、hex、token 名、计数、序号、代码、tag、图注 |
+| Micro S | `--type-micro-s` / `--leading-micro-s` | DM Mono | 11 / 16 | 400 | **标签类**小字：eyebrow、nav label、层名、目录组头、crumb。仅全大写 + tracking 场景，中文不用 |
+| Micro XS | `--type-micro-xs` / `--leading-micro-xs` | DM Mono | 10 / 16 | 400 | **刻度读数**专用：色阶刻度（0/50/100/450）、单位、极微角标。中文不用 |
 
 微字另有 `--leading-caption` 18，仅给两行图注；单行 chip 可用 `line-height:1`，不另立字号。
 
 ### 2.3 规则
 
+- **Micro 与 Micro S 怎么分（R190）**：问一句「这是给人抄的数据，还是给人读的标签」——数据留 12（等宽数字、hex、序号要可读），标签降 11（全大写 + tracking 在 12 显笨重）。**中文微标一律 12**，11 只服务拉丁字母与数字；Doto / DM Mono 无 CJK，11 的中文会糊。
+
+**字号阶梯与相邻比（R190 校准）**
+
+| 值 | 相对前档 | 承担 |
+| --- | --- | --- |
+| 10 | — | 刻度读数（色阶 0/50/100/450）、单位、极微角标 |
+| 11 | +10.0% | 全大写标签（eyebrow / nav label / 层名 / 目录组头） |
+| 12 | +9.1% | 数据小字（hex、token 名、计数、序号、代码） |
+| 14 | +16.7% | 正文、按钮、输入、tab |
+| 18 | +28.6% | `h4`（DM Mono；Doto 18 在 Chrome 会塌成横线） |
+| 20 | +11.1% | 卡片标题、sheet 标题 |
+| 30 | +50.0% | `h3`、区块标题 |
+| 40 | +33.3% | 章节 `h2` |
+| 60 | +50.0% | `h1`、hero |
+
+规律：**小字区 1px 步进（+9~17%），中字区 2–10px（+11~29%），大字区 10–20px（+33~50%）**——步进随字号单调放大，每档都可辨，又不留空档。10/11/12 连排不是「太密」：Apple HIG 的小字区就是 10/11/12/13 连排，小字对 1px 的感知本来就更细。
+
+已知最大断层：**20→30 是 +50%，中间 24 空缺**。暂不补 24 —— 当前无消费方，补了就是死 token；等真有 24 的用途（如弹层大标题）再补，届时按 +20% 校验。
 - **正文不许超过 14**：16 档已取消，正文、控件、标签统一 DM Mono 14；不再引入第三个正文字族。
 - **Doto 只做标题，最低 20**：20/30/40/60 可用；18 的 h4 走 DM Mono 18/1，因为 Doto 18 在 Chrome 关闭平滑后点阵会塌成横线。Doto 最长一行不超过 24 个字符；正文、说明、表格不进 Doto。
 - **字体只有三个用途角色（R114）**：`--font-body`（段落、说明、卡片/弹窗正文）、`--font-label`（按钮、字段、列表行、菜单、tab、微标）、`--font-numeric`（色值、计数、ID、代码、标本注记）。三者都指回 L1 primitive：换字族只改 `--font-primitive-text` / `--font-primitive-mono` 两行，组件与页面只写 `var(--font-*)`。
@@ -103,7 +124,7 @@ L3 固定映射：`h1` → `display-xl`；章节 `h2` → `display-l`；区块 `
 - **中文**：Doto 与 DM Mono 都没有 CJK，标题与正文中文一律落系统字（PingFang SC / Noto Sans SC），字号与行高不变。**Fusion Pixel / FPF10 不再作为 v2 回退**；`--font-pixel` 在 `tokens.css` 里单向映射到 DM Mono，防止 v1 组件把像素中文带回来。
 - 所有字体自托管在 `fonts/`，不引 CDN。加载顺序：`tokens.css` → `components.css`。DM Mono Latin 400 使用 Google Fonts 官方子集（8.6KB / 229 glyphs）；2026-11-28 替换过旧坏子集，旧文件在 Chrome 下不加载，整页会回退系统字。
 
-## 3. 颜色（3 层 / 49 原始阶 / 21 语义键封顶 / 单一来源）
+## 3. 颜色（3 层 / 49 原始阶 / 37 语义角色：33 静态键 + 4 混合角色 / 单一来源）
 
 - 唯一来源是 `design-system/tokens.css`；基础 token、字体、间距、尺寸、alpha 与 v2 色板都在同一文件，v2 段后置覆盖。
 - v1 存档色板冻结在 `archive/v1/tokens-v1.css`，`archive/v1/tokens.css` 是指向它的软链，改动 v2 不影响 v1。
@@ -113,7 +134,7 @@ L3 固定映射：`h1` → `display-xl`；章节 `h2` → `display-l`；区块 `
 | 层 | 载体 | 数量 | 规则 |
 |---|---|---|---|
 | L1 Primitive | `--color-neutral/violet/ink/sand/green/amber/rose/blue-*` | 49 | 只供 L2 取值；组件、页面、JS 都不得直接引用 |
-| L2 Semantic | `--color-surface/text/border/brand-mark/action/feedback/chrome-*` | 21 | 所有界面唯一读取层；夜昼只换指向，不换角色 |
+| L2 Semantic | `--color-surface/text/border/brand-mark/action/feedback/chrome/shadow/scrim-*` | 37 | 所有界面唯一读取层；夜昼只换指向，不换角色（R182 补缺：thumb / selected×3 / action-strong·soft·soft-hover / text-on-strong·soft / shadow-ink / scrim） |
 | L3 Component map | 文档映射，不新增 token | — | 组件槽位写死到 L2 的某个角色；不造第三套色 |
 
 L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-default`；凹槽 → `surface-sunken`；主操作与焦点 → `action-primary`；错误 → `feedback-danger`；状态栏 → `chrome-status`。新增组件时先选角色，选不到才提案新角色，不允许在组件 CSS 里写 hex。
@@ -133,23 +154,27 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 
 **Room art 不是 primitive。** `k/n/N/m/...` 20 个房间色只作为插画快照放在 Primitives 卡底部的 Room art 资产块，冻结、不进 L1、不被任何组件读取；插画换色与 UI 换色互不影响。
 
-### 3.3 L2 的 6 个语义分组（21）
+### 3.3 L2 的 8 个语义分组（37）
 
 | 组 | Token | 用途 |
 |---|---|---|
-| Surface（4） | `surface-default` `surface-sunken` `surface-overlay` `surface-inverse` | 页面底、凹槽、卡片/玻璃、反相奶油岛 |
-| Text（5） | `text-primary` `text-secondary` `text-disabled` `text-on-action` `text-on-inverse` | 标题正文、说明、禁用、主操作上的字、奶油岛上的字 |
-| Line（1） | `border-subtle` | 只作派生源；具体线走 §5 的 `line-row` / `line-control` / `line-indicator` |
-| Action（4） | `brand-mark` `brand-deep` `action-primary` `action-primary-pressed` | 品牌标记、深品牌底、主操作/焦点、按下 |
+| Surface（8） | `surface-default` `surface-sunken` `surface-overlay` `surface-inverse` `surface-thumb` `surface-selected` `surface-selected-hover` `surface-selected-pressed` | 页面底、凹槽、卡片/玻璃、反相奶油岛、开关拇指凸起面、选中面三档（R182） |
+| Text（8） | `text-primary` `text-secondary` `text-disabled` `text-on-action` `text-on-danger` `text-on-inverse` `text-on-strong` `text-on-soft` | 标题正文、说明、禁用、主操作上的字、danger 上的字、奶油岛上的字、强面（violet-700）上的字、柔面（violet-300）上的字 |
+| Line（1） | `border-subtle` | 只作派生源；具体线走 §5 的 `line-*` 角色 |
+| Action（10） | `brand-mark` `brand-deep` `action-primary` `action-primary-pressed` `action-secondary` `action-strong` `action-soft` `action-soft-hover` `action-danger` `action-danger-pressed` | 品牌标记、深品牌底、主操作/焦点、按下、次动作、恒深强面、恒浅柔面及其 hover、破坏性与其按下 |
 | Feedback（4） | `feedback-success` `feedback-warning` `feedback-danger` `feedback-info` | 成功、警告、错误/破坏性、信息 |
-| Chrome（3） | `chrome-status` `chrome-island` `chrome-surround` | 压在插画上的状态栏、硬件开孔、手机外包围 |
+| Chrome（4） | `chrome-status` `chrome-island` `chrome-surround` `chrome-text` | 压在插画上的状态栏、硬件开孔、手机外包围、壳内文字 |
+| Shadow（1） | `shadow-ink` | 投影压暗基色，只进 `color-mix` 的 alpha 步进，不当面色用 |
+| Scrim（1） | `scrim`（`color-mix` 角色） | 弹层幕：只用 ink×alpha，overlay×alpha 在亮底会起白雾 |
+
+> R182 注：`scrim` 与 `surface-selected*` 是 `color-mix` 角色，`check-contrast` 的静态解析跳过了它们（只收 hex 与 `var()` 形），因此这 4 个角色的对比度靠实拍/取样复测，不进门禁计数。
 
 ### 3.4 约束
 
 - `brand-mark` 与 `action-primary` 夜昼同值，但语义不同：`brand-mark` 不做点击、不写正文；`action` 只承担交互。**不合并**，避免以后品牌换色时误伤按钮。
 - `surface-inverse + text-on-inverse` 是反相岛，夜昼同值；`chrome-status` / `chrome-island` 恒不翻转，`chrome-surround` 跟主题。
 - 禁区：`danger` 不承载小字；`border-subtle` 不直接画线；任何 `--color-neutral/violet/ink/sand/green/amber/rose/blue-*` 原始阶不进组件，组件只读 L2 角色。
-- 闸门：`node tools/check-contrast.mjs`（8 组硬阈值 + 6 组软规则 + 21 键封顶与夜昼成对）；`check-ui` 额外守 49 阶 / 8 族 / 21 角色。
+- 闸门：`node tools/check-contrast.mjs`（8 组硬阈值 + 6 组软规则 + 33 键封顶与夜昼成对）；`check-ui` 额外守 49 阶 / 8 族 / 39 角色（含 color-mix 角色）与 **UI-12 裸阶断言**（组件/页面规则不得直挑 L1，豁免 swatch/ramp/demo/edge-box/material-*/hero 冻结插画）。
 - **2026-11-28 调色**：`neutral` 0–975 重新分阶拉开暗底表面层级，`violet` 100–900 提高品牌/动作分离度，feedback 四色降灰提纯；语义角色仍 21 键。Night `text-disabled` / `border-subtle` 改指 `neutral-500`，Day `feedback-info` 改指 `blue-700`，均由对比度闸门验过。
 
 ### 3.5 插画色板 tweaks（调试态，不进正式界面）
@@ -552,6 +577,73 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 
 **断言**：`dense` 行高 32±0.5、`comfortable` 48±0.5；三处 hover 背景取色都等于 `ink 8%`；`[aria-selected]::before` 宽度为 0；行圆角 8、容器 16。
 
+### 4.7 响应式阶梯（R129 定，2026-12-21）
+
+**一句话：断点不是"缩放"，是「这一档换掉哪些东西」——每一次收窄只允许撤件、换位，不允许等比缩字号。**
+
+| 档 | 触发 | 撤掉 / 换掉 | 保留 |
+| --- | --- | --- | --- |
+| 桌面 | ≥1360 | — | 三栏 `200 / minmax(0,720px) / 424`，右栏 424 = 24×2 内距 + 376 舞台 |
+| 抽屉 | ≤1359 | 左右栏转浮层（`.panel--lead/trail` 走 scrim + toggle） | 主栏单列阅读 |
+| 中 | ≤1019 | hero 装饰件（`hero-objects` / `sparks` / `lamp`）不渲染；标题转 `--type-display-m` | 正文块、CTA、统计条 |
+| 窄 | ≤719 | 统计条转 2×2、贴底 24；hero `min-height` 560 | 三颗 CTA |
+| 手机 | ≤560 | hero 第三颗 `Export` 撤（已在 `⋯` 的 Export variables）；hero 高度 `min(100svh−128, 660)`；`hero-copy::before` 换成上下羽化的雾带（14%→86%）；统计条抬到贴底 80 让开浮动键 | 主次两颗 CTA 同一行（110 + 206 + 8 = 324 ≤ 343） |
+| 小屏 | ≤380 | 页边距 20 → 16（`main` 12/16/88）、hero 边距 16 → 12、顶栏品牌只留 mark（52 → 24）、hero 高度 `min(100svh−116, 620)` | 两颗 CTA 允许换行成两行 |
+
+四条硬规则：
+
+1. **字阶不越档**：只有 `--type-size-12/14/18/20/30/40/60` 七档。窄屏标题只能落到 `--type-display-m`（30），**没有 26 这一档**，要 26 必须先加档（见 §2.1），不许在媒体查询里写裸 px。
+2. **后写胜**：同选择器同特异性的覆盖必须排在基样式之后。`.hero{height:min(720px,…)}` 在 `storybook-ui.html` 里位于中段，窄屏 `height` 只能写在它后面，否则被盖回 720。
+3. **只撤不加**：窄屏不新增卡片、不加边框、不加阴影；需要"让字离开花纹"时用**雾带**（`linear-gradient` 上下羽化），不用圆角底卡。
+4. **不许横向滚**：任何一档 `document.documentElement.scrollWidth ≤ 视口宽`。已知例外见 OPEN-129a（320 下内容区演示块 `figure / .on-wall` 溢出 24，属章节内容，不在 hero/顶栏）。
+
+**断言**：375 下 hero 高度 ≤ 660 且底部统计条不与浮动键相交；CTA 行宽 ≤ 343；≤380 时 `.brand__type` 为 `display:none`。
+
+### 4.8 非颜色语义角色（R135 A 段，2026-12-21）
+
+**一句话：数值档只住在 `tokens.css` 里，组件与页面写角色键。** 颜色早就是 L1 原始阶 / L2 语义角色两层；这一节把间距、圆角、线、行密度补平，A 段只加键与单向指向，**不改任何 px**。
+
+| 类别 | 角色键 | 指向 | 用在哪 |
+| --- | --- | --- | --- |
+| 间距·密度 | `--density-compact` 8 / `--density-comfortable` 16 / `--density-airy` 24 | `--space-8/16/24` | 三档密度，与 R126 行密度同一套词（OPEN-135-1 取密度档） |
+| 间距·关系 | `--gap-inline` / `--gap-stack` / `--inset-card` 20 / `--inset-panel` | compact / comfortable / space-20 / comfortable | 行内、纵向、卡内距、栏内距 |
+| 圆角 | `--radius-tag` 6 / `--radius-badge` 8 / `--radius-choice` 10 / `--radius-control` 12 / `--radius-button-lg` 14 / `--radius-card` 16 / `--radius-panel` 20 | 同名数值档 | 按件高取档（r ≤ h/3 硬上限不变） |
+| 线 | `--line-seam` / `--line-frame-weak` / `--line-frame` / `--line-frame-strong` / `--line-on-fill` | `--line-1…5` | 场缝 / 弱围合 / 标准围合 / 强调 / 填色面上的环（用途表见 §5.1） |
+| 行密度 | `--row-dense` 32 / `--row-comfortable` 44 | `--size-row` | 目录与菜单 / 列表行 |
+
+三条口径：
+
+1. **单向**：角色键 → 数值档，不许反向（数值档不许写成 `var(--radius-card)` 的反推）。
+2. **不改值**：A 段是零视觉差改动，`--radius-sm/md/lg/xl` 旧别名继续保留，不删不挪。
+3. **收口分批**：消费方从数值档改引角色键属 B 段，按「间距 > 圆角 > 尺寸 > 线/行密度」分批做，本段不动消费方。
+
+**断言（A 段）**：`preflight` 11/11；同视口逐像素比对 Δ=0（无消费方改写，构造上成立）；`check-single-source` 的 open 数不增。
+
+### 4.9 非注册表字形对象豁免（R187，2026-12-21 定）
+
+§4「禁止自绘」管的是**承担控件语义的图标**。下列四类不在此列，可直接写 path 或用图，但必须在下表登记，不得借豁免扩张。
+
+**判定三问**——三问全「是」才可豁免，任一为「否」即回注册表：
+
+1. **不承担控件语义**：不点、不表达动作或状态，只做装饰或画面；
+2. **不可映射 24 网格 base**：不是 24×24 / 2px 块 / 单色 `currentColor` 的像素字形；
+3. **技术必需**：只能用遮罩、逐帧 path 或位图 sprite 表达。
+
+| 类别 | 典型对象 | 判定依据 | 白名单口径 |
+| --- | --- | --- | --- |
+| 角色 / 装饰 SVG | 房间插画、hero 章节图标、空态插画 | 装饰，无交互语义 | 按**文件**登记，不按目录通配 |
+| 头像 sprite | 头像拼图、sticker 表 | 位图切片，非字形 | 按文件登记 |
+| loader 帧切 path | 转场 / 加载逐帧 | 帧序列无法压成单 path | 只许在 loader 模块内，页面不得复用 |
+| mask `#000` | `mask-image` 的纯黑填充 | 遮罩只取 alpha，颜色无语义 | 仅豁免 `mask` / `-webkit-mask` 属性值里的 `#000`、`black` |
+
+**门禁口径**
+
+- 「裸 path」断言只扫 `design-system/icons.js` 与页面 inline `<path d=`；登记文件整体跳过。
+- `#000` 白名单只匹配 `mask*` 属性值；其他位置出现 `#000` 仍判 error。
+- 豁免随文件增删同步维护——未登记的新文件一律按违规处理。
+
+**边界**：承担控件语义的图标（可点、表达动作或状态）仍必须走 `icons.js` 注册表，不自绘 path、不混第二套字形。本条与 §4 硬规则不冲突，是它的适用范围澄清。
+
 ## 5. 线 · 单一规范（2026-11-29 合并 edge / line）
 
 **一句话：线只做三件事——分章、围合可操作控件、标记状态；其余全部用间距和底色解决。**
@@ -648,6 +740,17 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 | 禁止 | 第二个把手样式、0 间距（选中面会粘成一块）、每格独立白卡、像素字形图标、圆角不按高度取档 |
 
 **现状（2026-11-28 23:xx）**：6 个 token 已落进 `tokens.css`（夜昼成对），`.toolbox` 已切到 §CHROME：夜 42% / `blur(6px)`、拖动 32% / `blur(10px)`，昼 38% / 30%；带 `@supports` 与 `prefers-reduced-transparency` 降级。实测 `color(srgb … / 0.4196)` + `blur(6px) saturate(0.9)`。
+
+### 6.2 Note / Notice（R176 P2-6）
+
+两个名字长得很像，但不是一个件的两面，**不可混称、不可互相"补齐"**：
+
+| 件 | 面 | 用在哪 | 规则 |
+| --- | --- | --- | --- |
+| `.note` | 无面、无边框、无影 | APP 微字读数（`house-app.html` 3 处：`pal-readout` / `pal-side-sub`） | 只做 12px 微字，挂在组件内部；不许加底色撑成条，不许"补面"当提示块 |
+| `.notice` | 有面（`--shadow-rest` + 1px `line-2`） | 文档站提示块（23 处） | 面与影按 §2 E1；不进 APP |
+
+判据：**有面 = `notice`，无面 = `note`**。看到 APP 里 3 处 `.note` 是无面，是口径不是缺失；看到文档站 `.notice` 有面 + 影，是 R120 回的真值，也不要拆面退成 `note`。
 
 ## 7. 动效（UI Motion）
 
@@ -749,6 +852,10 @@ L1 只留四档时间、一条 UI 曲线，外加一条只给插画逐格用的�
 | 日期 | 版本 | 改动 |
 | --- | --- | --- |
 | 2026-11-30 | v2.1 | 补速查表与目录；修正标签块为 1 步切角（不再写 999px）；图标清单按注册表改为 28 个、页面在用 23 个；补 `4.0.3` 编号；`--line-3` 明确卡片默认无外框；工作台三栏改回 `200 / 1fr / 424`（≥1360、max 1600）；导航当前两章与 `Open room` 口径；补当前验收基线 |
+| 2026-12-21 | v2.7 | L2 补缺角色 8 组 37 键（scrim / shadow-ink / surface-thumb / surface-selected×3 / action-strong·soft·soft-hover / text-on-strong·soft），组件 11 处 + 页面 4 处裸阶归 L2；`check-ui` 新增 UI-12 裸阶断言（R182） |
+| 2026-12-21 | v2.6 | 新增 §4.8 非颜色语义角色：间距密度档 / 圆角角色 / 线角色 / 行密度，单向指向数值档，A 段零视觉差（R135） |
+| 2026-12-21 | v2.5 | 新增 §4.7 响应式阶梯：六档各撤什么、字阶不越档（无 26）、覆盖后写胜、只撤不加、不许横向滚；窄屏 hero 雾带替代圆角底卡；记录 OPEN-129a 320 内容区溢出（R129） |
+| 2026-12-21 | v2.4 | 新增 §6.2 Note / Notice：`.note` 无面（APP 微字）/ `.notice` 有面（文档站提示），两者不可混称、不互相补齐（R176 P2-6） |
 | 2026-12-20 | v2.3 | §6 撤掉「必须叠 `--tex-glass` 网格」（R85 已下线，改禁铺）；新增 §6.1 Tool rail 几何与状态（R117） |
 | 2026-12-20 | v2.2 | 新增 §4.5 Meter / Stat：条形 8 / 点阵 3×20 两形态共用 `data-n` 粒度、两档面、圆件例外；R115 撤掉 `scroll-padding-top` 误加，锚点仍走 JS `navOffset` |
 | 2026-11-29 | v2.0 | Button 两级、线单一规范、Tab 三级、Toggle、Badge、角部台阶、动效槽位与工作台入场 |

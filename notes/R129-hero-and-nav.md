@@ -108,3 +108,51 @@ R128 已落：品牌去 `design system`（`.brand__meta{display:none}`，DOM 与
 ## 不做 / 已定
 - `data-dock` 默认值：**保持关闭**（R117 原单口径），不改。
 - hero 底图不重画，只修对位；若要重画窗格让中梃避开标题，另开单。
+
+---
+
+## 回执 · 2026-12-21（本线施工）
+
+**结论：W4 全落、W5 以「不越字阶」的方式落、W1 收口径（零位移）、W2/W3 判定为已被前序吃掉，不再重复改。** 门禁 `preflight` 11/11 PASS。
+
+### W4 · hero@375/320（真改，原状是坏的）
+
+改在 `@media (max-width:560px)` 与新增的 `@media (max-width:380px)`，**且必须写在 `storybook-ui.html` 中段 `.hero{height:min(720px,…)}` 之后**：同选择器同特异性、靠后胜，写前面会被盖回 720（第一次落码就踩了这个，实测 hero 仍 720）。
+
+| 项 | 改前（375×812） | 改后 |
+|---|---|---|
+| hero 盒 | 343×720 @(16,73) | 351×620 @(12,69)（≤380 档） |
+| CTA | `Open room` 110 + `Start at Foundations` 206 一行，`Export` 84 **掉第二行居中** | 两颗同一行，x 26…350（居左起 18），`Export` 撤 |
+| 统计条 | y≈660–712，被浮动 `Contents/Preview` 药丸（y≈745–793）压住，`19 components` 被切 | 贴底 80 → y 544…612，与药丸无交叠 |
+| 文字块 | h1 30 直接压在窗格中梃上 | `hero-copy::before` 改**上下羽化雾带**（`linear-gradient` 14%→86%，`inset:-44px -80px`，雾面 = `surface-default` 90%），窗上沿与地面仍露 |
+
+- `Export` 撤的判据：它已在 `⋯`（`#nav-menu`）的 **Export variables** 里，hero 第三颗是 ≤560 时被 `display:inline-flex` 复活出来的孤儿。改 `display:none` 并留注释，i18n 词条不动。
+- 试过但否掉的两种做法：① 96% 径向遮罩 → 整幅发灰、窗被糊掉；② 圆角磨砂底卡（`surface-overlay` + `blur`）→ 读作"卡"，违反「窄屏只撤不加」。最终用雾带，不加卡不加边。
+- 320×720 实测：hero 296×620 @(12,69)，两颗 CTA 换行成两行（居左），统计条完整；`.brand__type` 隐藏后顶栏 12…308 无重叠（品牌 52→24）。
+
+### W5 · ≤380 阶梯（落成可执行的值，不是票面 32→26）
+
+- 票面要 `--type-display` 32→26，但字阶只有 **12/14/18/20/30/40/60 七档，没有 26**。按 §2.1「字阶只向下引用」不改档，≤380 标题保持 `--type-display-m`（30），并在 spec 里把「要 26 必须先加档」写成硬规则（不许在媒体查询写裸 px）。
+- 实落：`main` 内距 20→16（12/16/88）、hero 边距 16→12、hero 高度 `min(100svh−116, 620)`、统计条贴底 76、顶栏内距 12、品牌只留 mark。
+- spec 新增 **§4.7 响应式阶梯**（六档表格 + 四条硬规则 + 断言口径）与 §10 **v2.5** 行。
+
+### W1 · 对位（收口径，零位移）
+
+- `const FALLBACK_Y={'frame':.300}` → **`HANG`**，并写清「相框挂墙、没有落座面，.300 是墙高比例」。
+- **没有**按票面改成 `oy+dh*(300/1015)`：1440 下 `oy=-224.9`，那一点算出来 y≈7，相框会飞到天花（实测差值 161px）。所以只改名 + 注释，像素零变化。
+- 1440 复测：hero 1392×560 @(24,81)，面线 sill 379 / desk 482 / floor 533，CTA y 484 —— 与改前一致。
+
+### W2 / W3 · 判定已被前序满足，不改
+
+- W2（顶栏 1440）：`.brand__mark` 24 + `r8` 基线已存在（desktop 覆盖 28）、`.brand__meta` 已 `display:none`（R128 D1）。
+- W3（顶栏 375）：只剩 brand + 两章 tab + `⋯`，菜单含 Appearance / Language / **Export variables** / Review / Open room / Legacy（R147/R166 已收）。
+
+### 门禁与证据
+
+- `preflight`：**PASS 11/11**（conformance / ui / contrast / doc / house / fonts / radius / source / elevation / sync / workbench）；`sync` 已跑 `tools/sync-storybook-entry.mjs`，index 与 storybook-ui 双写一致。
+- 截图（后台 headless，dpr2，禁动画）：`preview/p2/r129-hero-1440.png`、`r129-hero-375.png`、`r129-hero-320.png`。
+
+### 遗留
+
+- **OPEN-129a**：320 下 `scrollW = 344`（横向滚 24px），源是章节内容里的演示块（`figure` / `.on-wall` 右缘 344、`.pillbar__item` 溢出），不在 hero/顶栏；试过把内距改回 20 反而 348，故保持 16。要修需动章节演示块宽度，另开单。
+- **OPEN-129b**：W1 票面要的「八件底边 vs 面线自动断言」没加。`tools/check-hero.mjs` 只覆盖 `archive/v1`，`check-workbench` 是 1440 结构门禁；加 375 hero 断言要给 workbench probe 加第二视口，属新工单。
