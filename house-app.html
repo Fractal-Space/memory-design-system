@@ -66,81 +66,13 @@ body[data-walk="1"] .stage{cursor:pointer}
    所以工具条也走 --space-page（24），右缘 352，不再贴书架右缘 368。
    顶部接书架底（书架墨线 422/423，条顶 424 相接，gap 0），底 592，与毯最上缘 596 留 4。
    加号已移到底栏，竖条里不再放 Plus。R80 起由面板开关 data-dock 控制显隐。 */
-.toolbox{
-  top:var(--toolbox-top);right:var(--space-page);z-index:5;
-  flex-direction:column;--toolbox-gap:2px;gap:var(--toolbox-gap);/* R191 A1：--toolbox-gap 是配平值（4+32+48×3+2×3+4=190），不是间距阶，不要外借 */
-  /* R110 H4：外框收进 chrome 体系——宽由内容撑（4 + 48 + 4 = 56），r14 外框、内钮 r10、
-     padding 4，命中区仍是 48。深底改成不随 data-mode 翻的 chrome raised，
-     Day 下不再被页面表面色洗成一块浅板。 */
-  width:calc(var(--tool-size) + var(--space-8));padding:var(--space-4);
-  border-radius:var(--radius-14);
-  /* §CHROME：毛玻璃。一层底、一层模糊。R85 去网格：UI chrome 不做像素化，
-     2px --tex-glass 网格会把模糊输出量化成网点，把真实的柔和过渡打碎成一堆点。 */
-  /* R83：玻璃读不出来。工具栏九成时间压在纯色地板/地毯上，模糊的输入就是纯色，输出还是纯色；
-     42% 的深底再把背后颜色压死，整条就读成一块实心深板 + 一层网点。底改浮起档（夜 32%），
-     背后的毯粉、地蓝透上来，模糊与 2px 网格才有东西可依。 */
-  background-color:var(--color-chrome-surface);
-
-  backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
-  -webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
-  /* R128：外线用 inset 环，不占布局（真 border 会从 56 里吃掉 2px，48 命中区被压成 46）。
-     昼的 line-3 覆盖在页面层 :root[data-mode="day"] .toolbox 里。 */
-  box-shadow:inset 0 0 0 var(--line-w1) var(--color-chrome-line),var(--shadow-rest);
-}
-.toolbox.is-drag{
-  background-color:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-chrome-raised) * 100% / 255), transparent);
-  backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
-  -webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
-  box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary);
-}
-/* 降级：不支持模糊就退回不透明底；用户要求降透明就关模糊、抬不透明度。 */
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .toolbox{background-color:color-mix(in srgb, var(--color-surface-overlay) 88%, transparent);background-image:none}
-}
-@media (prefers-reduced-transparency:reduce){
-  .toolbox{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent);background-image:none;
-    backdrop-filter:none;-webkit-backdrop-filter:none}
-  .toolbox.is-drag{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent)}
-}
-.tb-grip{
-  height:var(--size-32);display:grid;place-items:center;cursor:grab;touch-action:none;
-  /* R117：把手与工具之间一条 1px 线，静止也读得出「这里是把手、下面才是格」。 */
-  box-shadow:inset 0 -1px 0 var(--line-1);
-}
-.tb-grip:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:calc(var(--focus-width) * -1)}
-.tb-grip .dots{display:grid;grid-template-columns:repeat(2,calc(var(--space-edge) * 2));gap:calc(var(--space-edge) * 3)}
-.tb-grip .dots i{display:block;width:calc(var(--space-edge) * 2);height:calc(var(--space-edge) * 2);border-radius:var(--radius-pill);background:var(--color-chrome-text);opacity:.58}
-.tb-grip:hover .dots i,.toolbox.is-drag .dots i{background:var(--color-action-primary);opacity:1}
-.toolbox.is-drag .tb-grip{cursor:grabbing}
-/* 线规：工具列不是一个格子一张卡片。组件层给每颗 `button:not(.btn)` 都铺了独立底板
-   （88% 不透明 + 2px 紫投影 + 切角），竖排时读成四张白卡叠着；这里把格子底板让成透明，
-   只留整条 .toolbox 的外框，选中/按下态才各自出底。 */
-.tools.toolbox>button::before{box-shadow:none;filter:none;background:transparent}
-.tools.toolbox>button[aria-pressed="true"]::before{background:color-mix(in srgb, var(--color-action-primary) 16%, transparent)}
-.tools.toolbox>button:active::before{background:color-mix(in srgb, var(--color-chrome-island) 26%, transparent)}
-#toolbox>button{width:100%}
-/* R110 H4：内钮 r10、字走 chrome-text；选中态换 action-primary（R112 起与加号同一支紫）。
-   面一律关掉 background-image，否则 --sheen-face 会在暗玻璃上留一层白雾。 */
-.tools.toolbox>button:not(.btn){color:var(--color-chrome-text);border-radius:var(--radius-10)}
-.tools.toolbox>button:not(.btn):hover::before{
-  background-color:var(--color-chrome-hover);
-  background-image:none;box-shadow:none;
-}
-.tools.toolbox>button:not(.btn)[aria-pressed="true"]{color:var(--color-action-primary)}
-.tools.toolbox>button:not(.btn)[aria-pressed="true"]::before{
-  background-color:var(--color-chrome-selected);
-  /* R134 P0：line-accent ≡ action-primary，选中面上再描一道紫边就是线套线（组件层同一处已改，页面层这支漏了）。 */
-  border-color:transparent;background-image:none;box-shadow:none;
-}
-.toolbox .tb-grip .dots i{background:var(--color-chrome-text);opacity:.58}
-/* R117：竖条里只有图标，没有文字基线——1px 下移会把 24 字形推糊，改 0.96 缩放。 */
-.tools.toolbox>button:not(.btn):active>*{transform:scale(.96)}
-/* R117：白玻璃上 chrome-line 只有 1.34:1，日间外框换 line-3（3.37:1）。 */
-:root[data-mode="day"] .toolbox{box-shadow:inset 0 0 0 var(--line-w1) var(--line-3),var(--shadow-rest)}
+/* R195：工具条已升为组件（components.css §14 Tool box），本页只留定位与窄屏尺寸差异。
+   原「宽 / 底 / 圆角 / 内钮 / 把手 / 影子」整套规则已随组件迁走 —— 同一份值不再写两处。
+   迁走时同步两处观感修正：底 92% → 62% 且 blur 10 → 18（读成玻璃而不是白板）、
+   字形 20 → 16（44 格里 24 字形读成满格）。 */
+.toolbox{top:var(--toolbox-top);right:var(--space-page);z-index:5}
 @media (max-width:380px){
   .toolbox{--tool-size:44px}
-  /* R191 A2：24−4=20，结构推导替代裸 px（--space-4 是 4px 字面档；--space-1 实为 2px，不可用） */
-  .toolbox .glyph svg{width:calc(var(--size-icon) - var(--space-4));height:calc(var(--size-icon) - var(--space-4))}
 }
 
 
