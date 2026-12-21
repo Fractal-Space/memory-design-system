@@ -226,3 +226,50 @@ DS-06 是前置：DS-07 必须在 DS-06 之后，否则删类名的瞬间卡片�
 - 落码 `design-system/components.css`（`.tabbar .pillbar{flex…}` 之后）：`background:color-mix(in srgb, var(--color-surface-sunken) 72%, transparent)` + `box-shadow:inset 0 0 0 var(--line-w1) var(--line-2)` + 单层 `blur(var(--blur-chrome)) saturate(var(--sat-chrome))`，并附 `@supports not (backdrop-filter)` 回退到不透明 `sunken`。**未新增 token**，复用既有玻璃键。
 - 观感：内容底/夜间下 blur 与内环都读得出来；**昼白卡上有效 ΔL\* 只剩约 0.4–0.9**，槽偏弱 —— 若要更明显，把 72% 降到 ~58% 或换 `--blur-chrome-raised`(10px)，一行可调，等用户表态。
 - 规范缺口：设计语言现写「半透明/模糊/渐变禁，只允许玻璃外壳 + 一层 backdrop-filter」，本次属该例外通道但**材料规范未落条款**，建议随下一批规范单补一条「玻璃槽」。
+
+---
+
+## 回执（Designer 本线自落，2026-12-21 23:2x）
+
+> 说明：本包原定交执行者，因用户「继续」指令在本轮直接落码。行号均已按落码后状态核对。
+
+### 改了哪些源文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `design-system/components.css` | 删 `:1215`/`:1216` 两条裸 ID span 规则（原位留 4 行注释说明与 is-matrix-open 版的关系）；删 `.bento.is-matrix-open #icon-row{repeat(4,88px)}`，改成注释说明列数由容器宽度算 |
+| `storybook-ui.html` | `.bento` 改单列 + 新增 `.workbench .bento.is-matrix-open{12 列}` 与其 `> .card{span 12}` 兜底；`.card` 去 `grid-column:span 12`；删 `#alpha{span 7}`；删 `.span-4/5/6/7`；`:1048` 去 `!important`（改 `.workbench .bento > .card{width:100%;min-width:0}`）；media 块去重（删 `grid-template-columns` 与 `grid-column` 两份重复）；`#icon-row` 改 `repeat(auto-fill,88px)`；删 `.card #icon-row{repeat(3,88px)}` 与移动端 `#icon-row{repeat(3,88px)}`；`gap/margin` 回 `--space-24` / `--space-32` |
+| `index.html` | 生成物，`node tools/sync-storybook-entry.mjs` 刷新 → `@4301c97f` |
+
+> 归因注记：本轮我这边只对 CSS 段做了 Edit。33 处 `class="card span-*"` 在操作窗口内被清成 `class="card"`，与 `git diff` 的删除行一致，但与我在 turn 开始时的 grep（15/15/3）不符 —— 判断为并行线写入，未做二次确认前不主张归因。已按结果实测：卡数仍 33、1440 全 720、390 全 350，零回归。
+
+### 计数（改前 → 改后）
+
+- `!important`：**3 行 → 2 行**（剩 `:848` hero canvas×2、`:1177` preview-source-hidden）
+- `span-[0-9]`：**33 处类名 + 4 条定义 + 2 条 ID span → 0**
+- `<article class="card">`：**33 → 33**（只去类名，未增删卡）
+
+### 几何（CDP headless 实测）
+
+| 档 | 卡宽 | bento 列数 | 横向溢出 |
+| --- | --- | --- | --- |
+| 1440 base | 33 张全 **720** | 1 | 0 |
+| 1440 `?matrix=1` | 33 张全 **720** | **12** | 0 |
+| 390 | 33 张全 **350** | 1 | 0 |
+
+矩阵关闭 / 打开对卡宽零影响 —— 因为三张 matrix 卡分属三个 bento（见 C1）。
+
+### 门禁
+
+`node tools/preflight.mjs` → **11/11 PASS**（`index.html@4301c97f`、source 5 open/16 note）。
+过程记录：期间两次读到并行线写文件的中间态（`ui` 4 error、`doc` 探针缺 PROBE、`fonts`/`radius` 崩），单跑各自 check 均 0 error，清 headless 残留后重跑 11/11 PASS —— 与 R189 的 teardown 泄漏同源，未改任何断言。
+
+### 新发现（已记单，未擅自改）
+
+- **R194-C1 · `is-matrix-open` 的 #icons/#label 规则是死规则**：`#icons` 在 Navigation bento（`:2351`）、`#label` 在 Display（`:2264`）、`#button` 在 Controls（`:2209`），三者**不在同一个 `.bento`**；`buttonHost.closest('.bento')` 只给 Controls 加类，所以 `components.css` 的 `.bento.is-matrix-open #icons/#label{span 6}` 永不匹配。当前矩阵打开只让 Controls（单卡）变 12 列、`#button` 仍 720，视觉零变化。建议下轮二选一：删掉两条死规则，或把三卡合回同一 bento 恢复真正的矩阵墙。
+- **R194-C2 · 图标卡 7 个样本只渲染 3 个**：`#icon-row` 主文档实例是 `.pv-src`（被预览协议抽进 `#workpreview-stage`），实测 w=0/h=0，其 `grid-template-columns` 不参与渲染，真正显示的是预览克隆被 `:1204 #workpreview-stage .states{repeat(auto-fit,minmax(120px,1fr))}` 接管。改前改后 1:1 截图完全一致（零回归），但「7 个只画 3 个」是既有缺陷，需另单查。
+- **R194-C3 · 矩阵切 12 列后的塌陷风险**：卡已无 span 类，若未来某个多卡 bento 打开矩阵，未显式 span 的卡会塌成 1/12 列（38px）。本单已加 `.workbench .bento.is-matrix-open > .card{grid-column:span 12}` 兜底，属预防性一行。
+
+### 未决
+
+- `grid-alignment-spec.md` 的「栏内 8 列 76+16 / 4 列 168+16」仍与单列模型冲突，待 C1 拍板后一并重写。
