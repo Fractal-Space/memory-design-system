@@ -478,7 +478,17 @@ section .lead{margin-top:16px;color:var(--color-text-secondary);font-size:var(--
 #alpha-row figcaption b{display:block;font-family:var(--font-numeric);font-size:var(--type-micro);font-weight:400;line-height:16px;color:var(--color-text-primary);font-synthesis:none;-webkit-font-smoothing:none}
 #alpha-row figcaption span{display:block;margin-top:4px;font-family:var(--font-numeric);font-size:var(--type-micro);line-height:16px;color:var(--color-text-secondary)}
 .states figcaption{font-size:var(--type-micro);line-height:1.5}
-#icon-row{display:grid;grid-template-columns:repeat(auto-fill,88px);gap:var(--space-20);align-items:end}
+/* R195b：图标卡从「7 个样本」改成全套网格（127 个），带字重切换。
+   格子按 auto-fill 排，名字 10px 截断用 title 兜；没实心版的图标在 filled 档直接不出现。 */
+.icon-demo{display:flex;flex-direction:column;gap:var(--space-16)}
+.icon-toolbar{display:flex;align-items:center;gap:var(--space-8);flex-wrap:wrap}
+.icon-toolbar .btn[aria-pressed="true"]{color:var(--color-action-primary)}
+.icon-toolbar .btn[aria-pressed="true"]::before{background-color:var(--color-chrome-selected);background-image:none}
+.icon-toolbar .spec-caption{margin:0}
+#icon-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:var(--space-12);align-items:start}
+#icon-row figure{display:flex;flex-direction:column;align-items:center;gap:var(--space-8);margin:0;min-width:0}
+#icon-row figcaption{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--type-size-10);color:var(--color-text-secondary)}
+#icon-row .icon{color:var(--color-text-primary)}
 #icon-states{display:grid;grid-template-columns:repeat(3,88px);gap:20px;align-items:end}
 #button-states{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
 #button-states .btn::after,#button-states .demo-tool::after{width:max(calc(100% + 18px),calc(var(--size-target) + 2px));height:max(calc(100% + 18px),calc(var(--size-target) + 2px))}
@@ -563,6 +573,16 @@ canvas.card-art{border:0}
 .item-card-demo .spec-caption{margin-top:var(--space-8)}
 .stat-demo{display:flex;flex-direction:column;gap:var(--space-16);margin-top:var(--space-20)}
 .stat-demo .spec-caption{margin:0}
+/* Tool box 标本（R195b）：这里只解定位锚、给一张底当背景，不复刻任何组件值。
+   .tools 自带 position:absolute，进卡片要退回文档流（同 .tools.sheet 的做法）。 */
+.rail-demo{display:flex;flex-direction:column;gap:var(--space-12)}
+.rail-row{display:flex;flex-wrap:wrap;gap:var(--space-12);align-items:flex-start;margin-top:var(--space-20)}
+.rail-fig{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:var(--space-8);margin:0;
+  min-width:0;padding:var(--space-16);border-radius:var(--radius-14);
+  background:var(--color-chrome-surround)}
+.rail-fig .spec-caption{white-space:nowrap}
+.rail-fig .toolbox{position:static}
+.rail-fig .tb-grip{pointer-events:none}
 .list-cell{flex:0 0 280px;max-width:100%;display:flex;flex-direction:column;gap:var(--space-8)}
 .line-demo{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:flex-start;margin-top:18px}
 .line-cell{flex:0 0 280px;max-width:100%;display:flex;flex-direction:column;gap:var(--space-8)}
@@ -2258,8 +2278,41 @@ requestAnimationFrame(tick);
         <article class="card" id="tools">
 <p class="meta-label">Component · Tools</p>
 <h3 class="type-title">Tools</h3>
-          <p class="say say--single"><span class="say-text">Floating over the room, right edge: Place and Mode.</span></p>
-<div class="pv pv--single" data-pv><div class="states" id="tools-states"></div></div>
+          <p class="say say--single"><span class="say-text">Floating over the room, right edge: the vertical rail — a grip and three keys (walk, recall, mode).</span></p>
+<div class="pv pv--single" data-pv><div class="states" id="tools-states"></div>
+<div class="rail-demo">
+<p class="kicker">Rail · 44 × 152 · grip 20 + 3 × 40</p>
+<div class="rail-row">
+<figure class="rail-fig">
+<div class="tools toolbox" role="group" aria-label="Tool box, at rest">
+<div class="tb-grip" aria-hidden="true"><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+<button type="button" aria-label="Walk mode" aria-pressed="false"><span class="glyph" data-icon="flag"></span></button>
+<button type="button" aria-label="Recall mode" aria-pressed="false"><span class="glyph" data-icon="info-box"></span></button>
+<button type="button" aria-label="Switch to night mode"><span class="glyph" data-icon="sun"></span></button>
+</div>
+<figcaption class="spec-caption">rest</figcaption>
+</figure>
+<figure class="rail-fig">
+<div class="tools toolbox" role="group" aria-label="Tool box, recall on">
+<div class="tb-grip" aria-hidden="true"><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+<button type="button" aria-label="Walk mode" aria-pressed="false"><span class="glyph" data-icon="flag"></span></button>
+<button type="button" aria-label="Recall mode" aria-pressed="true"><span class="glyph" data-icon="info-box"></span></button>
+<button type="button" aria-label="Switch to night mode"><span class="glyph" data-icon="sun"></span></button>
+</div>
+<figcaption class="spec-caption">selected</figcaption>
+</figure>
+<figure class="rail-fig">
+<div class="tools toolbox is-drag" role="group" aria-label="Tool box, dragging">
+<div class="tb-grip" aria-hidden="true"><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+<button type="button" aria-label="Walk mode" aria-pressed="false"><span class="glyph" data-icon="flag"></span></button>
+<button type="button" aria-label="Recall mode" aria-pressed="false"><span class="glyph" data-icon="info-box"></span></button>
+<button type="button" aria-label="Switch to night mode"><span class="glyph" data-icon="sun"></span></button>
+</div>
+<figcaption class="spec-caption">drag</figcaption>
+</figure>
+</div>
+<p class="spec-caption">Rest → selected → drag. Night is a mode variant, not a second rail: flip Day/Night in the top bar and the sheen drops 34 → 14%.</p>
+</div>
 </article>
       </div>
 
@@ -2356,13 +2409,22 @@ requestAnimationFrame(tick);
 <p class="meta-label">Atom · Icon</p>
 <h3 class="type-title">Icon set</h3>
 <div aria-hidden="true" class="atom-visual" data-atom="icons"></div>
-<p class="say say--single"><span class="say-text">Tab bar, tool rows and inline labels — one set, 24 or 16.</span></p><div class="states" id="icon-row"></div>
+<p class="say say--single"><span class="say-text">One set, two weights: the same pixel glyph as an outline or a solid. 24 or 16.</span></p>
+<div class="icon-demo">
+<div class="icon-toolbar" role="group" aria-label="Icon weight">
+<button class="btn btn--sm btn--secondary" type="button" data-icon-weight="outline" aria-pressed="true"><span class="label">Outline</span></button>
+<button class="btn btn--sm btn--secondary" type="button" data-icon-weight="filled" aria-pressed="false"><span class="label">Filled</span></button>
+<p class="spec-caption" id="icon-count">—</p>
+</div>
+<div class="icon-grid" id="icon-row"></div>
+</div>
+<p class="kicker">Colour roles · 24</p>
 <div class="states" id="icon-states"></div>
 </article>
         <article class="card" id="tabs">
-          <div class="card-eyebrow"><p class="meta-label">Component · Tabs</p><span class="card-layer">3 variants</span></div>
+          <div class="card-eyebrow"><p class="meta-label">Component · Tabs</p><span class="card-layer">3 layers · size × surface</span></div>
           <h3 class="type-title">Tabs</h3>
-          <p class="say say--single"><span class="say-text">One tab system in three shapes: pill, line, bar — same roles, same keys.</span></p>
+          <p class="say say--single"><span class="say-text">One tab system in three layers — pill, line, bar. Same roles, same keys; the bottom bar is a sunken groove, never a plate.</span></p>
           <div class="tabs-variants">
             <div class="tabs-variant"><h4 class="tabs-variant__title">Pill</h4><div class="pill-row">
 <div aria-label="Compact text tabs" class="pillbar" role="tablist">
@@ -3941,16 +4003,30 @@ const typeRow=document.getElementById('type-row');
   typeRow.appendChild(row);
 });
 
-const iconRow=document.getElementById('icon-row');
-[['flag','Guide'],['moon','Dream'],['sun','Day'],['sofa','Home'],['images','Memory'],['smile','Me'],['plus','Add']].forEach(([name,label])=>{
-  const f=document.createElement('figure');
-  f.innerHTML=`<span class="glyph" style="color:var(--color-text-primary)">${mhIcon(name)}</span><figcaption>${label}</figcaption>`;
-  iconRow.appendChild(f);
-});
+/* 图标卡：整张表一次排完，不挑样本。字重切换只换 uiIcon 的第二参数，
+   没 filled 的图标在 filled 档直接不出现 —— 不拿 outline 冒充实心。 */
+const iconGrid=document.getElementById('icon-row');
+const iconCount=document.getElementById('icon-count');
+const iconAll=uiIconNames();
+const iconFilled=iconAll.filter((n)=>uiIconWeights(n).includes('filled'));
+let iconWeight='outline';
+function paintIcons(){
+  const names=iconWeight==='filled'?iconFilled:iconAll;
+  iconGrid.replaceChildren(...names.map((n)=>{
+    const f=document.createElement('figure');
+    f.title=n;
+    f.innerHTML='<span class="icon" data-weight="'+iconWeight+'">'+uiIcon(n,iconWeight)+'</span><figcaption>'+n+'</figcaption>';
+    return f;
+  }));
+  if(iconCount)iconCount.textContent=iconAll.length+' icons · '+iconFilled.length+' with filled · showing '+names.length;
+  document.querySelectorAll('[data-icon-weight]').forEach((b)=>b.setAttribute('aria-pressed',String(b.dataset.iconWeight===iconWeight)));
+}
+document.querySelectorAll('[data-icon-weight]').forEach((b)=>b.addEventListener('click',()=>{iconWeight=b.dataset.iconWeight;paintIcons();}));
+paintIcons();
 const iconStates=document.getElementById('icon-states');
 [['Default','--color-text-primary'],['Disabled','--color-text-secondary'],['Current','--color-action-primary']].forEach(([caption,color])=>{
   const f=document.createElement('figure');
-  f.innerHTML=`<span class="glyph" style="color:var(${color})">${mhIcon('moon')}</span><figcaption>${caption}</figcaption>`;
+  f.innerHTML=`<span class="icon" style="color:var(${color})">${uiIcon('moon')}</span><figcaption>${caption}</figcaption>`;
   iconStates.appendChild(f);
 });
 
@@ -4421,7 +4497,7 @@ const toolsHost=document.getElementById('tools-states');
 });
 /* Tab bar: two states, side by side without a rail. */
 const tabStates=document.getElementById('tab-states');
-const tabSpecimen=newSpecimen('tab','Tab bar states');
+const tabSpecimen=newSpecimen('tab','Tab bar · sunken groove 48% day / 60% night · line-1 ring + rim-shade top shadow · one backdrop-filter');
 tabSpecimen.frame.classList.add('is-inline');
 tabSpecimen.frame.removeAttribute('role');
 tabSpecimen.frame.removeAttribute('aria-live');
@@ -5276,7 +5352,7 @@ addEventListener('hashchange',restoreHash);
     ]},
     alpha:{stories:[{label:'Alpha',of:['#alpha-row']}]},
     icons:{stories:[
-      {label:'Set',of:['#icon-row']},
+      {label:'Set',of:['.icon-demo']},
       {label:'States',of:['#icon-states']}
     ]},
     label:{stories:[{label:'Label',of:['#label-rows']}]},
@@ -5317,7 +5393,7 @@ addEventListener('hashchange',restoreHash);
     list:{stories:[{label:'List',of:['#list-states']}]},
     'item-card':{stories:[{label:'Item card',of:['.item-card-demo']}]},
     stat:{stories:[{label:'Stat',of:['.stat-demo']}]},
-    tools:{stories:[{label:'Tools',of:['#tools-states']}]},
+    tools:{stories:[{label:'Button states',of:['#tools-states']},{label:'Rail',of:['.rail-demo']}]},
     hint:{fill:true,stories:[{label:'Hint',of:['#hint-slot']}]},
     empty:{stories:[{label:'Empty',of:['.empty-state']}]},
     notice:{fill:true,hide:['.notice-demo'],stories:[

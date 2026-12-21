@@ -296,7 +296,7 @@ R179 提案里 S0 又写回 `#F9F8FB`（ΔL\* 2.27），与「背景色直接改
 | **实面** | `--color-surface-default` / `overlay` | 页面、卡、菜单面 | 加渐变（除 sheen）、加噪点 |
 | **凸起面** | `--sheen-face` 顶光 + `--edge-inner` 1px 内光（两者必须画在 `::before` 的内层，且带 1px `transparent` 边框占位，见 §3.8 硬规则） | Button 各级（矩阵见 §3.8）、Badge、Toggle 轨/拇、加号、Tab 滑块（§3.9） | 外投影（按钮提交级除外）、四向 rim、双向 bevel |
 | **凹槽** | `--color-surface-sunken` + `inset 0 0 0 1px var(--line-2)`；**高 ≤24px 的改用 `var(--line-1)`**（R168，见 §2.1 小面档） | 舞台、Tab 轨、Meter 空格、行条底、**Field 输入框**（R179 起并入，见下） | 外影、渐变 |
-| **玻璃** | `alpha-chrome(‑raised)` 底 + `blur-chrome(‑raised)` + `sat-chrome` + 1px `chrome-line` + `--shadow-rest` | 只有三处：**底栏、工具条、气泡** | 铺 `--tex-glass` 网格、叠 sheen、渐变底、二层模糊 |
+| **玻璃** | `alpha-chrome(‑raised)` 底 + `blur-chrome(‑raised)` + `sat-chrome` + 1px `chrome-line` + `--shadow-rest` | 只有两处：**工具条、气泡**（底栏自 R194b 起是 `sunken` 玻璃槽，不吃 `alpha-chrome`，见 §3.9） | 铺 `--tex-glass` 网格、叠 sheen、渐变底、二层模糊 |
 | **反相岛** | `--color-chrome-island` / `chrome-status`（夜昼同值） | 状态栏、底栏开孔、抽屉条 | 跟主题翻色 |
 
 **输入框：v7 是「第六种面」，v8 起并进凹槽**（R179）。v7 的口径是 `surface-overlay`（`--alpha-tool`）半透明底 + **2px** `--line-2` 轮廓 + `--radius-12`、无影，理由是「1px 在浅底上读不出这里能输入」。实测下来这套的代价是：**2px 是全页最重的边**，一屏里它会比所有卡、壳、按钮的边界都响，视觉上把本该最轻的输入框提成了最重的件。
@@ -424,7 +424,7 @@ Tab 此前在 §3 只有「Tab 轨 = 凹槽」六个字，但实际有三套形�
 | **L2 分段级** | 默认（40）/ `md`（48） | 同一内容的多视图切换 | 凹槽（`sunken` 58% 混 `overlay` + `inset 1px line-1`） | 紫滑块，与 primary 按钮同一套受光 | 选项会被反复来回切、数量 2–4 |
 | **L3 内联级** | `.pillbar[data-variant="line"]` | 卡内、表内、列表头的轻切换 | 无轨、无基线 | 12% 紫面块（夜 18%） | 和正文同层，不该出现容器感 |
 
-尺寸（32 / 40 / 48）与表面（`data-surface="chrome"` 底栏）**正交于层级**，不构成第四种层级。
+尺寸（32 / 40 / 48）与底栏那层玻璃槽（`data-surface="chrome"`）**正交于层级**，不构成第四种层级——chrome 不是「第四种面」，它只是底栏这一层的槽。
 
 **「下划线」什么时候是对的（R184b）**：L1 的 2px 条与「文字下划线」只差三件，缺任意一件就退化：
 
@@ -440,7 +440,21 @@ Tab 此前在 §3 只有「Tab 轨 = 凹槽」六个字，但实际有三套形�
 | --- | --- | --- | --- | --- |
 | **默认（40）/ `md`（48）** | 卡内、预览栏 | 凹槽：`sunken` **58% 混 `overlay`** + `inset 0 0 0 1px line-1` | **与 primary 按钮同一套受光，且同样住进 `::before`**：紫面 + `--sheen-face-action` + 1px `transparent` 边框占位 + `--edge-inner`，外影 `--shadow-rest` 挂本体；绝对定位滑动 | 轨 12/14、滑块 8/10 |
 | **`xs`（32）** | 顶栏语言切换、紧排位 | **无轨**：`background:none; box-shadow:none` | 选中面 = `action-primary` **12%**（夜 18%）轻块，无内光无影 | 8 |
-| **`data-surface="chrome"`** | 底栏（`.tabbar`） | chrome 面（夜昼同值） | 滑块改 `action-primary`，字走 `chrome-text` | 同默认 |
+| **`data-surface="chrome"`** | 底栏（`.tabbar`） | **玻璃槽**：`sunken` 48%（夜 60%）+ `inset 0 0 0 1px line-1`（底栏例外，见下）+ `rim-shade` 42% 上沿内影（5/9/−5，**无**下沿 `rim-light` 回光）+ 一层 `blur(-chrome-raised)`（见下） | 滑块色随 `data-tone`（house `secondary` → `action-secondary`）；未选字 `text-secondary`、选中 `text-primary` | 同默认 |
+
+**底栏玻璃槽（`.tabbar .pillbar`，R194b 定稿 / R198 收口 / R201 撤下沿回光）**：底栏不填实心，读成「嵌进背景的槽」。R198 之前这套值只写在 `components.css`，被 R110 的 `[data-surface="chrome"]` 实心面盖住，规范里又留着「sunken + line-2」与「chrome 面夜昼同值」两句对打——现在两处合成一条。
+
+| 件 | 值 |
+| --- | --- |
+| 面 | `color-mix(in srgb, --color-surface-sunken 48%, transparent)`；夜 **60%**（48% 时夜槽面贴近夜页底，memory / me 两枚 secondary 标签掉到看不清；60% 仍透） |
+| 内环 | `inset 0 0 0 1px --line-1`（30%）——**底栏例外**：这条槽压在房间插画上而不是白卡上，深色底会把 60% 的浅灰环读成一条白描边（用户实测指出「底部一条白线」），所以比 §2 的 `>24px 走 60%` 降一档，只留「这里有边」 |
+| 上沿内影 | `inset 0 5px 9px -5px color-mix(in srgb, --rim-shade 42%, transparent)`（昼有效 α **.109** / 夜 **.168**）——「槽深」的主信号：上唇把影子投进槽里。原值 `7/12/−7` 直取 `--rim-shade`（昼 α .26 / 夜 .40），用户实测「内阴影有点太深」：槽口读成一条灰带、左上圆角糊成一团深斑，故偏移收 2px、模糊收 3px、色降到 42% |
+| 下沿回光 | **撤**。原 `inset 0 -1px 0 --rim-light`（白 35%）在半透明面上会烧成一条多余的亮边，正是用户看到的「底部白线」；槽深交给上沿内影 + 内环两条通道，不要再加回 |
+| 模糊 | 一层 `backdrop-filter: blur(--blur-chrome-raised) saturate(--sat-chrome)`，复用玻璃外壳同一组键，不新造 token |
+| 回退 | `@supports not (backdrop-filter: blur(1px))` → 实心 `--color-surface-sunken`（不透明，不做二层模糊） |
+| 语义标记 | `data-surface="chrome"` 只标「这是底栏」，**不写面 / 环 / 模糊**；R110 的恒暗 88%/92% chrome 面已退役（R198） |
+
+实测（`getComputedStyle`，380 底栏 / 1440 样张）：槽 `color(srgb .9765 .9725 .9804 / .48)`（`#F9F8FB` 48%）/ 夜 `color(srgb .098 .0745 .149 / .6)`；内影两条（`line-1` 30% + `color(srgb 0 0 0 / .109)` 5/9/−5；夜 `.168`；下沿回光已撤）；`blur(10px) saturate(.88/.9)`；未选字 `text-secondary`、选中 `text-primary`。产品与样张逐值一致是这一条的验收断言。
 
 **滑块与按钮的对应关系**（R168b）：Tab 滑块就是一枚「被选中的 primary 按钮」，受光三件（紫面 / `sheen-face-action` / `edge-inner`）必须与 §3.8 的 primary 完全一致。中途试过去掉顶光让滑块「平一点」，结果是一块死紫，和旁边有光的按钮、加号并排就读成两套材质——**同族控件的光必须同源，深浅只能靠面积和语境区分，不能靠"这块要不要打光"区分**。
 

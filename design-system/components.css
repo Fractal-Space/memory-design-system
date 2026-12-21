@@ -282,20 +282,29 @@
 .tabbar .pillbar{flex:1 1 auto;min-width:0;height:48px}
 /* R194b（用户 2026-12-21 二次定稿）：底栏轨道读成「嵌进背景的玻璃槽」，不填实心。
    ① 面：--color-surface-sunken 只给 48% 透明度（用户要「再透一点」），让底下的内容透出来；
-   ② 内环：--line-2（60%）——S2 槽的标准内环，比基类 .pillbar 的 line-1 高一档；
-   ③ 上沿内影：inset 0 7px 12px -7px var(--rim-shade)，是「槽深」的主信号——上唇把影子投进槽里；
-      下沿 1px --rim-light 是槽底受光的回光，两条合起来才读成凹进去而不是一块玻璃片；
+   ② 内环：--line-1（30%）——比 S2 标准的 line-2 还低一档。原因：玻璃槽底下是房间插画而不是白卡，
+      深色底会把 60% 的浅灰环读成一条「白描边」（用户实测指出底部白线），降到 30% 只留「这里有边」；
+   ③ 上沿内影：inset 0 5px 9px -5px，色用 rim-shade 混 42% 透明（昼有效 α .109 / 夜 .168）。
+      原值 7/12/-7 直取 --rim-shade（昼 α .26 / 夜 .40）——用户实测「内阴影有点太深」，槽口读成一条灰带、
+      左上圆角处还糊出一团深斑；偏移收 2px、模糊收 3px、色降到 42%，槽口只留一道淡咬边，
+      槽深仍由「48% 半透面 + line-1 内环 + 这一道上沿影」三条通道合力读出，不靠影深硬撑。
+      （下沿原加的 1px --rim-light 回光已撤：玻璃槽是半透明面，白线在槽底会读成一条多余的亮边，
+      用户实测指出「底部有一条白线」；槽深交给上沿内影 + 内环两条通道。）
    ④ 一层 backdrop-filter：复用玻璃外壳同一组键（--blur-chrome-raised / --sat-chrome），不新增 token。
    光源色全部走既有 --rim-* 键（§5.2 槽受光 / 槽暗边），组件内不写 rgba。
    为什么能盖过基类：`.tabbar .pillbar` 权重高于 `.pillbar`，源序也在其后。 */
 .tabbar .pillbar{
   background:color-mix(in srgb,var(--color-surface-sunken) 48%,transparent);
   box-shadow:
-    inset 0 0 0 var(--line-w1) var(--line-2),
-    inset 0 7px 12px -7px var(--rim-shade),
-    inset 0 -1px 0 var(--rim-light);
+    inset 0 0 0 var(--line-w1) var(--line-1),
+    inset 0 5px 9px -5px color-mix(in srgb,var(--rim-shade) 42%,transparent);
   -webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
   backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
+}
+/* 夜间同一条槽要抬到 60%：夜 sunken(#191326) 压到 48% 时槽面贴近房间底色，
+   memory / me 两枚 secondary 标签掉到看不清；60% 保住槽面与标签对比，仍是透的。 */
+html[data-mode="night"] .tabbar .pillbar{
+  background:color-mix(in srgb,var(--color-surface-sunken) 60%,transparent);
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .tabbar .pillbar{background:var(--color-surface-sunken)}
@@ -339,31 +348,19 @@
 .tabbar .tab-add:active,.tabbar .tab-add.is-pressed{box-shadow:var(--shadow-rest);transform:translateY(1px)}
 .tabbar .tab-add:active::before,.tabbar .tab-add.is-pressed::before{background-color:var(--color-action-primary-pressed);background-image:none}
 
-/* Tab 覆盖件面 · chrome（R110 H2 / OPEN-6=A）：底栏压在插画上时用恒暗玻璃，
-   夜昼同值。不写进 .pillbar 默认——页面壳、卡片、storybook 的 pill 仍读 surface 系，
-   只有 house 底栏显式标 data-surface="chrome" 才换面。
-   外框走 inset 1px，不给 border：滑块的 left 基准与轨的 border-box 对齐才不会歪 1px。 */
-.tabbar .pillbar[data-surface="chrome"]{
-  background:var(--color-chrome-surface);
-  box-shadow:inset 0 0 0 var(--line-w1) var(--color-chrome-line);
-  -webkit-backdrop-filter:blur(var(--blur-chrome)) saturate(var(--sat-chrome));
-  backdrop-filter:blur(var(--blur-chrome)) saturate(var(--sat-chrome));
-}
-/* 未选字不换色值、只降不透明：色值保持 L2 全值（Day 用 text-primary），
-   74% 由 opacity 表达——写成 color-mix 会把混合散进消费处，混色只归 tokens。
-   R177 §5（2026-12-21 验收）：加 `:not([aria-selected="true"])`，让选中字回到 tone 分支。
-   本选择器特异性 (0,5,0) 高于 289 行 (0,3,0)，不排除时选中字会一直吃 chrome-text——
-   当前 chrome-text 与 text-primary 昼夜同值（#1D1926 / #F1EBDD），对比仍为 8.35 / 7.24，
-   但两者一旦分叉，选中态就会跟着壳漂、脱离 `data-tone` 语义。排除后选中字只由 tone 决定。 */
-.tabbar .pillbar[data-surface="chrome"] .pillbar__item:not([aria-selected="true"]){color:var(--color-chrome-text);opacity:.74}
-/* 选中字只补不透明，颜色交给 data-tone（R132 / 原 OPEN-12）：房号底栏声明的是
-   data-tone="secondary"，面与字由 1351 段的 tone 规则给（secondary 面 + text-primary）。
-   chrome 段只负责「轨是玻璃、未选字低不透明」这两件壳的事，不再改写 tone 结果——
-   此前这里硬写 action-primary / text-on-action，把 DOM 上的 secondary 语义整个盖掉，
-   于是选中块与加号同为 primary，位置指示和主动作权重不分。
-   面与字必须成对：tone 已按昼夜给对（昼 浅紫+ink-800 8.35:1，夜 深紫+sand-200 7.24:1），
-   单换一面会掉到 1.94:1 / 2.29:1。 */
-.tabbar .pillbar[data-surface="chrome"] .pillbar__item[aria-selected="true"]{opacity:1}
+/* Tab 覆盖件面 · chrome —— R198 收口：这一面退役，底栏只剩一条玻璃槽。
+   病因（实测）：R110 的 `.tabbar .pillbar[data-surface="chrome"]`(0,3,0) 源序在 R194b 的
+   `.tabbar .pillbar`(0,2,0) 之后，把 48%/60% 的槽整块盖成实心 chrome 面——house 底栏
+   恰好带这个属性（house-app.html:865），于是产品走 92% 白 / 60% 暗的旧面、storybook
+   样张（pill-tab.js 不设该属性）走新槽，规范里又留着「sunken + line-2」和「chrome 面
+   夜昼同值」两句对打。三处口径从此合并成一条：面 / 内环 / 受光 / 模糊全部由上面
+   291 行那段唯一实现（含 @supports 回退）。
+   data-surface="chrome" 只保留「这是底栏」的语义标记，不再写 background / box-shadow /
+   backdrop-filter，也不再把条目字色改写成 chrome-text：未选回 text-secondary、选中回
+   text-primary，与样张同一支（R177 的 tone 归口继续成立）。
+   token 保留：--color-chrome-surface 当前无消费点，--color-chrome-line / -text 仍被气泡、
+   提示等壳件读取，键不动。 */
+.tabbar .pillbar[data-surface="chrome"]{ /* 语义标记位，无声明 */ }
 
 /* Empty state. One icon, one title, one line; no button stack. */
 /* Empty state（R106 §3）：默认透明底 + 48 图标座，块感交给父容器；
@@ -446,7 +443,9 @@
   display:flex;flex-direction:column;justify-content:center;gap:var(--gap-inline);flex:1 1 auto;min-width:0;
 }
 .item-card[data-layout="row"] .card-tags{display:flex;flex-wrap:wrap;gap:calc(var(--space-1) * 2)}
-.item-card[data-layout="row"] .tag{
+/* 标签 pill：全局基类（原只在 item-card row 变体内定义，Memory 铭牌要复用 → 提到基类）。
+   20 高纯文字，图标不进 tag；分类、来源、状态都用它，不另造一套。 */
+.tag{
   display:inline-flex;align-items:center;height:var(--size-tag);padding:0 calc(var(--space-1) * 2);
   background:var(--color-surface-sunken);color:var(--color-text-secondary);
   font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1;
@@ -1669,16 +1668,21 @@ html[data-mode="night"] .pillbar[data-variant="line"] .pillbar__item[aria-select
    ① 底太实 —— 原实现用 --color-chrome-surface（= overlay 92%）当底，在像素画上读成一块白板。
       玻璃要读得出来只有两条：底足够透、模糊足够强。这里取 62% + blur 18，背后地毯/墙色能透上来。
    ② 字形太大 —— 格 44 里放 24 字形读成「满格」，收到 16（--size-icon − --space-8），命中区不动。
-   结构：grip 32 + 44×n + 2px 配平间隔 + 上下各 4，宽度 = 44 + 8 = 52。 */
+   ③ 尺度太大（R195b 追加）—— 原 52×182 占 375 舞台 13.9% 宽 / 22.4% 高，3 个 16 字形浮在
+      44 格里填充率只有 27%，读成「一条细长的白板」。收到 44×152：格 40（= icon 24 + 16，
+      填充率 40%）、把手 32+4 → 20+2、内距 4 → 2、圆角 14 → 10（10/44 = 23%，与旧 14/52 = 27%
+      同一弧度观感，不是变小后变成胶囊）。
+   结构：grip 20 + 40×n + 2px 配平间隔 + 上下各 2，宽度 = 40 + 4 = 44。 */
 .toolbox{
-  --tool-size:var(--size-target);
+  /* 本地覆写，不动 --tool-size 全局 token（= --size-target 48，还被 .tools/.btn--icon 消费） */
+  --tool-size:calc(var(--size-icon) + var(--space-16));
   --toolbox-gap:var(--space-1);/* 2px 配平值（--space-1 实为 2px），不是间距阶 */
   display:flex;
   flex-direction:column;
   gap:var(--toolbox-gap);
-  width:calc(var(--tool-size) + var(--space-8));
-  padding:var(--space-4);
-  border-radius:var(--radius-14);
+  width:calc(var(--tool-size) + var(--space-4));
+  padding:var(--space-1);
+  border-radius:var(--radius-10);
   background-color:color-mix(in srgb, var(--color-surface-overlay) 78%, transparent);
   /* 顶光渐变读厚度：62% 时背后家具轮廓还透得出来，读成脏板；78% + 更强模糊 + 这道渐变
      才既是玻璃、又留得住白。 */
@@ -1707,7 +1711,7 @@ html[data-mode="night"] .pillbar[data-variant="line"] .pillbar__item[aria-select
 }
 /* 把手：靠间距分组，不再画 1px 分隔线（面部差异已经够了，加线就是第四条分隔手段）。 */
 .toolbox .tb-grip{
-  height:var(--size-32);margin-bottom:var(--space-4);
+  height:var(--space-20);margin-bottom:var(--space-1);
   display:grid;place-items:center;cursor:grab;touch-action:none;
 }
 .toolbox .tb-grip:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:calc(var(--focus-width) * -1)}
@@ -1727,5 +1731,24 @@ html[data-mode="night"] .pillbar[data-variant="line"] .pillbar__item[aria-select
 }
 .toolbox > button:not(.btn):active::before{background-color:var(--color-chrome-island);opacity:.26}
 .toolbox > button:not(.btn):active > *{transform:scale(.96)}
+/* 夜态：顶光是给白玻璃看厚度的，深底上 34% 白会把上半段冲成灰雾，降到 14%。 */
+[data-mode="night"] .toolbox{
+  background-image:linear-gradient(180deg, color-mix(in srgb, var(--color-neutral-0) 14%, transparent), color-mix(in srgb, var(--color-neutral-0) 4%, transparent));
+}
 /* 字形 16：24 在 44 格里读成满格。用结构推导不写死 px。 */
-.toolbox .glyph svg{width:calc(var(--size-icon) - var(--space-8));height:calc(var(--size-icon) - var(--space-8))}
+.toolbox .glyph svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+
+/* 15. Icon：图标只有一个组件。
+   两个字重（data-weight: outline / filled）、三个尺寸（data-size: sm 16 / 默认 24 / lg 32）、
+   颜色走 currentColor。盒子只负责尺寸与对齐，字形由 icons.js 的 uiIcon(name, weight) 出，
+   组件侧不持有任何 path —— 换图标只改名字。.glyph 是历史别名，老调用点不动。 */
+.icon{
+  display:inline-grid;place-items:center;flex:none;line-height:0;
+  inline-size:var(--icon-size,var(--size-icon));
+  block-size:var(--icon-size,var(--size-icon));
+  color:currentColor;
+}
+.icon>svg{inline-size:100%;block-size:100%;display:block;shape-rendering:crispEdges}
+.icon[data-size="sm"]{--icon-size:var(--size-icon-sm)}
+.icon[data-size="lg"]{--icon-size:var(--size-32)}
+.icon[data-weight="filled"]{/* 实心版来自源 *-solid，没有就由 uiIcon 回落 outline —— 这里不造字形 */ }

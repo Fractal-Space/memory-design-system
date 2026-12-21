@@ -157,7 +157,8 @@ if (!only || only === 'doc') {
     if (!/自动生成，勿手改/.test(iconsUi)) E('UI-15','icons-ui.js 不是生成文件');
     const block = iconsUi.slice(iconsUi.indexOf('UI_ICON_PATHS = {'), iconsUi.indexOf('UI_ICON_REGISTRY'));
     const allowed = [...block.matchAll(/^\s{2}"([a-z0-9-]+)":/gm)].map(m=>m[1]);
-    if (allowed.length !== 31) E('UI-15',`icons-ui.js 图标数应为 31，实测 ${allowed.length}`);
+    /* 只许增不许减：下界仍是 R195b 时的 31，新增图标不用改门禁。 */
+    if (allowed.length < 31) E('UI-15',`icons-ui.js 图标数不得少于 31，实测 ${allowed.length}`);
     for (const must of ['sofa','images','smile','info-box','undo','plus','minus','close','flag','moon','sun','arrow-down','arrow-up','chevron-right','check','home','archive','languages','download','circle-info'])
       if (!allowed.includes(must)) E('UI-15',`icons-ui.js 缺登记图标 ${must}`);
     for (const f of ['storybook-ui.html','house-app.html']) {

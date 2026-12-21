@@ -148,3 +148,21 @@
 ### 侧记：门禁报 `[UI-07]/[HU-06] 探针无返回` 的真因
 
 不是页面报错，是**磁盘写满**：`/System/Volumes/Data` 只剩 0.8G，Chrome 起不了临时 profile，`check-ui` 直接报「探针启动失败 / Command failed」。清了两类由自动跑页面留下的临时 profile（`$TMPDIR/ui-*` 887 个、`$TMPDIR/tmp*` 里带 `BrowserMetrics-spare.pma` 的 26 个），腾回 2.5G 后同一份文件复跑即 0 error。以后再见到这个报错，先 `df -h` 再怀疑代码。
+
+## 16. 竖栏给「已通过评审」的行补状态 badge（2026-12-21）
+
+用户要求：已通过评审的那一版，在目录导航里也标一个 badge。
+
+- 行内补 DS 状态 badge：`<span class="badge" data-status="success" role="img" aria-label="已通过评审"><span class="badge__dot" aria-hidden="true"></span>已通过</span>`，文案取「已通过」而不是全称，是因为 168 宽时它会挤压版名（实测「简单版UI」被省略成「简单…」）。
+- 竖栏宽度 **168 → 184**：`12 边距 + 16 图标 + 8 间距 + 62 版名 + 8 + 62 badge + 12 边距`，刚好不省略、badge 不出栏。`<560` 的图标窄栏里 badge 随标签一起 `display:none`（56 宽放不下，实测会溢出栏外）。
+- 为什么不是「✓ 字符」也不是「只留一个点」：前者是把 badge 当图标位（上一轮刚按 DS 改掉），后者在 184 宽里完全放得下文字，没必要再省；`role="img" + aria-label` 保证读屏能读到完整状态，视觉只读「已通过」。
+- 组头仍是「评审版」，和行内 badge 不重复——组头是分类，badge 是这一行的验收状态。
+
+核验：`s10-1280x900.png`（1280 下 184 栏、badge 完整、屏仍 100%）、500 宽（窄栏、badge 隐藏、屏完整）。
+
+## 17. 当前状态快照（12-21 23:51 收工）
+
+- **文件**：`tweaks.html` 单文件（`<style>` 约 1–113 行、标记 116–280、脚本 285–530）。当天末次写入 23:50。
+- **结构**：左栏 184（品牌行 + 4 组：当前/评审版/探索版/历史版；8 行 `.list__row`，图标 16、行 48、`简单版UI` 行带 success badge）｜中栏每个视图 = `.view-bar`(48) + iframe(376×812, 屏本体, r20, float 影)｜右栏 248（tweaks 12px 标签 + 目标名 · 模式 pillbar · 配色 4 条静态行 · 复位右对齐）。
+- **配色数据**：`ANCHOR_BASE`（原版 4 色）+ `PALETTE_ANCHOR`（三套各 6 色，用于 2×2 预览）+ `PALETTE_FULL`（夜昼 × 三套 × 20 色，`roomful:tweaks` 下发给 iframe）。
+- **已知未决**：第 4 批结构三条、屏圆角是否加档（需共享层）、简单版UI 的 Palette/Reset 是否真可切、R189 探针 teardown、`source` 5 open（storybook pillbar 一侧）。

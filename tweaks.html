@@ -16,8 +16,9 @@ body{font-family:var(--font-text);font-size:var(--type-body-size);line-height:va
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--space-focus-offset)}
 
-/* 两栏宽度 / 设备框宽度 DS 无对应 token：集中一处声明，不散成裸 px（缺口见 notes/R106-tweaks-ui.md） */
-:root{--tweaks-rail-w:168px;--tweaks-panel-w:248px;--tweaks-screen-w:376px;--tweaks-screen-h:812px;--tweaks-screen-radius:var(--radius-20);--tweaks-theme-card-w:520px;--tweaks-off-opacity:.45}
+/* 两栏宽度 / 设备框宽度 DS 无对应 token：集中一处声明，不散成裸 px（缺口见 notes/R106-tweaks-ui.md）。
+   竖栏 184 = 12 边距 + 16 图标 + 8 间距 + 62 版名 + 8 + 62「已通过」badge + 12 边距，刚够不省略。 */
+:root{--tweaks-rail-w:184px;--tweaks-panel-w:248px;--tweaks-screen-w:376px;--tweaks-screen-h:812px;--tweaks-screen-radius:var(--radius-20);--tweaks-theme-card-w:520px;--tweaks-off-opacity:.45}
 
 .tweaks-shell{display:flex;height:100dvh;min-height:0}
 
@@ -31,6 +32,7 @@ button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline
 .tweaks-rail__group:first-of-type{border-top:0}
 .tweaks-rail__group--legacy{margin-top:auto}
 .tweaks-rail .list__group{padding:0 var(--space-12)}
+.tweaks-rail .list__row .badge{flex:none;margin-left:auto}
 .tweaks-rail .list__row{white-space:nowrap}
 .tweaks-rail__label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 竖栏图标对齐 Storybook 目录导航的尺度：.list__row 默认吃 --size-mark（=24，APP 列表档），
@@ -105,7 +107,7 @@ button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline
 
 @media (max-width:560px){
   .tweaks-rail{--tweaks-rail-w:56px;width:var(--tweaks-rail-w);padding:var(--space-12) 0}
-  .tweaks-rail__brand,.tweaks-rail .list__group,.tweaks-rail__label{display:none}
+  .tweaks-rail__brand,.tweaks-rail .list__group,.tweaks-rail__label,.tweaks-rail .list__row .badge{display:none}
   .tweaks-rail .list__row{justify-content:center;padding:0}
   .view-bar code,.view-bar__meta{display:none}
   .theme-card{padding:var(--space-16)}
@@ -129,7 +131,7 @@ button:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline
       <span class="list__group" id="rail-group-reviewed">评审版</span>
       <div class="list" role="tablist" aria-labelledby="rail-group-reviewed">
         <button type="button" class="list__row" role="tab" data-view="industrial" aria-selected="false" aria-controls="view-industrial" title="skin-industrial-23197d9 · 简单版 UI 整套（含当时 UI）· 已通过 review">
-          <span class="glyph" data-icon="frame" aria-hidden="true"></span><span class="tweaks-rail__label">简单版UI</span>
+          <span class="glyph" data-icon="frame" aria-hidden="true"></span><span class="tweaks-rail__label">简单版UI</span><span class="badge" data-status="success" role="img" aria-label="已通过评审"><span class="badge__dot" aria-hidden="true"></span>已通过</span>
         </button>
       </div>
     </div>

@@ -386,7 +386,7 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 
 - **Tab 立体**：轨道 1px `--line-2` 边，滑块 2px `--line-w2`，加号 4px `--line-w4` 硬投影；与 Button 共用同一套 line token，不再各写一套 inset。
 - **文档内切换统一 Tab**：Button 的 state/size/level、Checkbox/Radio state、预览 stories 一律用 `.pillbar[data-variant="line"]`（口径见 4.1.1），不再使用 `.spec-chip` 私有下划线，也不再用带边框的私有按钮。
-- **Tone 两档**：`data-tone="primary"` 用 `action-primary` + `text-on-action`，给当前目的地；`data-tone="secondary"` 用 `action-secondary` + `text-primary`，退到 CTA 后面。**产品底栏（`data-surface="chrome"`）固定 primary 滑块**——深紫压白字 8.6:1，且与加号共用同一支紫（R133 校正：旧文案写「底栏固定 secondary」，与代码不符，代码里 chrome 面滑块一直是 `action-primary`）；同一屏不出现第二个 primary 轨。
+- **Tone 两档**：`data-tone="primary"` 用 `action-primary` + `text-on-action`，给当前目的地；`data-tone="secondary"` 用 `action-secondary` + `text-primary`，退到 CTA 后面。**`data-surface="chrome"` 不改写 tone**（R198 收口）：chrome 只标「这是底栏玻璃槽」，滑块色与字色由页面声明的 tone 决定——house 房号底栏是 `data-tone="secondary"`（滑块 `action-secondary`，昼 `#BCA8FF` / 夜 `violet-700`，字 `text-primary`，实测 `rgb(188,168,255)`），storybook 底栏样张并排两态：`Primary · selected` 与 `Secondary · selected`。R133 那句「chrome 面固定 primary 滑块」是按当时代码写的，现与 DOM 不符，已废；「同一屏不出现第二个 primary 轨」仍然成立。
 
 #### 4.1.1 Tab 层级（2026-11-29 定）
 
@@ -398,7 +398,7 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 | --- | --- | --- | --- | --- | --- | --- |
 | ① 一级 | 顶栏章节：Ground / Parts / Assembly | `.nav-toggle` | 56 | `--type-ui` 14 | 顶栏自身 1px `--line-1` 底边（chrome 与页面的分界，**不是** tab 指示） | `action-primary` **12% 轻面**（`inset:8px 0` + `--radius-8`，即 40 高、左右铺满条目）；字转 `action-primary` |
 | ② 二级 | 卡片内的 stories、模式切换（Specimen / Spec / States） | `.pillbar[data-variant="line"]` | 32 | `--type-micro` 12 | 无基线、无外框 | `action-primary` **12% 轻面**（`--radius-8`，铺满条目）；字转 `text-primary`；夜底 18% |
-| ③ 三级 | 产品底栏：home / memory / me | `.pillbar`（实心，`data-tone`） | 48 轨 / 40 项 | `--type-ui` 14 | 轨道 `surface-sunken` + `inset 0 0 0 1px line-2`；chrome 面走玻璃例外 | 滑块实心 `action-primary` + `--sheen-face-action` + `--edge-inner` + `--shadow-rest` |
+| ③ 三级 | 产品底栏：home / memory / me | `.pillbar`（玻璃槽，`data-tone`） | 48 轨 / 40 项 | `--type-ui` 14 | 轨道 `surface-sunken` **48%**（夜 **60%**）+ `inset 0 0 0 1px line-1`（底栏例外，深底上 60% 会读成白描边）+ `inset 0 5px 9px -5px`（`rim-shade` 混 42% 透明，不加下沿 `rim-light` 回光） + 一层 `backdrop-filter blur(--blur-chrome-raised) saturate(--sat-chrome)`；`@supports` 不支持时退实心 `sunken`（R194b / R198 / R201，见 material-spec §3.9） | 滑块实心，色随 `data-tone`（`secondary` 浅紫 / `primary` 深紫）+ `--sheen-face-action`（secondary 换 `sheen-face`）+ `--edge-inner` + `--shadow-rest` |
 
 **硬规则**
 

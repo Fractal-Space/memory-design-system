@@ -69,12 +69,21 @@ async function main() {
     await send('Runtime.evaluate', { expression: "document.documentElement.dataset.mode='night'" });
     await sleep(700);
   }
+  const hoverSel = flag('hover', '');
+  if (hoverSel) {
+    const box = await send('Runtime.evaluate', { expression: `(()=>{const e=document.querySelector(${JSON.stringify(hoverSel)});if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`, returnByValue: true });
+    const pt = box.result && box.result.value;
+    if (pt) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pt.x, y: pt.y });
+      await sleep(Number(flag('hover-wait', 300)));
+    }
+  }
   const probe = flag('probe', '');
   if (probe) {
     const pr = await send('Runtime.evaluate', { expression: probe, returnByValue: true });
     console.log('PROBE ' + JSON.stringify(pr.result.value ?? pr.result));
   }
-  await sleep(400); // 让过渡与字体稳定
+  await sleep(Number(flag('settle', 400))); // 让过渡与字体稳定
   const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   fs.writeFileSync(out, Buffer.from(shot.data, 'base64'));
   console.log(ok ? 'OK' : 'WARN not-ready', out, fs.statSync(out).size, 'B');

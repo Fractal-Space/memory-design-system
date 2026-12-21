@@ -273,3 +273,27 @@ DS-06 是前置：DS-07 必须在 DS-06 之后，否则删类名的瞬间卡片�
 ### 未决
 
 - `grid-alignment-spec.md` 的「栏内 8 列 76+16 / 4 列 168+16」仍与单列模型冲突，待 C1 拍板后一并重写。
+
+### 7.1 底栏玻璃槽二次定稿（用户：再透一点 + 要有「嵌进背景」的凹陷）
+
+- 反馈：72% 太实、凹陷感不足 → 改**更透 + 加槽深**。
+- 定稿值（`.tabbar .pillbar`）：
+
+| 通道 | 值 | 作用 |
+| --- | --- | --- |
+| 面 | `color-mix(sunken 48%, transparent)` | 透明度 28% → **52%**，内容完整透出 |
+| 内环 | `inset 0 0 0 var(--line-w1) var(--line-2)` | 槽的硬边界（S2 标准） |
+| 上沿内影 | `inset 0 7px 12px -7px var(--rim-shade)` | **槽深主信号**：上唇把影投进槽里 |
+| 下沿回光 | `inset 0 -1px 0 var(--rim-light)` | 槽底受光，和上沿内影配对才读成「凹」 |
+| 玻璃 | `blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome))` | 6px → **10px**（升一档），单层 |
+
+- 全部走既有 token（`--line-2` / `--rim-shade` / `--rim-light` / `--blur-chrome-raised` / `--sat-chrome`），组件内零 rgba，未新增 token。
+- 比较过 3 档上沿内影（3/5/7px 偏移）与 3 档透明（44/48/52%）：44% 在彩色底上文字对比度掉得明显，7px 偏移在 48px 轨高里仍不糊成渐变 → 取 48% + 7px。
+- 上限说明：昼态 `--rim-shade` 只有 black **26%**（规范值），这是「槽暗边」的天花板；再想更狠要动规范（新增 S2 内影档），不在本单范围内。
+- 门禁：`preflight` **PASS — 0 项未过**（`tokens@f980c618 / components@8b1236e3 / storybook@4301c97f / house@4832ebd5`）。
+
+#### 7.1a 夜间补一条（实测发现，必要）
+
+- 夜间把面压到 48% 时，`sunken #191326` 与房间底几乎同层，`memory` / `me` 两枚 secondary 标签几乎看不见（截图对比 48/60/70/80%）。
+- 定稿：`html[data-mode="night"] .tabbar .pillbar{ background: color-mix(sunken 60%, transparent) }` —— 夜 60% / 昼 48%，只换面，内环、内影、blur 不变。
+- 最终门禁：**PASS — 0 项未过**（`components@e21195c9`、`storybook@4301c97f`、`house@4832ebd5`）。
