@@ -1,6 +1,6 @@
 # 工程架构与分层规范（宏观）
 
-> 与 `design-system-standards.md` 配套：那份讲**设计系统规则**（token / 组件 / auto layout），这份讲**工程结构与闭环**——层怎么分、依赖怎么走、来源与产物怎么收口、规范怎么变成可执行的闸门。
+> 与 `design-language.md`、`design-system-standards.md` 配套：`design-language.md` 定**风格语言**（定位 / 材质 / 颜色 / 形状 / 字体 / 图标 / 动效），`design-system-standards.md` 讲**设计系统规则**（token / 组件 / auto layout），这份讲**工程结构与闭环**——层怎么分、依赖怎么走、来源与产物怎么收口、规范怎么变成可执行的闸门。
 > 只定宏观骨架，不展开具体工单与数值；具体项目的文件命名、档位、门禁清单按 §7 替换。
 
 ## 1. 目标：单向依赖，一张图看清归属
