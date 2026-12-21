@@ -65,6 +65,15 @@ async function main() {
     if (r.result && r.result.value === true) { ok = true; break; }
     await sleep(150);
   }
+  if (argv.includes('--night')) {
+    await send('Runtime.evaluate', { expression: "document.documentElement.dataset.mode='night'" });
+    await sleep(700);
+  }
+  const probe = flag('probe', '');
+  if (probe) {
+    const pr = await send('Runtime.evaluate', { expression: probe, returnByValue: true });
+    console.log('PROBE ' + JSON.stringify(pr.result.value ?? pr.result));
+  }
   await sleep(400); // 让过渡与字体稳定
   const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   fs.writeFileSync(out, Buffer.from(shot.data, 'base64'));
