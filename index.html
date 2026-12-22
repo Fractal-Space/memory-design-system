@@ -584,6 +584,45 @@ canvas.card-art{border:0}
 .rail-fig .spec-caption{white-space:nowrap}
 .rail-fig .toolbox{position:static}
 .rail-fig .tb-grip{pointer-events:none}
+/* R207 材质故事：材质必须在真底上看得见 —— 雾面玻璃只跟「背后有没有东西」有关，
+   放白底上等于没标本。这里只解锚点（底图裁切 + 竖条贴在右侧），材质值一律由组件出。 */
+.rail-material{display:flex;flex-direction:column;gap:var(--space-12);margin-top:var(--space-12)}
+.rail-material .spec-caption{margin:0;line-height:1.5;max-width:44ch}
+.rail-material code{font-family:var(--font-label);font-size:var(--type-micro);color:var(--color-text-secondary)}
+.raft-row{display:flex;flex-wrap:wrap;gap:var(--space-12);align-items:flex-start}
+.raft-fig{display:flex;flex:0 0 auto;flex-direction:column;gap:var(--space-8);margin:0;min-width:0}
+.raft-fig .spec-caption{white-space:nowrap}
+.raft-stage{position:relative;width:168px;height:168px;border-radius:var(--radius-14);overflow:hidden;
+  background:var(--color-surface-sunken) url(assets/illustration/illustration_definition.png) center/198% no-repeat;
+  image-rendering:pixelated}
+.raft-stage .toolbox{position:absolute;right:var(--space-12);top:50%;transform:translateY(-50%)}
+.raft-stage .tb-grip{pointer-events:none}
+/* 按钮材质标本（R206/R207）：一行底三种，一行玻璃两档。只解锚点与底板，按钮本体全用 .btn。 */
+.mat-demo{display:flex;flex-direction:column;gap:var(--space-12);margin-top:var(--space-12)}
+.mat-row{display:flex;flex-wrap:wrap;gap:var(--space-12);align-items:flex-start}
+.mat-plate{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-16);border-radius:var(--radius-14);
+  background:var(--color-surface-overlay);box-shadow:var(--shadow-card)}
+.mat-plate--page{background:var(--color-surface-default)}
+.mat-plate--dark{background:var(--color-chrome-island);box-shadow:none}
+.mat-glass-fig{display:flex;flex-direction:column;gap:var(--space-8);margin:0;min-width:0}
+.mat-glass-fig .spec-caption{white-space:nowrap}
+.mat-block{display:flex;flex-direction:column;gap:var(--space-8);min-width:0}
+.mat-block + .mat-block{margin-top:var(--space-20)}
+.mat-stage{position:relative;width:188px;height:116px;border-radius:var(--radius-10);overflow:hidden;
+  background:var(--color-surface-sunken) url(assets/illustration/illustration_definition.png) center bottom/128% no-repeat;
+  image-rendering:pixelated}
+.glass-swatch{position:absolute}
+.glass-swatch--slot{left:var(--space-12);right:var(--space-12);bottom:var(--space-12);height:36px;border-radius:var(--radius-pill)}
+.glass-swatch--rail{right:var(--space-12);top:var(--space-12);bottom:var(--space-12);width:40px;border-radius:var(--radius-10)}
+.glass-swatch--clear{background:color-mix(in srgb,var(--color-surface-sunken) 48%,transparent);
+  box-shadow:inset 0 0 0 var(--line-w1) var(--line-1), inset 0 5px 9px -5px color-mix(in srgb,var(--rim-shade) 42%,transparent);
+  -webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
+  backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
+}
+.glass-swatch--frost{background:color-mix(in srgb,var(--color-surface-overlay) calc(var(--alpha-raft) * 1%),transparent);
+  -webkit-backdrop-filter:blur(var(--blur-raft)) saturate(var(--sat-raft));
+  backdrop-filter:blur(var(--blur-raft)) saturate(var(--sat-raft));
+  box-shadow:inset 0 0 0 var(--line-w1) var(--ring-raft)}
 .list-cell{flex:0 0 280px;max-width:100%;display:flex;flex-direction:column;gap:var(--space-8)}
 .line-demo{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:flex-start;margin-top:18px}
 .line-cell{flex:0 0 280px;max-width:100%;display:flex;flex-direction:column;gap:var(--space-8)}
@@ -2084,7 +2123,7 @@ requestAnimationFrame(tick);
 </article>
       </div>
 
-      <div class="chapter-subhead"><h3>Line & light</h3><span class="count">2 entries</span></div>
+      <div class="chapter-subhead"><h3>Line & light</h3><span class="count">3 entries</span></div>
       <div class="bento" data-toc-group="Line & light">
         <article class="card" id="line">
 <p class="meta-label">L1 · Line</p>
@@ -2125,6 +2164,7 @@ requestAnimationFrame(tick);
 </div>
 <div class="edge-tags"><span>--line-1 28%</span><span>--line-2 62%</span><span>--line-3 3.59:1</span><span>--line-4</span><span>--line-5 seat</span><span>--line-w1/2/4</span><span>--sheen-*</span><span>--edge-inner</span></div>
 </article>
+
         <article class="card" data-layer="3 roles" id="light">
 <div class="card-eyebrow"><p class="meta-label">L1 · Light</p><span class="card-layer">3 roles</span></div>
 <h3 class="type-title">Light roles</h3>
@@ -2145,9 +2185,54 @@ requestAnimationFrame(tick);
 </div>
 <div class="light-tags"><span>--sheen-face</span><span>--sheen-face-action</span><span>--edge-inner</span><span>--line-2</span></div>
 </article>
+        <article class="card" data-layer="4 surfaces" id="material" data-toc-short="Surfaces">
+<div class="card-eyebrow"><p class="meta-label">L1 · Material</p><span class="card-layer">4 surfaces · 2 glass · 1 light</span></div>
+<h3 class="type-title">Material</h3>
+          <p class="say say--single"><span class="say-text">Four surfaces for plates; glass only for chrome that floats over the room.</span></p>
+<div class="material-demo">
+<div class="mat-block" id="mat-surfaces">
+<div class="material-surfaces">
+<div class="material-surface"><div class="material-chip" data-surface="surround"></div><p class="spec-caption">chrome surround</p></div>
+<div class="material-surface"><div class="material-chip" data-surface="default"></div><p class="spec-caption">surface default</p></div>
+<div class="material-surface"><div class="material-chip" data-surface="overlay"></div><p class="spec-caption">surface overlay</p></div>
+<div class="material-surface"><div class="material-chip" data-surface="sunken"></div><p class="spec-caption">surface sunken</p></div>
+</div>
+<p class="spec-caption">四张面无影无线，靠 ΔL* 2.0–2.5 分层；玻璃只给压在房间上的 chrome。</p>
+</div>
+<div class="mat-block" id="mat-glass">
+<div class="mat-row">
+<figure class="mat-glass-fig">
+<div class="mat-stage"><div class="glass-swatch glass-swatch--clear glass-swatch--slot"></div></div>
+<figcaption class="spec-caption">清玻璃 · sunken 48% · blur 18 · 底栏槽</figcaption>
+</figure>
+<figure class="mat-glass-fig">
+<div class="mat-stage"><div class="glass-swatch glass-swatch--frost glass-swatch--rail"></div></div>
+<figcaption class="spec-caption">雾面玻璃 · overlay 78% · blur 22 · 浮条</figcaption>
+</figure>
+</div>
+<p class="spec-caption">两档只差面浓度与模糊半径：清玻璃透出背后轮廓（常驻底栏），雾面玻璃把背后糊成一层底（压插画的浮件）。不支持模糊时退回不透明面，线不外借。</p>
+</div>
+<div class="mat-block" id="mat-light">
+<div class="mat-row">
+<div class="mat-plate"><button class="btn btn--primary" type="button"><span class="label">Dream</span></button><button class="btn btn--secondary" type="button"><span class="glyph" data-icon="smile"></span><span class="label">Invite</span></button><button class="btn btn--secondary btn--icon" type="button" aria-label="More"><span class="glyph" data-icon="plus"></span></button></div>
+<div class="mat-plate mat-plate--page"><button class="btn btn--primary" type="button"><span class="label">Dream</span></button><button class="btn btn--secondary" type="button"><span class="glyph" data-icon="smile"></span><span class="label">Invite</span></button><button class="btn btn--secondary btn--icon" type="button" aria-label="More"><span class="glyph" data-icon="plus"></span></button></div>
+<div class="mat-plate mat-plate--dark"><button class="btn btn--primary" type="button"><span class="label">Dream</span></button><button class="btn btn--secondary" type="button"><span class="glyph" data-icon="smile"></span><span class="label">Invite</span></button><button class="btn btn--secondary btn--icon" type="button" aria-label="More"><span class="glyph" data-icon="plus"></span></button></div>
+</div>
+<p class="spec-caption">按钮材质＝顶光 <code>--sheen-face-action</code>（20→0 50%）＋面色＋一级外影；<b>不画 1px 亮线</b>——圆角上任何 1px 内光都会绕到两侧与底边，读成上下两条线。secondary 的 1px 环（<code>--line-frame-weak</code>）是描边语义，不是光。</p>
+</div>
+<div class="mat-block" id="mat-reuse">
+<p class="kicker">Reuse</p>
+<p class="spec-caption">凸起件（按钮 / 加号 / 滑块 / 浮条）：顶光 + 内光 + 环 + 影，取二到三，四条不齐上。</p>
+<p class="spec-caption">凹槽件（底栏槽 / 输入框 / 轨道）：反过来 —— 内影咬上沿 + 1px 线，不给内光。</p>
+<p class="spec-caption">面差件（卡片 / 面板 / list boxed）：只用面差 ＋线，不叠柔光也不叠影。</p>
+<p class="spec-caption">实心标记（badge solid）：1px <code>--line-on-fill</code> 是语义座圈，不是光，保留。</p>
+</div>
+</div>
+<div class="edge-tags"><span>--color-chrome-surround</span><span>--color-surface-default</span><span>--color-surface-overlay</span><span>--color-surface-sunken</span><span>--sheen-face-action</span><span>--edge-inner</span><span>--edge-soft</span><span>--alpha-raft</span><span>--blur-raft</span><span>--ring-raft</span></div>
+</article>
       </div>
 
-      <div class="chapter-subhead"><h3>Motion & depth</h3><span class="count">3 entries</span></div>
+      <div class="chapter-subhead"><h3>Motion & depth</h3><span class="count">2 entries</span></div>
       <div class="bento" data-toc-group="Motion & depth" data-toc-label="Motion">
         <article class="card" data-layer="4 tiers" id="motion">
 <div class="card-eyebrow"><p class="meta-label">L1 · Motion</p><span class="card-layer">4 tiers</span></div>
@@ -2197,29 +2282,6 @@ requestAnimationFrame(tick);
 <h3 class="type-title">Opacity levels</h3>
           <p class="say say--single"><span class="say-text">Scrim, glass, panel. Do not: Inline alpha in a component.</span></p>
 <div class="states" id="alpha-row"></div>
-</article>
-        <article class="card" data-layer="4 surfaces" id="material" data-toc-short="Surfaces">
-<div class="card-eyebrow"><p class="meta-label">L1 · Material</p><span class="card-layer">4 surfaces · 1 glass</span></div>
-<h3 class="type-title">Material surfaces</h3>
-          <p class="say say--single"><span class="say-text">Four surfaces for plates; glass only for chrome that floats over the room.</span></p>
-<div class="material-demo" id="material-states">
-<div class="material-surfaces">
-<div class="material-surface"><div class="material-chip" data-surface="surround"></div><p class="spec-caption">chrome surround</p></div>
-<div class="material-surface"><div class="material-chip" data-surface="default"></div><p class="spec-caption">surface default</p></div>
-<div class="material-surface"><div class="material-chip" data-surface="overlay"></div><p class="spec-caption">surface overlay</p></div>
-<div class="material-surface"><div class="material-chip" data-surface="sunken"></div><p class="spec-caption">surface sunken</p></div>
-</div>
-<div class="material-compare">
-<div class="material-glass">
-<div aria-hidden="true" class="material-glass__art"></div>
-<div class="material-glass__panel"><b>Glass</b><p>--alpha-chrome · --blur-chrome · --sat-chrome</p></div>
-</div>
-<div class="material-fallback">
-<div class="material-fallback__panel"><b>No blur</b><p>opaque overlay · 1px --line-2</p></div>
-</div>
-</div>
-</div>
-<div class="edge-tags"><span>--color-chrome-surround</span><span>--color-surface-default</span><span>--color-surface-overlay</span><span>--color-surface-sunken</span><span>--alpha-chrome</span><span>--blur-chrome</span><span>--sat-chrome</span></div>
 </article>
       </div>
     </section>
@@ -2313,6 +2375,21 @@ requestAnimationFrame(tick);
 </figure>
 </div>
 <p class="spec-caption">Rest → selected → drag. Night is a mode variant, not a second rail: flip Day/Night in the top bar and the sheen drops 34 → 14%.</p>
+</div>
+<p class="kicker">Material · frosted glass · material-spec §3.11</p>
+<div class="rail-material">
+<div class="raft-row">
+<figure class="raft-fig">
+<div class="raft-stage"><div class="tools toolbox" role="group" aria-label="Tool box"><div class="tb-grip" aria-hidden="true"><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></div><button type="button" aria-label="Walk mode" aria-pressed="false"><span class="glyph" data-icon="flag"></span></button><button type="button" aria-label="Recall mode" aria-pressed="true"><span class="glyph" data-icon="info-box"></span></button><button type="button" aria-label="Switch to night mode"><span class="glyph" data-icon="sun"></span></button></div></div>
+<figcaption class="spec-caption">rest · 面 78% · blur 22</figcaption>
+</figure>
+<figure class="raft-fig">
+<div class="raft-stage"><div class="tools toolbox is-drag" role="group" aria-label="Tool box"><div class="tb-grip" aria-hidden="true"><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span></div><button type="button" aria-label="Walk mode" aria-pressed="false"><span class="glyph" data-icon="flag"></span></button><button type="button" aria-label="Recall mode" aria-pressed="true"><span class="glyph" data-icon="info-box"></span></button><button type="button" aria-label="Switch to night mode"><span class="glyph" data-icon="sun"></span></button></div></div>
+<figcaption class="spec-caption">drag · 面 88% · 影升一级</figcaption>
+</figure>
+</div>
+<p class="spec-caption">全走 token：<code>--sheen-raft</code> · <code>--edge-inner</code> · <code>--ring-raft</code> · <code>--shadow-raised</code> → <code>--shadow-float</code>。</p>
+</div>
 </div>
 </article>
       </div>
@@ -5345,7 +5422,12 @@ addEventListener('hashchange',restoreHash);
     ]},
     line:{stories:[{label:'Line',of:['#line-states','.edge-demo']}]},
     light:{stories:[{label:'Light',of:['#light-states']}]},
-    material:{stories:[{label:'Material',of:['#material-states']}]},
+    material:{stories:[
+      {label:'Surfaces',of:['#mat-surfaces']},
+      {label:'Glass',of:['#mat-glass']},
+      {label:'Light',of:['#mat-light']},
+      {label:'Reuse',of:['#mat-reuse']}
+    ]},
     motion:{stories:[
       {label:'Tiers',of:['.motion-tiers']},
       {label:'Easing',of:['.motion-easing']},
@@ -5394,7 +5476,7 @@ addEventListener('hashchange',restoreHash);
     list:{stories:[{label:'List',of:['#list-states']}]},
     'item-card':{stories:[{label:'Item card',of:['.item-card-demo']}]},
     stat:{stories:[{label:'Stat',of:['.stat-demo']}]},
-    tools:{stories:[{label:'Button states',of:['#tools-states']},{label:'Rail',of:['.rail-demo']}]},
+    tools:{stories:[{label:'Button states',of:['#tools-states']},{label:'Rail',of:['.rail-demo']},{label:'Material',of:['.rail-material']}]},
     hint:{fill:true,stories:[{label:'Hint',of:['#hint-slot']}]},
     empty:{stories:[{label:'Empty',of:['.empty-state']}]},
     notice:{fill:true,hide:['.notice-demo'],stories:[

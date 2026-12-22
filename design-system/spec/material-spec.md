@@ -7,6 +7,14 @@ v8 · 2026-12-21（R179 提案段，**规范先行、码未动**）。这一版�
 ③ **组件材质必须自洽**（§3.10）——`.tab-add` / `.btn` 没写 `border:0`，正确性依赖宿主页 `storybook-ui.html:80` 的 `button{…}` reset；预览页漏了这一行，`<button>` 的 UA 黑边框就露成 1.76px 灰环，被误读成「材质不统一」。
 ④ **Field 从 2px 外轮廓改凹槽**（§3 第六种面改口径）——输入框本质是「打字槽」，2px 是全页最重的边；改 `sunken` 面 + `inset 1px line-2`。代码待 R179 落。
 
+v11 · 2026-12-22（R209 定稿：**凸起件恢复 DS 原口径**——`--sheen` 顶光 + `--edge-inner`（`inset 0 1px 0`，昼白 .55 / 夜白 .10）+ 外影；三个凸起件（`.btn` / `.pillbar__thumb` / `.tab-add`）共用一条 `::before` 规则，只给 `--face` / `--sheen`。R208 的去 1px 光、R208c 的去顶光、以及「背景层限宽淡出」的替身方案全部作废。`background-origin:border-box` 保留（否则边框圈只剩底色，顶底出暗线）。`badge--solid` 的 `--line-on-fill` 环恢复。
+v10 · 2026-12-22（R208：**凸起件不再画任何 1px 亮线**。R206/R207 的「1px 柔光」实测在圆角上仍会绕到左右两侧与底边：6× 放大看主按钮，顶边一条亮线之外，左右各一段弧、底边一线，读成「上下两条线 + 一圈假描边」。改为厚度只由 `--sheen-*` 渐变出，1px 只保留在「环」语义（secondary 的 `--line-frame-weak`、badge 的 `--line-on-fill`）；`--edge-soft` / `--edge-soft-lg` / `--edge-top` 三档全部下线，组件层不再消费。 `.btn` / `.pillbar__thumb` / `.tab-add` 同步。）
+v10 · 2026-12-22（R211：**凸起件的顶线必须贴在第一条像素上**。成因实测：`.btn::before` 里留过 1px `transparent` 占位边框，内光 `inset 0 1px 0` 被裁在 padding box 内，线被挤到顶边下方 1px——顶边那 1px 面 + 下面 1px 亮线读成「两条线」（实测 `y0=rgb(221,211,255)`、`y3=rgb(239,234,255)`）。收口：共用 `::before` 改 `border:0`，secondary 的 1px 环改成自己带 `border:1px solid var(--line-frame-weak)`；线回 `--edge-inner` 固定白（昼 .55 / 夜 .10），不做「跟面走」的混色——试过 `color-mix(--face 73%, #fff)`，深紫面 `rgb(80,54,169)` 上线的实测值是 `rgb(127,108,192)`，与顶光 `rgb(113,92,185)` 只差 14 级，糊成一片、材质读不出来。同时撤回 R210 的「primary 面改 action-secondary」：面回 `--color-action-primary`、顶光回 `--sheen-face-action`、字回 `--color-text-on-action`——「同材质」对齐的是四通道结构与贴顶几何，不是把品牌面换成基准件的面。）
+
+v9 · 2026-12-22（R207：**新增 §3.11「浮条玻璃」**——右侧可拖动竖条 `.toolbox` 的材质第一次成文：面 `overlay 78%`（`--alpha-raft`）、顶光 34→12%（夜 14→4%，`--sheen-raft`）、`--edge-inner`、1px `chrome-line 72%`（`--ring-raft`）、`blur(22px) saturate(1.02)`（`--blur-raft` / `--sat-raft`）、rest E2 / 拖动 E3；拖动不再描 2px 紫框，改「面 88% + 影升 E3 + 六点转紫」。原实现里 `blur-chrome-raised × 2.2` 的魔法乘数与 78% 字面量全部收进 token。同时给玻璃分出**清玻璃 / 雾面玻璃**两档（§3 表 + 硬约束段），并把 R206 的两处柔光收成 `--edge-soft` / `--edge-soft-lg`。）
+
+v8 · 2026-12-22（R206：**底栏两件（Tab 滑块 `.pillbar__thumb`、加号 `.tab-add`）取消 1px `transparent` 边框占位，内光从 1px 硬线换成 1–2px 柔光**。成因实测：占位边框 + 整档 `--edge-inner`（白 55%）在这两块 40/48 的紫面上叠成**一圈 1px 亮描边**——用户原话「按钮的最上面和按钮的最下面」的线；量到滑块顶行 `rgb(240,235,255)`、底行 `rgb(221,211,255)`，面色只有 `rgb(188,168,255)`。改后顶行 `rgb(229,222,255)` 逐行衰减到 `rgb(216,205,255)`（柔光，不是线），底行 `rgb(188,168,255)` 纯面色；夜态顶 `rgb(130,112,194)` → `rgb(89,65,174)`、底纯面色。§3.8 硬规则保留给 `.btn` 家族，底栏两件走「不画边」分支。）
+
 v7 · 2026-12-21（R168d：把「材质层必须住进 `::before`、并带 1px `transparent` 边框占位」写成 §3.8 硬规则 + §6 第 6 问。成因是实测的：`--edge-inner` 只有 1px，直接画在带圆角的元素上会被抗锯齿吃掉约一半，顶边读不出来——底栏加号 48×48/r14 就是这么"缺上边缘"的；同族件（primary/secondary/danger 按钮、Tab 滑块、底栏加号、FAB）必须共用这套三层结构。r168b：Tab 滑块受光回到与 primary 同源（sheen-face-action + edge-inner），唯一差异是影降一级（E2→E1，槽 padding 只有 4px）；r168c：`.pillbar__scroll{position:relative}` 修掉溢出滚动时滑块与选中项脱开。)
 
 
@@ -294,9 +302,9 @@ R179 提案里 S0 又写回 `#F9F8FB`（ΔL\* 2.27），与「背景色直接改
 | 材质 | 写法 | 用在哪 | 禁止 |
 | --- | --- | --- | --- |
 | **实面** | `--color-surface-default` / `overlay` | 页面、卡、菜单面 | 加渐变（除 sheen）、加噪点 |
-| **凸起面** | `--sheen-face` 顶光 + `--edge-inner` 1px 内光（两者必须画在 `::before` 的内层，且带 1px `transparent` 边框占位，见 §3.8 硬规则） | Button 各级（矩阵见 §3.8）、Badge、Toggle 轨/拇、加号、Tab 滑块（§3.9） | 外投影（按钮提交级除外）、四向 rim、双向 bevel |
+| **凸起面** | `--sheen` 顶光 + `--edge-inner` 1px 内光（两者画在 `::before` 内层；`::before` **不得留 `transparent` 占位边框**，否则内光被裁到第二条像素、读成两条线，见 R211；边框只由 `.btn--secondary` 自带 1px 实边） | Button 各级（矩阵见 §3.8）、Badge、Toggle 轨/拇、加号、Tab 滑块（§3.9） | 外投影（按钮提交级除外）、四向 rim、双向 bevel |
 | **凹槽** | `--color-surface-sunken` + `inset 0 0 0 1px var(--line-2)`；**高 ≤24px 的改用 `var(--line-1)`**（R168，见 §2.1 小面档） | 舞台、Tab 轨、Meter 空格、行条底、**Field 输入框**（R179 起并入，见下） | 外影、渐变 |
-| **玻璃** | `alpha-chrome(‑raised)` 底 + `blur-chrome(‑raised)` + `sat-chrome` + 1px `chrome-line` + `--shadow-rest` | 只有两处：**工具条、气泡**（底栏自 R194b 起是 `sunken` 玻璃槽，不吃 `alpha-chrome`，见 §3.9） | 铺 `--tex-glass` 网格、叠 sheen、渐变底、二层模糊 |
+| **玻璃** | 两档，按背后是什么选：**清玻璃** `alpha-chrome(‑raised)`（30–42%）+ `blur-chrome(‑raised)` + `sat-chrome` + 1px `chrome-line`（气泡）；**雾面玻璃** `alpha-raft` **78%** + `blur-raft` **22px** + `sat-raft` + `ring-raft` + `sheen-raft` 顶光 + E2 影（浮条，§3.11） | 只有两处：**浮条（雾面）、气泡（清）**（底栏自 R194b 起是 `sunken` 玻璃槽，不吃 glass 键，见 §3.9） | 铺 `--tex-glass` 网格、二层模糊、除 §3.11 的 `sheen-raft` 外不加渐变 |
 | **反相岛** | `--color-chrome-island` / `chrome-status`（夜昼同值） | 状态栏、底栏开孔、抽屉条 | 跟主题翻色 |
 
 **输入框：v7 是「第六种面」，v8 起并进凹槽**（R179）。v7 的口径是 `surface-overlay`（`--alpha-tool`）半透明底 + **2px** `--line-2` 轮廓 + `--radius-12`、无影，理由是「1px 在浅底上读不出这里能输入」。实测下来这套的代价是：**2px 是全页最重的边**，一屏里它会比所有卡、壳、按钮的边界都响，视觉上把本该最轻的输入框提成了最重的件。
@@ -317,7 +325,7 @@ v8 改走凹槽，理由是**语义对**：输入框本质是一个「打字槽�
 **这是凹槽族的第二条规矩**：**凹槽的落差要相对「它所在的那个面」量，不是相对 sunken 整档**。同一个凹槽放进卡里和放进页底，读数会差一倍，取值要按卡来定。
 
 
-玻璃的四条硬约束沿用 R85：只一层、只采自身背后、必须降级（`@supports` / `prefers-reduced-transparency`）、底色 30%–42% 才开模糊。
+玻璃的硬约束沿用 R85：只一层、只采自身背后、必须降级（`@supports` / `prefers-reduced-transparency`）。**透明度分两档**（R207）：清玻璃 30%–42% 才开模糊；**雾面玻璃 78%**——背后是像素房间时，30–42% 会把家具轮廓读成脏板（实测 62% 仍透、78% 才留得住白），这档只给浮条（§3.11），不推广到气泡、菜单、卡。
 
 **文档站顶栏不是玻璃**：`storybook-ui.html` 的 `.topnav` 是 `surface-overlay 78% + chrome-surround` 的实面混合、无 `backdrop-filter`——它盖的内容本来就是浅底，模糊看不出来，56 高也不需要。产品里 house 没有顶栏，别照抄。它属于下方 §3.7 的「壳」。
 
@@ -369,6 +377,10 @@ v8 改走凹槽，理由是**语义对**：输入框本质是一个「打字槽�
 这条不是风格偏好，是**几何必需**。`--edge-inner` 是 `inset 0 1px 0` 的 1px 内光；如果不给 `::before` 加 `border: 1px solid transparent` + `box-sizing: border-box`，这 1px 线会直接压在元素的圆角边缘上，被圆角抗锯齿吃掉大约一半亮度，**顶边就读不出来**——肉眼看是「这块紫面缺了上边缘」。
 
 实测（R168，底栏加号 `.tab-add` 48×48 / r14）：材质直接画在元素本体上（`background-color` + `background-image` + `box-shadow: edge-inner, shadow-raised`），同一屏里和 `.btn--primary` 并排，按钮顶边有一条干净的亮线，加号没有。改成三层结构后两边一致。
+
+**凸起件 = 顶光 + `--edge-inner` 1px 线（R209 定稿：恢复 DS 原口径，R208 / R208b / R208c 的「去线 / 去光」全部作废）**：`.btn`、`.pillbar__thumb`、`.tab-add` 的 `::before` 上是 `--sheen` 顶光渐变 + `--edge-inner`（`inset 0 1px 0`，昼 白 `.55` / 夜 白 `.10`），几何由 `inset:0` + `border-radius:inherit` 继承。这条 1px 线落在顶边下沿一行，随圆角在左右肩部各带出一小段弧——这是原设计语言的「一撇线」，也是锁定口径，不再试图用背景层去做「只走直线段、两端淡出」的替代（实测那种做法读起来是另一套材质，用户三次退回）。`::before` 上除 `--edge-inner` 外不挂任何 `box-shadow`；「环」语义仍归描边：`--line-frame-weak`（secondary）、`--line-on-fill`（badge solid）。
+
+**R208b · 单一材质源 + 渐变必须铺满边框盒**：三个凸起件共用**同一条规则**，各件只给两个变量——`--face`（面）、`--sheen`（顶光）。关键陷阱：这层保留 `border:1px solid transparent` 是为了给 secondary 留「环」语义，而 `background-image` 默认 `background-origin:padding-box`，渐变会被边框挤进去——**边框那一圈只剩底色、没有 sheen**，于是顶/底/左右各出现一条 1px 暗线（实测顶行 `rgb(80,54,169)` 纯底色，第二行 `rgb(114,93,185)` 才有顶光；滑块顶行 `rgb(188,168,255)` vs 次行 `rgb(221,211,255)`）。必须 `background-origin:border-box`。任何「有 1px 边框 + 渐变」的凸起件都受这条约束。
 
 所以任何一个「紫面 / 有光面」件，结构必须是：
 
@@ -438,7 +450,7 @@ Tab 此前在 §3 只有「Tab 轨 = 凹槽」六个字，但实际有三套形�
 
 | 形态 | 用在哪 | 轨 | 滑块 / 选中 | 圆角 |
 | --- | --- | --- | --- | --- |
-| **默认（40）/ `md`（48）** | 卡内、预览栏 | 凹槽：`sunken` **58% 混 `overlay`** + `inset 0 0 0 1px line-1` | **与 primary 按钮同一套受光，且同样住进 `::before`**：紫面 + `--sheen-face-action` + 1px `transparent` 边框占位 + `--edge-inner`，外影 `--shadow-rest` 挂本体；绝对定位滑动 | 轨 12/14、滑块 8/10 |
+| **默认（40）/ `md`（48）** | 卡内、预览栏 | 凹槽：`sunken` **58% 混 `overlay`** + `inset 0 0 0 1px line-1` | **住进 `::before`，且不画任何 1px 光（R208）**：紫面 + `--sheen-face-action` + `border:0` + `box-shadow:none`，外影 `--shadow-rest` 挂本体；绝对定位滑动 | 轨 12/14、滑块 8/10 |
 | **`xs`（32）** | 顶栏语言切换、紧排位 | **无轨**：`background:none; box-shadow:none` | 选中面 = `action-primary` **12%**（夜 18%）轻块，无内光无影 | 8 |
 | **`data-surface="chrome"`** | 底栏（`.tabbar`） | **玻璃槽**：`sunken` 48%（夜 60%）+ `inset 0 0 0 1px line-1`（底栏例外，见下）+ `rim-shade` 42% 上沿内影（5/9/−5，**无**下沿 `rim-light` 回光）+ 一层 `blur(-chrome-raised)`（见下） | 滑块色随 `data-tone`（house `secondary` → `action-secondary`）；未选字 `text-secondary`、选中 `text-primary` | 同默认 |
 
@@ -456,7 +468,7 @@ Tab 此前在 §3 只有「Tab 轨 = 凹槽」六个字，但实际有三套形�
 
 实测（`getComputedStyle`，380 底栏 / 1440 样张）：槽 `color(srgb .9765 .9725 .9804 / .48)`（`#F9F8FB` 48%）/ 夜 `color(srgb .098 .0745 .149 / .6)`；内影两条（`line-1` 30% + `color(srgb 0 0 0 / .109)` 5/9/−5；夜 `.168`；下沿回光已撤）；`blur(10px) saturate(.88/.9)`；未选字 `text-secondary`、选中 `text-primary`。产品与样张逐值一致是这一条的验收断言。
 
-**滑块与按钮的对应关系**（R168b）：Tab 滑块就是一枚「被选中的 primary 按钮」，受光三件（紫面 / `sheen-face-action` / `edge-inner`）必须与 §3.8 的 primary 完全一致。中途试过去掉顶光让滑块「平一点」，结果是一块死紫，和旁边有光的按钮、加号并排就读成两套材质——**同族控件的光必须同源，深浅只能靠面积和语境区分，不能靠"这块要不要打光"区分**。
+**滑块与按钮的对应关系**（R168b，R206 修边）：Tab 滑块就是一枚「被选中的 primary 按钮」，受光源头必须与 §3.8 的 primary 同源（紫面 / `sheen-face-action`）。**结构上只差一件**：滑块是深色填件、面积又只有 40 高，占位边框 + 1px `edge-inner` 会叠成一圈假描边，所以它走 `border:0` + 不画 1px 光（§3.8 例外段）；同源的是「光从哪来」，不是「边上有没有那道 1px」。中途试过去掉顶光让滑块「平一点」，结果是一块死紫，和旁边有光的按钮、加号并排就读成两套材质——**同族控件的光必须同源，深浅只能靠面积和语境区分，不能靠"这块要不要打光"区分**。
 
 唯一允许的差异是**影降一级**：按钮用 `--shadow-raised`（E2），滑块压到 `--shadow-rest`（E1）。理由是几何的——槽的 padding 只有 4px，E2 的 `0 8px 24px`（昼）会溢到轨外，看起来像"紫块从槽里掉出来了"。这是**影等级的让位，不是受光的让位**。`data-tone="secondary"` 的滑块同理，只把 `sheen-face-action` 换成弱一档 `sheen-face`（浅紫面上的强高光会发白）。
 
@@ -466,7 +478,7 @@ Tab 此前在 §3 只有「Tab 轨 = 凹槽」六个字，但实际有三套形�
 
 1. **轨只有凹槽一种**（`xs` 无轨是「没有轨」，不是「另一种轨」）。不许给轨挂外影——轨是"被压下去的槽"，浮起来的是滑块。
 2. **滑块是唯一允许在 Tab 里挂影的件**（`--shadow-rest`，E1）。选中项本身不许再加影或加框。
-3. **滑块的受光必须住进 `::before`**（R168d）：`.pillbar__thumb` 本体只放 `position / width / height / border-radius / box-shadow: shadow-rest`，紫面、`sheen-face-action`、`border:1px solid transparent`、`edge-inner` 全部落在 `::before{inset:0;border-radius:inherit}` 上。滑块只有 32–40 高、r8–10，比按钮更小，1px 内光直接在元素上会被圆角吃掉得更狠——这是加号「缺上边缘」的同一条成因。
+3. **滑块的受光必须住进 `::before`，但 `::before` 不画边**（R168d + R206）：`.pillbar__thumb` 本体只放 `position / width / height / border-radius / box-shadow: shadow-rest`；紫面、`sheen-face-action`、柔光全部落在 `::before{inset:0;border-radius:inherit}` 上。**`border:0`**——R168d 时期的 `border:1px solid transparent` 占位在 32–40 高、r8–10 的滑块上，和整档 `--edge-inner` 一起读成上下两道 1px 亮线（实测顶 `rgb(240,235,255)` / 底 `rgb(221,211,255)`，面色 `rgb(188,168,255)`），用户当场指出。改法是让光只从 `--sheen-face-action` 的顶光渐变出；R208 之后连 1px 柔光也一并撤掉（圆角上仍会绕边）。
 4. **滑块必须住在滚动内容里**——`.pillbar__scroll` 要 `position:relative`，滑块的 translate 基准取它而不是 `.pillbar`。否则条目溢出横向滚动后，滑块停在原地、和选中项脱开（实测 372→200 宽、`scrollLeft=172` 时，选中项移到 `953`，滑块还停在 `1125`）。
 5. **`is-ready` 之后选中项的 `::before` 必须转透明**——否则紫面与紫滑块叠成双层紫，色值相同、边界丢失（当前由 `.pillbar.is-ready:not([data-size="xs"]) .pillbar__item[aria-selected="true"]::before{background:transparent}` 保证）。
 
@@ -491,12 +503,32 @@ Tab 此前在 §3 只有「Tab 轨 = 凹槽」六个字，但实际有三套形�
 | --- | --- |
 | **凡是 `<button>` / `<input>` / `<select>` 起的组件类，必须显式写 `border:0`（或 `border: <自己需要的那条>`）** | 在**只引 `tokens.css` + `components.css`、不引宿主页**的最小页面里渲染，量 `getComputedStyle(el).borderTopWidth` 必须为 `0px` 或自己定义的值，不许是 UA 值 |
 | **不许假设存在全局 `*{box-sizing:border-box}`** | 同上，量 `boxSizing`，组件类必须自写 |
-| **`::before` 占位层同理** | `border:1px solid transparent` 必须显式写（§3.8 硬规则），不许靠继承 |
+| **`::before` 占位层同理** | `border:1px solid transparent` 必须显式写（§3.8 硬规则），不许靠继承；**例外**：底栏两件（`.pillbar__thumb`、`.tab-add`）写 `border:0`，见 §3.8「例外 · 底栏两件不画边」 |
 
 **为什么这条值得单列**：它是「材质不统一」的第三种来源——不是值错了、也不是没刷规范，而是**同一份 CSS 在不同宿主页表现不同**。前两种能靠对账发现，这一种只能靠「把组件放进最小页面单独渲染」才能暴露。所以 §6 第 7 问就是这一问。
 
 **顺带一条施工纪律**：做视觉比对用的预览页，必须复制宿主页的那几条 reset（`button` / `box-sizing`）。漏一行，截出来的图就可能把 UA 默认值当成设计缺陷去改——这次差点照着一圈不存在的灰边去改 `--edge-inner`。
 
+
+### 3.11 浮条玻璃（Tool box · 右侧可拖动竖条，R207 定义）
+
+房间里唯一「浮着、还能被拖」的件。它不是卡、不是按钮，也不是底栏的槽，所以单列一档：**雾面玻璃 + 一道顶光 + 细环 + 一级浮影**。
+
+| 项 | 值 | token | 为什么 |
+| --- | --- | --- | --- |
+| 面 | `surface-overlay` **78%** | `--alpha-raft` | 背后是像素家具：62% 时轮廓透上来读成脏板，78% 才是「白玻璃」而不是「半透明板」 |
+| 顶光 | 白 **34% → 12%**（夜 14% → 4%） | `--sheen-raft` | 只读玻璃厚度；夜态 34% 会把上半段冲成灰雾（R195b 实测） |
+| 内光 | `--edge-inner`（1px 上沿） | `--edge-inner` | 与所有凸起面同源，不另造 |
+| 环 | `chrome-line` **72%**，1px 内收 | `--ring-raft` | 影在这个底上读不出来，收边只能靠环；72% 是「有边但不像描边」的档 |
+| 模糊 | `blur(22px) saturate(1.02)` | `--blur-raft` / `--sat-raft` | 22 = 把 40px 的像素格糊成一层底；原来写 `blur-chrome-raised × 2.2` 是魔法乘数，已废 |
+| 影 | rest **E2** `--shadow-raised`；拖动 **E3** `--shadow-float` | 复用 | 浮在插画底上，E1 几乎读不出浮起；拖动是「再抬一层」，不是「换颜色」 |
+| 拖动 | 面抬到 **88%** + 影升 E3 + 把手六点转 `action-primary` | — | **不描紫框**：旧版 `inset 0 0 0 2px action-primary` 在玻璃上是一圈硬描边，也违反「不做紫边」 |
+| 降级 | `@supports` 无模糊 → 88% 实心；`prefers-reduced-transparency` → 92% 无模糊 | — | 沿用 §6 玻璃降级 |
+| 几何 | 44 × 152（格 40 + 把手 20 + padding 2 + gap 2），`--radius-10`，字形 16 | `--tool-size` 等 | 见 design-spec §6.1；尺寸与材质分离，改尺寸不动这条 |
+
+**禁止**：每格独立白卡、第二个把手样式、0 间距、紫框表示拖动、把 78% 拆回 `--alpha-chrome` 用（那是清玻璃档）、给浮条再叠第二层模糊。
+
+**实测（house 375×812@3×，R207）**：computed `background-color: color(srgb 1 1 1 / .78)`（夜 `color(srgb .129 .106 .188 / .78)`）、`backdrop-filter: blur(22px) saturate(1.02)`、`box-shadow: rgba(255,255,255,.55) 0 1px 0 inset, color(...) 0 0 0 1px inset, 0 2px 6px .14`；拖动 `color(srgb 1 1 1 / .88)` + `0 6px 18px .09`。
 
 ## 4. 数值（现行）
 

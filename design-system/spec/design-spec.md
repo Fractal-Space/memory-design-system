@@ -380,11 +380,11 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 | pill | 48 高，三项均分，每项 40 高 |
 | 图标 / 标签 | 16 / 14；二级选中字 `text-primary` |
 | 选中块 | `action-secondary`（violet-700），实心，不是描边 |
-| 加号 | 48×48，4px 切角，无 2px 底沿；硬投影 2px，按下沉 2px |
+| 加号 | 48×48，圆角 `--radius-button-lg`（14），无 2px 底沿；外影 `--shadow-raised`，按下沉 1px；`::before` 不画边、也不画 1px 光（R208） |
 
 **硬规则**：文档卡与产品共用 `components.css` 这一层，页面不再各自覆盖底栏尺寸；`amber` 不是底栏状态色。
 
-- **Tab 立体**：轨道 1px `--line-2` 边，滑块 2px `--line-w2`，加号 4px `--line-w4` 硬投影；与 Button 共用同一套 line token，不再各写一套 inset。
+- **Tab 立体**（R201/R204/R206 收口，取代像素期的「轨道 line-2 + 滑块 line-w2 + 加号 line-w4 硬投影」）：轨只有一条 `--line-1` 内环 + 一道 `rim-shade` 42% 上沿内影（5/9/−5，无下沿回光）；滑块与加号**都不画边**，立体感只由「顶光渐变 + 一级影」给（R208：不再有 1px 柔光），不再有 2px/4px 硬投影。
 - **文档内切换统一 Tab**：Button 的 state/size/level、Checkbox/Radio state、预览 stories 一律用 `.pillbar[data-variant="line"]`（口径见 4.1.1），不再使用 `.spec-chip` 私有下划线，也不再用带边框的私有按钮。
 - **Tone 两档**：`data-tone="primary"` 用 `action-primary` + `text-on-action`，给当前目的地；`data-tone="secondary"` 用 `action-secondary` + `text-primary`，退到 CTA 后面。**`data-surface="chrome"` 不改写 tone**（R198 收口）：chrome 只标「这是底栏玻璃槽」，滑块色与字色由页面声明的 tone 决定——house 房号底栏是 `data-tone="secondary"`（滑块 `action-secondary`，昼 `#BCA8FF` / 夜 `violet-700`，字 `text-primary`，实测 `rgb(188,168,255)`），storybook 底栏样张并排两态：`Primary · selected` 与 `Secondary · selected`。R133 那句「chrome 面固定 primary 滑块」是按当时代码写的，现与 DOM 不符，已废；「同一屏不出现第二个 primary 轨」仍然成立。
 
@@ -398,7 +398,7 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 | --- | --- | --- | --- | --- | --- | --- |
 | ① 一级 | 顶栏章节：Ground / Parts / Assembly | `.nav-toggle` | 56 | `--type-ui` 14 | 顶栏自身 1px `--line-1` 底边（chrome 与页面的分界，**不是** tab 指示） | `action-primary` **12% 轻面**（`inset:8px 0` + `--radius-8`，即 40 高、左右铺满条目）；字转 `action-primary` |
 | ② 二级 | 卡片内的 stories、模式切换（Specimen / Spec / States） | `.pillbar[data-variant="line"]` | 32 | `--type-micro` 12 | 无基线、无外框 | `action-primary` **12% 轻面**（`--radius-8`，铺满条目）；字转 `text-primary`；夜底 18% |
-| ③ 三级 | 产品底栏：home / memory / me | `.pillbar`（玻璃槽，`data-tone`） | 48 轨 / 40 项 | `--type-ui` 14 | 轨道 `surface-sunken` **48%**（夜 **60%**）+ `inset 0 0 0 1px line-1`（底栏例外，深底上 60% 会读成白描边）+ `inset 0 5px 9px -5px`（`rim-shade` 混 42% 透明，不加下沿 `rim-light` 回光） + 一层 `backdrop-filter blur(--blur-chrome-raised) saturate(--sat-chrome)`；`@supports` 不支持时退实心 `sunken`（R194b / R198 / R201，见 material-spec §3.9） | 滑块实心，色随 `data-tone`（`secondary` 浅紫 / `primary` 深紫）+ `--sheen-face-action`（secondary 换 `sheen-face`）+ `--edge-inner` + `--shadow-rest` |
+| ③ 三级 | 产品底栏：home / memory / me | `.pillbar`（玻璃槽，`data-tone`） | 48 轨 / 40 项 | `--type-ui` 14 | 轨道 `surface-sunken` **48%**（夜 **60%**）+ `inset 0 0 0 1px line-1`（底栏例外，深底上 60% 会读成白描边）+ `inset 0 5px 9px -5px`（`rim-shade` 混 42% 透明，不加下沿 `rim-light` 回光） + 一层 `backdrop-filter blur(--blur-chrome-raised) saturate(--sat-chrome)`；`@supports` 不支持时退实心 `sunken`（R194b / R198 / R201，见 material-spec §3.9） | 滑块实心，色随 `data-tone`（`secondary` 浅紫 / `primary` 深紫）+ `--sheen-face-action`（secondary 换 `sheen-face`）+ `--shadow-rest`；**不画边、不画 1px 光**：`::before` 用 `border:0` + `box-shadow:none`，厚度只由 `--sheen-face-action` 出（R208） |
 
 **硬规则**
 
@@ -679,7 +679,7 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 | 面暗边 | `--bevel-shade` | black 24% | black 14% | 控件右 / 下内侧 |
 | 高光 | `--sheen` | white 8% | white 10% | 按钮面上沿渐变 |
 | 高光软 | `--sheen-soft` | white 6% | white 8% | tab 轨道面 |
-| 高光强 | `--sheen-strong` | white 10% | white 12% | tab 滑块、加号、顶栏 Open room |
+| 高光强 | `--sheen-strong` | white 10% | white 12% | **消费 0**（滑块/加号只走 `--sheen-face-action` 顶光，R208；余下 `--bevel-*` / `--rim-light` 同为零消费，待下线，见 OPEN-207） |
 
 - 组件里禁止写 `rgb(255 255 255 / …)` / `rgb(0 0 0 / …)`；只读 `--rim-* / --bevel-* / --sheen-*`。Night/Day 的 alpha 只在 `tokens.css` 里换值。
 - 线色永不使用 danger / action（`--line-accent` 是唯一例外，只作 2px 指示条）；错误、成功、警示只放文字、图标和专门的 feedback 层。
@@ -725,21 +725,21 @@ L3 常用映射：tab bar / card → `surface-overlay`；页面底 → `surface-
 - 允许：`tabbar`、`toolbox`、`hint`/`bubble`、`item-card`、`popup`/`popup-panel`。
 - 只许 alpha 不加模糊：`tabscrim`、`scrim`。
 - 不适用：房间、家具、插画、图标、空气层；状态栏与 Home Indicator 属系统层。
-- 硬约束：底色不在 30–42% 不许开模糊；必须 `@supports` 降级；`prefers-reduced-transparency` 关模糊、抬不透明度；禁铺 `--tex-glass` 2px 网格（R85：网格把模糊量化成网点）；只一层、只采自身背后、不嵌套。
+- 硬约束：清玻璃底色不在 30–42% 不许开模糊；**雾面玻璃另有一档 78%**（背后是像素房间时才成立，见 `material-spec.md` §3.11，只给浮条）；必须 `@supports` 降级；`prefers-reduced-transparency` 关模糊、抬不透明度；禁铺 `--tex-glass` 2px 网格（R85：网格把模糊量化成网点）；只一层、只采自身背后、不嵌套。
 
-**唯一参数来源**：`material-spec.md`，本节不复制数值。组件只引 `--alpha-chrome` / `--alpha-chrome-raised` / `--blur-chrome` / `--blur-chrome-raised` / `--sat-chrome` / `--tex-glass`；禁止另写 `rgba()`、`blur(6px)`，禁止新建 `--alpha-*` / `--blur-*`。新界面件先落 token 再写样式。
+**唯一参数来源**：`material-spec.md`，本节不复制数值。组件只引 `--alpha-chrome` / `--alpha-chrome-raised` / `--blur-chrome` / `--blur-chrome-raised` / `--sat-chrome` / `--tex-glass`，浮条另引 `--alpha-raft` / `--blur-raft` / `--sat-raft` / `--sheen-raft` / `--ring-raft`（R207）；禁止另写 `rgba()`、`blur(6px)`，禁止页面临时新建 `--alpha-*` / `--blur-*`（要加档先落 `material-spec` 再加 token）。新界面件先落 token 再写样式。
 
 ### 6.1 Tool rail（右侧竖条 · R117）
 
-| 项 | 规格 |
+| 项 | 规格（R195b 尺寸 / R207 材质） |
 | --- | --- |
-| 板 | 宽 `--tool-size + 8`（默认 56；≤380 时 52）、`r14`、padding 4、gap 2、1px `line-3`（夜 `chrome-line`）+ `--shadow-rest` |
-| 把手 | 48×32、六点 grip（2 列 × 3 行、点 2px、间距 3），下沿 1px `line-1` |
-| 格 | `--tool-size` 方块（48 / ≤380 时 44）、`r10`、图标 24（≤380 时 20） |
-| 态 | rest 透明 ／ hover `chrome-hover` ／ 选中 `chrome-selected` 面 + 1px `line-accent` + `action-primary` 图标 ／ 按下 `scale(.96)` |
-| 禁止 | 第二个把手样式、0 间距（选中面会粘成一块）、每格独立白卡、像素字形图标、圆角不按高度取档 |
+| 板 | **44 × 152**（`--tool-size` + `--space-4` 宽、`grip 20` + 3×`40` + padding 2 + gap 2）、`--radius-10`、**雾面玻璃**（面 `--alpha-raft` 78% + `--sheen-raft` 顶光 + `--blur-raft` 22px + `--ring-raft` 1px 环 + `--edge-inner` 内光 + rest **E2**），见 material-spec §3.11 |
+| 把手 | `20` 高、六点 grip（2 列 × 3 行、点 2px、间距 6），`cursor:grab`；**不画分隔线**（面部差异已经够），键盘 ←/→ 或 ↑/↓ 移动 16px |
+| 格 | `40` 方块、`--radius-10`、字形 **16**（`--size-icon-sm`），格底透明、只在态里出面 |
+| 态 | rest 透明 ／ hover `chrome-hover` 面 ／ 选中 `chrome-selected` 面 + `action-primary` 图标 ／ 按下 `chrome-island` @26% + `scale(.96)` ／ **拖动** 面 88% + 影升 E3 + 六点转 `action-primary` |
+| 禁止 | 第二个把手样式、0 间距（选中面会粘成一块）、每格独立白卡、像素字形图标、圆角不按高度取档、**拖动描紫框**（R207 已废）、把 78% 拆回清玻璃档 |
 
-**现状（2026-11-28 23:xx）**：6 个 token 已落进 `tokens.css`（夜昼成对），`.toolbox` 已切到 §CHROME：夜 42% / `blur(6px)`、拖动 32% / `blur(10px)`，昼 38% / 30%；带 `@supports` 与 `prefers-reduced-transparency` 降级。实测 `color(srgb … / 0.4196)` + `blur(6px) saturate(0.9)`。
+**现状（R207，2026-12-22）**：材质已全部 token 化——`--alpha-raft 78` / `--blur-raft 22px` / `--sat-raft 1.02` / `--sheen-raft`（昼 34→12%，夜 14→4%）/ `--ring-raft`（`chrome-line` 72%），组件里不再有 `blur × 2.2` 的魔法乘数、不再写 `rgba()`；拖动从「2px 紫环」改成「面 88% + E3 影」。实测 `color(srgb 1 1 1 / .78)` + `blur(22px) saturate(1.02)`（夜 `color(srgb .129 .106 .188 / .78)`）。**上面 2026-11-28 的 42%/38% + `blur(6/10px)` 是 R195b 之前的清玻璃档，已废**。
 
 ### 6.2 Note / Notice（R176 P2-6）
 

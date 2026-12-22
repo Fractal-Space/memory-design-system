@@ -118,13 +118,27 @@
   -webkit-font-smoothing:none;font-smooth:never;
   border-radius:var(--btn-radius);
 }
-.btn::before{
+/* 凸起件只有一条材质源——按钮 / 底栏滑块 / 加号共用这一条 ::before。
+   各件只给两个变量：--face（面）+ --sheen（顶光），几何由 inset:0 + border-radius:inherit 继承。
+   材质 = --sheen 顶光 + --edge-inner 顶边 1px 线（原 DS 口径，昼 白 .55 / 夜 白 .10）+ 外影。
+   origin 必须 border-box：否则这层 1px 透明边框会把渐变挤进 padding-box，边框圈只剩底色，
+   顶/底/左右各出现一条 1px 暗线（实测顶行 rgb(80,54,169) 纯底色，第二行 rgb(114,93,185) 才有顶光）。 */
+.btn::before,
+.pillbar__thumb::before,
+.tabbar .tab-add::before{
   content:"";position:absolute;inset:0;border-radius:inherit;
-  background-color:var(--face);background-image:var(--sheen);
-  border:var(--line-w1) solid transparent;box-sizing:border-box;
+  background-color:var(--face);background-image:var(--sheen);background-origin:border-box;
+  /* R211：这里不能留 1px 占位边框——inset 内光被裁在 padding box 里，线会被挤到顶边下方 1px，
+     于是「顶边那 1px 面 + 下面 1px 亮线」读成两条线（实测 y+0..2=rgb(221,211,255)、y+3..5=rgb(239,234,255)）。
+     边框归 0，secondary 的环改成自己 1px 实边。 */
+  border:0;
+  /* R211b：线回 --edge-inner（DS 原口径，昼白 .55 / 夜白 .10）。试过改成「面 73% + 白」跟面走，
+     深紫面上线被压到 +14 级、和顶光糊成一片，材质读不出来（实测 y0 127,108,192 / y3 113,92,185）。 */
   box-shadow:var(--edge-inner);
   transition:background-color var(--motion-feedback),border-color var(--motion-feedback),box-shadow var(--motion-feedback);
 }
+/* secondary 的 1px 环：自己带 1px 实边，只属于 secondary。 */
+.btn--secondary::before{border:var(--line-w1) solid var(--line-frame-weak);box-sizing:border-box}
 /* 命中区：不随视觉高度缩。 */
 .btn::after{
   content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -156,6 +170,9 @@
    tertiary  安静键，无面无边无影，hover 才出面
    danger    破坏提交，面换 rose，字走 sand
    材质只许来自这三通道；禁止四向 bevel、双色 edge、2px 2px 0 硬投影、6px sheen。 */
+/* R211b：primary 面回 action-primary（R210 我把面改成 action-secondary 是我自己的判断，用户否决）。
+   「同材质」不再靠换面来凑，靠把那条 1px 线改成跟面走：line = color-mix(--face 73%, #fff)，
+   深紫面上 +47 级、浅紫面上 +52 级，两条线强度一致，所以面和字都回原口径。 */
 .btn--primary{
   --sheen:var(--sheen-face-action);
   --face-base:var(--color-action-primary);
@@ -171,7 +188,7 @@
   --face:transparent;--face-base:transparent;--face-press:var(--color-surface-sunken);
   --sheen:none;color:var(--color-text-secondary);box-shadow:none;
 }
-.btn--tertiary::before{border-color:transparent;box-shadow:none}
+.btn--tertiary::before{border-color:transparent;box-shadow:none;background-image:none}
 .btn--tertiary:not(:disabled):not(:active):not(.is-pressed):not([aria-pressed="true"]):hover{
   --face:var(--color-surface-sunken);--sheen:none;color:var(--color-text-primary);
 }
@@ -284,6 +301,7 @@
    ① 面：--color-surface-sunken 只给 48% 透明度（用户要「再透一点」），让底下的内容透出来；
    ② 内环：--line-1（30%）——比 S2 标准的 line-2 还低一档。原因：玻璃槽底下是房间插画而不是白卡，
       深色底会把 60% 的浅灰环读成一条「白描边」（用户实测指出底部白线），降到 30% 只留「这里有边」；
+      （R205 曾试过去环 + 上下羽化，属误改用户指的位置——用户指的是**滑块按钮**的上下线，容器环已复原）
    ③ 上沿内影：inset 0 5px 9px -5px，色用 rim-shade 混 42% 透明（昼有效 α .109 / 夜 .168）。
       原值 7/12/-7 直取 --rim-shade（昼 α .26 / 夜 .40）——用户实测「内阴影有点太深」，槽口读成一条灰带、
       左上圆角处还糊出一团深斑；偏移收 2px、模糊收 3px、色降到 42%，槽口只留一道淡咬边，
@@ -329,18 +347,13 @@ html[data-mode="night"] .tabbar .pillbar{
   /* R179 §3.10：组件自洽——不写 border:0 就靠宿主页 `button{...}` reset 兜，换宿主会露出 UA 1px 黑边框。
      实测（预览页漏 reset）：borderWidth 1.76 / borderColor rgb(0,0,0)，被误判成「材质不统一」。 */
   border:0;
+  /* R208b：面与顶光交给共用材质源（与 .btn::before / .pillbar__thumb::before 同一条规则）。 */
+  --face:var(--color-action-primary);
+  --sheen:var(--sheen-face-action);
   border-radius:var(--radius-button-lg);
   background:none;color:var(--color-text-on-action);
   box-shadow:var(--shadow-raised);
   transition:transform var(--motion-feedback),box-shadow var(--motion-feedback);
-}
-.tabbar .tab-add::before{
-  content:"";position:absolute;inset:0;border-radius:inherit;
-  background-color:var(--color-action-primary);
-  background-image:var(--sheen-face-action);
-  border:var(--line-w1) solid transparent;box-sizing:border-box;
-  box-shadow:var(--edge-inner);
-  transition:background-color var(--motion-feedback),background-image var(--motion-feedback);
 }
 .tabbar .tab-add>*{position:relative;z-index:1}
 .tabbar .tab-add .glyph svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
@@ -1347,16 +1360,13 @@ html[data-mode="night"] .pillbar[data-size="xs"] .pillbar__item[aria-selected="t
      影会溢到轨外，看起来像"紫块掉出来了"。 */
   /* R168d：本体只放几何 + 外影；紫面 / 顶光 / 1px transparent 边框 / 内光全在 ::before。
      滑块只有 32–40 高、r8–10，1px 内光直接画在本体上丢得比加号更狠。 */
+  /* R208b：面与顶光交给共用材质源（.btn::before / .pillbar__thumb::before / .tab-add::before
+     同一条规则），这里只给两个变量，不再自己写一份 ::before。 */
+  --face:var(--color-action-primary);
+  --sheen:var(--sheen-face-action);
   background:none;
   box-shadow:var(--shadow-rest);
   border-radius:var(--thumb-radius);pointer-events:none;
-}
-.pillbar__thumb::before{
-  content:"";position:absolute;inset:0;border-radius:inherit;
-  background-color:var(--color-action-primary);
-  background-image:var(--sheen-face-action);
-  border:var(--line-w1) solid transparent;box-sizing:border-box;
-  box-shadow:var(--edge-inner);
 }
 .pillbar[data-size="md"] .pillbar__thumb{height:40px}
 .pillbar.is-ready .pillbar__thumb{transition:transform var(--motion-slide),width var(--motion-slide)}
@@ -1433,10 +1443,10 @@ html[data-mode="night"] .pillbar[data-size="xs"] .pillbar__item[aria-selected="t
 .sheet[data-size="full"] .sheet__panel{height:100%;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
 /* Tab 两级：primary 是当前目的地，secondary 退到 CTA 后面。
    同一个 thumb，只换填充色；选中文字随填充明度换。 */
-.pillbar[data-tone="primary"] .pillbar__thumb::before{background-color:var(--color-action-primary);background-image:var(--sheen-face-action)}
+.pillbar[data-tone="primary"] .pillbar__thumb{--face:var(--color-action-primary);--sheen:var(--sheen-face-action)}
 .pillbar[data-tone="primary"] .pillbar__item[aria-selected="true"]{color:var(--color-text-on-action)}
 /* Tab 选中 · secondary：退到 CTA 后面。品牌深阶，与 action-primary 拉开明度 */
-.pillbar[data-tone="secondary"] .pillbar__thumb::before{background-color:var(--color-action-secondary);background-image:var(--sheen-face)}
+.pillbar[data-tone="secondary"] .pillbar__thumb{--face:var(--color-action-secondary);--sheen:var(--sheen-face)}
 .pillbar[data-tone="secondary"] .pillbar__item[aria-selected="true"]{color:var(--color-text-primary)}
 
 /* Pill 变体 line：页面内筛选，不承担主导航。
@@ -1683,22 +1693,28 @@ html[data-mode="night"] .pillbar[data-variant="line"] .pillbar__item[aria-select
   width:calc(var(--tool-size) + var(--space-4));
   padding:var(--space-1);
   border-radius:var(--radius-10);
-  background-color:color-mix(in srgb, var(--color-surface-overlay) 78%, transparent);
-  /* 顶光渐变读厚度：62% 时背后家具轮廓还透得出来，读成脏板；78% + 更强模糊 + 这道渐变
-     才既是玻璃、又留得住白。 */
-  background-image:linear-gradient(180deg, color-mix(in srgb, var(--color-neutral-0) 34%, transparent), color-mix(in srgb, var(--color-neutral-0) 12%, transparent));
-  backdrop-filter:blur(calc(var(--blur-chrome-raised) * 2.2)) saturate(1.02);
-  -webkit-backdrop-filter:blur(calc(var(--blur-chrome-raised) * 2.2)) saturate(1.02);
-  /* 影骨架：一道软顶光（读玻璃厚度）+ 一圈弱环（收边）+ rest 影。
-     昼的强环 line-3 由页面层按需覆盖，组件默认只给弱环。 */
+  /* R207：材质全部走 token（material-spec §3.11「浮条玻璃」）。
+     面 78% 是雾面玻璃不是清玻璃：≤62% 时背后家具轮廓透出来读成脏板；
+     顶光读厚度、blur 22 把像素房间糊成一层底、环只做收边。 */
+  background-color:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-raft) * 1%), transparent);
+  background-image:var(--sheen-raft);
+  backdrop-filter:blur(var(--blur-raft)) saturate(var(--sat-raft));
+  -webkit-backdrop-filter:blur(var(--blur-raft)) saturate(var(--sat-raft));
+  /* 三通道：一道顶光（玻璃厚度）+ 一圈细环（收边）+ 一级浮影。 */
   box-shadow:
-    inset 0 var(--line-w1) 0 color-mix(in srgb, var(--color-neutral-0) 55%, transparent),
-    inset 0 0 0 var(--line-w1) color-mix(in srgb, var(--color-chrome-line) 72%, transparent),
-    var(--shadow-rest);
+    var(--edge-inner),
+    inset 0 0 0 var(--line-w1) var(--ring-raft),
+    var(--shadow-raised);/* R207：浮在房间上的件用 E2，rest 影在插画底上几乎读不出来 */
 }
+/* R207：拖动态 = 「抬起来」，不是「描紫框」。
+   旧版是 0 0 0 2px action-primary，2px 品牌色环在玻璃上读成一圈硬描边（且违反「不做紫边」）。
+   现在只做两件事：面抬到 88%、影升到 float；紫只留在 grip 的六点上。 */
 .toolbox.is-drag{
   background-color:color-mix(in srgb, var(--color-surface-overlay) 88%, transparent);
-  box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary);
+  box-shadow:
+    var(--edge-inner),
+    inset 0 0 0 var(--line-w1) var(--ring-raft),
+    var(--shadow-float);
 }
 /* 降级：不支持模糊就退回不透明底；用户要求降透明就关模糊。 */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){

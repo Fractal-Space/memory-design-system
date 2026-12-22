@@ -538,9 +538,22 @@ html{
      全部“细腻”只来自这三样：面渐变、上沿 1px 内光、外框 + 柔影。
      禁四向受光/暗边、双色 edge、2px 硬投影、6px sheen 高光条。 */
   --sheen-face: linear-gradient(180deg, rgb(255 255 255 / .06), rgb(255 255 255 / 0) 55%);
+  /* R209：顶边 1px 亮线（只画在顶边直线段，两端内收一个圆角）与「无顶光」占位。 */
+  --sheen-none: linear-gradient(transparent, transparent);
   /* 有色面（一级 / 加号）用的弱一档：同一束光压在饱和紫上会糊成塑料渐变。 */
   --sheen-face-action: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / 0) 50%);
   --edge-inner: inset 0 1px 0 rgb(255 255 255 / .10);
+  /* R208：凸起件不画 1px 亮线（含 `--edge-soft*` 柔光档已下线）。
+     圆角上任何 1px 内光都会沿圆角绕到两侧 + 底边，读成「上下两条线」；
+     厚度只由 `--sheen-*` 渐变出，1px 只保留在「环」语义（line-frame / line-on-fill）。 */
+
+  /* R207：浮条玻璃（Tool box / 右侧可拖动竖条）。78% 是「雾面玻璃」不是清玻璃：
+     背后是像素房间，低 alpha 会把家具轮廓读成脏板。见 material-spec §3.11。 */
+  --alpha-raft: 78;
+  --blur-raft: 22px;
+  --sat-raft: 1.02;
+  --sheen-raft: linear-gradient(180deg, rgb(255 255 255 / .34), rgb(255 255 255 / .12));
+  --ring-raft: color-mix(in srgb, var(--color-chrome-line) 72%, transparent);
 
   /* ── 投影（R101 外壳去像素化）────────────────────────────
      平面柔和投影，替代四向受光/暗边与硬 drop-shadow。两档：rest 静态件 / raised 浮起件。 */
@@ -626,8 +639,18 @@ html{
 
   /* 昼版材质重给：夜值（6% 白）在亮底上不成立，只压顶部 40%。 */
   --sheen-face: linear-gradient(180deg, rgb(255 255 255 / .50), rgb(255 255 255 / 0) 40%);
+  --sheen-none: linear-gradient(transparent, transparent);
   --sheen-face-action: linear-gradient(180deg, rgb(255 255 255 / .20), rgb(255 255 255 / 0) 50%);
   --edge-inner: inset 0 1px 0 rgb(255 255 255 / .55);
+  /* R211b：昼态线 = 面 73% + 白 27%，浅紫面 +52 级、深紫面 +47 级 */
+  --edge-mix-top: 70%;
+  /* R207：柔光昼夜同值（深填件上的白 26% 在两种模式都读成光，不读成线）。 */
+  /* 浮条玻璃：深底上顶光降到 14→4%，再高就把上半段冲成灰雾（R195b 实测）。 */
+  --alpha-raft: 78;
+  --blur-raft: 22px;
+  --sat-raft: 1.02;
+  --sheen-raft: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / .04));
+  --ring-raft: color-mix(in srgb, var(--color-chrome-line) 72%, transparent);
   --shadow-rest: 0 1px 2px rgb(0 0 0 / .10);
   /* R179：影按尺寸分档（material-spec §2 硬规则 9，blur ≤ 短边 × 25%）。
      旧值 `0 8px 24px 10%` 服务一切浮起件：48px 加号 blur/短边 = 50%、40px 按钮 = 60%，件被自己的影包住。

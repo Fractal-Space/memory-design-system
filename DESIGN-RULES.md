@@ -67,6 +67,7 @@
 ## 6. 材质 / 圆角 / 投影 / 线
 
 - **风格定位（锁定）**：**有光感的扁平（soft-flat）**——触感只来自三通道：`--sheen-face` 顶光 + `--edge-inner` 1px 内光 + E0–E4 一级影；**E0 / E0′ / E2′ 明确不挂外影**。不做四向受光，不做 neumorphism 的同色双影挤出，硬影与色影一律禁止。边界信号只留一种（线 / 影 / 面差 / 留白；四问判定与五个例外见 `design-system/spec/material-spec.md` §0 与 §2 硬规则 7），小件不描边，去多余盒子；柔影低不透明度、大留白、`--radius-*` 七档圆角。**品牌色**只承担两个角色——提交级动作、选中/当前态的唯一定色；不做紫边紫影、不做同色大面。
+- **凸起件 = 顶光 + `--edge-inner` 1px 线（R209 定稿）**：`.btn` / `.pillbar__thumb` / `.tab-add` 的 `::before` = `--sheen` 顶光 + `--edge-inner`（`inset 0 1px 0`，昼 .55 / 夜 .10），这条线随圆角在左右肩各带一小段弧，这就是本设计系统锁定的「一撇线」，不要再换成背景层限宽淡出之类的替身。三个凸起件共用一条规则（只给 `--face` / `--sheen`）；带 1px 透明边框时渐变必须 `background-origin:border-box`。`--edge-soft` / `--edge-soft-lg` / `--edge-top` 已下线。
 - 底板：`--alpha-chrome*` / `--blur-chrome*` / `--sat-chrome`；表面：`--sheen-face` / `--edge-inner` / `--shadow-rest` / `--shadow-raised`。
 - 圆角用 `--radius-*` 数值档；线色只引 `--line-*`。
 - **弃用件（新控件不得消费）**：`--cut-*` 切角、`--rim-*` / `--bevel-*` / 旧 `--sheen*` 受光暗边、`--tex-glass` 网格毛玻璃。定义保留到消费清完后删，不在新样式里引用。
