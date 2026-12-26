@@ -17,7 +17,7 @@
 
 ## 三、验收
 
-- `check`：0 error / 1 warn（notes 多余施工单 `R91.md`、`storybook-audit-2026-11-29.md`、`tweaks.md`）。
+- `check`：0 error / 1 warn（notes 多余施工单 `R91.md`、`storybook-audit-2026-11-29.md`、`R92-tweaks-preset-cards.md`）。
 - `check-ui`：1 error，仅既有 `[UI-15] icons-ui.js 16 / 实测 26`；ramp 49 / 语义 21×6 / type 8/8 通过。
 - CSS 括号 0 差；inline JS 全过 `node --check`。
 - 未接管 Chrome / Safari，无动态截图；1440 / 1024 视觉需浏览器复核。

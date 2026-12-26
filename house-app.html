@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-scope="ui-only">
+<html lang="en" data-scope="ui-only" data-mode="day">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -20,7 +20,7 @@ html,body{height:100%;background:var(--color-chrome-surround);display:flex;align
 .stage{
   position:relative;width:var(--size-stage-width);height:var(--size-stage-height);overflow:hidden;flex:none;background:var(--color-surface-overlay);
   /* R93 A1：圈层与暗边全部走 token——1px 亮圈 / 8px surround / 9px sunken 线，最外层用 ink-950 85% 代裸黑 */
-  box-shadow:0 0 0 var(--line-w1) color-mix(in srgb, var(--color-action-primary) 12%, transparent),0 0 0 var(--space-8) var(--color-chrome-surround),0 0 0 calc(var(--space-8) + var(--line-w1)) var(--color-surface-sunken),0 var(--space-16) calc(var(--space-16) * 4) color-mix(in srgb, var(--color-ink-950) 85%, transparent);
+  box-shadow:0 0 0 var(--line-w1) color-mix(in srgb, var(--color-action-primary) 12%, transparent),0 0 0 var(--space-8) var(--color-chrome-surround),0 0 0 calc(var(--space-8) + var(--line-w1)) var(--color-surface-sunken),0 var(--space-16) calc(var(--space-16) * 4) color-mix(in srgb, var(--color-shadow-ink) 85%, transparent);
   -webkit-tap-highlight-color:transparent;user-select:none;
 }
 canvas{position:absolute;left:0;top:0;width:var(--size-stage-width);height:calc(var(--size-scene-height) * var(--unit) * 1px);image-rendering:pixelated;image-rendering:crisp-edges;display:block}
@@ -41,10 +41,18 @@ body[data-walk="1"] .stage{cursor:pointer}
 .bubble{
   /* 104 = --space-8 × 13：气泡压在 hint 槽下方 13 格，留出 8 格给槽自身的高度回弹 */
   position:absolute;z-index:4;left:50%;top:calc(var(--hint-top) + var(--space-32) * 3 + var(--space-8));transform:translateX(-50%);
-  padding:var(--space-8) var(--space-icon-pad);color:var(--color-text-primary);text-align:center;white-space:nowrap;
-  background:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-hint) * 100% / 255), transparent);
-  border:var(--space-edge) solid var(--color-action-primary);
-  font-family:var(--font-mono);font-size:var(--type-micro);font-weight:var(--type-hint-weight);
+  padding:var(--space-8) var(--space-icon-pad);text-align:center;
+  /* R110 H3：气泡是覆盖件，跟底栏同一套暗玻璃（r12 / 1px chrome 线 / rest 影）。
+     紫描边退掉——它跟加号抢同一支品牌色。320 上限 + 换行，长句不再被 nowrap 撑出屏。 */
+  max-width:min(320px,calc(100% - var(--space-32) * 2));white-space:normal;
+  background:var(--color-chrome-surface);
+  border:var(--line-w1) solid var(--color-chrome-line);
+  border-radius:var(--radius-12);
+  /* R131：不是玻璃（没有 blur），是「实面 + 线 + 影」三件套 → 线与影二选一。
+     气泡压在房间画面上（深底），影读不出来，留线删影。 */
+  box-shadow:none;
+  color:var(--color-chrome-text);
+  font-family:var(--font-label);font-size:var(--type-micro);font-weight:var(--type-hint-weight);
   font-synthesis:none;line-height:1.5;letter-spacing:0;-webkit-font-smoothing:none;font-smooth:never;
 }
 .bubble[hidden]{display:none}
@@ -52,70 +60,34 @@ body[data-walk="1"] .stage{cursor:pointer}
 #air{position:absolute;left:0;top:0;width:var(--size-stage-width);height:var(--size-stage-height);z-index:1;pointer-events:none}
 /* 暗角不再用 CSS 渐变，改由空气层点阵画（§AIR 3） */
 /* Tool box：一条竖列，只有工具格；整条可上下拖动（默认停在右侧中段）。
-   高度 = 把手 24 + 工具格 48×3 = 168。
+   高度 = 4 + 把手 32 + 48×3 + 间隔 2×3 + 4 = 190（R117：把手 24→32、格间隔 0→2）。
    R83：默认位压书架右缘。玻璃的模糊是把背后像素求平均，竖条停在空墙 n/N 两片纯色上时
    R84b 定位口径：右缘跟底栏同一条线——tabbar 的 padding 是 --space-page，加号右缘 352，
    所以工具条也走 --space-page（24），右缘 352，不再贴书架右缘 368。
    顶部接书架底（书架墨线 422/423，条顶 424 相接，gap 0），底 592，与毯最上缘 596 留 4。
    加号已移到底栏，竖条里不再放 Plus。R80 起由面板开关 data-dock 控制显隐。 */
-.toolbox{
-  top:var(--toolbox-top);right:var(--space-page);z-index:5;
-  flex-direction:column;gap:0;
-  width:var(--size-target);
-  /* §CHROME：毛玻璃。一层底、一层模糊。R85 去网格：UI chrome 不做像素化，
-     2px --tex-glass 网格会把模糊输出量化成网点，把真实的柔和过渡打碎成一堆点。 */
-  /* R83：玻璃读不出来。工具栏九成时间压在纯色地板/地毯上，模糊的输入就是纯色，输出还是纯色；
-     42% 的深底再把背后颜色压死，整条就读成一块实心深板 + 一层网点。底改浮起档（夜 32%），
-     背后的毯粉、地蓝透上来，模糊与 2px 网格才有东西可依。 */
-  background-color:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-chrome-raised) * 100% / 255), transparent);
-
-  backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
-  -webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
-  box-shadow:inset 0 0 0 var(--space-edge) var(--color-border-subtle),
-            inset 0 var(--line-w1) 0 color-mix(in srgb, var(--color-text-primary) 30%, transparent);
-}
-.toolbox.is-drag{
-  background-color:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-chrome-raised) * 100% / 255), transparent);
-  backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
-  -webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));
-  box-shadow:inset 0 0 0 var(--space-edge) var(--color-action-primary);
-}
-/* 降级：不支持模糊就退回不透明底；用户要求降透明就关模糊、抬不透明度。 */
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .toolbox{background-color:color-mix(in srgb, var(--color-surface-overlay) 88%, transparent);background-image:none}
-}
-@media (prefers-reduced-transparency:reduce){
-  .toolbox{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent);background-image:none;
-    backdrop-filter:none;-webkit-backdrop-filter:none}
-  .toolbox.is-drag{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent)}
-}
-.tb-grip{
-  height:var(--size-24);display:grid;place-items:center;cursor:grab;touch-action:none;
-  box-shadow:none;
-}
-.tb-grip:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:calc(var(--focus-width) * -1)}
-.tb-grip .dots{display:flex;flex-direction:column;align-items:center;gap:calc(var(--space-edge) * 2)}
-.tb-grip .dots i{display:block;width:calc(var(--space-edge) * 7);height:var(--space-edge);background:var(--color-text-secondary)}
-.tb-grip:hover .dots i,.toolbox.is-drag .dots i{background:var(--color-action-primary)}
-.toolbox.is-drag .tb-grip{cursor:grabbing}
-/* 线规：工具列不是一个格子一张卡片。组件层给每颗 `button:not(.btn)` 都铺了独立底板
-   （88% 不透明 + 2px 紫投影 + 切角），竖排时读成四张白卡叠着；这里把格子底板让成透明，
-   只留整条 .toolbox 的外框，选中/按下态才各自出底。 */
-.tools.toolbox>button::before{box-shadow:none;filter:none;background:transparent;clip-path:none}
-.tools.toolbox>button[aria-pressed="true"]::before{background:color-mix(in srgb, var(--color-action-primary) 16%, transparent)}
-.tools.toolbox>button:active::before{background:color-mix(in srgb, var(--color-chrome-island) 26%, transparent)}
-#toolbox>button{width:100%}
+/* R195/R195b：工具条已升为组件（components.css §14 Tool box），本页只留定位。
+   原「宽 / 底 / 圆角 / 内钮 / 把手 / 影子 / 窄屏尺寸」整套规则已随组件迁走 —— 同一份值不再写两处。
+   迁走时同步两处观感修正：底 92% → 78% + 顶光 + blur 22（读成玻璃而不是白板）、字形 20 → 16。
+   R195b：尺寸 44/48 两档收成单档 40（窄屏覆盖已删，尺寸全由组件算）。 */
+.toolbox{top:var(--toolbox-top);right:var(--space-page);z-index:5}
 
 
 /* ---------- v2 收口：底栏与工具面板 ----------
    页面级覆盖，不写进共享 CSS（那三份与 storybook 共用）。
    底栏按 DESIGN-UI §2 的控件档走 14；像素字在本页不再新增。 */
 /* 底栏结构/尺寸/选中色走 components.css 的权威定义；本页只保留页面级差异。 */
-.tabscrim{background:linear-gradient(to top,
-  var(--color-surface-overlay) 0,
-  color-mix(in srgb,var(--color-surface-overlay) 96%,transparent) var(--size-home-area),
-  color-mix(in srgb,var(--color-surface-overlay) 72%,transparent) calc(var(--size-home-area) + var(--size-target)),
-  transparent 100%)}
+/* R112 §4.2：衬底只在夜态出现。Day 的底栏是白玻璃，底下再压一层墨色幕会读成黑条；
+   撤幕后地毯原色直接透上来，.home 指示条（ink-800）本来就压得住粉毯。 */
+.tabscrim{display:none}
+:root[data-mode='night'] .tabscrim{
+  display:block;
+  background:linear-gradient(to top,
+    color-mix(in srgb,var(--color-shadow-ink) 86%,transparent) 0,
+    color-mix(in srgb,var(--color-shadow-ink) 62%,transparent) var(--size-home-area),
+    color-mix(in srgb,var(--color-shadow-ink) 34%,transparent) calc(var(--size-home-area) + var(--size-tab)),
+    transparent 100%);
+}
 
 /* 工具箱收进面板：常驻那根竖条默认不出现，由加号面板里的 Keep tools on screen 开关放出来 */
 html:not([data-dock="on"]) .tools.toolbox{display:none}
@@ -134,10 +106,8 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
    本页把它的参照系收回 .stage，并抬到 HUD 之上（sheet 5 / status 6 / homebar 6）。 */
 .stage .alert-dialog__scrim{position:absolute;z-index:9}
 
-/* Tweaks 调试台：色板分组浏览。底色/线/字体全走外壳 token，面板内不写裸 hex（色值只出现在 JS 配置）。 */
-#palette-popup{overflow:hidden}
-#palette-popup .sheet__body{height:100%;justify-content:flex-start;overflow:hidden}
-#palette-popup .sheet__panel{height:100%;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+/* Tweaks 调试台：色板分组浏览。底色/线/字体全走外壳 token，面板内不写裸 hex（色值只出现在 JS 配置）。
+   R192：满高抽屉由组件 .sheet[data-size="full"] 提供，本页不再覆盖 sheet__body / sheet__panel 的尺寸。 */
 .pal-popup-body{flex:0 0 auto;min-height:0;padding-bottom:var(--space-16)}
 /* 预设方案：两栏 .pal-preset 色卡，一行 4×16 色块 + 12px 名；选中 inset --line-w2 --line-accent。
    容器限高内部滚动，底部渐隐 + 下滑按钮提示还有内容；滚到底后隐藏提示。 */
@@ -146,8 +116,8 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 /* 底部不再铺渐隐色带：容器底是半透明 + 模糊，铺纯 overlay 色会压出一条更白的带；改用「整行限高 + 下方独立 more 行」，
    卡片不被遮挡色和按钮叠字，滚到底由 JS 收起提示行。 */
 /* 下滑提示钮：透明底纯文字小按钮，无 plate 面 / 切角 / 投影；一行次级灰小字 + 小箭头，仅作“还有内容”提示。 */
-.pal-more{position:static;align-self:center;height:var(--space-24);display:inline-flex;align-items:center;gap:var(--space-8);background:none;border:0;padding:0;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;letter-spacing:.02em}
-.pal-more .glyph{width:12px;height:12px}
+.pal-more{position:static;align-self:center;height:var(--space-24);display:inline-flex;align-items:center;gap:var(--space-8);background:none;border:0;padding:0;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-label);font-size:var(--type-micro);line-height:1;letter-spacing:.02em}
+.pal-more .glyph{width:1em;height:1em}  /* R191 A3：随 .pal-more 的 --type-micro 字号走，行内提示箭头不占独立图标档 */
 .pal-more .glyph svg{width:100%;height:100%}
 .pal-more .label{font-size:var(--type-micro)}
 .pal-more:hover{color:var(--color-text-primary)}
@@ -155,7 +125,7 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .pal-preset{position:relative;display:flex;flex-direction:column;gap:calc(var(--space-1) * 2);align-items:stretch;padding:var(--space-8);border:0;background:transparent;cursor:pointer;font:inherit;text-align:left}
 .pal-preset__swatches{display:flex;gap:calc(var(--space-1) * 2)}
 .pal-preset__swatches i{display:block;width:var(--size-icon-sm);height:var(--size-icon-sm)}
-.pal-preset__name{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--color-text-primary)}
+.pal-preset__name{font-family:var(--font-label);font-size:var(--type-micro);line-height:1.33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--color-text-primary)}
 .pal-preset[aria-pressed="true"]{box-shadow:inset 0 0 0 var(--line-w2) var(--line-accent)}
 /* 动作钮行：randomize / export 等分伸长，同名 `.btn--secondary.btn--sm`；reset 是纯图标钮 32×32 置第三位，主操作靠位置不靠 primary。 */
 .pal-ctas{display:flex;gap:var(--space-8);padding:var(--space-8) var(--space-16) 0}
@@ -169,39 +139,41 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .pal-group .menu__group{margin-top:var(--space-16)}
 .pal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-8)}
 .pal-swatch i{display:block;height:var(--space-32);box-sizing:border-box}
-.pal-swatch b,.pal-swatch span{display:block;margin-top:calc(var(--space-1) * 2);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;font-weight:500;font-synthesis:none;-webkit-font-smoothing:none}
+.pal-swatch b,.pal-swatch span{display:block;margin-top:calc(var(--space-1) * 2);font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1.33;font-weight:500;font-synthesis:none;-webkit-font-smoothing:none}
 .pal-swatch span{color:var(--color-text-secondary)}
-.pal-use{margin:calc(var(--space-1) * 2) 0 0;font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary)}
+.pal-use{margin:calc(var(--space-1) * 2) 0 0;font-family:var(--font-label);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary)}
 .pal-swatch.is-sel i{box-shadow:inset 0 0 0 var(--line-w2) var(--color-action-primary)}
 /* editor：常驻面板底部（不随色组滚动）；hex 输入套标准 .field，容器只留 flex 与缩进。 */
 .pal-editor{display:flex;align-items:center;gap:var(--space-8);padding:var(--space-8) var(--space-16);border-top:var(--line-w1) solid var(--line-1);margin-top:var(--space-8);position:sticky;bottom:0;z-index:2;background:var(--color-surface-overlay)}
-.pal-editor-key{flex:0 0 var(--space-24);font-family:var(--font-mono);font-size:var(--type-micro);color:var(--color-text-primary)}
+.pal-editor-key{flex:0 0 var(--space-24);font-family:var(--font-label);font-size:var(--type-micro);color:var(--color-text-primary)}
 .pal-editor .field{flex:1 1 auto;width:100%}
-.pal-editor input[type="color"]{width:var(--size-target);height:var(--size-target);padding:0;border:var(--space-edge) solid var(--line-2);background:none;cursor:default}
+.pal-editor input[type="color"]{width:var(--size-target);height:var(--size-target);padding:0;border:var(--line-w1) solid var(--line-2);background:none;cursor:default}
 .pal-readout{padding:0 var(--space-16) var(--space-8)}
-.pal-export-hint{margin:var(--space-8) var(--space-16) 0;padding:var(--space-8);font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary);white-space:pre-wrap;word-break:break-all;border:var(--line-w1) solid var(--line-2)}
+.pal-export-hint{margin:var(--space-8) var(--space-16) 0;padding:var(--space-8);font-family:var(--font-label);font-size:var(--type-micro);line-height:1.33;color:var(--color-text-secondary);white-space:pre-wrap;word-break:break-all;border:var(--line-w1) solid var(--line-2)}
 .pal-export-hint[hidden]{display:none}
 
-/* Tweaks 外屏侧栏：宽视口常驻在舞台右边（调试态，不进产品界面）；窄视口隐藏，回退底部抽屉 #palette-popup。
+/* Tweaks 外屏侧栏：House APP 本体不带它（R99：产品界面右边不再常驻调试台）。
+   只有 review / board 态（?tweak=industrial，由 index 的画板拉起）才在舞台右边出现；
+   其余视口一律隐藏，调试仍走底部抽屉 #palette-popup（?palette=1）。
    §CHROME 浮起件：一层底 + 一层模糊；R85 口径——UI chrome 不做像素化，2px 网格会把模糊输出量化成网点，
    与工具条同步去掉（R93 B6 复核后确认实现与注释一致）；@supports 降级、prefers-reduced-transparency 关模糊照旧。 */
 #palette-side{display:none}
 @media (min-width:760px){
-  html,body{gap:var(--space-16)}
-  #palette-side{
+  html[data-house-tweak="industrial"] body{gap:var(--space-16)}
+  html[data-house-tweak="industrial"] #palette-side{
     display:flex;flex-direction:column;flex:none;
     width:var(--size-aside);height:var(--size-stage-height);overflow-y:auto;overscroll-behavior:contain;
     background-color:color-mix(in srgb, var(--color-surface-overlay) calc(var(--alpha-chrome-raised) * 100% / 255), transparent);
     color:var(--color-text-primary);
   }
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-    #palette-side{backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));-webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome))}
+    html[data-house-tweak="industrial"] #palette-side{backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome));-webkit-backdrop-filter:blur(var(--blur-chrome-raised)) saturate(var(--sat-chrome))}
   }
   @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-    #palette-side{background-color:color-mix(in srgb, var(--color-surface-overlay) 88%, transparent);background-image:none}
+    html[data-house-tweak="industrial"] #palette-side{background-color:color-mix(in srgb, var(--color-surface-overlay) 88%, transparent);background-image:none}
   }
   @media (prefers-reduced-transparency:reduce){
-    #palette-side{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+    html[data-house-tweak="industrial"] #palette-side{background-color:color-mix(in srgb, var(--color-surface-overlay) 92%, transparent);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   }
   .pal-side-head{padding:var(--space-16) var(--space-16) 0}
   .pal-side-title{margin:0;font-family:var(--font-display);font-size:var(--type-heading);line-height:1;font-weight:700;color:var(--color-text-primary)}
@@ -215,15 +187,150 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .memory{
   position:absolute;inset:var(--size-status) 0 0;z-index:3;display:flex;flex-direction:column;gap:var(--space-8);
   padding:0 var(--space-page) calc(var(--size-tab) + var(--size-home-area));
-  background:var(--color-surface-overlay);overflow-y:auto;overscroll-behavior:contain;
+  background:var(--color-surface-default);overflow-y:auto;overscroll-behavior:contain;
 }
 .memory[hidden]{display:none}
-.memory__nav{flex:0 0 auto;position:sticky;top:0;z-index:3;margin:0 calc(var(--space-page) * -1);background:var(--color-surface-overlay)}
+.memory__nav{flex:0 0 auto;position:sticky;top:0;z-index:3;margin:0 calc(var(--space-page) * -1);background:var(--color-surface-default)}
 .memory__filters{
   position:sticky;top:var(--size-nav);z-index:2;margin:var(--space-8) 0 0;
-  padding:0;background:var(--color-surface-overlay);
+  padding:0;background:var(--color-surface-default);
 }
-.memory__grid{display:grid;grid-template-columns:1fr;gap:var(--space-16)}
+
+/* Memory 页 · 陈列柜（R195 → R202）
+   藏品由 paintMemo* 在本页重绘：透明底、2× 颗粒、逐件落板。
+   空间只用一个手段：柜体是腔色（往里凹），隔板是一块直角亮面（往外凸）。
+   板不给圆角、不描边、不铺渐变、不新增 DOM 层 —— 凹线由「腔色 / 亮面」的面差自己形成。
+   物件影烘在 canvas 里（沿底边横向摊开的像素硬带），不走 CSS 阴影，否则颗粒会糊。
+   结构仍是 cabinet > row > shelf > item > canvas 五层。 */
+.memory__cabinet{
+  --board:var(--color-surface-overlay);
+  position:relative;
+  /* 左右 0：板要横贯到柜壁内边，不能左右缩进 */
+  padding:var(--space-8) 0;
+  /* 只圈形不抢面：白底浅面上的最小可读边（--line-1），只让柜体立起来，不描一圈框 */
+  border:var(--line-w1) solid color-mix(in srgb, var(--line-seam) 42%, transparent);
+  border-radius:var(--radius-16);
+  overflow:hidden;
+  background:color-mix(in oklab,var(--color-surface-sunken),var(--color-action-primary) 5%);
+  /* 凹 = 腔色 + 一道口沿内影。不加外影、不加第二道内影 */
+  box-shadow:inset 0 8px 28px -8px rgb(28 14 48 / .075);
+}
+.memory__row{position:relative;display:flex;flex-direction:column}
+:root[data-mode="night"] .memory__cabinet{
+  /* 夜态 overlay 与腔色只差一档，板读不出来 —— 提一档才立得住 */
+  --board:color-mix(in oklab,var(--color-surface-overlay),var(--color-text-primary) 9%);
+  /* 夜态 sunken 与页面底几乎同值（7.34 vs 6.71 L*），不压一档柜子就消失 */
+  background:linear-gradient(rgb(0 0 0 / .26),rgb(0 0 0 / .26)),color-mix(in oklab,var(--color-surface-sunken),var(--color-action-primary) 5%);
+  box-shadow:inset 0 8px 28px -8px rgb(0 0 0 / .30);
+}
+/* 隔板行：一个 border-bottom 就是那块亮面；物件底边压在板顶面（align-items:end + padding-bottom:0） */
+.memory__shelf{
+  position:relative;
+  display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));
+  align-items:end;justify-items:center;
+  gap:var(--space-8);
+  padding:var(--space-8) var(--space-8) 0;
+  border-bottom:var(--space-12) solid var(--board);
+}
+.memory__shelf::before{display:none}
+/* 板挑在格子上方，板底压一道 8px 短影 —— 只这一道，用来交代"板下面是空的" */
+.memory__shelf::after{
+  content:'';position:absolute;left:0;right:0;
+  top:calc(100% + var(--space-12));height:var(--space-12);pointer-events:none;
+  background:linear-gradient(180deg,
+    rgb(40 34 54 / .07) 0,
+    rgb(40 34 54 / .058) 45%,
+    rgb(40 34 54 / .016) 80%,
+    rgb(40 34 54 / 0) 100%);
+  /* 斜线四边形：底边两端各内收 8px，影往下是收进去的，不是齐头一条带 */
+  clip-path:polygon(0 0, 100% 0, calc(100% - var(--space-8)) 100%, var(--space-8) 100%);
+}
+:root[data-mode="night"] .memory__shelf::after{
+  background:linear-gradient(180deg,
+    rgb(0 0 0 / .13) 0,
+    rgb(0 0 0 / .06) 45%,
+    rgb(0 0 0 / .018) 80%,
+    rgb(0 0 0 / 0) 100%);
+}
+/* 物件：影在 canvas 内烘（见 memoArt），这层只保证影不被裁 */
+.memory__item{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center}
+.memory__item canvas{
+  position:static;display:block;flex:none;image-rendering:pixelated;
+  /* canvas 底部留了 3 颗粒给投影，负 margin 把物件底边重新压回板顶 */
+  margin-bottom:calc(-1 * var(--space-4) - var(--space-1));
+}
+.memory__labels{
+  display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));
+  justify-items:center;gap:var(--space-8);
+  padding:var(--space-8) var(--space-8) var(--space-12);
+}
+/* 铭牌：一个 btn--secondary sm（外观由 components.css 给，页面不重写面/边/影）
+   + 下面两枚 pill（最近一次时间 / 收了几条回忆）。原先的「No. · 34×34」已撤 —— 对使用者没有决策价值。 */
+.memory__label{
+  display:flex;flex-direction:column;align-items:center;gap:var(--space-4);
+  width:100%;padding:var(--space-8) var(--space-4) 0;
+}
+.memory__open{max-width:100%;--face-base:color-mix(in oklab,var(--color-surface-sunken),var(--color-action-primary) 5%)}
+.memory__open .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memory__open .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm);color:var(--color-text-tertiary)}
+.memory__label .tag{pointer-events:none}
+/* 两枚 pill：底介于腔与板之间，圆角走 pill；图标 12（= 图标档减一档间距），不抢铭牌 */
+.memory__meta{display:flex;align-items:center;justify-content:center;gap:var(--space-4);pointer-events:none}
+.memory__meta .tag{
+  display:inline-flex;align-items:center;gap:var(--space-1);
+  border-radius:var(--radius-pill);
+  height:var(--size-tag);padding-inline:var(--space-4);
+  background:var(--color-surface-overlay);
+  color:var(--color-text-secondary);
+}
+.memory__meta .tag .glyph{width:calc(var(--size-icon-sm) - var(--space-4));height:calc(var(--size-icon-sm) - var(--space-4));flex:none;opacity:.7}
+.memory__meta .tag .glyph svg{width:100%;height:100%;display:block}
+:root[data-mode="night"] .memory__meta .tag{
+  background:color-mix(in oklab,var(--color-surface-overlay) 72%,var(--color-surface-sunken) 28%);
+}
+/* 被指到的那一下：像素十字星（2px 方块 + 四向紧贴的 shadow = 6×6 的「+」）。
+   色取 text-on-strong（恒浅），再加 1px 硬描边，夜里落在深紫物件上也不会丢。 */
+.memory__spark{
+  position:absolute;pointer-events:none;
+  width:var(--space-1);height:var(--space-1);
+  background:var(--color-text-on-strong);
+  box-shadow:0 calc(-1 * var(--space-1)) 0 var(--color-text-on-strong),
+             0 var(--space-1) 0 var(--color-text-on-strong),
+             calc(-1 * var(--space-1)) 0 0 var(--color-text-on-strong),
+             var(--space-1) 0 0 var(--color-text-on-strong);
+  filter:drop-shadow(var(--size-hairline) var(--size-hairline) 0 rgb(28 14 48 / .40));
+  opacity:0;animation:memory-spark var(--duration-420) steps(3,end) forwards;
+}
+@keyframes memory-spark{
+  0%{opacity:0;transform:scale(.4)}
+  28%{opacity:1;transform:scale(1)}
+  72%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(.5)}
+}
+.memory__slot{
+  display:flex;align-items:center;justify-content:center;gap:var(--space-8);
+  min-height:calc(var(--size-tab) + var(--space-8));
+  border:var(--line-w1) dashed var(--line-2);
+  border-radius:var(--radius-16);
+  color:var(--color-text-secondary);
+  font-size:var(--type-size-12);letter-spacing:.04em;
+}
+.memory__slot .glyph{width:var(--size-icon-sm);height:var(--size-icon-sm);color:var(--color-text-secondary)}
+.memory__slot .glyph svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+.memory__grid{
+  display:grid;grid-template-columns:1fr;gap:var(--space-16);
+  /* 切筛选后行数变少，容器高度线性收；linear 与全站动效同一套 */
+  transition:height var(--duration-320) var(--easing-linear);
+}
+/* 切筛选的转场：柜体淡入 + 每件按 --i 依次抬起 4px（linear，不用缓动曲线） */
+.memory__cabinet.is-enter{animation:memory-fold var(--duration-320) var(--easing-linear) both}
+.memory__cabinet.is-enter .memory__item,
+.memory__cabinet.is-enter .memory__label{
+  animation:memory-rise var(--duration-320) var(--easing-linear) both;
+  animation-delay:calc(var(--i, 0) * 50ms);
+}
+@keyframes memory-fold{from{opacity:.5}to{opacity:1}}
+@keyframes memory-rise{from{opacity:0;transform:translateY(var(--space-4))}to{opacity:1;transform:none}}
 /* 卡片只选组件 variant（components.css `.item-card[data-layout="row"]`），
    页面不再重写 art / body / tags / badge / foot（R98 R3）。 */
 /* 过滤 pillbar：图标落到 16（与底栏 pill 同档），字号 12，比例 1.33 不再压字 */
@@ -267,12 +374,13 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .me{
   position:absolute;inset:var(--size-status) 0 0;z-index:3;display:flex;flex-direction:column;
   padding:0 var(--space-page) calc(var(--size-tab) + var(--size-home-area));
-  background:var(--color-surface-overlay);overflow-y:auto;overscroll-behavior:contain;
+  /* R196：页面底走 default（浮起面只给容器），否则 .list--boxed 与页底 ΔL*=0 读不出边界。 */
+  background:var(--color-surface-default);overflow-y:auto;overscroll-behavior:contain;
   scrollbar-width:none;-ms-overflow-style:none;
 }
 .me::-webkit-scrollbar,.memory::-webkit-scrollbar{display:none}
 .me[hidden]{display:none}
-.me__nav{flex:0 0 auto;position:sticky;top:0;z-index:3;margin:0 calc(var(--space-page) * -1);background:var(--color-surface-overlay)}
+.me__nav{flex:0 0 auto;position:sticky;top:0;z-index:3;margin:0 calc(var(--space-page) * -1);background:var(--color-surface-default)} /* R196：sticky 跟随页底，别在滚动时露出浮起色带 */
 .me__body{display:flex;flex:1 1 auto;flex-direction:column;gap:var(--space-8);padding-top:var(--space-8)}
 /* 三个 section 各自带壳（相邻容器各带 1px 边时，缝要给到 16，避免读成双线 §5.2.4） */
 .me__body > .list + .list{margin-top:var(--space-8)}
@@ -284,13 +392,13 @@ html:not([data-dock="on"]) .tools.toolbox{display:none}
 .me__id{display:flex;align-items:center;gap:var(--space-icon-pad);padding:var(--space-8) 0}
 .me__avatar{display:block;width:var(--size-avatar);height:var(--size-avatar);flex:none;box-shadow:0 0 0 var(--size-hairline) var(--line-1)}
 .me__who{display:flex;flex-direction:column;gap:var(--space-edge);min-width:0}
-.me__name{font-family:var(--font-mono);font-size:var(--type-ui);line-height:1;color:var(--color-text-primary)}
+.me__name{font-family:var(--font-label);font-size:var(--type-ui);line-height:1;color:var(--color-text-primary)}
 :root[data-mode='day'] .me__tod--night{display:none}
 :root:not([data-mode='day']) .me__tod--day{display:none}
-.me__join{font-family:var(--font-mono);font-size:var(--type-micro);line-height:1;color:var(--color-text-secondary)}
+.me__join{font-family:var(--font-label);font-size:var(--type-micro);line-height:1;color:var(--color-text-secondary)}
 .me__foot{
   margin:var(--space-8) 0 0;padding:0;text-align:center;
-  font-family:var(--font-mono);font-size:var(--type-micro);line-height:1.5;color:var(--color-text-secondary);
+  font-family:var(--font-numeric);font-size:var(--type-micro);line-height:1.5;color:var(--color-text-secondary);
 }
 
 /* tab 三态：只改呈现层（缩放 + 去饱和），不动绘制数据、漫游与命中区。
@@ -787,10 +895,10 @@ body.is-scene-ref .dot-out{visibility:hidden}
   </div>
   <div class="tools toolbox" id="toolbox">
     <div class="tb-grip" role="button" tabindex="0" aria-label="Drag the tool box up or down" title="Drag to move">
-      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </div>
-    <button type="button" id="placeBtn" data-icon="flag" aria-label="Place an object" title="Place an object"></button>
-    <button type="button" id="infoBtn" data-icon="info-box-sharp" aria-label="Recall mode off" title="Recall mode off" aria-pressed="false"></button>
+    <button type="button" id="placeBtn" data-icon="flag" aria-label="Walk mode" title="Walk mode" aria-pressed="false"></button>
+    <button type="button" id="infoBtn" data-icon="info-box" aria-label="Recall mode off" title="Recall mode off" aria-pressed="false"></button>
     <button type="button" id="modeBtn" data-icon="sun" aria-label="Switch to day mode" title="Switch to day mode"></button>
   </div>
   <div class="bubble" id="bubble" role="status" hidden>DING DONG.<br>LONG TIME NO SEE.</div>
@@ -807,7 +915,8 @@ body.is-scene-ref .dot-out{visibility:hidden}
         <p class="alert-dialog__text">One photo, one object. Pick a picture, choose the crop, and it becomes a pixel piece in this room.</p>
       </div>
       <div class="alert-dialog__actions">
-        <button type="button" class="btn" disabled><span class="label mono-heading">Choose a photo</span></button>
+        <button type="button" class="btn btn--secondary" data-close><span class="label mono-heading">Cancel</span></button>
+        <button type="button" class="btn btn--primary"><span class="label mono-heading">Choose a photo</span></button>
       </div>
       <button type="button" class="alert-dialog__close" data-icon="close" aria-label="Close"></button>
     </div>
@@ -817,20 +926,20 @@ body.is-scene-ref .dot-out{visibility:hidden}
     <div class="sheet__panel">
       <div class="menu--sheet">
         <p class="menu__group" id="tools-title">tools</p>
-        <button type="button" class="menu__item" data-act="place" data-icon="flag" aria-checked="false" aria-label="Place an object"><span class="menu__label">Place</span></button>
+        <button type="button" class="menu__item" data-act="place" data-icon="flag" aria-pressed="false" aria-label="Place an object"><span class="menu__label">Place</span></button>
         <label class="menu__row">
           <span class="glyph" data-icon="moon" aria-hidden="true"></span>
           <span class="menu__label">Night</span>
           <span class="toggle"><input type="checkbox" role="switch" id="sw-mode" data-act="mode" checked aria-label="Night mode"><span class="toggle__track"><span class="toggle__thumb"></span></span></span>
         </label>
         <label class="menu__row">
-          <span class="glyph" data-icon="info-box-sharp" aria-hidden="true"></span>
+          <span class="glyph" data-icon="monitor" aria-hidden="true"></span>
           <span class="menu__label">Keep tools on screen</span>
           <span class="toggle"><input type="checkbox" role="switch" id="sw-dock" data-act="dock" aria-label="Keep the tool rail on screen"><span class="toggle__track"><span class="toggle__thumb"></span></span></span>
         </label>
         <p class="menu__group" id="memory-title">add a memory</p>
         <button type="button" class="menu__item" data-act="camera" data-icon="plus" aria-label="Take a photo"><span class="menu__label">Take a photo</span></button>
-        <button type="button" class="menu__item" data-act="library" data-icon="images-sharp" aria-label="Choose from library"><span class="menu__label">Choose from library</span></button>
+        <button type="button" class="menu__item" data-act="library" data-icon="images" aria-label="Choose from library"><span class="menu__label">Choose from library</span></button>
       </div>
     </div>
     <button type="button" class="menu__cancel">Cancel</button>
@@ -841,7 +950,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
 
   <!-- Tweaks · 插画色板调试台：仅设计/预览态挂载，不进正式产品界面。
        读 ART_OVERRIDE / PALETTE_PRESETS / PALETTE_GROUPS 三份 JS 配置，不生成 CSS token。 -->
-  <div class="sheet" id="palette-popup" role="dialog" aria-modal="true" aria-labelledby="palette-title" hidden>
+  <div class="sheet" id="palette-popup" data-size="full" role="dialog" aria-modal="true" aria-labelledby="palette-title" hidden>
     <div class="sheet__body">
     <div class="sheet__panel">
       <p class="menu__group" id="palette-title">tweaks</p>
@@ -852,9 +961,12 @@ body.is-scene-ref .dot-out{visibility:hidden}
       <div class="pal-ctas">
         <button type="button" class="btn btn--secondary btn--sm btn--grow" data-act="palette-random" data-icon="gallery-thumbnails"><span class="label">randomize</span></button>
         <button type="button" class="btn btn--secondary btn--sm btn--grow" data-act="palette-export" data-icon="arrow-up" aria-label="Export current palette as JSON"><span class="label">export</span></button>
-        <button type="button" class="btn btn--icon btn--sm btn--secondary btn--reset" data-act="palette-reset" data-icon="undo-sharp" aria-label="Reset palette"></button>
+        <button type="button" class="btn btn--icon btn--sm btn--secondary btn--reset" data-act="palette-reset" data-icon="undo" aria-label="Reset palette"></button>
       </div>
       <div class="pal-popup-body">
+      <!-- R192：分组骨架只写一份静态标记，paletteGrid.render() 克隆它、只填文字与色块。
+           分组标题仍是组件部件 .menu__group（静态标记 = 合法用法），不再由脚本 createElement 造。 -->
+      <template id="pal-group-tpl"><div class="pal-group"><p class="menu__group" data-role="label"></p><div class="pal-grid" data-role="grid"></div><p class="pal-use" data-role="use"></p></div></template>
       <div id="palette-groups"></div>
       </div>
       <div class="pal-editor">
@@ -882,12 +994,12 @@ body.is-scene-ref .dot-out{visibility:hidden}
   <div class="tabscrim" aria-hidden="true"></div>
   <nav class="tabbar" aria-label="Main">
     <div class="tab-group">
-    <div class="pillbar" data-size="md" data-tone="secondary" role="tablist" aria-label="Rooms">
+    <div class="pillbar" data-size="md" data-tone="secondary" data-surface="chrome" role="tablist" aria-label="Rooms">
       <div class="pillbar__scroll">
         <span class="pillbar__thumb" aria-hidden="true"></span>
-        <button type="button" class="pillbar__item" role="tab" data-icon="sofa-sharp" aria-selected="true" tabindex="0"><span class="pillbar__label">home</span></button>
-        <button type="button" class="pillbar__item" role="tab" data-icon="images-sharp" aria-selected="false" tabindex="-1"><span class="pillbar__label">memory</span></button>
-        <button type="button" class="pillbar__item" role="tab" data-icon="smile-sharp" aria-selected="false" tabindex="-1"><span class="pillbar__label">me</span></button>
+        <button type="button" class="pillbar__item" role="tab" data-icon="sofa" aria-selected="true" tabindex="0"><span class="pillbar__label">home</span></button>
+        <button type="button" class="pillbar__item" role="tab" data-icon="images" aria-selected="false" tabindex="-1"><span class="pillbar__label">memory</span></button>
+        <button type="button" class="pillbar__item" role="tab" data-icon="smile" aria-selected="false" tabindex="-1"><span class="pillbar__label">me</span></button>
       </div>
     </div>
     </div>
@@ -906,8 +1018,8 @@ body.is-scene-ref .dot-out{visibility:hidden}
       </div>
       <div class="list list--boxed">
         <p class="list__group" id="me-room">room</p>
-        <button type="button" class="list__row"><span class="glyph" data-icon="sofa-sharp"></span><span class="list__label">Current room</span><span class="list__value">12 kept</span><span class="list__chevron" data-icon="chevron-right"></span></button>
-        <button type="button" class="list__row"><span class="glyph" data-icon="images-sharp"></span><span class="list__label">Archive</span><span class="list__value">3 saved</span><span class="list__chevron" data-icon="chevron-right"></span></button>
+        <button type="button" class="list__row"><span class="glyph" data-icon="sofa"></span><span class="list__label">Current room</span><span class="list__value">12 kept</span><span class="list__chevron" data-icon="chevron-right"></span></button>
+        <button type="button" class="list__row"><span class="glyph" data-icon="images"></span><span class="list__label">Archive</span><span class="list__value">3 saved</span><span class="list__chevron" data-icon="chevron-right"></span></button>
       </div>
       <div class="list list--boxed">
         <p class="list__group" id="me-saves">saves</p>
@@ -919,11 +1031,11 @@ body.is-scene-ref .dot-out{visibility:hidden}
         <p class="list__group" id="me-account">account</p>
         <div class="stat" data-days="6">
           <div class="stat__head"><span>trial</span><span>6 days left</span></div>
-          <div class="meter" data-n="20" data-on="6" role="img" aria-label="6 of 20 trial days left"></div>
+          <div class="meter" data-rows="3" data-n="20" data-on="6" role="img" aria-label="6 of 20 trial days left"></div>
         </div>
         <div class="stat">
           <div class="stat__head"><span>AI credits</span><span>130 / 200</span></div>
-          <div class="meter" data-n="20" data-on="13" role="img" aria-label="130 of 200 credits"></div>
+          <div class="meter" data-rows="3" data-n="20" data-on="13" role="img" aria-label="130 of 200 credits"></div>
         </div>
         <button type="button" class="list__row"><span class="glyph" data-icon="plus"></span><span class="list__label">Recharge</span><span class="list__value">top up</span><span class="list__chevron" data-icon="chevron-right"></span></button>
         <button type="button" class="list__row"><span class="glyph" data-icon="arrow-down"></span><span class="list__label">Restore purchase</span><span class="list__chevron" data-icon="chevron-right"></span></button>
@@ -951,7 +1063,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
   <div class="page-scrim" aria-hidden="true"></div>
 </main>
 
-<!-- Tweaks 外屏侧栏：宽视口常驻调试台；窄屏隐藏，回退底部抽屉 #palette-popup。控件与抽屉共享同一套 JS 状态。 -->
+<!-- Tweaks 外屏侧栏：只在 review/board 态（?tweak=industrial）出现，House APP 不挂载显示；调试走底部抽屉 #palette-popup。控件与抽屉共享同一套 JS 状态。 -->
 <aside id="palette-side" role="dialog" aria-label="Tweaks debug panel">
   <div class="pal-side-head">
     <p class="pal-side-title">tweaks</p>
@@ -964,7 +1076,7 @@ body.is-scene-ref .dot-out{visibility:hidden}
   <div class="pal-ctas">
     <button type="button" class="btn btn--secondary btn--sm btn--grow" data-act="palette-random" data-icon="gallery-thumbnails"><span class="label">randomize</span></button>
     <button type="button" class="btn btn--secondary btn--sm btn--grow" data-act="palette-export" data-icon="arrow-up" aria-label="Export current palette as JSON"><span class="label">export</span></button>
-    <button type="button" class="btn btn--icon btn--sm btn--secondary btn--reset" data-act="palette-reset" data-icon="undo-sharp" aria-label="Reset palette"></button>
+    <button type="button" class="btn btn--icon btn--sm btn--secondary btn--reset" data-act="palette-reset" data-icon="undo" aria-label="Reset palette"></button>
   </div>
   <div class="pal-side-body">
     <div id="palette-groups-side"></div>
@@ -978,8 +1090,10 @@ body.is-scene-ref .dot-out{visibility:hidden}
   <pre class="pal-export-hint" hidden></pre>
 </aside>
 <script src="design-system/icons.js"></script>
+<script src="design-system/meter.js"></script>
 <script src="portrait.js"></script>
 <script src="design-system/pill-tab.js"></script>
+<script src="design-system/palette-grid.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1186,7 +1300,7 @@ const industrialMode=document.documentElement.dataset.houseTweak==='industrial';
 const modeStorageKey=industrialMode?'mh-industrial-mode':'mh-mode';
 let savedMode=null;
 try{savedMode=localStorage.getItem(modeStorageKey)}catch(e){}
-const MODE=[qMode,savedMode].find(mode=>mode==='day'||mode==='night')||(industrialMode?'day':'night');
+const MODE=[qMode,savedMode].find(mode=>mode==='day'||mode==='night')||'day';
 document.documentElement.dataset.mode=MODE;
 /* 载入时的模式；运行时以 dataset 为准，切模式要能重画底图 */
 const MODE_START=MODE==='day';
@@ -1225,6 +1339,10 @@ addEventListener('message',event=>{
   if(data.mode==='day'||data.mode==='night')document.documentElement.dataset.mode=data.mode;
   if(data.primary)document.documentElement.style.setProperty('--color-action-primary',data.primary);
   if(data.pressed)document.documentElement.style.setProperty('--color-action-primary-pressed',data.pressed);
+  /* 外屏 tweaks 面板（tweaks.html）下发的场景配色预设；本页 UI 不挂面板（R99）。 */
+  if(data.palette)setPreset(data.palette);
+  /* 整表配色（来自 tweaks.html 的方案换算，20 色），直接落 ART_OVERRIDE，不走预设表。 */
+  if(data.colors){const o=ART_OVERRIDE[PAL_MODE];Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,data.colors);PAL_RANDOM=false;recolor();renderPalette();}
 });
 
 const base=new Uint8Array(W*H),fr=new Uint8Array(W*H);
@@ -1253,71 +1371,32 @@ function shade(b,x,y,w,h,k,f){for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(BAY[((y
 
 function diamond(b,cx,cy,r,k){for(let dy=-r;dy<=r;dy++){const w=r-Math.abs(dy);rect(b,cx-w,cy+dy,w*2+1,1,k)}}
 
-let skyNow=0;   /* 窗内景的时钟：云漂/星闪都取这一份，?t= 钉帧时可复现 */
-function drawBase(t){
-  if(t!==undefined)skyNow=t;
-  OX=0;OY=0;const b=base;
+/* Memory 页藏品图：与场景同一份绘制，靠叠加 OX/OY 换原点，零坐标复制。
+   改这里的像素，首页场景与 Memory 陈列同时变。 */
+function paintMemoBox(b,ox,oy){
+  const oX=OX,oY=OY;OX+=ox;OY+=oy;
+  rect(b,77,243,34,2,'c');rect(b,79,245,30,2,'P');
+  rect(b,78,247,32,9,'p');rect(b,78,247,32,1,'c');rect(b,79,249,30,1,'P');
+  rect(b,92,249,4,4,'A');px(b,93,250,'K');px(b,94,252,'Y');
+  OX=oX;OY=oY;
+}
 
-  /* 墙顶：一道压顶线，不再是抬头看的天花板 */
-  rect(b,0,0,W,6,spaceSlot('wall','n'));
-  rect(b,0,5,W,1,spaceSlot('frame','K'));
+/* Memory 页藏品图：与场景同一份绘制，靠叠加 OX/OY 换原点，零坐标复制。
+   改这里的像素，首页场景与 Memory 陈列同时变。 */
+function paintMemoFrame(b,ox,oy){
+  const oX=OX,oY=OY;OX+=ox;OY+=oy;
+  rect(b,106,50,24,30,'S');rect(b,107,51,22,28,'S');
+  rect(b,108,52,20,26,'a');rect(b,109,53,18,24,'N');
+  dith(b,109,53,18,24,'N','m',0.25);
+  spr(b,113,64,['..KKKKKK..','.KKKKKKKK.','.KKWWWWKK.','.KWWWWWWK.','.KWWKWWWK.','.KWWWWWWK.','.KWWPPWWK.','.KWWWWWWK.','..BBBBBB..','.BBBBBBBB.','.BBBBBBBB.','.BBBBBBBB.','..BBBBBB..','..KK..KK..'],{});
+  OX=oX;OY=oY;
+}
 
-  /* 墙：整片纯 N，不撒任何点阵。墙一直落到踢脚板——
-     中间那条 34 行的深色带才是这房间读起来死板的最大来源。 */
-  rect(b,0,6,W,230,spaceSlot('wall','N'));
-  /* 顶光只写一条硬沿：墙面任何点阵密度放大后都读成一层网布，一概不上 */
-  rect(b,0,6,W,3,spaceSlot('wall','m'));
-  rect(b,0,235,W,1,spaceSlot('wall','s'));
-
-  /* R75 G2：墙地交界改成 4px 木踢脚 + 1px 墨底线。
-     原来 12 行灰紫板在 2× 下是一条"墙裙带"，跟木地板不是一个材料；
-     现在顶沿压一行暗、板身用木作暗档 a、只留 1 行 A 当受光。 */
-  rect(b,0,236,W,1,spaceSlot('trim','c'));
-  rect(b,0,237,W,1,spaceSlot('trim','a'));
-  rect(b,0,238,W,2,spaceSlot('trim','c'));
-  rect(b,0,240,W,1,spaceSlot('frame','K'));
-
-  /* 地板：从 241 起（比原来高 7 行），宽板、板口带一道亮边，木纹用短线不用网点 */
-  rect(b,0,241,W,H-241,spaceSlot('floor','n'));
-  rect(b,0,241,W,1,spaceSlot('floorSeam','s'));
-  /* R75 G2：板缝不用通高竖线（会读成方格纸），改成每 8 格一枚 1px 短纹：
-     位置按哈希跳开，长度 4–7 格，亮纹 N 压在地板上当木口反光，只在地面段。 */
-  /* 地板随机竖纹撤掉：每 8 格一枚、位置按哈希跳开的 1px 短纹，在 2× 屏上就是一层
-     “碎屑”，和“墙不上点阵”是同一条理由——地板只留三条横向接缝，其余保持纯 n。 */
-  /* R32：墙 y 6–235 保持纯 N。原来这段 117 行、gain 0.82 的点阵是画面最亮的一层，
-     2× 屏上读成雨丝——光该落在地上，不是挂在墙上。 */
-
-  /* L2 窗光落梯形：从踢脚线上 beam 已经展到的宽度接着往下长，同一个式子里续一段，
-     不另起一层、不换 gain 制度。上边 = beam 落线宽（夜 106），下边随 0.36·t 展开。 */
-  /* R76：beam 只负责窗根那一段贴地的过渡（242–276），远处"光斑"交给 pool 椭圆——
-     一个中心、一层向外衰减的边界；beam 收到 34 行就落进 pool 的裙边，不叠两点。 */
-  /* R77 记的 beam 行在实测里不成立：它可见的只有 242–253（桌顶 254 以下全被桌子压住），
-     gain .50 → f .50 落在 lightPx 的 57% 档，2× 屏上是整片棋盘格（证据 xf-night.png），
-     正是"撒盐"。窗根这 12 行改由 pool 顶部衰减交代，beam 停用（函数保留，参数随时可回）。 */
-  /* if(curtainF<2)beam(b,16,242,64,0.30,34,isDay()?0.34:0.50); */
-  /* R76：地面光池——窗正下方、桌面挡不住的那段地板（275–305），cx 46 对齐窗心。
-     ry 15 = 俯视压扁；gain 夜 .95 / 昼 .85（R77 昼 .62 会让芯掉到 74% 网、2× 下是棋盘，故抬到实心档）。 */
-  if(curtainF<2)pool(b,46,292,44,11,isDay()?0.85:0.95,false);
-  /* 窗光落在桌面上那一段：窗 14–78 正对桌 30–142，桌面 254–260 是唯一"光撞到东西"的落点。
-     只用冷光轻提 0.45，不铺实色；桌灯是暖的，这一段冷光负责把窗和地面光斑连起来。 */
-  if(curtainF<2)dith(b,22,254,52,1,'C','A',isDay()?0.30:0.42);
-  /* R75 G4：贴墙那两行受光缝、以及 R42-P1d 两条斜向点阵光柱，整段撤掉——
-     2× 屏上它们读成"一串白点 + 一条虚线弧"横穿墙面。窗光改由地面这一处落地交代。 */
-  const FSEAM=[280,336,392];
-  const FJX=[58,150,96];
-  FSEAM.forEach((y,i)=>{
-    if(y>=H)return;
-    const y0=i===0?244:FSEAM[i-1];
-    /* R77 收口：缝回到"材质有序纹理"——整条 1px 线，色只用 s（比地板 n 低一阶），
-       不是黑点、也不是 26 格一段的虚线；三条线横贯，读成板口而不是撒盐。
-       原来每条缝上那 3 道随机 7–12px 短划（gx/gy 哈希跳位）是"碎屑"，与 @R76 同类，删。 */
-    rect(b,0,y,W,1,spaceSlot('floorSeam','s'));
-    /* 只留这条 1px 线：再补一行 N 抖光，就又变成一条横贯的虚线（点预算里没有这一项）。 */
-  });
-
-  /* 窗：木框、月牙、城市、窗台和窗台植物 */
-  const wx=14,wy=50,ww=64,wh=78;
-  rect(b,wx-6,wy+wh,ww+12,3,spaceSlot('frame','s'));rect(b,wx-6,wy+wh,ww+12,1,spaceSlot('frame','S'));   /* R37 B1：窗台也归紫灰 */
+/* Memory 页藏品图：与场景同一份绘制，靠叠加 OX/OY 换原点，零坐标复制。
+   改这里的像素，首页场景与 Memory 陈列同时变。 */
+function paintMemoWin(b,ox,oy){
+  const wx=14,wy=50,ww=64,wh=78;   /* 与 drawBase 同一组窗框常量 */
+  const oX=OX,oY=OY;OX+=ox;OY+=oy;
   rect(b,wx-5,wy-3,ww+10,wh+3,spaceSlot('frame','s'));
   rect(b,wx-3,wy-2,ww+6,wh+2,spaceSlot('frame','S'));
   /* 窗框外圈贴暗墙，取灰亮阶 S 收边；K 只留玻璃内腔 */
@@ -1367,58 +1446,13 @@ function drawBase(t){
   }
   rect(b,wx+31,wy,2,wh,spaceSlot('accent','C'));rect(b,wx,wy+38,ww,2,spaceSlot('accent','C'));
   rect(b,wx+31,wy,1,wh,spaceSlot('accent','a'));rect(b,wx,wy+37,ww,1,spaceSlot('frame',isDay()?'b':'K'));   /* 昼：地平线取 b，夜仍是中框下的 K 压线 */
-  /* R75 G5：窗内那盆 8×8 绿植撤掉——窗里只留月亮 / 星 / 城三层，台面上不再摆东西 */
-  rect(b,wx-9,wy-5,ww+18,2,spaceSlot('frame','s'));rect(b,wx-9,wy-5,ww+18,1,spaceSlot('frame','S'));
-  /* 窗帘两态：拉开是两侧各 7 列窄帘；合上时两片各 39 列推到中柱，
-     褶皱沿用同一套 3 列节奏，靠缝两列压 c 当折影 */
-  /* 三态：0 拉开（两片各 7 列在外侧）、1 半合（各 19 列骑在框上）、2 合上（各 31 列只盖玻璃）。
-     点一次走一步 0.3s，两跳走完；褶皱仍是 3 列节奏，内缘压一列 c 当折影 */
-  if(curtainF===2){
-    for(let i=0;i<31;i++){const k=i%3===1?'S':'s';rect(b,wx+i,wy,1,wh,k)}
-    for(let i=0;i<31;i++){const k=i%3===1?'S':'s';rect(b,wx+ww-1-i,wy,1,wh,k)}
-    rect(b,wx+30,wy,1,wh,'c');rect(b,wx+ww-31,wy,1,wh,'c');
-  }else if(curtainF===1){
-    for(let i=0;i<19;i++){const k=i%3===1?'S':'s';rect(b,wx-8+i,wy-3,1,wh+3,k)}
-    for(let i=0;i<19;i++){const k=i%3===1?'S':'s';rect(b,wx+ww+7-i,wy-3,1,wh+3,k)}
-    rect(b,wx+10,wy,1,wh,'c');rect(b,wx+ww-11,wy,1,wh,'c');
-  }else{
-    for(let i=0;i<7;i++){const k=i%3===1?'S':'s';rect(b,wx-8+i,wy-3,1,wh+3,k)}
-    for(let i=0;i<7;i++){const k=i%3===1?'S':'s';rect(b,wx+ww+1+i,wy-3,1,wh+3,k)}
-  }
+  OX=oX;OY=oY;
+}
 
-  /* R37 A2：相框吊绳，两段 1px 斜线 + 顶钉 A，宽 24 内收 6 */
-  [[112,49],[113,48],[114,47],[115,46],[116,46],[117,45]].forEach(([x,y])=>px(b,x,y,'s'));
-  [[124,49],[123,48],[122,47],[121,46],[120,46],[119,45]].forEach(([x,y])=>px(b,x,y,'s'));
-  px(b,118,44,'s');px(b,118,43,'A');
-  /* 相框：外圈贴暗墙取灰亮阶 S，内腔没有 K */
-  rect(b,106,50,24,30,'S');rect(b,107,51,22,28,'S');
-  rect(b,108,52,20,26,'a');rect(b,109,53,18,24,'N');
-  dith(b,109,53,18,24,'N','m',0.25);
-  spr(b,113,64,['..KKKKKK..','.KKKKKKKK.','.KKWWWWKK.','.KWWWWWWK.','.KWWKWWWK.','.KWWWWWWK.','.KWWPPWWK.','.KWWWWWWK.','..BBBBBB..','.BBBBBBBB.','.BBBBBBBB.','.BBBBBBBB.','..BBBBBB..','..KK..KK..'],{});
-
-  /* R37 A1：挂画吊绳——一条 1px 绳、两枚 10×12 小照片，右端止于 x145，不压书架左沿 148 */
-  line(b,118,82,147,80,'s');px(b,118,82,'A');px(b,147,80,'A');
-  px(b,126,83,'s');px(b,126,84,'s');px(b,141,81,'s');px(b,141,82,'s');px(b,141,83,'s');
-  [[121,85],[136,84]].forEach(([px0,py0])=>{
-    /* P3：白卡纸相片——底 W、外边 S 1px、内芯 6×7（k 发 3×3 + B 衣 3×2，脸留白）。
-       右内侧 1 格留 n 当相片压边：老照片占到 px0+9，裁框到 px0+7 就止，
-       这一格必须与旧值一致，否则改到框外。 */
-    rect(b,px0,py0,10,12,'W');
-    rect(b,px0,py0,10,1,'S');rect(b,px0,py0+11,10,1,'S');
-    rect(b,px0,py0,1,12,'S');rect(b,px0+9,py0,1,12,'S');
-    rect(b,px0+8,py0+1,1,10,'N');
-    /* 相纸内那道 1px 框：左/上/下各一条，右侧由压边格代（不许改框外） */
-    rect(b,px0+1,py0+2,1,9,'S');
-    rect(b,px0+1,py0+2,7,1,'S');rect(b,px0+1,py0+10,7,1,'S');
-    rect(b,px0+3,py0+3,3,3,'k');           /* 发 3×3 */
-    rect(b,px0+3,py0+6,3,2,'S');           /* 脸 3×2：S 是这张里唯一能当肤色的浅阶 */
-    rect(b,px0+3,py0+8,3,2,'B');           /* 衣 3×2 */
-  });
-
-  /* R37 A8：书架顶右端一只 6×6 小罐（与 (171,123) 那盏小灯分左右） */
-  rect(b,177,67,6,1,'C');rect(b,177,68,6,4,'c');px(b,179,69,'M');px(b,180,70,'M');
-
-  /* 书架：四层，木框 + 深色内腔 + 每层一组书 */
+/* Memory 页藏品图：与场景同一份绘制，靠叠加 OX/OY 换原点，零坐标复制。
+   改这里的像素，首页场景与 Memory 陈列同时变。 */
+function paintMemoCase(b,ox,oy){
+  const oX=OX,oY=OY;OX+=ox;OY+=oy;
   rect(b,148,72,36,4,materialSlot('frame','p'));rect(b,148,72,36,1,materialSlot('shelf','P'));   /* R37 B2：外框与顶板转紫棕 */
   /* 这里的 K 是书架内腔（比木作暗两阶），不是描边，保留 */
   rect(b,150,76,32,136,materialSlot('frame','K'));
@@ -1453,6 +1487,128 @@ function drawBase(t){
   bookH(156,197,13,'r');bookH(155,201,15,'P');bookH(155,205,14,'B');
   rect(b,171,126,2,6,'C');rect(b,171,124,2,2,'Y');px(b,171,123,'A');
   rect(b,151,208,30,4,materialSlot('frame','p'));rect(b,151,208,30,1,materialSlot('wood','r'));   /* P2b：底托 c→p（参考实测 #8B5C83，Δ16） */
+  OX=oX;OY=oY;
+}
+
+let skyNow=0;   /* 窗内景的时钟：云漂/星闪都取这一份，?t= 钉帧时可复现 */
+function drawBase(t){
+  if(t!==undefined)skyNow=t;
+  OX=0;OY=0;const b=base;
+
+  /* 墙顶：一道压顶线，不再是抬头看的天花板 */
+  rect(b,0,0,W,6,spaceSlot('wall','n'));
+  rect(b,0,5,W,1,spaceSlot('frame','K'));
+
+  /* 墙：整片纯 N，不撒任何点阵。墙一直落到踢脚板——
+     中间那条 34 行的深色带才是这房间读起来死板的最大来源。 */
+  rect(b,0,6,W,230,spaceSlot('wall','N'));
+  /* 顶光只写一条硬沿：墙面任何点阵密度放大后都读成一层网布，一概不上 */
+  rect(b,0,6,W,3,spaceSlot('wall','m'));
+  rect(b,0,235,W,1,spaceSlot('wall','s'));
+
+  /* R75 G2：墙地交界改成 4px 木踢脚 + 1px 墨底线。
+     原来 12 行灰紫板在 2× 下是一条"墙裙带"，跟木地板不是一个材料；
+     现在顶沿压一行暗、板身用木作暗档 a、只留 1 行 A 当受光。 */
+  rect(b,0,236,W,1,spaceSlot('trim','c'));
+  rect(b,0,237,W,1,spaceSlot('trim','a'));
+  rect(b,0,238,W,2,spaceSlot('trim','c'));
+  rect(b,0,240,W,1,spaceSlot('frame','K'));
+
+  /* 地板：从 241 起（比原来高 7 行），宽板、板口带一道亮边，木纹用短线不用网点 */
+  rect(b,0,241,W,H-241,spaceSlot('floor','n'));
+  rect(b,0,241,W,1,spaceSlot('floorSeam','s'));
+  /* R75 G2：板缝不用通高竖线（会读成方格纸），改成每 8 格一枚 1px 短纹：
+     位置按哈希跳开，长度 4–7 格，亮纹 N 压在地板上当木口反光，只在地面段。 */
+  /* 地板随机竖纹撤掉：每 8 格一枚、位置按哈希跳开的 1px 短纹，在 2× 屏上就是一层
+     “碎屑”，和“墙不上点阵”是同一条理由——地板只留三条横向接缝，其余保持纯 n。 */
+  /* R32：墙 y 6–235 保持纯 N。原来这段 117 行、gain 0.82 的点阵是画面最亮的一层，
+     2× 屏上读成雨丝——光该落在地上，不是挂在墙上。 */
+
+  /* L2 窗光落梯形：从踢脚线上 beam 已经展到的宽度接着往下长，同一个式子里续一段，
+     不另起一层、不换 gain 制度。上边 = beam 落线宽（夜 106），下边随 0.36·t 展开。 */
+  /* R76：beam 只负责窗根那一段贴地的过渡（242–276），远处"光斑"交给 pool 椭圆——
+     一个中心、一层向外衰减的边界；beam 收到 34 行就落进 pool 的裙边，不叠两点。 */
+  /* R77 记的 beam 行在实测里不成立：它可见的只有 242–253（桌顶 254 以下全被桌子压住），
+     gain .50 → f .50 落在 lightPx 的 57% 档，2× 屏上是整片棋盘格（证据 xf-night.png），
+     正是"撒盐"。窗根这 12 行改由 pool 顶部衰减交代，beam 停用（函数保留，参数随时可回）。 */
+  /* if(curtainF<2)beam(b,16,242,64,0.30,34,isDay()?0.34:0.50); */
+  /* R76：地面光池——窗正下方、桌面挡不住的那段地板（275–305），cx 46 对齐窗心。
+     ry 15 = 俯视压扁；gain 夜 .95 / 昼 .85（R77 昼 .62 会让芯掉到 74% 网、2× 下是棋盘，故抬到实心档）。 */
+  /* R111：撤掉地板 pool。这段地板只有 26 行，88×22 的椭圆裙边在 2× 下读成撒盐。
+     窗光落地交给窗本体与桌面那条冷光缝交代，地板回纯色。
+     连带：bounce() 靠"被照亮过的列"算掩膜，这里撤掉后掩膜为空，墙下 1/3 反照一起消失（OPEN-16）。 */
+  /* if(curtainF<2)pool(b,46,292,44,11,isDay()?0.85:0.95,false); */
+  /* 窗光落在桌面上那一段：窗 14–78 正对桌 30–142，桌面 254–260 是唯一"光撞到东西"的落点。
+     只用冷光轻提 0.45，不铺实色；桌灯是暖的，这一段冷光负责把窗和地面光斑连起来。 */
+  if(curtainF<2)dith(b,22,254,52,1,'C','A',isDay()?0.30:0.42);
+  /* R75 G4：贴墙那两行受光缝、以及 R42-P1d 两条斜向点阵光柱，整段撤掉——
+     2× 屏上它们读成"一串白点 + 一条虚线弧"横穿墙面。窗光改由地面这一处落地交代。 */
+  const FSEAM=[280,336,392];
+  const FJX=[58,150,96];
+  FSEAM.forEach((y,i)=>{
+    if(y>=H)return;
+    const y0=i===0?244:FSEAM[i-1];
+    /* R77 收口：缝回到"材质有序纹理"——整条 1px 线，色只用 s（比地板 n 低一阶），
+       不是黑点、也不是 26 格一段的虚线；三条线横贯，读成板口而不是撒盐。
+       原来每条缝上那 3 道随机 7–12px 短划（gx/gy 哈希跳位）是"碎屑"，与 @R76 同类，删。 */
+    rect(b,0,y,W,1,spaceSlot('floorSeam','s'));
+    /* 只留这条 1px 线：再补一行 N 抖光，就又变成一条横贯的虚线（点预算里没有这一项）。 */
+  });
+
+  /* 窗：木框、月牙、城市、窗台和窗台植物 */
+  const wx=14,wy=50,ww=64,wh=78;
+  rect(b,wx-6,wy+wh,ww+12,3,spaceSlot('frame','s'));rect(b,wx-6,wy+wh,ww+12,1,spaceSlot('frame','S'));   /* R37 B1：窗台也归紫灰 */
+  paintMemoWin(b,0,0);
+  /* R75 G5：窗内那盆 8×8 绿植撤掉——窗里只留月亮 / 星 / 城三层，台面上不再摆东西 */
+  rect(b,wx-9,wy-5,ww+18,2,spaceSlot('frame','s'));rect(b,wx-9,wy-5,ww+18,1,spaceSlot('frame','S'));
+  /* 窗帘两态：拉开是两侧各 7 列窄帘；合上时两片各 39 列推到中柱，
+     褶皱沿用同一套 3 列节奏，靠缝两列压 c 当折影 */
+  /* 三态：0 拉开（两片各 7 列在外侧）、1 半合（各 19 列骑在框上）、2 合上（各 31 列只盖玻璃）。
+     点一次走一步 0.3s，两跳走完；褶皱仍是 3 列节奏，内缘压一列 c 当折影 */
+  if(curtainF===2){
+    for(let i=0;i<31;i++){const k=i%3===1?'S':'s';rect(b,wx+i,wy,1,wh,k)}
+    for(let i=0;i<31;i++){const k=i%3===1?'S':'s';rect(b,wx+ww-1-i,wy,1,wh,k)}
+    rect(b,wx+30,wy,1,wh,'c');rect(b,wx+ww-31,wy,1,wh,'c');
+  }else if(curtainF===1){
+    for(let i=0;i<19;i++){const k=i%3===1?'S':'s';rect(b,wx-8+i,wy-3,1,wh+3,k)}
+    for(let i=0;i<19;i++){const k=i%3===1?'S':'s';rect(b,wx+ww+7-i,wy-3,1,wh+3,k)}
+    rect(b,wx+10,wy,1,wh,'c');rect(b,wx+ww-11,wy,1,wh,'c');
+  }else{
+    for(let i=0;i<7;i++){const k=i%3===1?'S':'s';rect(b,wx-8+i,wy-3,1,wh+3,k)}
+    for(let i=0;i<7;i++){const k=i%3===1?'S':'s';rect(b,wx+ww+1+i,wy-3,1,wh+3,k)}
+  }
+
+  /* R37 A2：相框吊绳，两段 1px 斜线 + 顶钉 A，宽 24 内收 6 */
+  [[112,49],[113,48],[114,47],[115,46],[116,46],[117,45]].forEach(([x,y])=>px(b,x,y,'s'));
+  [[124,49],[123,48],[122,47],[121,46],[120,46],[119,45]].forEach(([x,y])=>px(b,x,y,'s'));
+  px(b,118,44,'s');px(b,118,43,'A');
+  /* 相框：外圈贴暗墙取灰亮阶 S，内腔没有 K */
+  paintMemoFrame(b,0,0);
+
+  /* R37 A1：挂画吊绳——一条 1px 绳、两枚 10×12 小照片，右端止于 x145，不压书架左沿 148 */
+  line(b,118,82,147,80,'s');px(b,118,82,'A');px(b,147,80,'A');
+  px(b,126,83,'s');px(b,126,84,'s');px(b,141,81,'s');px(b,141,82,'s');px(b,141,83,'s');
+  [[121,85],[136,84]].forEach(([px0,py0])=>{
+    /* P3：白卡纸相片——底 W、外边 S 1px、内芯 6×7（k 发 3×3 + B 衣 3×2，脸留白）。
+       右内侧 1 格留 n 当相片压边：老照片占到 px0+9，裁框到 px0+7 就止，
+       这一格必须与旧值一致，否则改到框外。 */
+    rect(b,px0,py0,10,12,'W');
+    rect(b,px0,py0,10,1,'S');rect(b,px0,py0+11,10,1,'S');
+    rect(b,px0,py0,1,12,'S');rect(b,px0+9,py0,1,12,'S');
+    rect(b,px0+8,py0+1,1,10,'N');
+    /* 相纸内那道 1px 框：左/上/下各一条，右侧由压边格代（不许改框外） */
+    rect(b,px0+1,py0+2,1,9,'S');
+    rect(b,px0+1,py0+2,7,1,'S');rect(b,px0+1,py0+10,7,1,'S');
+    rect(b,px0+3,py0+3,3,3,'k');           /* 发 3×3 */
+    rect(b,px0+3,py0+6,3,2,'S');           /* 脸 3×2：S 是这张里唯一能当肤色的浅阶 */
+    rect(b,px0+3,py0+8,3,2,'B');           /* 衣 3×2 */
+  });
+
+  /* R37 A8：书架顶右端一只 6×6 小罐（与 (171,123) 那盏小灯分左右） */
+  rect(b,177,67,6,1,'C');rect(b,177,68,6,4,'c');px(b,179,69,'M');px(b,180,70,'M');
+
+  /* 书架：四层，木框 + 深色内腔 + 每层一组书 */
+  paintMemoCase(b,0,0);
   contact(b,151,211,30,materialSlot('frame',SHADOW()));                      /* L4 书架底：2 行，宽 28 */
 
   /* 壁灯不在这里画：灯要跟着 lampOn 换色阶，见 drawLamp */
@@ -1475,9 +1631,7 @@ function drawBase(t){
   /* 书跟着灯降阶，见 drawBook */
   /* 台灯体也跟着自己的开关降阶，见 drawDeskLamp；光锥同理见 conePix */
 
-  rect(b,77,243,34,2,'c');rect(b,79,245,30,2,'P');
-  rect(b,78,247,32,9,'p');rect(b,78,247,32,1,'c');rect(b,79,249,30,1,'P');
-  rect(b,92,249,4,4,'A');px(b,93,250,'K');px(b,94,252,'Y');
+  paintMemoBox(b,0,0);
 
   /* 地毯：矩形，与可走区 x 18–166 对齐，厚度靠前沿 */
   const RX0=18,RX1=166,RY0=300,RY1=368;
@@ -2559,7 +2713,18 @@ function setMode(m){
   syncLampAria();
   drawBase();                /* 再重画底图：窗内景与影键都跟模式走 */
   lastKey=null;paintFrame(performance.now());drawAir(0);
+  syncSceneAria(m);          /* R110 H5：画面语义随模式，别让读屏在白昼里念 at night */
 }
+/* R110 H5：canvas 的 aria 是场景描述，不是装饰；Day 下必须换成 daylight。
+   页面 aria 里给的是"房间 + 桌上音乐盒"，颜色/灯光不进描述。 */
+function syncSceneAria(m){
+  const el=document.getElementById('scene');
+  if(!el)return;
+  el.setAttribute('aria-label',m==='day'
+    ? 'A room in daylight, with a music box on the table'
+    : 'A room at night, with a music box on the table');
+}
+syncSceneAria(document.documentElement.dataset.mode);
 syncModeBtn();
 const tabBtns=[...document.querySelectorAll('.tabbar .pillbar__item')];
 /* 选中态交给 pill tab 的 aria-selected 一套，不再混用 aria-current */
@@ -2604,54 +2769,219 @@ const MEMO=[
   {no:'04',name:'Bookcase',where:'wall',kind:'case',when:'11.06',tag:'wall',r:[143,72,45,45]}
 ];
 const MK={desk:'monitor',wall:'image',prop:'package',art:'frame',view:'sun','case':'archive'};
-function renderMemory(){
-  const grid=document.getElementById('memory-grid');
-  if(!grid||grid.dataset.done)return;
-  const src=document.getElementById('scene');
-  if(!src)return;
-  MEMO.forEach(m=>{
-    const card=document.createElement('article');
-    card.className='item-card';
-    card.dataset.layout='row';   /* 行卡：只选变体，不重写内部件（R98 R3） */
-    card.dataset.tag=m.tag;
-    card.innerHTML='<canvas class="card-art" width="136" height="136"></canvas>'+
-      '<span class="card-badge" aria-hidden="true">'+mhGlyph(MK[m.kind]||'flag')+'</span>'+
-      '<div class="card-body"><div class="card-head"><h3>'+m.name+'</h3></div>'+
-      '<div class="card-tags"><span class="tag">'+m.where+'</span><span class="tag">'+m.kind+'</span><span class="tag">'+m.when+'</span></div>'+
-      '<div class="card-foot"><span>No. '+m.no+'</span><span>'+m.r[2]+'×'+m.r[3]+'</span></div></div>';
-    const c=card.querySelector('canvas'), ctx=c.getContext('2d');
-    const [rx,ry,rw,rh]=m.r, N=136;
-    const k=Math.max(1,Math.floor(Math.min(N/rw,N/rh))), w=rw*k, h=rh*k;
-    ctx.imageSmoothingEnabled=false;
-    ctx.clearRect(0,0,N,N);
-    ctx.drawImage(src,rx,ry,rw,rh,Math.round((N-w)/2),Math.round((N-h)/2),w,h);
-    grid.append(card);
+/* 藏品图：与场景同一份 paintMemo*，画进独立透明 buffer 后取 2×。
+   buf 用整幅 W×H，为的是让 px() 的 y*W 步长零改动；越界由 px 自身的边界判断挡掉。 */
+function memoArt(fn,bx,by,bw,bh){
+  const EMPTY=255;   /* pal32 只有 LIT.length 项，越界即透明 */
+  const buf=new Uint8Array(W*H).fill(EMPTY);
+  /* 绘制与读取都用场景绝对坐标，偏移传 0；换原点留给需要把它挪位置的场合 */
+  fn(buf,0,0);
+  const S=4;   /* 每源像素 4 设备像素：dpr2 屏上正好等于首页的 2 CSS px */
+  const PX=3*S, PY=3*S;   /* 右下留给投影：右 3 颗粒、下 3 颗粒 */
+  const w=bw*S, h=bh*S, W2=w+PX, H2=h+PY;
+  const out=document.createElement('canvas');
+  out.width=W2;out.height=H2;
+  out.style.width=(bw*2+PX/2)+'px';out.style.height=(bh*2+PY/2)+'px';
+  const oc=out.getContext('2d');
+  const img=oc.createImageData(W2,H2);
+  const u32=new Uint32Array(img.data.buffer), stride=W2;
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){
+    const c=pal32[buf[(by+y)*W+(bx+x)]];
+    if(c===undefined)continue;
+    for(let j=0;j<S;j++){
+      const row=(y*S+j)*stride+x*S;
+      for(let i=0;i<S;i++)u32[row+i]=c;
+    }
+  }
+  /* 投影：烘在 canvas 里的一块硬边像素带，沿物件底边横着摊开、右边多出一截（光在左上）。
+     不用 CSS 阴影 —— 滤镜没有颗粒，会把像素糊掉。 */
+  const night=document.documentElement.getAttribute('data-mode')==='night';
+  const px=(a)=>((a<<24)|((night?0:54)<<16)|((night?0:34)<<8)|(night?0:40))>>>0;
+  const A=[(night?0.40:0.34),(night?0.23:0.20),(night?0.12:0.10),(night?0.05:0.04)].map(v=>Math.round(v*255));
+  const al=(x,y)=>(x<0||y<0||x>=w||y>=h)?0:(u32[y*stride+x]>>>24);
+  let minX=w,maxX=-1,baseY=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    if(!al(x,y))continue;
+    if(!al(x,y+S+0)){
+      if(x<minX)minX=x;
+      if(x>maxX)maxX=x;
+      if(y>baseY)baseY=y;
+    }
+  }
+  /* 原画自带的接触影常在物件底边往外伸出一截，颜色比烘出来的影深很多，读成一块脏灰 —— 统一成影首档 */
+  if(maxX>=0)for(let yy=baseY;yy>=baseY-1;yy--)for(let x=0;x<w;x++){
+    if(x>=minX-1&&x<=maxX+1)continue;
+    const i=yy*W2+x;
+    if((u32[i]>>>24)!==0)u32[i]=px(A[0]);
+  }
+  /* 影从统一的底边往下渗：上边界必须平，跟着每列轮廓走会抖成栅栏 */
+  if(maxX>=0){
+    const x0=Math.max(0,minX-S), x1=Math.min(W2-1,maxX+PX);
+    for(let x=x0;x<=x1;x++){
+      /* 越过物件的左右两截线性淡掉，两端不硬切 */
+      const k=x<minX?0.72:(x>maxX?1-0.75*((x-maxX)/((x1-maxX)||1)):1);
+      for(let d=1;d<=8;d++){
+        const y=baseY+d;
+        if(y>=H2)break;
+        const i=y*W2+x;
+        if((u32[i]>>>24)!==0)continue;
+        const v=Math.round(A[(d-1)>>1]*k);
+        if(v>=4)u32[i]=px(v);
+      }
+    }
+  }
+  oc.putImageData(img,0,0);
+  return out;
+}
+/* 四件藏品的取景框：与场景同一坐标（bx/by）与本体尺寸（bw/bh），1 源像素 = 2 屏像素。
+   大件（窗、书架）独占一层，小件两件并排——尺寸差是真的，错落不拉平。 */
+const MEMO_VIEW=[
+  {no:'01',name:'music box',dim:'34\u00d734',fn:paintMemoBox,  bx:77, by:243,bw:34,bh:13,row:0,tag:'desk',date:'12.08',count:4},
+  {no:'02',name:'portrait', dim:'34\u00d734',fn:paintMemoFrame,bx:106,by:50, bw:24,bh:30,row:0,tag:'wall',date:'11.26',count:2},
+  {no:'03',name:'window',   dim:'68\u00d768',fn:paintMemoWin,  bx:9,  by:47, bw:74,bh:82,row:1,tag:'wall',date:'12.19',count:7},
+  {no:'04',name:'bookcase', dim:'45\u00d745',fn:paintMemoCase, bx:148,by:72, bw:36,bh:64,row:1,tag:'wall',date:'10.30',count:5}
+];
+/* 层号写死不用高度猜：01+02 一层，03+04 一层。尺寸差是真的，靠底对齐错落，不拉平。 */
+const MEMO_ROWS=2;
+function filterOn(){
+  const on=document.querySelector('.memory__filters .pillbar__item[aria-selected="true"]');
+  return on&&on.dataset.filter?on.dataset.filter:'all';
+}
+/* 指到物件的那一下：先扫一道光，再冒三颗像素星。
+   扫光必须在 canvas 里逐像素推 —— CSS 渐变扫过透明区会露出一整块矩形亮斑；星是 DOM，跑完自己摘掉。 */
+const SWEEP_MS=620, SWEEP_DX=46;
+function sweep(cv){
+  if(cv.dataset.sweeping==='1')return;
+  const oc=cv.getContext('2d'), w=cv.width, h=cv.height;
+  const base=oc.getImageData(0,0,w,h);
+  const src=new Uint32Array(base.data.buffer.slice(0));
+  const dst=oc.createImageData(w,h);
+  const u32=new Uint32Array(dst.data.buffer);
+  cv.dataset.sweeping='1';
+  const t0=performance.now();
+  const step=(now)=>{
+    const k=Math.min(1,(now-t0)/SWEEP_MS);
+    const bandX=-SWEEP_DX*0.5+k*(w+SWEEP_DX*1.5);
+    u32.set(src);
+    for(let y=0;y<h;y++){
+      const rowX=bandX+y*0.45;                 /* 斜带：每行右移半像素 */
+      const xa=Math.max(0,Math.floor(rowX-SWEEP_DX)), xb=Math.min(w,Math.ceil(rowX+SWEEP_DX));
+      for(let x=xa;x<xb;x++){
+        const i=y*w+x;
+        if((u32[i]>>>24)!==255)continue;        /* 只作用在物件本体上：烘进 canvas 的投影是半透明，不能跟着亮 */
+        const d=Math.abs(x-rowX);
+        if(d>SWEEP_DX)continue;
+        /* 硬光：带内两档、边界一刀切，不做距离衰减 -> 像素块整片提亮，不是一团雾 */
+        const amt=d<SWEEP_DX*0.6?0.16:0.07;
+        const a=u32[i]>>>24, r=u32[i]&255, g=(u32[i]>>>8)&255, b=(u32[i]>>>16)&255;
+        /* 暖白：往 (255,238,202) 提，灯是暖的，不是打漂白 */
+        const nr=(r+(255-r)*amt)|0, ng=(g+(238-g)*amt)|0, nb=(b+(202-b)*amt)|0;
+        u32[i]=((a<<24)|(nb<<16)|(ng<<8)|nr)>>>0;
+      }
+    }
+    oc.putImageData(dst,0,0);
+    if(k<1)requestAnimationFrame(step);
+    else{cv.dataset.sweeping='0';oc.putImageData(base,0,0);}
+  };
+  requestAnimationFrame(step);
+}
+function sparkle(item,cv){
+  const CW=cv.clientWidth||cv.width/2, CH=cv.clientHeight||cv.height/2;
+  [[CW-18,6],[8,CH-26],[CW-12,CH-16]].forEach((pt,i)=>{
+    const s=document.createElement('i');
+    s.className='memory__spark';
+    s.style.left=(cv.offsetLeft+pt[0])+'px';
+    s.style.top=(cv.offsetTop+pt[1])+'px';
+    s.style.animationDelay=(i*120)+'ms';
+    item.append(s);
+    setTimeout(()=>s.remove(),1500);
   });
+}
+function buildCabinet(animate){
+  const grid=document.getElementById('memory-grid');
+  if(!grid)return;
+  const f=filterOn();
+  const list=MEMO_VIEW.filter(m=>f==='all'||m.tag===f);
+  const rows=[];
+  for(let r=0;r<MEMO_ROWS;r++){const g=list.filter(m=>m.row===r);if(g.length)rows.push(g);}
+  const cab=document.createElement('div');cab.className='memory__cabinet';
+  rows.forEach((row,ri)=>{
+    const rowEl=document.createElement('div');rowEl.className='memory__row';
+    const shelf=document.createElement('div');shelf.className='memory__shelf';
+    const labels=document.createElement('div');labels.className='memory__labels';
+    shelf.style.setProperty('--n',row.length);labels.style.setProperty('--n',row.length);
+    let gi=0;
+    /* 行最小高度按"该行满载时最高的那件"算（与筛选无关），切到只剩一件时格子不塌 */
+    const rowH=Math.max(...MEMO_VIEW.filter(m=>m.row===ri).map(m=>m.bh));
+    shelf.style.minHeight=(rowH*2+6)+'px';
+    row.forEach(m=>{
+      const item=document.createElement('div');item.className='memory__item';
+      item.dataset.tag=m.tag;item.dataset.no=m.no;
+      item.style.setProperty('--i',gi);
+      const cv=memoArt(m.fn,m.bx,m.by,m.bw,m.bh);
+      item.append(cv);
+      item.addEventListener('pointerenter',()=>{sweep(cv);sparkle(item,cv)});
+      shelf.append(item);
+      const lab=document.createElement('div');lab.className='memory__label';
+      lab.style.setProperty('--i',gi);gi++;
+      /* 铭牌 = btn--secondary sm（一眼是键）+ 下面两枚 pill：最近一次时间 / 收了几条回忆 */
+      lab.innerHTML='<button type="button" class="btn btn--secondary btn--sm memory__open"'+
+        ' data-act="memo-open" data-no="'+m.no+'" data-tag="'+m.tag+'"'+
+        ' aria-label="打开 No. '+m.no+' '+m.name+'，'+m.date+'，'+m.count+' 条回忆">'+
+        '<span class="label">'+m.name+'</span>'+
+        '<span class="glyph" aria-hidden="true">'+mhGlyph('chevron-right')+'</span>'+
+        '</button>'+
+        '<span class="memory__meta">'+
+          '<span class="tag"><span class="glyph" aria-hidden="true">'+mhGlyph('calendar-sharp')+'</span>'+m.date+'</span>'+
+          '<span class="tag"><span class="glyph" aria-hidden="true">'+mhGlyph('images')+'</span>'+m.count+'</span>'+
+        '</span>';
+      labels.append(lab);
+    });
+    rowEl.append(shelf,labels);cab.append(rowEl);
+  });
+  grid.innerHTML='';
+  grid.append(cab);
+  /* 只在切筛选时播：昼夜重画也带转场会晃 */
+  if(animate)cab.classList.add('is-enter');
+  /* 有内容时不再给第二个 add（页头右上已有）；只有筛到 0 件才出空态 */
+  if(!list.length){
+    const slot=document.createElement('button');
+    slot.type='button';slot.className='memory__slot';slot.setAttribute('data-act','memo-add');
+    slot.innerHTML='<span class="glyph" aria-hidden="true">'+mhGlyph('plus')+'</span><span>add a memory</span>';
+    grid.append(slot);
+  }
   grid.dataset.done='1';
 }
+function renderMemory(){ buildCabinet(); }
+/* 藏品色来自 ART（场景画板），不来自 CSS：昼夜一换必须重画 */
+new MutationObserver(()=>buildCabinet())
+  .observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
 document.querySelectorAll('.memory__filters .pillbar__item').forEach(b=>{
   b.addEventListener('click',()=>{
-    const f=b.dataset.filter;
     b.parentElement.querySelectorAll('.pillbar__item').forEach(o=>{
       const on=o===b;
       o.setAttribute('aria-selected',on?'true':'false');
       o.tabIndex=on?0:-1;
     });
-    document.querySelectorAll('#memory-grid .item-card').forEach(c=>{
-      c.hidden = f!=='all' && c.dataset.tag!==f;
-    });
+    swapCabinet();
   });
 });
-/* 像素格条：按 data-n 铺格子，data-on 决定亮几格 */
-document.querySelectorAll('.meter').forEach(m=>{
-  const n=Number(m.dataset.n||0), on=Number(m.dataset.on||0);
-  for(let i=0;i<n;i++){
-    const c=document.createElement('i');
-    c.className='meter__cell';
-    if(i<on)c.dataset.on='1';
-    m.append(c);
+/* 切筛选：先按旧高钉住，重建后量新高再放过去，高度线性收；同时整柜淡入重排 */
+function swapCabinet(){
+  const grid=document.getElementById('memory-grid');
+  if(!grid)return;
+  const h0=grid.offsetHeight;
+  buildCabinet(true);
+  const h1=grid.offsetHeight;
+  if(h0&&h1&&h0!==h1){
+    grid.style.height=h0+'px';
+    grid.style.overflow='hidden';
+    void grid.offsetHeight;          /* 强制回流，让起始高先落地 */
+    grid.style.height=h1+'px';
+    setTimeout(()=>{grid.style.height='';grid.style.overflow=''},360);
   }
-});
+}
+/* 像素格条：实现统一在 design-system/meter.js（SS-1）；本页只声明 data-n / data-on / data-rows。 */
 
 /* 开发钩子：?tab=memory|me 直接给选中态，用于出图与核对 */
 const TQ=new URLSearchParams(location.search).get('tab');
@@ -2664,7 +2994,12 @@ const hit=parseFloat(token('--size-target'));
 const addPopup=document.getElementById('add-popup');
 const addClose=addPopup.querySelector('.alert-dialog__close');
 const addFab=document.querySelector('.tab-add');
-function openAdd(){UI.opener=addFab;addPopup.hidden=false;addClose.focus()}
+function openAdd(){
+  UI.opener=addFab;addPopup.hidden=false;
+  /* 焦点先到次键：破坏性场景绝不让焦点落在危险键；次键不可用时退回关闭键 */
+  const next=addPopup.querySelector('.btn--secondary:not(:disabled)');
+  (next||addClose).focus();
+}
 
 /* 工具面板：加号 → 贴底面板，承载原工具箱的两个动作（Place / Mode）。
    常驻那根竖条已由样式收起，DOM 与脚本状态照旧，开关的真值仍写在原按钮上。 */
@@ -2680,7 +3015,7 @@ if(pickCamera&&pickLibrary){
 const stPlace=toolsPop.querySelector('[data-act="place"]');
 const stMode=toolsPop.querySelector('[data-act="mode"]');
 function syncSheetTools(){
-  stPlace.setAttribute('aria-checked',String(UI.tour));
+  stPlace.setAttribute('aria-pressed',String(UI.tour));
   /* R88：Night 是开关，文字固定，checked 即「夜间」；不再随模式改文案 */
   const dayMode=document.documentElement.dataset.mode==='day';
   stMode.checked=!dayMode;
@@ -2821,35 +3156,15 @@ function syncEditor(){
   const hex=palResolve(PAL_SEL);
   keys.forEach(k=>k.textContent=PAL_SEL);pickers.forEach(p=>p.value=hex);hexs.forEach(h=>h.value=hex);
 }
-function buildGroups(box){
-  box.innerHTML='';
-  PALETTE_GROUPS.forEach(g=>{
-    const wrap=document.createElement('div');
-    wrap.className='pal-group';
-    const head=document.createElement('p');
-    head.className='menu__group';
-    const lab=document.createElement('span');lab.textContent=g.label+' · '+g.keys.length;
-    head.append(lab);
-    const grid=document.createElement('div');
-    grid.className='pal-grid';
-    g.keys.forEach(ch=>{
-      const hex=palResolve(ch);
-      const sw=document.createElement('div');
-      sw.className='pal-swatch'+(ch===PAL_SEL?' is-sel':'');
-      sw.setAttribute('role','button');sw.tabIndex=0;
-      sw.innerHTML='<i style="background:'+hex+'"></i><b>'+ch+'</b><span>'+hex+'</span>';
-      sw.addEventListener('click',()=>selectKey(ch));
-      sw.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectKey(ch)}});
-      grid.append(sw);
-    });
-    const use=document.createElement('p');
-    use.className='pal-use';use.textContent=g.use;
-    wrap.append(head,grid,use);box.append(wrap);
-  });
+/* R192：分组结构、色块 aria 与键盘都交给 L3 共享脚本；本页只给数据、模板与回调。
+   模板仍是静态标记（#pal-group-tpl），分组标题是组件部件 .menu__group 的合法静态用法。 */
+const PAL_TEMPLATE=document.getElementById('pal-group-tpl');
+function renderGroups(box){
+  paletteGrid.render(box,{groups:PALETTE_GROUPS,template:PAL_TEMPLATE,selected:PAL_SEL,resolve:palResolve,onSelect:selectKey});
 }
 function renderPalette(){
   if(industrialMode){syncPresetChips();return}
-  groupBoxes.forEach(b=>buildGroups(b));
+  groupBoxes.forEach(renderGroups);
   /* reset 仅在有可清内容（本模式手动覆盖 / 非 baseline 预设 / 随机结果）时可用；空 baseline 置灰避免无反馈点击。 */
   const hasEdits=Object.keys(ART_OVERRIDE[PAL_MODE]).length>0||PALETTE_ACTIVE!=='baseline'||PAL_RANDOM;
   document.querySelectorAll('[data-act="palette-reset"]').forEach(b=>{b.disabled=!hasEdits});
@@ -2863,7 +3178,7 @@ function applyOverride(ch,hex){
   recolor();renderPalette();
 }
 function openPalette(){
-  if(PAL_WIDE.matches)return; /* 宽屏侧栏常驻，不开抽屉 */
+  if(industrialMode&&PAL_WIDE.matches)return; /* 只有 review/board 态把控件交给右侧栏；House APP 一律用抽屉 */
   UI.opener=addFab;PAL_MODE=artOn();PAL_SEL=null;renderPalette();
   palettePop.dataset.open='false';palettePop.hidden=false;palettePop.tabIndex=-1;
   palettePop.focus({preventScroll:true});
@@ -3231,18 +3546,40 @@ deskHit.style.top=(242*unit-hit/2)+'px';
 wireObject('desk',deskHit,toggleDesk);
 syncLampAria();
 
-/* 弹窗共用的关闭：按钮、遮罩、Esc。Sheet 单独走，收回要等动画 */
+/* 弹窗共用的关闭：按钮、遮罩、Esc。三条路径都走 closeDialog，
+   先播 120ms 退场再写 hidden；is-closing 挡住连点导致的二次动画。Sheet 单独走。 */
+function closeDialog(popup,back){
+  if(popup.hidden||popup.classList.contains('is-closing'))return;
+  popup.classList.add('is-closing');
+  setTimeout(()=>{
+    popup.classList.remove('is-closing');
+    popup.hidden=true;
+    if(back)back();
+  },120);
+}
 [[addPopup,addClose,()=>addFab],[boxPopup,boxClose,()=>infoBtn]].forEach(([popup,close,back])=>{
-  const closeIt=()=>{popup.hidden=true;back().focus()};
+  const closeIt=()=>closeDialog(popup,()=>back().focus());
   bindPress(close,closeIt);
+  /* 动作区里的 data-close（如 Cancel）同样走 closeDialog，不再各自复写关闭逻辑 */
+  popup.querySelectorAll('[data-close]').forEach(b=>bindPress(b,closeIt));
   popup.addEventListener('pointerup',e=>{if(e.target===popup)closeIt()});
+  /* Tab 闭环：焦点不许跑出弹窗 */
+  popup.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    const f=[...popup.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex]:not([tabindex="-1"])')];
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  });
 });
 bindPress(toolsClose,()=>{closeTools();addFab.focus()});
 toolsPop.addEventListener('pointerup',e=>{if(e.target===toolsPop){closeTools();addFab.focus()}});
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   const wasOpen=![addPopup,boxPopup,toolsPop].every(p=>p.hidden);
-  addPopup.hidden=true;boxPopup.hidden=true;
+  const back=()=>{if(UI.opener)UI.opener.focus()};
+  closeDialog(addPopup,back);closeDialog(boxPopup,back);
   if(!toolsPop.hidden)closeTools();
   if(wasOpen&&UI.opener)UI.opener.focus();
 });

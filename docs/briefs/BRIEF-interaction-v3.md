@@ -2,7 +2,7 @@
 
 # 施工单 · 交互 v3（storybook-ui → bento / 键盘 / 深链接）
 
-> 给执行者。输入两份：规格 `docs/proposals/INTERACTION-v3.md`，原型 `preview/interaction-v3.html`（可直接打开点，`?flat=1` 是整页截图态）。
+> 给执行者。输入两份：规格 `docs/proposals/DRAFT-interaction-v3.md`，原型 `preview/interaction-v3.html`（可直接打开点，`?flat=1` 是整页截图态）。
 > 只改 `storybook-ui.html` 一份文件。`house-ui.html` 的舞台 radiogroup 是第二阶段，等 PM 单独点头，这单不做。
 
 ## 0. 边界

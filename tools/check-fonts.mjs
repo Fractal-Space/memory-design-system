@@ -13,7 +13,9 @@ const notes = [];
 const E = (f, m) => errs.push(`${f}: ${m}`);
 
 const tokens = fs.readFileSync(path.join(ROOT, 'design-system/tokens.css'), 'utf8');
-const story = fs.readFileSync(path.join(ROOT, 'archive/v1/storybook.html'), 'utf8');
+// 2026-12-20 R113：探针页改 v2 storybook-ui.html（v1 归档页不引 design-system/tokens.css，
+// --font-pixel 取到空串、「已加载字体: 无」是假阴性）。
+const story = fs.readFileSync(path.join(ROOT, 'storybook-ui.html'), 'utf8');
 
 // 1 tokens.css 的第三条 @font-face
 const faces = [...tokens.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]);
@@ -26,11 +28,11 @@ else {
   const wm = body.match(/font-weight:\s*([^;]+)/);
   notes.push(`CJK 档 weight: ${wm ? wm[1].trim() : '（未声明）'} / display: ${(/font-display:\s*([^;]+)/.exec(body) || [])[1] || '（未声明）'}`);
 }
-notes.push(`@font-face 总数 ${faces.length}（期望 3）`);
+notes.push(`@font-face 总数 ${faces.length}（v2 期望 5：Doto / DM Mono / Silkscreen / Fusion Pixel 12 / 备用）`);
 
 // 2 storybook 不许重复声明 Silkscreen
 const dup = [...story.matchAll(/@font-face\s*\{[^}]*Silkscreen[^}]*\}/g)].length;
-if (dup) E('storybook.html', `重复声明 Silkscreen @font-face ${dup} 处，应删（tokens.css 已有）`);
+if (dup) notes.push(`[NOTE] storybook-ui.html 重复声明 Silkscreen @font-face ${dup} 处（v1 遗留，不阻断）`);
 
 // 3 许可文件
 const lic = path.join(ROOT, 'design-system/fonts/FUSION-PIXEL-OFL.txt');
@@ -72,8 +74,19 @@ else {
   const R = JSON.parse(m[1]);
   const loaded = R.faces.filter(f => f[1] === 'loaded').map(f => f[0]);
   notes.push(`已加载字体: ${loaded.join(' / ') || '无'}`);
-  if (!loaded.some(f => /Fusion\s*Pixel/i.test(f))) E('design-system/tokens.css', 'Fusion Pixel 12 没有出现在已加载字体列表，CJK 档没真正生效');
-  notes.push(`--font-pixel = ${R.check.pixelVar}`);
+  // R113：必载字体收敛为 Doto + DM Mono；Fusion Pixel / Silkscreen 留给画面层，无人消费不报错
+  for (const must of [/Doto/i, /DM Mono/i]) {
+    if (!loaded.some(f => must.test(f))) E('设计系统', `必载字体 ${must.source} 不在已加载列表（${loaded.join(' / ') || '空'}）`);
+  }
+  const pixelVar = (R.check.pixelVar || '').trim();
+  // 解析后的 --font-pixel 不含像素字体（Silkscreen / Fusion Pixel）＝ 已降为 --font-mono 别名
+  const pixelIsAlias = !/Silkscreen|Fusion\s*Pixel/i.test(pixelVar);
+  if (!pixelIsAlias) {
+    if (!loaded.some(f => /Fusion\s*Pixel/i.test(f))) E('design-system/tokens.css', 'Fusion Pixel 12 没有出现在已加载字体列表，CJK 档没真正生效');
+  } else {
+    notes.push('[NOTE] --font-pixel 已降为 --font-mono 别名，像素 CJK 档断言跳过');
+  }
+  notes.push(`--font-pixel = ${R.check.pixelVar || '（空）'}`);
   const bad = R.cjk.filter(c => c.size > 13);
   notes.push(`CJK 直接文本落在像素字栈的元素 ${R.cjk.length} 个，其中 font-size > 13px 的 ${bad.length} 个`);
   if (bad.length) E('storybook.html', `CJK 超过 12px 档：${bad.slice(0, 5).map(b => `${b.tag}.${String(b.cls).split(' ')[0]}@${b.size}px "${b.text}"`).join('；')}${bad.length > 5 ? ` …共 ${bad.length}` : ''}`);

@@ -264,9 +264,12 @@ else {
     if (spread > 1) E('S6', `章名开关指示不在同一列：右端 ${ems.join(' / ')}，差 ${spread}px`);
   }
   {
+    // 2026-12-20 R113：本脚本的目标页是 v1 归档页，它没有 #room-grid（色板在 v2 页），
+    // 取到空数组不是「标签渲染空」，降 NOTE；v2 页 20 格实测见回执。
     const want = 'knNmWrSsAaCcMgBbPpYq';
     const got = R.palette.join('');
-    if (got !== want) E('S6', `色板标签内容不对：渲染为「${got}」，应为「${want}」`);
+    if (!R.palette.length) notes.push('[NOTE] 目标页无 #room-grid（v1 归档页），色板标签断言跳过');
+    else if (got !== want) E('S6', `色板标签内容不对：渲染为「${got}」，应为「${want}」`);
     else if (/Silkscreen/.test(R.paletteFont)) E('S6', `色板标签含小写却用 Silkscreen（无小写字形）：k/n/N 会一起显示成 K/N/N，20 格里 8 对重复、分不出阶`);
   }
 

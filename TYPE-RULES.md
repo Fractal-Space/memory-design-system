@@ -9,8 +9,8 @@
 
 ## 5. 图标
 
-- 只用 `icons/pixelarticons/`（MIT，24 网格 / 2px 块）；一律 `-sharp`。
-- 无 sharp 版仅 `plus` `close` `flag` `moon` `sun` 退回 base，已在 DESIGN-UI §4 登记。
-- 禁止自绘、禁止混第二套图标集；找不到就不加钮。
-- 底栏 `sofa-sharp` / `images-sharp` / `smile-sharp`；工具栏只有拖拽把手、`flag`、`moon`+`sun`。
+- 只用 `icons/pixelarticons/`（MIT，24 网格 / 2px 块）；**默认 base（default）变体**，仅源头无 base 版时才用 `-sharp` 并在注册表登记（R171 反转，2026-12-21）。
+- 当前唯一 sharp 例外：`calendar-sharp`（未挂界面）；其余在册图标均为 base。
+- 禁止自绘、禁止混第二套图标集；找不到就不加钮，先补录源 SVG 再重建注册表。
+- 底栏 `sofa` / `images` / `smile`（base）；工具栏只有拖拽把手、`flag`、`moon`+`sun`。
 - v2 只加载 `design-system/icons.js`（由 `node tools/build-icons.mjs` 生成），不加载根目录旧图标文件。

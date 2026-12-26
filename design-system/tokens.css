@@ -19,13 +19,6 @@
   font-style:normal;
   font-display:block;
 }
-@font-face{
-  font-family:"DM Sans";
-  src:url("fonts/dm-sans-latin-var.woff2") format("woff2");
-  font-weight:400 700;
-  font-style:normal;
-  font-display:swap;
-}
 /* 中文档：Silkscreen 没有 CJK 字形，汉字的像素体落在这一档。
    unicode-range 把范围卡死在 CJK，拉丁字母仍走 Silkscreen，换字面不动英文。
    12 是该字体的设计像素（1 逻辑像素 = 1 字格），放大只能整数倍。 */
@@ -64,17 +57,31 @@
   --blur-chrome: 6px;
   --blur-chrome-raised: 10px;
   --sat-chrome: .9;
-  --tex-glass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='1' height='1' fill='%23fff' fill-opacity='.1'/%3E%3C/svg%3E");
+  /* DEPRECATED（R101 P1）：2×2 像素网格毛玻璃。P2 清完消费后删除，材质只留一层 backdrop blur。 */
+  /* R128：`--tex-glass` 已删除（R85/R120 下线）。界面件只留一层 backdrop blur，不再铺像素网格；
+     需要质感走 §3 五种面 + --sheen-* / --edge-inner。 */
 
   /* Room grid, then screen-pixel sizes for components and system chrome. */
   --space-1: calc(var(--unit) * 1px);
+  --space-4: 4px;
   --space-edge: var(--size-hairline);
   --space-8: 8px;
+  --space-12: 12px;
   --space-16: 16px;
+  --space-20: 20px;
   --space-24: 24px;
   --space-32: 32px;
   --space-icon-pad: 12px;
   --space-page: 24px;
+  /* R135 A1：间距语义档（OPEN-135-1 取「密度档」，与 R126 行密度同一套词）。
+     全部指向上面的原始阶，零视觉差；页面/组件今后只许引这一组，不直挑 --space-N。 */
+  --density-compact: var(--space-8);      /* 密排：图标与文字、同族小件之间 */
+  --density-comfortable: var(--space-16); /* 常规：块与块之间、栏内距 */
+  --density-airy: var(--space-24);        /* 宽松：章与章之间、hero 与正文之间 */
+  --gap-inline: var(--density-compact);   /* 行内：图标+文字、按钮两两 */
+  --gap-stack: var(--density-comfortable);/* 纵向：段落、行组 */
+  --inset-card: var(--space-20);          /* 卡内距 */
+  --inset-panel: var(--density-comfortable); /* 栏/面板内距 */
   --space-label-gap: var(--space-8);
   --space-tool-inset: var(--space-8);
   --space-tool-top: 48px;
@@ -90,6 +97,15 @@
   --size-tab: 64px;
   --size-nav: 56px;
   --size-row: 44px;
+
+  /* ── 行语法（R126）：一套语言两档密度 ────────────────────────
+     语法 [编号] [图标?] 标签 … 右值/箭头 对所有行成立；
+     密度只有一种差别：comfortable 48（可点列表）/ dense 32（目录、菜单、设置）。
+     编号列与缩进是结构量，不是间距量，所以单独开三键。 */
+  --row-dense: 32px;
+  --row-comfortable: var(--size-row); /* R135 A5：行语法两档收成语义键——dense 32（目录/菜单）/ comfortable 44（列表行） */
+  --row-num: 20px;
+  --row-indent: 20px;
   --size-tab-add: 48px;
   --size-scrim: 132px;
   --size-hairline: 1px;
@@ -97,6 +113,9 @@
   --tool-gap: var(--space-1);
   --toolbox-top: 424px;         /* R84 定位口径：竖条顶接书架墨线 422/423；R93 A3 起的唯一来源 */
   --size-aside: 280px;          /* Tweaks 外屏侧栏宽（宽视口常驻，调试态不进产品界面） */
+  --col-lead: 200px;            /* R190 三栏网格：目录栏。200+720+424+2×24 = 1440 设计基准视口 */
+  --col-main: 720px;            /* 正文栏，收住行宽；栏内 8 列 76+16 / 4 列 168+16 均整除此宽 */
+  --col-trail: 424px;           /* 预览栏 = 376 舞台 + 2×24 内距 */
   --size-card-art: 136px;       /* Memory 条目卡缩略图：68 源 × 2 整数放大 */
   --size-tag: 20px;             /* 标签 pill 高（图标不进 tag，纯文字 12 号） */
   --size-avatar: 36px;          /* Me 页头像方块 */
@@ -113,8 +132,36 @@
   --size-icon-lg: var(--size-32);
   --type-pixel-xs: 12px;
 
-  /* Interface corners. Every control corner is a stepped notch, never a
-     radius: 2 steps of 2px, so every edge stays axis-aligned at any zoom. */
+  /* ── 圆角（R101 外壳去像素化 · R102 追成数值档）──────────────
+     按高度取档，硬上限 r ≤ h/3（超过就读成 pill）。新代码只写数值档；
+     --radius-sm/md/lg/xl 保留为单向别名，避免已消费处断裂。
+     硬件示意例外不在这一套档位内：--radius-island（手机外框）、--radius-home（home 指示条）。 */
+  --radius-6: 6px;     /* tag(20) */
+  --radius-8: 8px;     /* Badge(24) / Choice 框(24) —— r = h/3 上限 */
+  --radius-10: 10px;   /* Button sm(32) / Menu 行(44) / Tab 滑块(40 档) */
+  --radius-12: 12px;   /* Button md(48) / Field(48) / 工具栏按钮(48) / Tab 滑块(48 档) */
+  --radius-14: 14px;   /* Button lg(56) / tab-add(48) / Tab 轨(48) */
+  --radius-16: 16px;   /* Card / plate / list / Menu 面板 / Hint */
+  --radius-20: 20px;   /* Sheet / Dialog */
+  --radius-sm: var(--radius-8);   /* 别名 → 8（旧口径 6 已淘汰） */
+  --radius-md: var(--radius-12);  /* 别名 → 12（旧口径 8 已淘汰） */
+  --radius-lg: var(--radius-16);  /* 别名 → 16（旧口径 12 已淘汰） */
+  --radius-xl: var(--radius-20);  /* 别名 → 20（旧口径 16 已淘汰） */
+  --radius-2: 2px;    /* R119：Hint / 菜单尾巴的 8×8 45° 方块，唯一合法的 r2 */
+  --radius-pill: 999px; /* Toggle 轨道与拇指、Slider、纯文字 tag */
+
+  /* R135 A2：圆角角色键。数值档的注释早就写了「tag / Badge / Button / Card / Sheet」，
+     但那只是注释，消费处仍在写 --radius-8/12/16；这里把角色补成真键（单向指向数值档，不改值）。 */
+  --radius-tag: var(--radius-6);       /* 20 高标签、角标 */
+  --radius-badge: var(--radius-8);     /* 24 高 Badge、Choice 框、行、菜单项 */
+  --radius-choice: var(--radius-10);   /* 32 高按钮、行内小块、关闭键 */
+  --radius-control: var(--radius-12);  /* 48 高：按钮 / 输入框 / 工具钮 / 提示条 */
+  --radius-button-lg: var(--radius-14);/* 56 高按钮、加号、菜单底部按钮 */
+  --radius-card: var(--radius-16);     /* 卡 / plate / 列表盒 / 菜单面 / Hint */
+  --radius-panel: var(--radius-20);    /* Sheet / Dialog / hero 媒体卡 */
+
+  /* ── DEPRECATED（R101 P1）：切角台阶 polygon。待 P2 组件清完消费后删除，
+     本轮只保留定义，新组件不得再引用。 ── */
   --cut-step: 2px;
   --cut-button: calc(var(--cut-step) * 2);
   --cut-corner: polygon(
@@ -223,7 +270,9 @@
 
   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   --font-pixel: "Silkscreen", "Fusion Pixel 12", monospace;
-  --font-text: "DM Sans", "PingFang SC", "Noto Sans SC", -apple-system, sans-serif;
+  /* v1 兼容别名：只给 archive/v1 读；v2 全部走 --font-body / --font-label / --font-numeric。
+     DM Sans 已于 R118 下线（v2 从未引用），别名字族随 L1 primitive 走 mono。 */
+  --font-text: var(--font-primitive-text);
   /* Silkscreen: 16 is the label, 12 the small tier; 24 / 32 for titles. */
   --type-pixel-sm: 16px;
   --type-pixel-md: 24px;
@@ -268,15 +317,16 @@
    只在这里写 UI 原始色。房间插画色在 assets 卡冻结，不参与这一层。
    语义层只从这些阶里挑，不写 hex。 */
 html{
-  /* neutral · 13：昼面、夜面、边、次级文字 */
-  --color-neutral-0:#F7F4FA;
-  --color-neutral-50:#ECE7F3;
-  --color-neutral-100:#DED8E8;
-  --color-neutral-200:#C9C1D6;
-  --color-neutral-300:#AAA1BC;
-  --color-neutral-400:#8D83A1;
+  /* neutral · 14：昼面、夜面、边、次级文字 */
+  --color-neutral-0:#FFFFFF;   /* R110：卡/浮层顶到纯白 */
+  --color-neutral-50:#FCFCFD;  /* 昼页底：L*99.0，只留一丝温差 */
+  --color-neutral-100:#F4F3F7; /* 昼沉面/标签：L*96.1 */
+  --color-neutral-200:#F2F1F5; /* 昼外壳围场 */
+  --color-neutral-300:#D8D6DE;
+  --color-neutral-400:#8B8991;
+  --color-neutral-450:#87858B; /* 昼禁用字 */
   --color-neutral-500:#706583;
-  --color-neutral-600:#574D68;
+  --color-neutral-600:#545159;
   --color-neutral-700:#423A52;
   --color-neutral-800:#2E2840;
   --color-neutral-900:#211B30;
@@ -302,7 +352,7 @@ html{
   /* sand · 4：主文字、奶油岛 */
   --color-sand-50:#FBF8EF;
   --color-sand-100:#F7F1E4;
-  --color-sand-200:#F1EBDD;
+  --color-sand-200:#F1EBDD;   /* R176 P1-3：Toggle 拇指与 chrome 文本共用；是「沙白面」不是旧像素色族，勿当弃用清理。 */
   --color-sand-300:#D8CEBC;
 
   /* feedback · 4 族 × 5 阶 */
@@ -339,7 +389,9 @@ html{
   --font-primitive-text:'DM Mono','PingFang SC','Noto Sans SC',system-ui,sans-serif;
   --font-primitive-mono:'DM Mono','PingFang SC','Noto Sans SC',system-ui,sans-serif;
 
-  /* L1 字号刻度：只有这七档，16 档已取消 */
+  /* L1 字号刻度：九档，16 档已取消。10 / 11 是 R190 补的小字区，1px 步进（Apple HIG 同法） */
+  --type-size-10: 10px;
+  --type-size-11: 11px;
   --type-size-12: 12px;
   --type-size-14: 14px;
   --type-size-18: 18px;
@@ -374,10 +426,25 @@ html{
   --motion-page: var(--duration-420) var(--easing-linear);
   --motion-frame: var(--duration-320) var(--easing-frame);
 
+  /* R118-2：入场延迟只有一档（弹层缓冲、drawer body 起手），页面不再写裸 60ms */
+  --motion-delay-1: 60ms;
+
+  /* R119 · L2 Layer：叠序五档，页面不再写字面量。
+     nav 30 < popover/tooltip/FAB 40 < scrim 45 < sheet 50 < drawer 80 */
+  --z-nav: 30;
+  --z-popover: 40;
+  --z-scrim: 45;
+  --z-sheet: 50;
+  --z-drawer: 80;
+
   /* ---------- Type · L2 Semantic ---------- */
   --font-display:var(--font-primitive-display);  /* Doto 只带拉丁；中文标题落系统字，禁止再回像素字 */
   --font-text:var(--font-primitive-text);        /* 正文层=DM Mono 14/20；中文落系统 */
   --font-mono:var(--font-primitive-mono);
+  /* R114 字体语义角色：换字族只动上面 3 个 primitive，页面与组件只认这三档 */
+  --font-body:var(--font-primitive-text);      /* 正文：段落、说明、卡片正文、弹窗正文 */
+  --font-label:var(--font-primitive-text);     /* 标签/控件：按钮、字段、列表行、菜单、tab、微标 */
+  --font-numeric:var(--font-primitive-mono);   /* 数值：色值、计数、ID、代码、标本注记 */
   --font-pixel:var(--font-mono);                 /* v1 别名单向映射；Fusion Pixel / FPF10 不再出现 */
 
   --type-display-xl:var(--type-size-60);
@@ -393,6 +460,10 @@ html{
   --type-body-weight:var(--weight-regular);
   --type-micro:var(--type-size-12);
   --leading-micro:var(--type-leading-16);
+  --type-micro-s:var(--type-size-11);      /* R190：全大写标签专用（eyebrow / nav label / 层名 / 目录组头）。中文不用此档 */
+  --leading-micro-s:var(--type-leading-16);
+  --type-micro-xs:var(--type-size-10);     /* R190：刻度读数专用（色阶 0/50/100、单位、极微角标）。中文不用此档 */
+  --leading-micro-xs:var(--type-leading-16);
   --leading-caption:var(--type-leading-18);
   --type-mono-size:var(--type-size-12);
   --type-mono-leading:var(--type-leading-16);
@@ -408,7 +479,10 @@ html{
 
   /* ---------- Color · L2 Semantic · Night（默认） ---------- */
   --color-surface-default:var(--color-neutral-950);
-  --color-surface-sunken:var(--color-neutral-975);
+  /* R181 段一：S2 夜凹槽 = #191326。原 neutral-975 #0F0B16 对卡 ΔL* 7.82（过深，像黑洞），
+     且比页底 #181222 还暗 3.11，页底语境里读成「沉下去的洞」。新值对卡 4.08（4–6 区间）、
+     对页底 +0.63 —— 仍在卡内凹，页面不参与。 */
+  --color-surface-sunken:#191326;
   --color-surface-overlay:var(--color-neutral-900);
   --color-surface-inverse:var(--color-sand-100);
 
@@ -416,7 +490,22 @@ html{
   --color-text-secondary:var(--color-neutral-300);
   --color-text-disabled:var(--color-neutral-500);
   --color-text-on-action:var(--color-ink-900);
+  --color-text-on-danger:var(--color-sand-50); /* danger 面夜昼同为 rose 深档，字恒浅 */
   --color-text-on-inverse:var(--color-ink-950);
+
+  /* ── R182：L2 补缺角色（幕 / 投影基色 / 拇指面 / 选中面 / 强柔动作面）──────
+     规则层只许引这些角色，不许再直挑 L1 裸阶；混比一律住在这里，组件规则不再写 60%/66%/74%。 */
+  --color-scrim:color-mix(in srgb, var(--color-ink-950) 40%, transparent); /* 幕：弹层压暗。只用 ink×alpha；overlay×alpha 在亮底会起白雾 */
+  --color-shadow-ink:var(--color-ink-950); /* 投影压暗基色：只进 color-mix 的 alpha 步进，不当面色用 */
+  --color-surface-thumb:var(--color-sand-200); /* 开关/菜单拇指凸起面；昼夜间同值，OPEN-182b 取「单列」而非复用 overlay */
+  --color-surface-selected:color-mix(in srgb, var(--color-action-primary) 60%, var(--color-violet-700)); /* 选中面 rest（原组件内联 60% 混比） */
+  --color-surface-selected-hover:color-mix(in srgb, var(--color-action-primary) 66%, var(--color-violet-700)); /* 悬停档 66% */
+  --color-surface-selected-pressed:color-mix(in srgb, var(--color-action-primary) 74%, var(--color-violet-700)); /* 按下档 74% */
+  --color-action-strong:var(--color-violet-700); /* 强动作/选中面：昼夜恒深，配 --color-text-on-strong */
+  --color-action-soft:var(--color-violet-300); /* 柔动作面：昼夜恒浅，配 --color-text-on-soft */
+  --color-action-soft-hover:var(--color-violet-400); /* 柔动作面 hover 档 */
+  --color-text-on-strong:var(--color-neutral-0); /* 强面上的字（恒浅） */
+  --color-text-on-soft:var(--color-ink-950); /* 柔面上的字（恒深） */
 
   --color-border-subtle:var(--color-neutral-500);
 
@@ -424,23 +513,65 @@ html{
      一条线只由两个变量决定：颜色档 --line-1…5 / --line-accent，厚度 --line-w1/w2/w4。
      所有颜色档都从 border-subtle 派生，Night/Day 只换 border-subtle，整套自动跟随；
      这里定义一次，昼块不再重复（惰性 var 替换）。 */
-  --line-1: color-mix(in srgb, var(--color-border-subtle) 28%, transparent); /* 分隔 / 内线，不围合 */
-  --line-2: color-mix(in srgb, var(--color-border-subtle) 62%, transparent); /* 弱框：tab 轨、次要容器 */
+  /* R130 · 线阶改成乘法：30 / 60 / 90 = 1× / 2× / 3×。
+     只有这三档能做「面的边界」；-4 / -5 / accent 是角色键（强调 / 座圈 / 标记），不是档。
+     线一律不进 box-shadow（除凹槽的 inset 内环），见 material-spec §2.2。 */
+  --line-1: color-mix(in srgb, var(--color-border-subtle) 30%, transparent); /* 场缝 / 白底浅面的最小可读边 */
+  --line-2: color-mix(in srgb, var(--color-border-subtle) 60%, transparent); /* 弱框：凹槽内环、次要容器 */
+  --line-card: color-mix(in srgb, var(--color-border-subtle) 45%, transparent); /* R110 卡框：只圈形，不抢面 */
   --line-3: color-mix(in srgb, var(--color-border-subtle) 90%, var(--color-action-primary) 10%); /* 标准框：卡、列表、输入 */
   --line-4: color-mix(in srgb, var(--line-3) 78%, var(--color-text-secondary) 22%); /* 强调：选中、嵌套 */
   --line-5: color-mix(in srgb, var(--color-violet-900) 78%, var(--color-ink-950) 22%); /* 座圈：填色面上的环 */
+  /* R135 A4：线语义角色（§5.1 的五档在规范里有用途表，但代码里没有键名）。
+     只指向数值/颜色阶梯，不改值；页面今后写 --line-seam / --line-frame 而不是 --line-1 / --line-3。 */
+  --line-seam: var(--line-1);          /* 场缝：分章、分行，不围合 */
+  --line-frame-weak: var(--line-2);    /* 弱围合：Tab 轨、次要容器、凹槽内环 */
+  --line-frame: var(--line-3);         /* 标准围合：列表、输入框、需要围合的调试容器 */
+  --line-frame-strong: var(--line-4);  /* 强调围合：选中、嵌套容器 */
+  --line-on-fill: var(--line-5);       /* 填色面上的环：开关 on 轨、选中块 */
   --line-accent: var(--color-action-primary); /* 选中指示，只作 2px 底/侧条 */
   --line-w1: var(--size-hairline);
   --line-w2: calc(var(--size-hairline) * 2);
   --line-w4: calc(var(--size-hairline) * 4);
 
-  /* ── 光 · 材质（不是线） ─────────────────────────────────────
-     面上的受光与暗边。只有 alpha 白/黑，Night/Day 换值，组件不自己写颜色。 */
+  /* ── 材质（R102 细腻材质三通道）───────────────────────
+     全部“细腻”只来自这三样：面渐变、上沿 1px 内光、外框 + 柔影。
+     禁四向受光/暗边、双色 edge、2px 硬投影、6px sheen 高光条。 */
+  --sheen-face: linear-gradient(180deg, rgb(255 255 255 / .06), rgb(255 255 255 / 0) 55%);
+  /* R209：顶边 1px 亮线（只画在顶边直线段，两端内收一个圆角）与「无顶光」占位。 */
+  --sheen-none: linear-gradient(transparent, transparent);
+  /* 有色面（一级 / 加号）用的弱一档：同一束光压在饱和紫上会糊成塑料渐变。 */
+  --sheen-face-action: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / 0) 50%);
+  --edge-inner: inset 0 1px 0 rgb(255 255 255 / .10);
+  /* R208：凸起件不画 1px 亮线（含 `--edge-soft*` 柔光档已下线）。
+     圆角上任何 1px 内光都会沿圆角绕到两侧 + 底边，读成「上下两条线」；
+     厚度只由 `--sheen-*` 渐变出，1px 只保留在「环」语义（line-frame / line-on-fill）。 */
+
+  /* R207：浮条玻璃（Tool box / 右侧可拖动竖条）。78% 是「雾面玻璃」不是清玻璃：
+     背后是像素房间，低 alpha 会把家具轮廓读成脏板。见 material-spec §3.11。 */
+  --alpha-raft: 78;
+  --blur-raft: 22px;
+  --sat-raft: 1.02;
+  --sheen-raft: linear-gradient(180deg, rgb(255 255 255 / .34), rgb(255 255 255 / .12));
+  --ring-raft: color-mix(in srgb, var(--color-chrome-line) 72%, transparent);
+
+  /* ── 投影（R101 外壳去像素化）────────────────────────────
+     平面柔和投影，替代四向受光/暗边与硬 drop-shadow。两档：rest 静态件 / raised 浮起件。 */
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / .08);
+  /* R179：同昼版拆两档（§2 硬规则 9）。夜底上 blur 再收一档，alpha 抬一点补可见度。 */
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / .07), 0 3px 8px rgb(0 0 0 / .09);
+  --shadow-float:  0 1px 2px rgb(0 0 0 / .07), 0 6px 18px rgb(0 0 0 / .09);
+  --shadow-card: 0 0 0 1px color-mix(in srgb, var(--line-2) 45%, transparent); /* 夜：只留 45% 极弱环，去掉方形框 + 影 */
+
+  /* ── 受光（R120 归一口径）：面只允许一条 `--sheen-*` 顶光 + `--edge-inner` 1px 内光。
+     `--rim-*` / `--bevel-*` 是四向受光的旧口径，R120 起组件层已零引用（Toggle 也归到 edge-inner），
+     仅保留给历史页面，新组件不得引用。Night/Day 换值只在本层。 ── */
   --rim-light:rgb(255 255 255 / 0.30);
   --rim-shade:rgb(0 0 0 / 0.40);
   --bevel-light:rgb(255 255 255 / 0.16);
   --bevel-shade:rgb(0 0 0 / 0.24);
   --sheen:rgb(255 255 255 / 0.08);
+  /* 线性顶光条（180deg 0→45% 渐隐），不是旧四向受光的残留；开关轨道、凹槽内面在用，勿当弃用清理。 */
   --sheen-soft:rgb(255 255 255 / 0.06);
   --sheen-strong:rgb(255 255 255 / 0.10);
 
@@ -450,6 +581,9 @@ html{
   --color-action-primary:var(--color-violet-400);
   --color-action-primary-pressed:var(--color-violet-500);
   --color-action-secondary:var(--color-violet-700);
+  /* 与昼同值：rose-400 面配深字只有 7.20，但按下变深后跌破 4.5，故 danger 固定 rose 深档 */
+  --color-action-danger:var(--color-rose-600);
+  --color-action-danger-pressed:var(--color-rose-700);
 
   --color-feedback-success:var(--color-green-400);
   --color-feedback-warning:var(--color-amber-300);
@@ -459,6 +593,16 @@ html{
   --color-chrome-status:var(--color-sand-200);
   --color-chrome-island:var(--color-ink-900);
   --color-chrome-surround:var(--color-ink-950);
+  /* 覆盖件表面（R112 §2.2 · OPEN-6=B）：底栏轨 / 工具条 / 气泡共用一组，夜暗昼亮，
+     跟页面模式走。底栏是常驻导航，不再当作压在插画上的恒暗玻璃。
+     thumb 走 action-secondary、字走 text-primary（R132 / 原 OPEN-12）：底栏选中态是
+     「我在哪」的位置指示，加号才是 action-primary 的主动作。二者昼夜色互换，
+     必须成对取用，单换一面即不可读（只换面掉到 1.94:1 / 2.29:1）。 */
+  --color-chrome-surface:color-mix(in srgb, var(--color-ink-900) 88%, transparent);
+  --color-chrome-line:color-mix(in srgb, var(--color-sand-50) 10%, transparent);
+  --color-chrome-text:var(--color-sand-200);
+  --color-chrome-hover:color-mix(in srgb, var(--color-sand-200) 12%, transparent);
+  --color-chrome-selected:color-mix(in srgb, var(--color-violet-300) 22%, transparent);
 
   /* 像素头像四色：与角色 sprite 的 k/P/W/p 同值，供 .me__avatar 引用 */
   --sprite-avatar-ink:#1B2B58;
@@ -469,10 +613,14 @@ html{
 
 /* ---------- Color · L2 Semantic · Day ---------- */
 :root[data-mode='day']{
-  --color-surface-default:var(--color-neutral-50);
-  --color-surface-sunken:var(--color-neutral-200);
+  /* R181 段一（表面分层 S0/S2）：
+     S0 页底 = 60% neutral-50 + 40% neutral-100 = #F9F8FB，对白卡 ΔL* 2.27（2.0–2.5 内）；
+     原纯 neutral-50 #FCFCFD 对卡只有 1.01，「卡有没有边界」全靠影。
+     S2 凹槽 = 58% neutral-100 + 42% 白 = #F9F8FA，对白卡 ΔL* 2.30；原 neutral-100 #F4F3F7 是 3.98，超上限。 */
+  --color-surface-default:#F9F8FB; /* = 60% neutral-50 + 40% neutral-100，L* 97.73 */
+  --color-surface-sunken:#F9F8FA;  /* = 58% neutral-100 + 42% neutral-0，L* 97.70 */
   --color-surface-overlay:var(--color-neutral-0);
-  --color-surface-inverse:var(--color-sand-100);
+  --color-surface-inverse:var(--color-ink-800);
 
   --sprite-avatar-ink:#2A3A66;
   --sprite-avatar-blush:#D695C4;
@@ -480,20 +628,51 @@ html{
   --sprite-avatar-deep:#96609C;
 
   --color-text-primary:var(--color-ink-800);
-  --color-text-secondary:var(--color-neutral-800);
-  --color-text-disabled:var(--color-neutral-500);
+  --color-text-secondary:var(--color-neutral-600);
+  --color-text-disabled:var(--color-neutral-450);
   --color-text-on-action:var(--color-sand-50);
-  --color-text-on-inverse:var(--color-ink-950);
+  --color-text-on-danger:var(--color-sand-50); /* 面恒 rose-600/700，夜昼同字 */
+  --color-text-on-inverse:var(--color-sand-50); /* inverse 翻成 ink-800 后必须配浅字，否则 1.17:1 */
 
   --color-border-subtle:var(--color-neutral-400);
   /* 线阶梯（--line-1…5 / --line-w*）不在此重定义：全部由昼版 --color-border-subtle 派生。 */
-  /* 光 · 材质：昼面更亮，受光略强、暗边略弱。 */
+
+  /* 昼版材质重给：夜值（6% 白）在亮底上不成立，只压顶部 40%。 */
+  --sheen-face: linear-gradient(180deg, rgb(255 255 255 / .50), rgb(255 255 255 / 0) 40%);
+  --sheen-none: linear-gradient(transparent, transparent);
+  --sheen-face-action: linear-gradient(180deg, rgb(255 255 255 / .20), rgb(255 255 255 / 0) 50%);
+  --edge-inner: inset 0 1px 0 rgb(255 255 255 / .55);
+  /* R211b：昼态线 = 面 73% + 白 27%，浅紫面 +52 级、深紫面 +47 级 */
+  --edge-mix-top: 70%;
+  /* R207：柔光昼夜同值（深填件上的白 26% 在两种模式都读成光，不读成线）。 */
+  /* 浮条玻璃：深底上顶光降到 14→4%，再高就把上半段冲成灰雾（R195b 实测）。 */
+  --alpha-raft: 78;
+  --blur-raft: 22px;
+  --sat-raft: 1.02;
+  --sheen-raft: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / .04));
+  --ring-raft: color-mix(in srgb, var(--color-chrome-line) 72%, transparent);
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / .10);
+  /* R179：影按尺寸分档（material-spec §2 硬规则 9，blur ≤ 短边 × 25%）。
+     旧值 `0 8px 24px 10%` 服务一切浮起件：48px 加号 blur/短边 = 50%、40px 按钮 = 60%，件被自己的影包住。
+     现在拆两档，共用「key 近影 + ambient 软影」骨架：
+     · raised = 控件级（短边 32–48）：按钮、底栏加号、FAB
+     · float  = 容器级（短边 >100）：菜单面板、popover、dialog */
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / .08), 0 4px 10px rgb(0 0 0 / .07);
+  --shadow-float:  0 1px 2px rgb(0 0 0 / .08), 0 8px 24px rgb(0 0 0 / .08);
+  /* R128 · 影减重 A2（R123 提案）：近影 8%→6%、远影 18px/10% → 40px/5%。
+     总不透明度 18% → 11%，外沿 blur 18 → 40；白底上不再有「灰框感」，只剩一层柔雾。
+     夜卡不用影：改 45% 极弱环（见夜版 --shadow-card）。 */
+  /* R181 D2①：昼静态卡外影归零，边界只靠 S0/S1 面差（ΔL* 2.27）+ 面本身的形。
+     原双影近 6% + 远 5%（R128 A2 减重后的值）在有了底色分层之后只会读成「淡灰底 + 影」的脏。 */
+  --shadow-card: none;
+
+  /* DEPRECATED（R101 P1）：昼版受光/暗边/高光 alpha，随夜版同批下线。 */
   --rim-light:rgb(255 255 255 / 0.35);
   --rim-shade:rgb(0 0 0 / 0.26);
   --bevel-light:rgb(255 255 255 / 0.18);
   --bevel-shade:rgb(0 0 0 / 0.14);
   --sheen:rgb(255 255 255 / 0.10);
-  --sheen-soft:rgb(255 255 255 / 0.08);
+  --sheen-soft:rgb(255 255 255 / 0.08);   /* R176 P1-3：同昼值口径——线性顶光条，非旧四向受光；开关轨道、凹槽内面在用。 */
   --sheen-strong:rgb(255 255 255 / 0.12);
 
   --color-brand-mark:var(--color-violet-700);
@@ -502,6 +681,9 @@ html{
   --color-action-primary:var(--color-violet-700);
   --color-action-primary-pressed:var(--color-violet-900);
   --color-action-secondary:var(--color-violet-300);
+  /* danger 面：夜昼同值（rose-600 / rose-700），字 sand-50 → 5.47 / 8.80 */
+  --color-action-danger:var(--color-rose-600);
+  --color-action-danger-pressed:var(--color-rose-700);
 
   --color-feedback-success:var(--color-green-700);
   --color-feedback-warning:var(--color-amber-600);
@@ -510,7 +692,15 @@ html{
 
   --color-chrome-status:var(--color-ink-800);
   --color-chrome-island:var(--color-ink-900);
-  --color-chrome-surround:var(--color-neutral-100);
+  --color-chrome-surround:var(--color-neutral-200);
+  /* 覆盖件表面 · 昼（R112 §2.2）：白玻璃跟页面模式；底栏在 Day 读成一条浅色轨，
+     不再当压在插画上的暗玻璃。thumb 走 action-secondary、字走 text-primary；
+     与夜段同一组键、同一组明暗关系，消费处不写模式分支。 */
+  --color-chrome-surface:color-mix(in srgb, var(--color-neutral-0) 92%, transparent);
+  --color-chrome-line:var(--line-card);
+  --color-chrome-text:var(--color-text-primary);
+  --color-chrome-hover:color-mix(in srgb, var(--color-ink-800) 8%, transparent);
+  --color-chrome-selected:color-mix(in srgb, var(--color-action-primary) 12%, transparent);
 }
 
 /* Optional minimal theme; light by default. */
@@ -552,3 +742,9 @@ html{
   --me-meter-purple: #c6b9e2;
   --me-ink: #968ab5;
 }
+
+/* ---------- 标题大小写（UI-11）：由层级决定，不靠手打 ----------
+   大标题一律全大写；章节标题（.chapter-head h2 / section h3）全小写。
+   对话框标题 .alert-dialog__title、卡片 h3 不在这一档，句首大写由文案负责。 */
+h1{text-transform:uppercase}
+.chapter-head h2{text-transform:lowercase}

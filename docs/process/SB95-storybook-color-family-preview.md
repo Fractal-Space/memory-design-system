@@ -20,7 +20,7 @@
 ## 三、验收
 
 - `check-ui`：`ramp 49 阶`（8 条 `.ramp-family` 的 `data-steps` 求和）/ 语义 21 行 6 组 / 字体 8/8 全过。
-- `check`：**0 error / 1 warn**（仅 notes 多余施工单 `R91.md`、`storybook-audit-2026-11-29.md`、`tweaks.md`）。
+- `check`：**0 error / 1 warn**（仅 notes 多余施工单 `R91.md`、`storybook-audit-2026-11-29.md`、`R92-tweaks-preset-cards.md`）。
 - `check-ui`：**1 error**，仅既有 `[UI-15] icons-ui.js 16 / 实测 26`。
 - CSS 括号 0 差；inline JS `node --check` 全过。
 - 未接管 Chrome / Safari，无动态截图；1440 / 1024 视觉需浏览器复核。

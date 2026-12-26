@@ -1,0 +1,331 @@
+{
+ "source": "illustration_definition.png",
+ "source_size": [
+  750,
+  1200
+ ],
+ "scale": 2,
+ "count": 20,
+ "items": [
+  {
+   "slug": "window",
+   "label": "窗（含窗台与台面盆栽）",
+   "file": "window.png",
+   "px": {
+    "x": 30,
+    "y": 66,
+    "w": 302,
+    "h": 306
+   },
+   "logical": {
+    "w": 151,
+    "h": 153
+   },
+   "alpha": false
+  },
+  {
+   "slug": "window-glass",
+   "label": "窗玻璃四格（星空/月/城市）",
+   "file": "window-glass.png",
+   "px": {
+    "x": 46,
+    "y": 84,
+    "w": 256,
+    "h": 260
+   },
+   "logical": {
+    "w": 128,
+    "h": 130
+   },
+   "alpha": false
+  },
+  {
+   "slug": "moon",
+   "label": "月亮",
+   "file": "moon.png",
+   "px": {
+    "x": 214,
+    "y": 124,
+    "w": 40,
+    "h": 40
+   },
+   "logical": {
+    "w": 20,
+    "h": 20
+   },
+   "alpha": false
+  },
+  {
+   "slug": "frame",
+   "label": "挂墙相框",
+   "file": "frame.png",
+   "px": {
+    "x": 426,
+    "y": 60,
+    "w": 104,
+    "h": 154
+   },
+   "logical": {
+    "w": 52,
+    "h": 77
+   },
+   "alpha": false
+  },
+  {
+   "slug": "photos",
+   "label": "照片串（挂绳+两张）",
+   "file": "photos.png",
+   "px": {
+    "x": 460,
+    "y": 218,
+    "w": 122,
+    "h": 86
+   },
+   "logical": {
+    "w": 61,
+    "h": 43
+   },
+   "alpha": false
+  },
+  {
+   "slug": "shelf",
+   "label": "书架（五层含书与盆）",
+   "file": "shelf.png",
+   "px": {
+    "x": 596,
+    "y": 146,
+    "w": 136,
+    "h": 480
+   },
+   "logical": {
+    "w": 68,
+    "h": 240
+   },
+   "alpha": false
+  },
+  {
+   "slug": "sconce",
+   "label": "壁灯（罩+光晕）",
+   "file": "sconce.png",
+   "px": {
+    "x": 592,
+    "y": 100,
+    "w": 90,
+    "h": 80
+   },
+   "logical": {
+    "w": 45,
+    "h": 40
+   },
+   "alpha": false
+  },
+  {
+   "slug": "desk",
+   "label": "长桌（含桌上静物整组）",
+   "file": "desk.png",
+   "px": {
+    "x": 126,
+    "y": 682,
+    "w": 440,
+    "h": 114
+   },
+   "logical": {
+    "w": 220,
+    "h": 57
+   },
+   "alpha": false
+  },
+  {
+   "slug": "box",
+   "label": "桌上开盖箱",
+   "file": "box.png",
+   "px": {
+    "x": 154,
+    "y": 684,
+    "w": 116,
+    "h": 82
+   },
+   "logical": {
+    "w": 58,
+    "h": 41
+   },
+   "alpha": false
+  },
+  {
+   "slug": "books-desk",
+   "label": "桌上书摞",
+   "file": "books-desk.png",
+   "px": {
+    "x": 304,
+    "y": 694,
+    "w": 118,
+    "h": 72
+   },
+   "logical": {
+    "w": 59,
+    "h": 36
+   },
+   "alpha": false
+  },
+  {
+   "slug": "mug",
+   "label": "桌上双杯",
+   "file": "mug.png",
+   "px": {
+    "x": 420,
+    "y": 688,
+    "w": 78,
+    "h": 74
+   },
+   "logical": {
+    "w": 39,
+    "h": 37
+   },
+   "alpha": false
+  },
+  {
+   "slug": "lamp",
+   "label": "台灯（罩+杆+光晕）",
+   "file": "lamp.png",
+   "px": {
+    "x": 484,
+    "y": 634,
+    "w": 80,
+    "h": 136
+   },
+   "logical": {
+    "w": 40,
+    "h": 68
+   },
+   "alpha": false
+  },
+  {
+   "slug": "rug",
+   "label": "地毯（含人猫）",
+   "file": "rug.png",
+   "px": {
+    "x": 78,
+    "y": 848,
+    "w": 592,
+    "h": 248
+   },
+   "logical": {
+    "w": 296,
+    "h": 124
+   },
+   "alpha": false
+  },
+  {
+   "slug": "sofa",
+   "label": "沙发（人占中）",
+   "file": "sofa.png",
+   "px": {
+    "x": 262,
+    "y": 922,
+    "w": 122,
+    "h": 100
+   },
+   "logical": {
+    "w": 61,
+    "h": 50
+   },
+   "alpha": false
+  },
+  {
+   "slug": "character",
+   "label": "人物（坐姿）",
+   "file": "character.png",
+   "px": {
+    "x": 272,
+    "y": 880,
+    "w": 106,
+    "h": 140
+   },
+   "logical": {
+    "w": 53,
+    "h": 70
+   },
+   "alpha": false
+  },
+  {
+   "slug": "cat",
+   "label": "黑猫",
+   "file": "cat.png",
+   "px": {
+    "x": 348,
+    "y": 1058,
+    "w": 68,
+    "h": 56
+   },
+   "logical": {
+    "w": 34,
+    "h": 28
+   },
+   "alpha": false
+  },
+  {
+   "slug": "plant-left",
+   "label": "左盆栽",
+   "file": "plant-left.png",
+   "px": {
+    "x": 6,
+    "y": 932,
+    "w": 78,
+    "h": 116
+   },
+   "logical": {
+    "w": 39,
+    "h": 58
+   },
+   "alpha": false
+  },
+  {
+   "slug": "plant-right",
+   "label": "右盆栽",
+   "file": "plant-right.png",
+   "px": {
+    "x": 670,
+    "y": 988,
+    "w": 78,
+    "h": 108
+   },
+   "logical": {
+    "w": 39,
+    "h": 54
+   },
+   "alpha": false
+  },
+  {
+   "slug": "plant-sill",
+   "label": "窗台盆栽",
+   "file": "plant-sill.png",
+   "px": {
+    "x": 78,
+    "y": 300,
+    "w": 62,
+    "h": 64
+   },
+   "logical": {
+    "w": 31,
+    "h": 32
+   },
+   "alpha": false
+  },
+  {
+   "slug": "beam",
+   "label": "窗光斜束",
+   "file": "beam.png",
+   "px": {
+    "x": 162,
+    "y": 350,
+    "w": 366,
+    "h": 334
+   },
+   "logical": {
+    "w": 183,
+    "h": 167
+   },
+   "alpha": false
+  }
+ ]
+}

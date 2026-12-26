@@ -1,5 +1,7 @@
 # ARCHIVE.md — 四份 HTML 的角色、状态与基线
 
+> **导航**：版本/目录/改名对照以 `VERSION-INDEX.md` 为准；本文件是 2026-11-28 时点的历史验收记录，文中旧文件名（`house-ui.html`、`tokens-ui.css`、`components-ui.css` 等）见 VERSION-INDEX §6 对照。
+
 2026-11-28 18:05 建档。仓库无 git，版本只靠本表和 `daily/` 记录区分。
 **改动前先查表，查完再动手。**
 
